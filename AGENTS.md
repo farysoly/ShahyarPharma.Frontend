@@ -41,7 +41,7 @@
 ## شیوهٔ کار (D-63، D-64)
 - **تا پایان MVP:** PM کد می‌نویسد و بعد از هر قدم `docs/review/STEP-XX.md` (از `docs/review/TEMPLATE.md`) برای code review ایجنت بیرونی می‌سازد؛ یافته‌ها triage و اصلاح می‌شوند.
 - **بعد از MVP:** پرامپت دقیق قدم در `docs/prompts/STEP-XX-PROMPT.md` ← ایجنت کدنویس ← بازبینی PM ← حلقهٔ اصلاح ← قدم بعدی.
-- **«انجام‌شده»** = build/lint سبز + چک‌لیست بازبینی ارشد ۲۰ بندی پاس (`docs/ARCHITECTURE-GUARDRAILS.md` §۷) + ثبت در `docs/PLAN.md` + بستهٔ بازبینی + commit (یک commit برای هر قدم، Conventional Commits).
+- **«انجام‌شده»** = build/lint سبز + چک‌لیست بازبینی ارشد ۲۲ بندی پاس (`docs/ARCHITECTURE-GUARDRAILS.md` §۷) + ثبت در `docs/PLAN.md` + بستهٔ بازبینی + commit (یک commit برای هر قدم، Conventional Commits).
 
 ## راستی‌آزمایی هر قدم (بدون تست خودکار)
 `npm run check` (typecheck + lint صفر هشدار + `api:check` + `docs:check` + build) · اسکرین‌شات روشن/تیره/موبایل.

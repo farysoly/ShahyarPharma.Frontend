@@ -9,4 +9,4 @@
 5. مقدار decimal رشته می‌ماند؛ تاریخ فقط از `shared/lib/date`؛ کلاس‌های logical؛ متن از کلید i18n.
 6. مسیر در `src/routes/` (فقط تعریف و loader، بدون منطق).
 7. `npm run check` سبز (typecheck، lint صفر هشدار، api:check، docs:check، build).
-8. چک‌لیست ۲۰ بندی + `docs/review/STEP-XX.md` + ردیف در `docs/PLAN.md`.
+8. چک‌لیست ۲۲ بندی + `docs/review/STEP-XX.md` + ردیف در `docs/PLAN.md`.

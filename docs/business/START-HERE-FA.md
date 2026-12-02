@@ -33,26 +33,27 @@
 ## ۳. وضعیت فعلی (2026-12-02)
 | مورد | وضعیت |
 |---|---|
-| بررسی و معماری (MVP plan) | ✅ نوشته و یک دور بازبینی بیرونی اعمال شد (D-50…D-64) |
-| برنامهٔ فاز ۰ | ✅ نوشته شد |
-| C0 قرارداد API نسخهٔ ۰٫۲ | ✅ نوشته شد؛ ⏳ **منتظر تأیید Farzad** (و ۴ تصمیم بند ۱۴ آن) |
-| چفت‌وبست معماری | ✅ سند نوشته شد؛ ⏳ تأیید Q-R (سه پروژه برای هر ماژول؟) |
-| ریپوهای git | ✅ دو ریپوی **محلی** با commit اولیه در `/workspace/shahyar-repos-staging/`؛ **GitHub عقب افتاد** (تصمیم Farzad؛ `gh` وارد نشده) |
-| B0 / F0 | ⏳ شروع نشده (منتظر تأیید C0) |
+| بررسی و معماری (MVP plan) | ✅ دو دور بازبینی بیرونی اعمال شد (D-50…D-76) |
+| برنامهٔ فاز ۰ | ✅ نسخهٔ پس از بازبینی ۲ (ترتیب B6 Audit ← B7 امضا ← B8 برش مرجع؛ برآورد ۶ تا ۸ هفته) |
+| C0 قرارداد API | ✅ **نسخهٔ ۰٫۳** (قالب ثابت decimal در هش امضا، D-72)؛ تأیید شروع B0 |
+| ساختار ماژول | ✅ **۴ پروژه** (D-66): Contracts، Domain، Application، Infrastructure؛ کنترلر در Host |
+| چفت‌وبست معماری | ✅ سند + **پیاده‌سازی در B0** (نقشهٔ مرکزی ارجاع، BannedSymbols نقش‌محور، تحلیلگر SP1001–SP1007، manifest چک‌سام، ESLint سخت فرانت) |
+| ریپوهای git | ✅ دو ریپوی **محلی** در `/workspace/shahyar-repos-staging/` + **کپی روی ویندوز Farzad** در `C:\Projects\ShahyarPharma\`؛ GitHub عقب افتاده |
+| B0 (بک‌اند + اسکلت فرانت F0) | ✅ کد، قناری‌ها و بستهٔ بازبینی `docs/review/STEP-B0.md` در هر دو ریپو؛ ⏳ **بازبینی بیرونی ★** و تأیید Farzad |
 | تست خودکار | ❌ **تا فاز ۳ هیچ** (D-45/D-61) |
 
 ## ۴. قدم بعدی دقیق
-1. از Farzad بپرسید (چندگزینه‌ای، فارسی): **تأیید C0 ۰٫۲** و تصمیم‌های باز: C0 بند ۱۴ (اعشاری رشته؟ شناسهٔ عددی؟ Idempotency؟ سقف نشست)، **Q-R** و Q-G/K/M/N/O/P/Q در MVP بخش ۱۴.
-2. بعد از تأیید: `docs/API-CONTRACT.md` را در هر دو ریپو به‌روز و commit کنید.
-3. **B0** را در ریپوی بک‌اند اجرا کنید (اسکلت + چفت‌وبست؛ قدم دروازه‌ای) و **F0** در ریپوی فرانت؛ طبق `PHASE0-PLAN-FA.md` §۲. بعد بستهٔ بازبینی `docs/review/STEP-00.md` را بسازید.
-4. به ترتیب: B1 → B2 → **S1 (استقرار دودی IIS با Farzad)** → B3 → B4 → E1 → … (نمودار `PHASE0 §۲-۴`).
+1. Farzad بستهٔ `docs/review/STEP-B0.md` (هر دو ریپو) را به بازبین بیرونی می‌دهد؛ یافته‌ها triage و اصلاح می‌شوند (B0 قدم دروازه‌ای ★ است).
+2. پس از تأیید B0: **B1** (SharedKernel و Messaging؛ نام‌های کلیدی که تحلیلگر می‌شناسد در `ARCHITECTURE-GUARDRAILS` §۱ آمده و باید دقیقاً همان‌ها ساخته شوند).
+3. به ترتیب: B1 → B2 → **S1 (استقرار دودی IIS روی ویندوز Farzad)** → B3 → B4 → E1 → B5 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
+4. بررسی دستی پایگاه داده روی **SQL Server محلی ویندوز Farzad** (D-76)؛ کانتینر box اختیاری.
 
-**هر زمان کد را شروع کردید:** در پایان هر قدم `docs/PLAN.md` ریپو را به‌روز کنید، چک‌لیست بازبینی ارشد را پر کنید، یک commit بزنید.
+**در پایان هر قدم:** `docs/PLAN.md` ریپو، چک‌لیست بازبینی ارشد **۲۲ بندی**، بستهٔ بازبینی `docs/review/STEP-XX.md`، یک commit.
 
 ## ۵. شیوهٔ کار (D-63، D-64)
 - **تا پایان MVP:** PM (دستیار) همهٔ کد را می‌نویسد. بعد از هر قدم **بستهٔ بازبینی** `docs/review/STEP-XX.md` (قالب: `docs/review/TEMPLATE.md`) می‌سازد؛ Farzad آن را به یک ایجنت قوی بیرونی می‌دهد؛ یافته‌ها به PM برمی‌گردد و PM تصمیم می‌گیرد (پذیرش/رد با دلیل/تعویق) و اصلاح می‌کند.
 - **بعد از MVP:** PM برای هر قدم **پرامپت دقیق** می‌نویسد (`docs/prompts/STEP-XX-PROMPT.md`)؛ Farzad به ایجنت‌های مختلف می‌دهد؛ PM خروجی را بازبینی می‌کند، ایرادها را فهرست می‌دهد، تا رفع شدن تکرار می‌شود، بعد قدم بعدی.
-- قدم تا گذر از **چک‌لیست بازبینی ارشد (۲۰ بند، `ARCHITECTURE-GUARDRAILS-FA.md` §۷)** «انجام‌شده» نیست.
+- قدم تا گذر از **چک‌لیست بازبینی ارشد (۲۲ بند، `ARCHITECTURE-GUARDRAILS-FA.md` §۷)** «انجام‌شده» نیست.
 
 ## ۶. قواعد کار با Farzad (ترجیح‌های او)
 1. **فارسی** (اصطلاح فنی انگلیسی بماند). پاسخ کوتاه، دقیق، بدون پرگویی.
@@ -74,7 +75,8 @@
 | ریپوی فرانت (git محلی) | `/workspace/shahyar-repos-staging/ShahyarPharma.Frontend` |
 | دمو (مرجع نمایشی) | `/workspace/shahyar-demo-v2/` (و `shahyar-pharma-demo-source.zip`) |
 | پروژه‌های الگوی Farzad (فقط‌خواندنی، الگو) | `/workspace/mezon` (الگوی اصلی بک‌اند)، `/workspace/planote`, `/workspace/planote-src`, `/workspace/peth` (Pethamoon)، `/workspace/nest-current`/`nesting109`، `/workspace/hediato-*` |
-| ابزار box (Linux) | .NET SDK 10.0.404، Node v24، Docker با `sudo`. SQL برای شهیار: کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`, `127.0.0.1:14334`) **فقط هنگام بررسی**؛ به `nest-sql` دست نزنید. حافظهٔ آزاد کم (~۲٫۴GB). |
+| رایانهٔ ویندوزی Farzad (D-76) | machineId `87c67380-3144-490b-a428-22387323bcab`؛ .NET SDK 10.0.401، Node 24.19، git 2.46، **SQL Server محلی `MSSQLSERVER` = پایگاه اصلی بررسی دستی**؛ الگو `C:\Projects\Mezon` (فقط‌خواندنی)؛ ریپوها: `C:\Projects\ShahyarPharma\ShahyarPharma.Backend` و `…\ShahyarPharma.Frontend` |
+| ابزار box (Linux) | .NET SDK 10.0.404، Node v24، Docker با `sudo`. SQL برای شهیار (اختیاری): کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`, `127.0.0.1:14334`) **فقط هنگام بررسی**؛ به `nest-sql` دست نزنید. حافظهٔ آزاد کم (~۲٫۴GB). |
 | IIS | روی لینوکس نیست؛ اجرا روی ویندوز Farzad یا VPS (شهیارکو) |
 | GitHub | `gh` وارد نشده؛ ریپوی دور ساخته نشده؛ push عقب افتاده. اگر Farzad خواست: دو ریپوی **خصوصی** `farysoly/ShahyarPharma.Backend` و `…Frontend` + `git remote add origin … && git push -u origin main`. |
 | ریپو و docs | هر ریپو `AGENTS.md`، `docs/PLAN.md`، `docs/ARCHITECTURE-GUARDRAILS.md`، `docs/API-CONTRACT.md`، `docs/review/`، `docs/templates/` دارد |
@@ -85,16 +87,16 @@
 - هر ریپو `AGENTS.md` دارد که **خواندن `docs/business/README.md` را پیش از هر کار اجباری** می‌کند.
 
 ## ۸. چطور هر قدم را راستی‌آزمایی کنیم (بدون تست خودکار)
-1. **بک‌اند:** `dotnet build -warnaserror` (صفر هشدار؛ شامل گراف ارجاع و BannedSymbols و تحلیلگر SP1xxx).
-2. **فرانت:** `npm run check` (typecheck + lint صفر هشدار + `api:check` + build).
+1. **بک‌اند:** `dotnet build` (صفر هشدار، `TreatWarningsAsErrors`؛ شامل نقشهٔ ارجاع SP-REF، نقش SP-ROLE، BannedSymbols RS0030، تحلیلگر SP1001–SP1007 و manifest چک‌سام SP-GUARD).
+2. **فرانت:** `npm run check` (guardrails چک‌سام + `docs:check` + typecheck + lint صفر هشدار + build؛ `api:check` از F3).
 3. **اجرا:** `curl` (پرچم‌های کوکی، کدهای وضعیت)، Scalar، اسکرین‌شات (Playwright فقط برای عکس).
-4. **SQL:** DbMigrator دو بار؛ دومی بی‌اثر؛ اسکریپت در SSMS قابل‌اجرا.
+4. **SQL:** روی SQL Server محلی ویندوز Farzad (D-76): DbMigrator دو بار؛ دومی بی‌اثر؛ اسکریپت در SSMS قابل‌اجرا.
 5. **چک‌لیست دستی همان قدم** + سناریوی X1 در پایان فاز ۰ (`PHASE0 §۵-۳`).
-6. **چک‌لیست بازبینی ارشد ۲۰ بندی** و بستهٔ بازبینی.
+6. **چک‌لیست بازبینی ارشد ۲۲ بندی** و بستهٔ بازبینی.
 7. استقرار: فقط روی ویندوز/IIS (S1، S2) تأیید می‌شود.
 
 ## ۹. تصمیم‌های کلیدی (یک‌خطی؛ جزئیات در decisions log)
-Modular Monolith (D-38) · shadcn/AG Grid/TanStack Router (D-39) · دو ریپو (D-40) · امضا رمز+PIN (D-41) · حسابداری فاز ۲ (D-42) · MVP = ۵ محصول (D-43) · ارائه اول شهیارکو (D-44) · **بدون تست تا فاز ۳** (D-45/61) · Cookie Auth (D-50) · IIS یک سایت + `/api` Application (D-51) · تراکنش مشترک (D-52) · Ledger (D-53) · امضا canonical (D-54) · رویه‌ها (D-55) · ۳ ماژول فاز ۰ (D-56) · ابزار (D-57) · قواعد Cursor (D-58) · یکدستی و معنای MVP (D-59) · برآورد ۴–۶ هفته و ۴–۶ ماه (D-60) · **چفت‌وبست ساختاری** (D-62) · شیوهٔ کار (D-63/64).
+Modular Monolith (D-38) · shadcn/AG Grid/TanStack Router (D-39) · دو ریپو (D-40) · امضا رمز+PIN (D-41) · حسابداری فاز ۲ (D-42) · MVP = ۵ محصول (D-43) · ارائه اول شهیارکو (D-44) · **بدون تست تا فاز ۳** (D-45/61) · Cookie Auth (D-50) · IIS یک سایت + `/api` Application (D-51) · تراکنش مشترک (D-52) · Ledger (D-53) · امضا canonical (D-54) · رویه‌ها (D-55) · ۳ ماژول فاز ۰ (D-56) · ابزار (D-57) · قواعد Cursor (D-58) · یکدستی و معنای MVP (D-59) · برآورد ۴–۶ هفته و ۴–۶ ماه (D-60) · **چفت‌وبست ساختاری** (D-62) · شیوهٔ کار (D-63/64). · **۴ پروژه برای هر ماژول (D-66)** · رویداد امنیتی در تراکنش مستقل (D-67) · Data Protection پایدار (D-68) · برش مرجع B8 پس از Audit/امضا (D-69) · IIS/Windows (D-70) · چک‌لیست ۲۲ بندی (D-71) · C0 ۰٫۳ (D-72) · B8/B9 (D-73) · فاز ۰ = ۶ تا ۸ هفته (D-74) · پیش‌فرض‌های Q-* (D-75) · SQL محلی ویندوز (D-76)
 
 ## ۱۰. پرسش‌های باز (برای Farzad)
-C0 بند ۱۴ (۱ تا ۴) · Q-R ساختار ۳ پروژه‌ای · Q-G توزین · Q-K ورود محلی/AD · Q-M کلید bigint · Q-N محل Digest · Q-O چاپ HTML/PDF · Q-P سقف نشست · Q-Q Collation/tempdb · پرسش‌های کارفرما (Q-rowهای MDM: واحد PVC و فویل، اندازهٔ بچ، Shelf life، …) پیش از گام ۱الف. ریپوی GitHub (در صورت تمایل).
+فقط بندهای ۱ تا ۳ C0 §۱۴ (اعشاری رشته، شناسهٔ عددی، Idempotency) که با پیش‌فرض ★ اجرا می‌شوند تا Farzad خلافش را بگوید. Q-R با D-66 و Q-G/K/M/N/O/P/Q با D-75 بسته شد.

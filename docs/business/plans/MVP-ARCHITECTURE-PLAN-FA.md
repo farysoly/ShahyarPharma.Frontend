@@ -1,6 +1,9 @@
 # شهیار فارما — برنامهٔ MVP، فازبندی و معماری زیرساخت (پیشنهاد)
 
 **وضعیت:** پیشنهاد اولیه: 2026-12-02. تصمیم‌های Farzad در D-38 تا D-64 ثبت شد (بخش ۱۴-الف). **به‌روزرسانی 2026-12-02 (D-40):** بک‌اند و فرانت **دو ریپو، دو Solution و دو استقرار کاملاً جدا** هستند و فقط از راه HTTP API به هم وصل می‌شوند. هر جای این سند که «monorepo» یا «یک ریپو» آمده، با این بند جایگزین شده است. ساختار دقیق و گام‌ها در `PHASE0-PLAN-FA.md` است.
+
+> **به‌روزرسانی بازبینی ۲ (2026-12-02، D-66 تا D-76):** هر ماژول **۴ پروژه** (Contracts، Domain بدون I/O، Application فقط Domain+Contracts، Infrastructure تنها جای DbContext/Dapper؛ کنترلر در Host)؛ رویدادهای امنیتی در تراکنش کوتاه مستقل (استثنای دوم D-52)؛ Data Protection پایدار؛ ترتیب فاز ۰: B6 Audit ← B7 امضا ← B8 برش مرجع Units؛ بهداشت IIS/Windows؛ چک‌لیست ۲۲ بندی؛ C0 ۰٫۳ (قالب ثابت decimal در هش امضا)؛ **برآورد فاز ۰: ۶ تا ۸ هفته**؛ Q-G/K/M/N/O/P/Q/R بسته شد؛ SQL محلی ویندوز Farzad پایگاه بررسی دستی.
+
 ## تغییرات پس از بازبینی ۱ (2026-12-02)
 
 بازبین بیرونی نسخهٔ قدیمی این سند را (پیش از C0) خواند و Farzad این تغییرات را پذیرفت. **رد شد:** هر نوع تست خودکار تا فاز ۳ (حتی NetArchTest و تست موتورها؛ D-45 و D-61). شناسه‌ها D-50 تا D-61.
@@ -26,7 +29,7 @@
 - **محدودیت‌های فنی ثابت:** بک‌اند C#/.NET 10، فرانت React 19 + Vite + TypeScript (اپ تک‌صفحه‌ای، Next.js نه)، SQL Server (Farzad با T-SQL و SSMS کار می‌کند)، استقرار روی **IIS در Windows Server** به صورت On-Premise. توسعه روی ویندوز انجام می‌شود و Farzad با لینوکس کار نمی‌کند. رابط فارسی و RTL است، تاریخ جلالی دارد و آمادهٔ انگلیسی است.
 - **نیازهای GMP:** Audit Trail با مقدار قبل و بعد، زمان سرور و دلیل؛ امضای الکترونیک (21 CFR Part 11)؛ دسترسی مجوزمحور؛ عدم حذف فیزیکی رکوردها؛ محرمانگی فرمول (BOM)؛ **«هیچ چیز هاردکد نیست»** (همهٔ لیست‌ها، وضعیت‌ها و واحدها قابل‌تعریف‌اند)؛ **منشأ داده** (برای هر عدد مشخص است که تعریف پایه است، ورود دستی با کدام نقش و منو، محاسبهٔ سیستم با کدام فرمول، یا یکپارچگی).
 - **تصمیم‌های Farzad (D-38 تا D-64، 2026-12-02):**
-  - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-62: پروژهٔ `Domain` جدا هم اضافه می‌شود، Q-R)؛ schema جدا برای هر ماژول.
+  - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-66: **۴ پروژه** Contracts/Domain/Application/Infrastructure)؛ schema جدا برای هر ماژول.
   - D-39: shadcn/ui + Tailwind 4 (RTL) + AG Grid Community + TanStack Router.
   - D-40: **بک‌اند و فرانت دو ریپو، دو Solution و دو استقرار کاملاً جدا** هستند. فقط از راه HTTP API به هم وصل‌اند و کد یا پوشهٔ مشترک ندارند. تایپ‌های فرانت با Orval از OpenAPI بک‌اند تولید می‌شوند.
   - D-41: امضای الکترونیک با **وارد کردن دوبارهٔ رمز + PIN جداگانه**.
@@ -45,9 +48,9 @@
   - **D-57 (ابزار):** DbUp با journal برای اسکریپت‌های SQL مرتب؛ `oasdiff` برای تغییر شکستنی OpenAPI؛ اسکریپت هم‌خوانی snapshot در فرانت؛ خروجی Excel سمت سرور با ClosedXML؛ ارزیابی بلوغ `@daypicker/persian`؛ QuestPDF فعلاً نه و چاپ HTML؛ آینه (mirror) ریپوها و مخزن آفلاین پکیج، بدون CDN در زمان اجرا؛ قرارداد Collation و tempdb؛ نرمال‌سازی ارقام فارسی و عربی سمت سرور.
   - **D-58 (قواعد Cursor):** فقط ۲ تا ۳ قاعدهٔ `alwaysApply`؛ بقیه با `globs`.
   - **D-59 (یکدستی):** پیشوند `ShahyarPharma.*`؛ MVP هر ۵ محصول؛ `SP.Gmp` حذف شد؛ فاز ۰ فقط سه ماژول پلتفرم، MasterData در فاز ۱؛ رکورد حداقلی انحراف در MVP؛ **MVP یعنی پایلوت با دادهٔ واقعی و جایگزین eBMR کاغذی و اعتبارسنجی نیست**؛ سند ردیابی URS↔FS از همین حالا شروع می‌شود.
-  - **D-60:** برآورد فاز ۰ حدود ۴ تا ۶ هفته و MVP حدود ۴ تا ۶ ماه.
+  - **D-60 (به‌روز D-74):** برآورد فاز ۰ حدود **۶ تا ۸ هفته** و MVP حدود ۴ تا ۶ ماه.
   - **D-61:** تأیید دوبارهٔ D-45: **تا فاز ۳ هیچ تست خودکاری** (از جمله NetArchTest و تست موتورها) نیست. CI فقط build و lint و typecheck و `oasdiff` و بررسی snapshot است که تست حساب نمی‌شوند.
-  - **D-62 (چفت‌وبست معماری):** قواعد معماری باید **ساختاری** اجرا شوند، نه فقط با مستند، و بدون تست: گراف ارجاع پروژه‌ها (Host کنترلر دارد ولی `DbContext` و Domain را نمی‌بیند)، BannedApiAnalyzers، تحلیلگر کوچک Roslyn، `Directory.Build.targets`، lint سخت فرانت، برش مرجع به‌عنوان الگوی کپی‌کردنی و چک‌لیست بازبینی ارشد هر قدم. جزئیات: بخش ۳-۵ و سند `ARCHITECTURE-GUARDRAILS-FA.md`. (پیشنهاد اجرایی: هر ماژول ۳ پروژه با `Domain` جدا؛ Q-R.)
+  - **D-62 (چفت‌وبست معماری):** قواعد معماری باید **ساختاری** اجرا شوند، نه فقط با مستند، و بدون تست: گراف ارجاع پروژه‌ها (Host کنترلر دارد ولی `DbContext` و Domain را نمی‌بیند)، BannedApiAnalyzers، تحلیلگر کوچک Roslyn، `Directory.Build.targets`، lint سخت فرانت، برش مرجع به‌عنوان الگوی کپی‌کردنی و چک‌لیست بازبینی ارشد هر قدم. جزئیات: بخش ۳-۵ و سند `ARCHITECTURE-GUARDRAILS-FA.md`. (ساختار نهایی D-66: هر ماژول ۴ پروژه.)
   - **D-63 (شیوهٔ کار):** تا پایان MVP دستیار PM همهٔ کد را می‌نویسد و بعد از هر قدم بستهٔ بازبینی خودکفا برای code review ایجنت بیرونی آماده می‌کند؛ بعد از MVP PM پرامپت دقیق هر قدم را می‌نویسد، ایجنت‌های کدنویس اجرا می‌کنند و PM بازبینی می‌کند.
   - **D-64 (تعریف انجام‌شده):** هیچ قدمی بدون گذر از چک‌لیست بازبینی ارشد و ثبت در `docs/PLAN.md` «انجام‌شده» نیست؛ هر قدم یک commit و یک `docs/review/STEP-XX.md` دارد.
   - پیش‌فرض‌های دیگر: کلید `bigint`، Collation `Persian_100_CI_AI`، Audit با EF Interceptor که در جدول append-only از نوع Ledger می‌نویسد (+ Temporal Table برای ردیف‌های حیاتی)، حساب‌های محلی (اتصال AD بعداً)، توزین ساده در MVP.
@@ -191,13 +194,14 @@ ShahyarPharma.Backend/   ← ریپوی جدای بک‌اند (D-40). AGENTS.md
 │  │  ├─ ShahyarPharma.Persistence    ← RequestDbSession (یک اتصال و یک تراکنش برای هر درخواست)، ModuleDbContext پایه، Interceptorها (Timestamps، یکسان‌سازی ی/ک و ارقام، نوشتن Audit)، Dapper factory
 │  │  └─ ShahyarPharma.Web            ← BaseApiController، ProblemDetails، کوکی نشست، antiforgery و بررسی Origin، صفحه‌بندی، قراردادهای OpenAPI، `[RequirePermission]`
 │  ├─ 1.Modules/
-│  │  ├─ IdentityAccess/  ShahyarPharma.IdentityAccess + .Domain + .Contracts ← کاربر، نشست، نقش، مجوز، رمز و PIN (schema: sec)
-│  │  ├─ Reference/       ShahyarPharma.Reference + .Contracts        ← Lookup، واحد و تبدیل، سری شماره‌گذاری (schema: cfg)
-│  │  ├─ Compliance/      ShahyarPharma.Compliance + .Contracts       ← Audit، امضا، رجیستری منشأ (schemaها: aud، sig، cmp)
-│  │  └─ (فاز ۱ به بعد؛ هر کدام با `.Domain` و `.Contracts`) Workflow، MasterData، Planning، Planning.Engine، Procurement، Quality، Inventory، Production، QaRelease، Deviation (حداقلی)، Reporting
+│  │  ├─ IdentityAccess/  ShahyarPharma.IdentityAccess.{Contracts,Domain,Application,Infrastructure} ← کاربر، نشست، نقش، مجوز، رمز و PIN (schema: sec)
+│  │  ├─ Reference/       ShahyarPharma.Reference.{Contracts,Domain,Application,Infrastructure}       ← Lookup، واحد و تبدیل، سری شماره‌گذاری (schema: cfg)
+│  │  ├─ Compliance/      ShahyarPharma.Compliance.{Contracts,Domain,Application,Infrastructure}      ← Audit، امضا، رجیستری منشأ (schemaها: aud، sig، cmp)
+│  │  └─ (فاز ۱ به بعد؛ هر کدام همین ۴ پروژه) Workflow، MasterData، Planning، Planning.Engine، Procurement، Quality، Inventory، Production، QaRelease، Deviation (حداقلی)، Reporting
 │  ├─ 2.Host/
 │  │  └─ ShahyarPharma.Api            ← تنها Composition Root: Program.cs فقط Add<Module>() صدا می‌زند
 │  └─ 3.Tools/
+│     ├─ ShahyarPharma.Analyzers      ← تحلیلگر Roslyn اختصاصی SP1001–SP1007 (B0)
 │     └─ ShahyarPharma.DbMigrator     ← برنامهٔ کنسول DbUp که اسکریپت‌های db/ را به ترتیب و با journal اجرا می‌کند
 └─ tests/                             ← خالی تا فاز ۳ (D-45؛ پوشهٔ رزرو)
 ```
@@ -205,7 +209,7 @@ ShahyarPharma.Backend/   ← ریپوی جدای بک‌اند (D-40). AGENTS.md
 
 **قواعد مرزی (نسخهٔ یکدست‌شده پس از بازبینی ۱):**
 - ماژول A فقط به `B.Contracts` ارجاع می‌دهد و هرگز به خود B. انواع داخلی `internal` هستند.
-- **سه پروژه برای هر ماژول `X` (D-62، Q-R):** `X.Contracts` (رابط عمومی)، `X.Domain` (Aggregate و Repository-اینترفیس، **بدون EF و I/O**) و `X` (Features، Infrastructure، همه `internal` به جز `XModule`). گراف مجاز و چفت‌وبست‌ها در بخش ۳-۵ و سند `ARCHITECTURE-GUARDRAILS-FA.md`.
+- **چهار پروژه برای هر ماژول `X` (D-66):** `X.Contracts` (رابط عمومی)، `X.Domain` (Aggregate و اینترفیس Repository، **بدون EF و I/O**)، `X.Application` (Handlerها، Validatorها، پورت‌های خواندنی `I…ReadStore`؛ فقط Domain + Contracts؛ همه `internal`) و `X.Infrastructure` (**تنها جای DbContext، EF و Dapper**؛ پیاده‌سازی Repository و Read Store؛ همه `internal` به جز `XModule`). نقشهٔ مرکزی ارجاع `build/ReferenceMap.txt`؛ جزئیات در بخش ۳-۵ و `ARCHITECTURE-GUARDRAILS-FA.md`.
 - **Contracts «خدای همه» نمی‌شود:** دو namespace جدا: `Contracts.Messages` (Command/Query/DTO پاسخ؛ **فقط Host مصرف می‌کند**) و `Contracts.Integration` (اینترفیس خواندنی و رویداد؛ **ماژول‌های دیگر مصرف می‌کنند**). ماژول Y فقط `X.Contracts.Integration` را می‌تواند ببیند (با `BannedSymbols` از نوع `N:` اجبار می‌شود). Entity در Contracts نمی‌آید. افزودن به `Integration` فقط با نام‌بردن مصرف‌کننده در PR. اینترفیس‌های سراسری (`ICurrentUser` و مانند آن) در `SharedKernel` هستند.
 - **مالکیت schema:** هر schema دقیقاً یک ماژول مالک دارد و **فقط مالک در آن می‌نویسد.** تنها استثنا: Interceptor سراسری Audit که با ADO.NET در همان تراکنش به `aud` درج می‌کند (D-52). ماژول Compliance مالک `aud` است و نوشتن را فقط از این مسیر می‌پذیرد.
 - **FK بین schemaها مجاز است** (یکپارچگی ارجاعی را دیتابیس نگه می‌دارد، مثل `inv.Lots.ItemId` به `mdm.Items`). **JOIN منطقی بین ماژول‌ها در کد ممنوع است**؛ داده از راه اینترفیس خواندنی `Contracts` گرفته می‌شود. تنها `Reporting` اجازهٔ خواندن ترکیبی دارد، آن هم فقط‌خواندنی از روی viewهای schema `rpt` که خودش نگه می‌دارد.
@@ -213,14 +217,16 @@ ShahyarPharma.Backend/   ← ریپوی جدای بک‌اند (D-40). AGENTS.md
 - هر ماژول یک `DbContext` دارد (نگاشت فقط به schema خودش).
 - هیچ ماژولی «ابر-ماژول» نمی‌شود. اگر ماژولی بیش از حدود ۸۰ فایل Feature پیدا کرد، شکستن آن بررسی می‌شود.
 
-**داخل هر ماژول (سه پروژه):**
+**داخل هر ماژول (چهار پروژه، D-66):**
 ```
-ShahyarPharma.Planning.Contracts/   Messages/Forecasts/ CalculateForecastCommand.cs, ForecastGridQuery.cs, ForecastDto.cs   ·   Integration/ IPlanningQueries.cs, MpsApproved.cs
-ShahyarPharma.Planning.Domain/      Forecasts/ Forecast.cs (Aggregate)، IForecastRepository.cs · Mps/ MpsPlan.cs … · Events/        (بدون EF/HTTP/زمان سیستم)
-ShahyarPharma.Planning/             (همه internal)
+ShahyarPharma.Planning.Contracts/        Messages/Forecasts/ CalculateForecastCommand.cs, ForecastGridQuery.cs, ForecastDto.cs   ·   Integration/ IPlanningQueries.cs, MpsApproved.cs
+ShahyarPharma.Planning.Domain/           Forecasts/ Forecast.cs (Aggregate)، IForecastRepository.cs · Mps/ MpsPlan.cs … · Events/   (بدون EF/HTTP/زمان سیستم)
+ShahyarPharma.Planning.Application/      (همه internal)
 ├─ Features/Forecasts/CalculateForecast/   CalculateForecastHandler.cs, CalculateForecastValidator.cs
-├─ Features/Forecasts/GetForecastGrid/     GetForecastGridQueryHandler.cs (Dapper)، Sql.cs
-├─ Infrastructure/    PlanningDbContext.cs, Configurations/, Repositories/
+└─ Features/Forecasts/GetForecastGrid/     GetForecastGridQueryHandler.cs, IForecastReadStore.cs (پورت خواندنی)
+ShahyarPharma.Planning.Infrastructure/   (همه internal به جز PlanningModule)
+├─ Persistence/       PlanningDbContext.cs, Configurations/, Repositories/
+├─ ReadStores/        ForecastReadStore.cs (Dapper)، Sql.cs
 ├─ Provenance/        PlanningProvenance.cs   ← ثبت منشأ فیلدها (بخش ۵-۶)
 └─ PlanningModule.cs  ← تنها نوع public: AddPlanningModule()
 ShahyarPharma.Api/Controllers/Planning/ForecastsController.cs   ← فقط Dispatcher
@@ -266,12 +272,12 @@ ShahyarPharma.Api/Controllers/Planning/ForecastsController.cs   ← فقط Dispa
 
 ### ۳-۵ چفت‌وبست معماری (D-62 تا D-64) — خلاصهٔ اجرایی
 **درد:** ایجنت‌ها قبلاً `DbContext` را در کنترلر تزریق کردند، منطق اشتباه در Aggregate گذاشتند و قواعد CQRS/DDD را شکستند. **نتیجه:** قانون باید ساخته شود، نه فقط نوشته شود، و بدون تست (D-45/D-61).
-1. **گراف ارجاع:** Host (کنترلرها) فقط `Web`، `Messaging`، `SharedKernel`، `X.Contracts` و `X` (برای `XModule`) را ارجاع می‌دهد؛ `X.Domain` و `Persistence` را نه. `DbContext` و همهٔ Handlerها `internal` هستند و `X` فقط یک نوع public دارد. `X.Domain` فقط به SharedKernel وابسته است، پس I/O در دامنه ممکن نیست. ماژول Y فقط `X.Contracts.Integration` را می‌بیند.
-2. **اجبار در build:** `Directory.Build.targets` (خطای ارجاع ممنوع)، BannedApiAnalyzers (`DbContext/EF/Dapper` در Host و Domain، `ExecuteUpdate/Delete`، Dapper write، `DateTime.Now`، `new HttpClient`، `float`، `Guid.NewGuid` و …)، تحلیلگر کوچک `ShahyarPharma.Analyzers` با قواعد SP1001 تا SP1007 (کنترلر فقط Dispatcher و بدون `if`، Handler بدون DbContext، Aggregate بدون setter عمومی، `SaveChanges` فقط در Persistence، فقط `XModule` public)، `TreatWarningsAsErrors`، `.editorconfig` با شدت error. در B0 هر قاعده با **آزمایش قناری دستی** (تخطی عمدی ← خطای build ← برگرداندن) نشان داده می‌شود؛ هیچ فایل تستی نمی‌ماند.
+1. **گراف ارجاع (D-66):** Host (کنترلرها) فقط `Web`، `Messaging`، `SharedKernel`، `X.Contracts` و `X.Infrastructure` (برای `XModule`) را ارجاع می‌دهد و با `DisableTransitiveProjectReferences` Domain، Application و Persistence را برای کامپایل نمی‌بیند. `DbContext` فقط در `X.Infrastructure` و `internal` است؛ `X.Application` فقط Domain + Contracts را می‌بیند و پکیج EF/Dapper ندارد؛ `X.Domain` فقط به SharedKernel وابسته است، پس I/O در دامنه ممکن نیست. ماژول Y فقط `X.Contracts.Integration` را می‌بیند. هر ارجاع باید در نقشهٔ مرکزی `build/ReferenceMap.txt` باشد (SP-REF).
+2. **اجبار در build:** `Directory.Build.targets` (خطای ارجاع ممنوع)، BannedApiAnalyzers (`DbContext/EF/Dapper` در Host و Domain، `ExecuteUpdate/Delete`، Dapper write، `DateTime.Now`، `new HttpClient`، `float`، `Guid.NewGuid` و …)، تحلیلگر کوچک `ShahyarPharma.Analyzers` با قواعد SP1001 تا SP1007 (کنترلر فقط Dispatcher و بدون `if`، Handler بدون DbContext، Aggregate بدون setter عمومی، `SaveChanges` فقط در Persistence، فقط `XModule` public)، manifest چک‌سام فایل‌های چفت‌وبست (SP-GUARD)، `TreatWarningsAsErrors`، `.editorconfig` با شدت error. در B0 هر قاعده با **آزمایش قناری دستی** (تخطی عمدی ← خطای build ← برگرداندن) نشان داده می‌شود؛ هیچ فایل تستی نمی‌ماند.
 3. **جدول «چه چیزی کجا»:** کنترلر = نگاشت مسیر و Dispatch؛ Validator = اعتبار ورودی؛ Handler = هماهنگی؛ Aggregate = ناوردایی‌های همان Aggregate بدون I/O؛ Engine = محاسبهٔ خالص؛ Repository/DbContext = فقط Infrastructure ماژول؛ بین ماژول‌ها فقط `Contracts.Integration`. (نمونهٔ درست و ممنوع در سند چفت‌وبست.)
-4. **برش مرجع:** `Reference/Units` (B6) کامل‌ترین الگو و کپی‌کردنی است. ایجنت ساختار جدید اختراع نمی‌کند. فرانت: صفحهٔ واحدها (F8).
+4. **برش مرجع:** `Reference/Units` (B8، پس از Audit و امضا؛ D-69) کامل‌ترین الگو و کپی‌کردنی است. ایجنت ساختار جدید اختراع نمی‌کند. فرانت: صفحهٔ واحدها (F8).
 5. **فرانت (lint error):** `eslint-plugin-boundaries`، `no-restricted-imports/globals` (fetch، axios، localStorage)، خروجی Orval فقط از لایهٔ `api`، کلاس‌های logical، `max-lines`، `import/no-cycle`، `tsconfig` سخت.
-6. **چک‌لیست بازبینی ارشد هر قدم** (۲۰ بند) توسط PM پیش از commit، با ثبت در `docs/PLAN.md`؛ قدم تا گذر از آن «انجام‌شده» نیست.
+6. **چک‌لیست بازبینی ارشد هر قدم** (۲۲ بند؛ D-71) توسط PM پیش از commit، با ثبت در `docs/PLAN.md`؛ قدم تا گذر از آن «انجام‌شده» نیست.
 7. **شیوهٔ کار:** تا پایان MVP، PM کد می‌نویسد و بستهٔ بازبینی `docs/review/STEP-XX.md` برای ایجنت بیرونی آماده می‌کند؛ بعد از MVP، PM پرامپت دقیق می‌نویسد و خروجی ایجنت‌ها را بازبینی می‌کند.
 
 ### ۳-۴ کتابخانه‌ها (نسخهٔ دقیق در فاز ۰ از NuGet همان روز pin می‌شود)
@@ -491,7 +497,7 @@ ShahyarPharma.Frontend/src/        ← ریپوی جدای فرانت (D-40)
 | فرانت | `web.config` سایت (والد) شامل قاعدهٔ URL Rewrite برای fallback اپ تک‌صفحه‌ای به `index.html`، هدرهای امنیتی و cache. **این بخش‌ها داخل `<location path="." inheritInChildApplications="false">` قرار می‌گیرند** تا Application زیرمجموعهٔ `/api` آن‌ها (قاعدهٔ rewrite و ماژول‌ها) را به ارث نبرد و درخواست‌های API به `index.html` نیفتند. |
 | HTTPS | گواهی داخلی یا معتبر، HSTS. کوکی `Secure` است. |
 | **استقرار دودی زودهنگام** | درست **بعد از B2** (API خالی با `/api/health` و صفحهٔ استاتیک ساده) روی ویندوز Farzad یا VPS: سایت + Application + App Pool جدا، fallback والد، `/api/health`، کوکی آزمایشی. هدف کشف زود مشکلات `web.config`، ارث‌بری و دسترسی‌هاست، نه فقط در B12 و F9. |
-| محیط‌ها | Dev (ویندوز Farzad + SQL Server محلی)، **Test/UAT** (VPS شهیارکو، D-44)، **Production** (سرور کارخانه). روی box لینوکسی فقط build و SQL کانتینری در زمان بررسی. |
+| محیط‌ها | Dev (ویندوز Farzad + SQL Server محلی؛ **پایگاه اصلی بررسی دستی**، D-76)، **Test/UAT** (VPS شهیارکو، D-44)، **Production** (سرور کارخانه). روی box لینوکسی فقط build و SQL کانتینری در زمان بررسی. |
 | انتشار | `deploy.ps1`: build، توقف App Pool، کپی، اجرای DbMigrator، شروع و بررسی `/api/health`. CI (در صورت وجود) فقط build و lint و typecheck و oasdiff. |
 | **تحریم و در دسترس بودن** | (۱) ریپوها یک **mirror** دارند (مثلاً Gitea روی VPS یا remote پشتیبان) و `git bundle` دوره‌ای. (۲) **مخزن آفلاین پکیج**: پوشهٔ NuGet محلی و کش/مخزن npm (مثلاً Verdaccio یا tarball قفل‌شده) به همراه نصب‌کننده‌های SDK، Hosting Bundle، Node؛ restore/build در کارخانه بدون اینترنت ممکن باشد. (۳) **هیچ CDN در زمان اجرا**: فونت Vazirmatn، آیکن‌ها و همهٔ دارایی‌ها داخل بسته. |
 
@@ -543,7 +549,7 @@ ShahyarPharma.Frontend/src/        ← ریپوی جدای فرانت (D-40)
 
 | فاز | محتوا | خروجی و معیار |
 |---|---|---|
-| **فاز ۰ — زیرساخت** (حدود ۴ تا ۶ هفته، D-60) | بخش ۱۱ و `PHASE0-PLAN-FA.md`: C0، ۱۴ قدم بک‌اند (B0–B13)، ۱۰ قدم فرانت (F0–F9)، دو استقرار دودی IIS، و رویه‌های اولیه | سه ماژول پلتفرم (IdentityAccess، Reference، Compliance) + برش مرجع از DB تا UI، بکاپ خودکار، **مستقر روی IIS Test (ویندوز)** |
+| **فاز ۰ — زیرساخت** (حدود ۶ تا ۸ هفته، D-74) | بخش ۱۱ و `PHASE0-PLAN-FA.md`: C0، ۱۴ قدم بک‌اند (B0–B13)، ۱۰ قدم فرانت (F0–F9)، دو استقرار دودی IIS، و رویه‌های اولیه | سه ماژول پلتفرم (IdentityAccess، Reference، Compliance) + برش مرجع از DB تا UI، بکاپ خودکار، **مستقر روی IIS Test (ویندوز)** |
 | **فاز ۱ — MVP پایلوت** (حدود ۴ تا ۶ ماه پس از فاز ۰، D-60؛ ۸ گام و در پایان هر گام یک دمو برای Farzad) | **۱.۰ موتور وضعیت (Workflow) با «تأیید BOM» به عنوان اولین مصرف‌کننده** ← ۱الف اطلاعات پایه، BOM نسخه‌دار و گاوصندوق فرمول ← ۱ب پیش‌بینی و MPS ← ۱ج MRP و خرید ← ۱د رسید و QC ← ۱ه انبار، FEFO، صدور و توزین ← ۱و تولید و بسته‌بندی و Yield ← ۱ز آزادسازی QA (+ انحراف حداقلی)، انبار محصول، خروج و ردیابی | بخش ۹-۳؛ **برای هر ۵ محصول واقعی؛ پایلوت با دادهٔ واقعی، موازی با روال کاغذی** (بخش ۹-۴) |
 | **فاز ۲ — عمق کیفیت و عملیات** | QMS (گردش کامل انحراف، CAPA، OOS فاز ۱ و ۲، کنترل تغییر)، IPQC در سه نقطه، تجهیزات و کالیبراسیون، Line Clearance، تطبیق بسته‌بندی، **کارتابل و اعلان کامل** (Hangfire)، چاپ رسمی (لیبل، BMR/BPR، CoA به صورت HTML چاپی)، **اتصال حسابداری** (D-42) | |
 | **فاز ۳ — پایدارسازی، تست و اعتبارسنجی** | **ورود تست** (بخش ۱۲)، CI، بازبینی کارایی و ایندکس‌ها، سخت‌سازی امنیت، **مستندات CSV/GAMP 5** (URS ↔ FS ↔ آزمون، ماتریس ردیابی، IQ/OQ/PQ) و **کنترل تغییر رسمی نرم‌افزار**؛ انطباق Part 11 فقط بعد از این فاز قابل‌ادعاست | |
@@ -551,7 +557,7 @@ ShahyarPharma.Frontend/src/        ← ریپوی جدای فرانت (D-40)
 | **فاز ۵ — GMP گسترده** | آموزش و صلاحیت کارکنان، کنترل مستندات و SOP، پایداری (Stability)، پایش محیطی (EM)، نگهداری پیشگیرانه (CMMS)، ممیزی تأمین‌کننده، LIMS، eBMR کامل | |
 | **فاز ۶ — یکپارچگی و مقیاس** | نرم‌افزار فروش، ERP و حسابداری دوطرفه، ترازو، بارکد و PWA انبار، SSO با AD، رابط انگلیسی، چندسایتی، replica گزارش | |
 
-**برآورد (D-60):** فاز ۰ حدود **۴ تا ۶ هفته** و فاز ۱ حدود **۴ تا ۶ ماه**، برای یک توسعه‌دهنده با ایجنت Cursor. برآورد قبلی (۲ تا ۳ هفته و ۸ تا ۱۲ هفته) خوش‌بینانه ارزیابی شد، چون گاوصندوق فرمول، امضا با PIN، Ledger، ۵ محصول و استقرار روی IIS در آن کم‌شمار بودند.
+**برآورد (D-60، به‌روز D-74):** فاز ۰ حدود **۶ تا ۸ هفته** و فاز ۱ حدود **۴ تا ۶ ماه**، برای یک توسعه‌دهنده با ایجنت Cursor. برآورد قبلی (۲ تا ۳ هفته و ۸ تا ۱۲ هفته) خوش‌بینانه ارزیابی شد، چون گاوصندوق فرمول، امضا با PIN، Ledger، ۵ محصول و استقرار روی IIS در آن کم‌شمار بودند.
 
 ### ۱۰-۱ رویه‌ها و موارد غیرکدی در نقشه‌راه (D-55)
 
@@ -569,7 +575,7 @@ ShahyarPharma.Frontend/src/        ← ریپوی جدای فرانت (D-40)
 ## ۱۱. فهرست کارهای فاز ۰ (خلاصه؛ جزئیات و ترتیب در `PHASE0-PLAN-FA.md`)
 
 - **C0:** قرارداد API (سند جدا).
-- **بک‌اند:** B0 اسکلت، چفت‌وبست و قواعد ← B1 SharedKernel و Messaging ← B2 وب و OpenAPI ← **استقرار دودی IIS (S1)** ← B3 پایگاه داده، DbUp و تراکنش مشترک ← B4 IdentityAccess (کوکی و نشست) ← **برش عمودی E1** ← B5 مجوزها ← **B6 برش مرجع Units (الگوی کپی‌کردنی)** ← B7 Audit (Ledger) ← B8 امضا و PIN ← B9 Lookup و واحد کامل (Reference) ← B10 سری شماره‌گذاری ← B11 رجیستری منشأ ← B12 بکاپ و بازیابی ← B13 آمادگی استقرار.
+- **بک‌اند:** B0 اسکلت، چفت‌وبست و قواعد ← B1 SharedKernel و Messaging ← B2 وب و OpenAPI ← **استقرار دودی IIS (S1)** ← B3 پایگاه داده، DbUp و تراکنش مشترک ← B4 IdentityAccess (کوکی و نشست) ← **برش عمودی E1** ← B5 مجوزها ← B6 Audit (Ledger) ← B7 امضا و PIN ← **B8 برش مرجع Units با Audit و امضا (الگوی کپی‌کردنی، D-69)** ← B9 Lookup و تبدیل واحد (کپی از الگو، D-73) ← B10 سری شماره‌گذاری ← B11 رجیستری منشأ ← B12 بکاپ و بازیابی ← B13 آمادگی استقرار.
 - **فرانت:** F0 اسکلت ← F1 ظاهر و RTL ← F2 مسیریابی و شِل ← F3 کلاینت API (Orval) ← F4 ورود و نشست (برش E1) ← F5 فیلدهای فرم و تاریخ جلالی (ارزیابی daypicker) ← F6 `<DataGrid>` ← F7 مؤلفه‌های GMP ← F8 برش مرجع Reference (Units، الگوی کپی‌کردنی) ← F9 آمادگی استقرار.
 - **مشترک:** S1 (بعد از B2) و S2 (پایان فاز ۰) استقرار IIS؛ رویه‌ها (بخش ۱۰-۱).
 - **موتور وضعیت** دیگر در فاز ۰ نیست و ابتدای فاز ۱ است.
@@ -622,14 +628,14 @@ Q-A: Modular Monolith (D-38) · Q-B: TanStack Router · Q-C: shadcn + AG Grid (D
 
 ## ۱۴. تصمیم‌های باز برای Farzad (چندگزینه‌ای؛ گزینهٔ پیشنهادی ★)
 
-- **Q-G توزین در MVP:** ★الف) ساده با تأیید نفر دوم · ب) کاملاً بیرون از MVP
-- **Q-K ورود کاربران:** ★الف) حساب محلی (Identity)، با AD در فاز ۶ · ب) از اول Windows/AD
-- **Q-M کلید داخلی:** ★الف) `bigint` identity · ب) GUID v7
-- **Q-N محل نگهداری Digest دفتر Ledger:** ★الف) پوشهٔ روی ماشین دیگر (VPS دوم یا فایل‌سرور) · ب) فقط دیسک دیگر همان سرور (ضعیف‌تر) · ج) خارج از سازمان (مشروط به تحریم)
-- **Q-O چاپ (لیبل و BMR):** ★الف) HTML چاپی از فرانت · ب) PDF سمت سرور (QuestPDF) پس از بررسی لایسنس
-- **Q-P سقف مطلق نشست:** ★الف) ۱۲ ساعت (یک شیفت) · ب) ۸ ساعت · ج) بدون سقف (فقط بی‌کاری ۲۰ دقیقه)
-- **Q-R ساختار پروژه‌ها (D-62):** ★الف) هر ماژول ۳ پروژه (`X.Contracts`، `X.Domain`، `X`) + تحلیلگر SP1xxx · ب) ۲ پروژه (مثل D-38 اولیه) + تحلیلگر سخت‌تر (دامنه با تحلیلگر ایزوله می‌شود، نه با کامپایلر) · ج) ۴ پروژه (Infrastructure جدا؛ سخت‌ترین ولی سنگین)
-- **Q-Q Collation و tempdb:** ★الف) `COLLATE DATABASE_DEFAULT` صریح + ارزیابی Contained DB در B3 · ب) فقط Contained DB
+- **Q-G توزین در MVP:** ★الف) ساده با تأیید نفر دوم · ب) کاملاً بیرون از MVP — **✅ بسته شد: گزینهٔ ★الف (D-75)**
+- **Q-K ورود کاربران:** ★الف) حساب محلی (Identity)، با AD در فاز ۶ · ب) از اول Windows/AD — **✅ بسته شد: گزینهٔ ★الف (D-75)**
+- **Q-M کلید داخلی:** ★الف) `bigint` identity · ب) GUID v7 — **✅ بسته شد: گزینهٔ ★الف (D-75)**
+- **Q-N محل نگهداری Digest دفتر Ledger:** ★الف) پوشهٔ روی ماشین دیگر (VPS دوم یا فایل‌سرور) · ب) فقط دیسک دیگر همان سرور (ضعیف‌تر) · ج) خارج از سازمان (مشروط به تحریم) — **✅ بسته شد: گزینهٔ ★الف (D-75)**
+- **Q-O چاپ (لیبل و BMR):** ★الف) HTML چاپی از فرانت · ب) PDF سمت سرور (QuestPDF) پس از بررسی لایسنس — **✅ بسته شد: گزینهٔ ★الف (D-75)**
+- **Q-P سقف مطلق نشست:** ★الف) ۱۲ ساعت (یک شیفت) · ب) ۸ ساعت · ج) بدون سقف (فقط بی‌کاری ۲۰ دقیقه) — **✅ بسته شد: گزینهٔ ★الف (D-75)**
+- **Q-R ساختار پروژه‌ها:** ✅ بسته شد با **D-66: هر ماژول ۴ پروژه** (Contracts، Domain، Application، Infrastructure).
+- **Q-Q Collation و tempdb:** ★الف) `COLLATE DATABASE_DEFAULT` صریح + ارزیابی Contained DB در B3 · ب) فقط Contained DB — **✅ بسته شد: گزینهٔ ★الف (D-75)**
 
 ---
 
@@ -652,8 +658,8 @@ Q-A: Modular Monolith (D-38) · Q-B: TanStack Router · Q-C: shadcn + AG Grid (D
 6. **DbUp + اسکریپت‌های دست‌نویس** به‌جای EF migrations (به خاطر Ledger/Temporal/Collation)، با EF فقط برای نگاشت: خطر drift بین مدل و دیتابیس بدون تست چگونه مدیریت شود؟
 7. **قاعدهٔ مالکیت schema:** FK بین schemaها آزاد، JOIN منطقی ممنوع، Reporting فقط از viewهای `rpt`: عملی است؟ استثنای نوشتن Audit با Interceptor قابل‌قبول است؟
 8. **بدون تست تا فاز ۳** با چه حداقل تدابیر غیرتستی؟ آیا ترتیب «Unit موتورها ← تست معماری ← Integration ← E2E» بعداً درست است؟
-9. **ترتیب و بودجهٔ فاز ۰:** B0–B13 / F0–F9، بردن موتور وضعیت به فاز ۱، برش عمودی E1 بعد از B4، استقرار دودی بعد از B2 و برآورد ۴ تا ۶ هفته و MVP ۴ تا ۶ ماه واقع‌بینانه است؟
+9. **ترتیب و بودجهٔ فاز ۰:** B0–B13 / F0–F9، بردن موتور وضعیت به فاز ۱، برش عمودی E1 بعد از B4، استقرار دودی بعد از B2 و برآورد ۶ تا ۸ هفته و MVP ۴ تا ۶ ماه واقع‌بینانه است؟
 10. **MVP برای هر ۵ محصول** با رکورد حداقلی انحراف و تعریف «پایلوت موازی با کاغذ»: دامنه زیادی بزرگ نیست؟ بزرگ‌ترین ریسکی که دیده نشده چیست؟
-11. **چفت‌وبست معماری (بخش ۳-۵):** گراف ارجاع با Host بدون Domain/Persistence، `DisableTransitiveProjectReferences`، `internal` + یک نوع public، تحلیلگر SP1001–SP1007 و BannedSymbols با `N:`: از تزریق `DbContext` در کنترلر و منطق در Handler/Aggregate اشتباه جلوگیری می‌کند؟ چه راه دور زدنی می‌ماند؟ سه پروژه برای هر ماژول (Q-R) بیش از حد است؟
+11. **چفت‌وبست معماری (بخش ۳-۵):** گراف ارجاع ۴ پروژه‌ای با Host بدون Domain/Application/Persistence و نقشهٔ مرکزی ارجاع، `DisableTransitiveProjectReferences`، `internal` + یک نوع public، تحلیلگر SP1001–SP1007 و BannedSymbols با `N:`: از تزریق `DbContext` در کنترلر و منطق در Handler/Aggregate اشتباه جلوگیری می‌کند؟ چه راه دور زدنی می‌ماند؟ چهار پروژه برای هر ماژول (D-66) هزینهٔ اضافهٔ ارزشمندی است؟
 12. **شیوهٔ کار:** PM کد می‌نویسد + بستهٔ بازبینی برای ایجنت بیرونی (تا MVP) و سپس پرامپت‌نویسی + بازبینی (بعد از MVP): ضعفی دارد؟
 13. **تحریم و آفلاین:** mirror، مخزن آفلاین NuGet/npm و بدون CDN: چه چیز دیگری باید پیش‌بینی شود؟
