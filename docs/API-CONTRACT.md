@@ -140,7 +140,7 @@ public sealed record Error(ErrorType Type, string Code, IReadOnlyDictionary<stri
 
 **کدهای عمومی افزوده‌شده در B1/B2 (افزایشی، غیرشکستنی؛ ثابت‌ها در `Core.Contracts.Common.ErrorCodes`):** کدهای `errors[].code` از FluentValidation (D-94): `validation.required`، `validation.length` (`params`: `minLength`/`maxLength`/`totalLength`)، `validation.out_of_range` (`from`/`to` یا `comparisonValue`)، `validation.invalid_format`، `validation.invalid_value`، `validation.invalid`؛ بدنهٔ ناخوانا یا نوع نادرست ← 400 `validation.failed` با `errors[].code = validation.malformed`؛ فیلد ناشناخته ← `validation.unknown_field`. وضعیت‌های بدون بدنه از خود ASP.NET Core هم همین قالب را می‌گیرند: 404 `http.not_found`، 405 `http.method_not_allowed`، 415 `http.unsupported_media_type`، 401/403/429 با کدهای جدول بالا و بقیه `http.status_<N>`. `title` عبارت استاندارد HTTP است؛ `detail` فعلاً پر نمی‌شود. همهٔ پاسخ‌ها (موفق و خطا) هدر `X-Correlation-Id` دارند (GUID ورودی معتبر حفظ می‌شود، وگرنه UUID v7 تازه).
 
-**صفحه‌بندی در کد (B2):** پرس‌وجوی فهرست از `PageQuery<TItem>` مشتق می‌شود (`page`، `pageSize`، `sort` از query string؛ `EffectivePage`/`EffectivePageSize` قواعد بند ۵ را اعمال می‌کنند) و `PagedData<TItem>` برمی‌گرداند؛ `SortTerm.Parse` عبارت `sort` را می‌شکند و فهرست فیلدهای مجاز و افزودن `id` کار Query Repository هر endpoint است (B3 به بعد). ردِ «پارامتر ناشناختهٔ query» هنوز ساخته نشده (موکول به اولین endpoint فهرست).
+**صفحه‌بندی در کد (B2):** پرس‌وجوی فهرست از `PageQuery<TItem>` مشتق می‌شود (`page`، `pageSize`، `sort` از query string؛ `GetEffectivePage()`/`GetEffectivePageSize()` قواعد بند ۵ را اعمال می‌کنند؛ فقط `page`/`pageSize`/`sort` از query string bind و در OpenAPI اعلام می‌شوند) و `PagedData<TItem>` برمی‌گرداند؛ `SortTerm.Parse` عبارت `sort` را می‌شکند و فهرست فیلدهای مجاز و افزودن `id` کار Query Repository هر endpoint است (B3 به بعد). ردِ «پارامتر ناشناختهٔ query» هنوز ساخته نشده (موکول به اولین endpoint فهرست).
 
 موفقیت **envelope ندارد** (`{data: …}` نداریم)؛ فقط فهرست‌ها `{page,pageSize,total,items}` هستند.
 
@@ -253,6 +253,8 @@ Content-Type: application/json
 2. هنگام build فایل `contracts/openapi.v1.json` (مرتب و پایدار، برای diff قابل‌خواندن) تولید و در git ثبت می‌شود. **این فایل تنها قرارداد منتشرشده است.**
 3. الزام‌های سند: `operationId` یکتا و پایدار `{module}_{verb}{Resource}` (مثل `reference_listLookupItems`)؛ برچسب (`tags`) = ماژول؛ نام اسکیماها بدون namespace؛ `required`/`nullable` دقیق؛ همهٔ پاسخ‌ها (از جمله `application/problem+json`) تایپ شده؛ enumها با مقادیر؛ افزونه‌های `x-permission`، `x-requires-signature`، `x-signature-meaning`، `x-sortable`.
 4. تغییر شکستنی طبق بند ۱ ممنوع مگر با نسخهٔ جدید؛ **`oasdiff breaking`** بین `contracts/openapi.v1.json` فعلی و نسخهٔ آخرین release در CI اجرا می‌شود (بررسی build است، تست نیست). `info.version` به شکل `1.0.0+<commit-hash>` منتشر می‌شود.
+
+**پیاده‌سازی بک‌اند (B2، D-98/D-102/D-103):** `operationId` = `{module}_{action}` که module پوشهٔ ناحیهٔ کنترلر به snake_case است (نام Action باید فعل+منبع باشد، مثل `ListLookupItems`)؛ تکراری = خطای build؛ همهٔ پاسخ‌های خطا `default` با `application/problem+json` و اسکیمای `ApiProblem`؛ فایل `contracts/openapi.v1.json` نسخهٔ `1.0.0` (بدون commit) و سند زنده `1.0.0+<commit>`؛ قرارداد منتشرشده = برچسب git `api-release-*` و `scripts/openapi-check.*` (oasdiff) در برابر آن؛ سند زنده و Scalar فقط در Development.
 
 **فرانت:**
 1. فایل بک‌اند به `api/openapi.snapshot.json` کپی می‌شود (`npm run api:sync`؛ منبع: فایل `contracts/openapi.v1.json` از آخرین commit بک‌اند).
