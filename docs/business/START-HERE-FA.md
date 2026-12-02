@@ -52,9 +52,26 @@
 
 ## ۴. قدم بعدی دقیق
 1. Farzad بستهٔ `docs/review/STEP-B0.md` (هر دو ریپو) را به بازبین بیرونی می‌دهد؛ یافته‌ها triage و اصلاح می‌شوند (B0 قدم دروازه‌ای ★ است).
-2. **B1 انجام شد (D-92) و اصلاح شد (D-94 FluentValidation، D-95 Decoratorهای Logging/Performance، D-96 تأیید انتخاب‌ها)؛ B2 (Web) جزئی انجام شد:** ProblemDetails، `BaseApiController`، صفحه‌بندی، health، هدرهای امنیتی، Rate limit، Correlation-Id؛ OpenAPI/Scalar/Serilog منتظر تأیید پکیج و کار پایگاه داده طبق PHASE0 در B3 (D-97؛ بستهٔ بازبینی `docs/review/STEP-B2.md`، شرح خط لوله `docs/messaging.md`) ← پاسخ Farzad. شرح اولیهٔ B1: (هستهٔ مشترک در پوشه‌های `Common/`؛ نام‌های لنگر در `build/Anchors.txt` و `ARCHITECTURE-GUARDRAILS` §۱ دقیقاً همان‌ها ساخته شوند؛ **معیار انجام:** `enforce=true` + اجرای دوبارهٔ قناری‌ها با انواع واقعی، D-86).
-3. به ترتیب: B1 → B2 → **S1 (استقرار دودی IIS روی ویندوز Farzad)** → B3 → B4 → E1 → B5 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
+2. **B1، B2 و B3 انجام شد:** B1 هستهٔ مشترک (D-92، D-94..D-96)؛ B2 Web + OpenAPI/Scalar/Serilog (D-98..D-103، اصلاح 406 با D-107؛ `docs/review/STEP-B2.md`)؛ B3 پایگاه داده و تراکنش (DbMigrator، یک اتصال/تراکنش برای هر درخواست، `ISecurityEventWriter`، `/api/health/ready` با SQL؛ D-105/D-106/D-110؛ `docs/review/STEP-B3.md`). **قدم بعد:** Farzad اجرای محلی زیر را خودش انجام می‌دهد و به پرسش‌های `STEP-B3.md` §۹ پاسخ می‌دهد ← B4.
+3. به ترتیب: B1 → B2 → S1 (آماده؛ **اجرا با Farzad روی سرور در زمان MVP**، D-108) → B3 → **B4** → E1 → B5 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
 4. بررسی دستی پایگاه داده روی **SQL Server محلی ویندوز Farzad** (D-76)؛ کانتینر box اختیاری.
+
+### اجرای محلی روی ویندوز (توسط خود Farzad، D-109)
+در PowerShell عادی (بدون ادمین)، ریشهٔ `C:\Projects\ShahyarPharma\ShahyarPharma.Backend`؛ SQL Server محلی `MSSQLSERVER` با Windows Authentication (بدون رمز):
+```powershell
+git log --oneline -1                                   # همان commit گزارش‌شده
+dotnet build ShahyarPharma.slnx                        # باید: 0 Warning(s), 0 Error(s) (restore از nuget.org یا packages-offline)
+powershell -ExecutionPolicy Bypass -File scripts\guardrails.ps1 verify   # OK ×3
+$env:DOTNET_ENVIRONMENT = 'Development'
+dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll   # بار اول: ساخت/ارتقای ShahyarPharma_Dev
+dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll   # بار دوم: «0 new script(s) executed»
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet run --project src\3.Endpoints\ShahyarPharma.Endpoints.API --no-build --urls http://localhost:5199
+# در پنجرهٔ دیگر:
+curl.exe -s http://localhost:5199/api/health          # {"status":"Healthy"}
+curl.exe -s -i http://localhost:5199/api/health/ready    # 200 {"status":"Healthy"}؛ اگر SQL خاموش باشد 503 Unhealthy (حداکثر ~5 ثانیه)
+```
+بررسی دیتابیس در SSMS یا `sqlcmd -S localhost -E -C -d ShahyarPharma_Dev -Q "SELECT ScriptName FROM dbo.SchemaVersions"` ← سه اسکریپت؛ schemaهای `sec`، `cfg`، `aud`، `sig`، `cmp`؛ Collation `Persian_100_CI_AI`. جزئیات و خروجی مورد انتظار: `docs/review/STEP-B3.md` §۸. DbMigrator فقط دیتابیس `Database=` رشتهٔ اتصال (`ShahyarPharma_Dev`) را می‌سازد/ارتقا می‌دهد و به دیتابیس دیگری دست نمی‌زند.
 
 **در پایان هر قدم:** `docs/PLAN.md` ریپو، چک‌لیست بازبینی ارشد **۲۲ بندی**، بستهٔ بازبینی `docs/review/STEP-XX.md`، یک commit.
 
@@ -87,8 +104,9 @@
 | ابزار box (Linux) | .NET SDK 10.0.404، Node v24، Docker با `sudo`. SQL برای شهیار (اختیاری): کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`, `127.0.0.1:14334`) **فقط هنگام بررسی**؛ به `nest-sql` دست نزنید. حافظهٔ آزاد کم (~۲٫۴GB). |
 | آینهٔ آفلاین پکیج‌ها (D-99) | `packages-offline` کنار ریپوها: ویندوز `C:\Projects\ShahyarPharma\packages-offline`، box `/workspace/shahyar-repos-staging/packages-offline` (`*.nupkg` + `tools/oasdiff/<os>/`). **پر کردن:** روی ماشین دارای اینترنت `bash scripts/offline-packages.sh` (restore در پوشهٔ خالی و کپی همهٔ پکیج‌ها با وابستگی‌ها) و سپس کپی کل پوشه به ویندوز. `nuget.config` ریشهٔ بک‌اند آن را با نام `shahyar-offline` کنار nuget.org دارد؛ اگر پوشه نباشد restore خطا می‌دهد. پکیج تازه = تأیید Farzad + نسخه در `Directory.Packages.props` + خط `build/PackageMap.txt` + اجرای دوبارهٔ اسکریپت. هرگز commit نمی‌شود. |
 | IIS | روی لینوکس نیست؛ اجرا روی ویندوز Farzad یا VPS (شهیارکو) |
-| DbMigrator (B3) | `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز): `$env:DOTNET_ENVIRONMENT='Development'; dotnet tools/ShahyarPharma.DbMigrator/bin/Debug/net10.0/ShahyarPharma.DbMigrator.dll` (اجرای دوم = بدون اسکریپت تازه)؛ SQL محلی 2019 است (D-106 بند ۹) |
-| استقرار IIS (S1) | فایل‌ها آماده (`deploy/iis/`، `docs/deploy-iis.md`)؛ روی ویندوز Farzad IIS/Hosting Bundle نصب نیست ← S1 معلق (D-104) |
+| DbMigrator (B3) | `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز)؛ دستورها در «اجرای محلی روی ویندوز» (§۴) و `docs/database.md` §۴؛ اجرا با خود Farzad (D-109)؛ SQL محلی 2019 است (D-106 بند ۹) |
+| استقرار IIS (S1) | آماده (`deploy/iis/`، `docs/deploy-iis.md`)؛ **Farzad خودش در زمان MVP روی سرور مستقر می‌کند (D-108)**؛ پیش‌نیازهای نصب‌نشده روی ویندوز فعلی: `docs/review/STEP-S1.md` §۴ |
+| اجرا روی ویندوز Farzad (D-109) | دستیار **هیچ چیز** روی ویندوز Farzad اجرا نمی‌کند (build، DbMigrator، API، قناری، IIS). مجاز فقط: به‌روزرسانی کلون‌ها با bundle (`git fetch <bundle> main:refs/remotes/bundle/main` ← `git reset --hard refs/remotes/bundle/main` ← حذف ref و bundle) و `git push backup main`. راستی‌آزمایی دستیار روی box است. |
 | GitHub | `gh` وارد نشده؛ ریپوی دور ساخته نشده؛ push عقب افتاده. اگر Farzad خواست: دو ریپوی **خصوصی** `farysoly/ShahyarPharma.Backend` و `…Frontend` + `git remote add origin … && git push -u origin main`. |
 | ریپو و docs | هر ریپو `AGENTS.md`، `docs/PLAN.md`، `docs/ARCHITECTURE-GUARDRAILS.md`، `docs/API-CONTRACT.md`، `docs/review/`، `docs/templates/` دارد |
 
