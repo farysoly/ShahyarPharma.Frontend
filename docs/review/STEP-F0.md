@@ -66,7 +66,11 @@ npm run dev      # http://localhost:5173
 **hook:** `git config core.hooksPath .githooks` (یک‌بار پس از clone)؛ `.githooks/pre-commit` → `npm run check`.
 
 ### شواهد ویندوز
-⏳ شواهد ویندوز پس از به‌روزرسانی clone ویندوز در commit بعدی (`docs: windows evidence`) ثبت می‌شود.
+**2026-12-02، تهران — رایانهٔ ویندوزی Farzad (Node 24، Git for Windows):** clone با git bundle به‌روز شد؛ `git config core.hooksPath .githooks` تنظیم شد.
+- `npm ci` ← 190 پکیج · `npm run check` ← `OK: guardrail files match scripts/guardrails.sha256` · `OK: business docs match CHECKSUMS.sha256 (35 files)` · tsc/eslint/prettier سبز · `✓ built`.
+- hook: `bash .githooks/pre-commit` ← `[pre-commit] OK`.
+- قناری‌های کلیدی ویندوز — **۶ از ۶ پاس**: ۱۲ `parseFloat` (no-restricted-syntax) ✅ · ۱۴ `new Date('…')` ✅ · ۱۷ import خروجی Orval از فایل غیر api (boundaries/dependencies) ✅ · ۱۹ (مثبت) از `modules/reference/api` ✅ · ۲۱ (مثبت) `eslint.config.js` با CRLF ← `OK` ✅ · ۱۰ شل‌کردن `max-lines` بدون manifest ← `SP-GUARD` ✅.
+- **بکاپ (D-85):** `D:\Backups\ShahyarPharma\ShahyarPharma.Frontend.git`؛ remote `backup`.
 
 **قناری‌ها (2026-12-02، تهران؛ لینوکس box، Node 24) — 22 از 22:** (۱–۱۱ قبلی؛ ۱۲ به بعد بازبینی ۳؛ «(مثبت)» باید سبز بماند)
 
