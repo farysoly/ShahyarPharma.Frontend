@@ -50,9 +50,9 @@ src/
     ShahyarPharma.Infra.Data.Sql.Commands/  Common/ (DbContext، UnitOfWork)  <Area>/ (Repository، Configs)   SqlCommandsModule.cs
     ShahyarPharma.Infra.Data.Sql.Queries/   Common/  <Area>/ (Read Storeهای Dapper)
   3.Endpoints/
-    ShahyarPharma.Endpoints.API/            Program.cs  Controllers/<Area>/ (از B2)
+    ShahyarPharma.Endpoints.API/            Program.cs  Common/ (BaseApiController، ProblemDetails، Middleware؛ B2)  <Area>/ (کنترلرها)
 tools/
-  ShahyarPharma.Analyzers/                  تحلیلگر Roslyn (SP1000–SP1011)
+  ShahyarPharma.Analyzers/                  تحلیلگر Roslyn (SP1000–SP1013)
   ShahyarPharma.DbMigrator/                 (B3) DbUp
 db/<area>/NNNN_*.sql   build/   scripts/   .githooks/   contracts/   docs/
 ```
@@ -88,9 +88,11 @@ db/<area>/NNNN_*.sql   build/   scripts/   .githooks/   contracts/   docs/
 هسته **درون‌پروژه** نوشته شده (بدون پکیج Zamin) ولی نام‌ها و شکلش مثل Planote است (جدول نگاشت: `docs/review/STEP-B1.md`). فهرست کامل در `build/Anchors.txt` (`enforce=true`):
 - **`Core.Domain.Common`:** `Entity<TId>` · `AggregateRoot<TId>` · `BaseValueObject<T>` · `IDomainEvent` · `ICommandRepository<TAggregate,TId>` (پورت نوشتن؛ چون Contracts نمی‌تواند Domain را ببیند، برخلاف Zamin اینجاست؛ **بدون Commit**، D-52) · `DomainStateException` (+ `InvalidValueObjectStateException`، `Guard`)
 - **`Core.Contracts.Common`:** `ICommand` / `ICommand<TData>` · `IQuery<TData>` · `IQueryRepository` (نشانگر پورت خواندنی؛ مثل Planote در Contracts تا Sql.Queries بدون دیدن Domain پیاده‌اش کند) · `ApplicationServiceResult` · `CommandResult` / `CommandResult<TData>` · `QueryResult<TData>` · `ApplicationServiceError` (همان `Error` در C0 §6؛ نام C# به‌خاطر CA1716) · `ErrorType` (مقدار = کد HTTP جدول C0 §6) · `FieldError` · `ErrorCodes`
-- **`Core.ApplicationService.Common`:** `ICommandDispatcher` · `IQueryDispatcher` · `ICommandHandler<…>` · `IQueryHandler<…>` · `CommandHandler<…>` · `QueryHandler<…>` · `CommandDispatcherDecorator` · `QueryDispatcherDecorator` · `IRequestValidator<T>` · `IClock` · `IIdGenerator`؛ ثبت DI با `ApplicationServiceModule.AddApplicationService()` (شرح خط لوله: `docs/messaging.md`)
+- **`Core.ApplicationService.Common`:** `ICommandDispatcher` · `IQueryDispatcher` · `ICommandHandler<…>` · `IQueryHandler<…>` · `CommandHandler<…>` · `QueryHandler<…>` · `CommandDispatcherDecorator` · `QueryDispatcherDecorator` · `IClock` · `IIdGenerator`؛ ثبت DI با `ApplicationServiceModule.AddApplicationService()` (شرح خط لوله: `docs/messaging.md`)
 
-SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخته شود (near-miss) می‌شکند و چون `enforce=true` است، نبودِ هر لنگر هم خطاست. قناری‌های ۶ تا ۱۱، ۴۶ تا ۴۹ و ۶۲ تا ۷۱ با انواع واقعی اجرا شده‌اند (`docs/review/STEP-B1.md`).
+SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخته شود (near-miss) می‌شکند و چون `enforce=true` است، نبودِ هر لنگر هم خطاست. - **`Endpoints.API.Common`** (B2): `BaseApiController` (همهٔ کنترلرها از آن مشتق می‌شوند، SP1013؛ `ToActionResult`/`ToCreatedResult`).
+
+قناری‌های ۶ تا ۱۱، ۴۶ تا ۴۹، ۶۲ تا ۷۱ و ۷۳ تا ۸۱ با انواع واقعی اجرا شده‌اند (`docs/review/STEP-B1.md`، `docs/review/STEP-B2.md`).
 
 ---
 
@@ -99,7 +101,7 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 ### ۲-۱ تنظیمات سراسری
 - `Directory.Build.props`: `TreatWarningsAsErrors`، `MSBuildTreatWarningsAsErrors`، `CodeAnalysisTreatWarningsAsErrors`، `RunAnalyzers` صریحاً روشن؛ `Nullable=enable`؛ `AnalysisLevel=latest-recommended`؛ `EnforceCodeStyleInBuild=true`. **استثنای خطا فقط `NU1900;NU1801`** (D-79: خطای دسترسی به فید NuGet در محیط آفلاین/ویندوز نباید build را بشکند؛ هشدار آسیب‌پذیری واقعی NU1901–NU1904 خطا می‌ماند). **D-93:** `NU1900` (که فقط وقتی منبع آسیب‌پذیری در دسترس نیست رخ می‌دهد) با **`NoWarn` سراسری** خاموش است تا build ویندوز صفر هشدار باشد. `MSBuildWarningsAsMessages` کافی نبود (در build `.slnx` هشدار restore در زمینهٔ راه‌حل ثبت می‌شود)؛ `NoWarn` را خود NuGet می‌خواند (CLI، VS، Rider). هزینه: کاملاً بی‌صداست و build آفلاین نشان نمی‌دهد ممیزی انجام نشد؛ پیش از هر انتشار روی شبکهٔ آزاد `dotnet list package --vulnerable --include-transitive` اجرا شود. فهرست `NoWarn` و `WarningsAsMessages` با SP-SETTINGS قفل است (فقط NU1900 افزوده شد؛ `-p:NoWarn=NU1901` خطاست، قناری ۷۲؛ قناری ۷۰) و `NuGetAudit=false` هم خطاست.
 - **CA1812 (کلاس internal بدون نمونه‌سازی)** فقط در سه پروژهٔ ApplicationService، Sql.Commands و Sql.Queries خاموش است (`.editorconfig`): Handler، Validator، Repository و قدم‌های Dispatcher کلاس‌های internal هستند که فقط با قرارداد DI ساخته می‌شوند؛ CA1812 ثبت بازتابی را نمی‌بیند و public کردنشان را SP1006 ممنوع کرده است. بقیهٔ پروژه‌ها error می‌ماند.
-- `.editorconfig`: قواعد کلیدی با شدت `error` (`IDE0005`، `CS8602`، نام‌گذاری، SP1000–SP1011).
+- `.editorconfig`: قواعد کلیدی با شدت `error` (`IDE0005`، `CS8602`، نام‌گذاری، SP1000–SP1013).
 - `Microsoft.CodeAnalysis.BannedApiAnalyzers` برای همهٔ پروژه‌ها، با `build/banned/BannedSymbols.All.txt` + فایل نقش (`Domain`، `Contracts`، `ApplicationService`، `SqlCommands`، `SqlQueries`، `Api`)، وصل‌شده از `Directory.Build.targets`.
 
 ### ۲-۲ فهرست ممنوعات (`build/banned/BannedSymbols.<نقش>.txt`)
@@ -134,6 +136,8 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 | **SP1009** | مرز ناحیه‌ها (D-78) | استفاده از Domain/Commands ناحیهٔ دیگر |
 | **SP1010** | جای namespace (D-78) | نوع بیرون از `<Project>.<Area|Common>` یا ناحیهٔ ثبت‌نشده |
 | **SP1011** | float/double (D-81) | کلیدواژه، literal اعشاری بدون `m`، `var` استنتاجی، فراخوانی با خروجی double |
+| **SP1012** | Validator (هر پیاده‌سازی `FluentValidation.IValidator`) فقط شکل ورودی را می‌سنجد: بدون DbContext/Dapper/SqlClient، بدون `IQueryRepository`/`ICommandRepository`، بدون `IServiceProvider` و بدون Dispatcher (D-94) | سنجش یکتایی/وجود در Validator |
+| **SP1013** | هر کنترلر غیرانتزاعی از `Endpoints.API.Common.BaseApiController` مشتق می‌شود (B2) | دور زدن نگاشت یکسان Result به ProblemDetails |
 
 **فهرست مجاز suppress (`build/SuppressionAllowList.txt`، قالب `glob | ids | دلیل`):** فقط `Sql.Commands/Common/**` (RS0030)، `tools/ShahyarPharma.DbMigrator/**` (RS0030) و `Endpoints.API/Program.cs` (RS0030 برای ریشهٔ ترکیب). افزودن خط = تغییر چفت‌وبست (manifest).
 
@@ -146,6 +150,7 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 ### ۲-۶ بستن راه‌های دور زدن بی‌صدا (D-82، بازبینی ۳ #۱)
 - **SP-PROJ:** محتوای هر csproj با XPath فهرست سفید سنجیده می‌شود: فقط `ProjectReference`، `PackageReference`، `FrameworkReference` (هیچ `PropertyGroup`، `NoWarn`، `Analyzer`، `Import` یا Target).
 - **SP-SETTINGS:** مقادیر **ارزیابی‌شده** (نه متن فایل) سنجیده می‌شوند: `TreatWarningsAsErrors`، `RunAnalyzers`، `EnforceCodeStyleInBuild`… روشن؛ `NoWarn` فقط از فهرست مجاز؛ `WarningsNotAsErrors` فقط `NU1900;NU1801`؛ `@(Analyzer)` باید ShahyarPharma.Analyzers و BannedApiAnalyzers را داشته باشد؛ اگر `Directory.Build.targets` import نشود (`ImportDirectoryBuildTargets=false`) هدف سمت props می‌شکند.
+- **SP-PKG** (D-94): `PackageReference` هر csproj با `build/PackageMap.txt` (پروژه ← پکیج‌های مجاز) سنجیده می‌شود؛ نسخه فقط در `Directory.Packages.props`. پکیج تازه = تأیید Farzad + یک خط در PackageMap (فایل محافظت‌شده).
 - **SP-LAYOUT:** هر `Directory.Build.*`، `Directory.Packages.props`، `.editorconfig`، `.globalconfig`، `global.json` یا `nuget.config` **زیر ریشهٔ ریپو** (پوشهٔ تودرتو) خطاست.
 - **SP1008:** suppress درون کد (بالا).
 - **pre-commit hook** (D-83): `.githooks/pre-commit` (`guardrails verify` + `sync-business-docs --check` + `dotnet build`)؛ در هر clone یک‌بار: `git config core.hooksPath .githooks`.
@@ -157,9 +162,9 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 
 | لایه (محل) | **وظیفه** (فقط همین) | **ممنوع** | نمونهٔ درست | نمونهٔ ممنوع |
 |---|---|---|---|---|
-| **Endpoint/Controller** (`Endpoints.API/Controllers/<Area>/`) | نگاشت مسیر و بدنه به یک Command/Query و تحویل به Dispatcher؛ نگاشت `Result` به HTTP | منطق، `if`، DbContext، Repository، Validator دستی، `try/catch` | `=> ToActionResult(await _d.Send(cmd with { Id = id }, ct));` | `var u = await _db.Units.FindAsync(id); if (u.IsActive) …` |
+| **Endpoint/Controller** (`Endpoints.API/<Area>/`، مشتق از `BaseApiController`) | نگاشت مسیر و بدنه به یک Command/Query و تحویل به Dispatcher؛ نگاشت `Result` به HTTP | منطق، `if`، DbContext، Repository، Validator دستی، `try/catch` | `=> ToActionResult(await _d.Send(cmd with { Id = id }, ct));` | `var u = await _db.Units.FindAsync(id); if (u.IsActive) …` |
 | **Command/Query + DTO** (`Core.Contracts/<Area>/Commands|Queries`) | `record`های فقط‌داده | منطق، Entity، ارجاع به Domain | `public sealed record CreateUnitCommand(string Code, string NameFa) : ICommand<UnitDto>;` | کلاس با متد و منطق |
-| **Validator** (`Core.ApplicationService/<Area>/<Feature>/…Validator.cs`) | اعتبار **ورودی** (طول، الگو، اجباری، فرمت) با `IRequestValidator<T>` دست‌نویس (FluentValidation تأیید نشده)؛ بدون I/O؛ خروجی `FieldError`ها ← 400 | قاعدهٔ کسب‌وکار، دسترسی به DB | `string.IsNullOrWhiteSpace(c.Code) ? [new FieldError("code", ErrorCodes.ValidationRequired)] : []` | `Must(code => !_db.Units.Any(...))` (یکتایی را Handler/DB می‌سنجد) |
+| **Validator** (`Core.ApplicationService/<Area>/<Feature>/…Validator.cs`) | اعتبار **ورودی** (طول، الگو، اجباری، فرمت) با `AbstractValidator<T>` از FluentValidation (D-94)؛ بدون I/O (SP1012)؛ خروجی `FieldError`ها ← 400 | قاعدهٔ کسب‌وکار، دسترسی به DB/Repository | `RuleFor(c => c.Code).NotEmpty().MaximumLength(10);` | `Must(code => !_db.Units.Any(...))` (یکتایی را Handler/DB می‌سنجد) |
 | **Command Handler** (`Core.ApplicationService/<Area>/<Feature>/…Handler.cs`) | **هماهنگی** (مشتق از `CommandHandler<…>`): لود Aggregate از `I…CommandRepository`، صدا زدن متد Aggregate با `_clock.UtcNow`، برگرداندن `CommandResult` | قاعدهٔ کسب‌وکار (باید در Aggregate باشد)، SQL، `SaveChanges`، `DbContext`، Dispatch پیام دیگر | `var u = await _units.GetAsync(c.Id, ct); if (u is null) return NotFound("reference.unit.not_found"); u.Deactivate(c.Reason, _clock.UtcNow); return Ok();` | `if (u.Status == 3 && …) u.Status = 4;` یا `_db.Database.ExecuteSql(...)` |
 | **Query Handler** (`Core.ApplicationService/<Area>/<Feature>/…QueryHandler.cs`) | (مشتق از `QueryHandler<…>`) فراخوانی پورت خواندنی `I…QueryRepository : IQueryRepository` (اینترفیس در `Core.Contracts/<Area>/Queries`) و برگرداندن Read Model | لود Aggregate، هر نوع Domain، تغییر داده، SQL | `ResultOrNotFound(await _units.FindById(q.Id, ct), "reference.unit.not_found")` | `_units.GetAsync(id)` (Repository) |
 | **Query Repository (پیاده‌سازی)** (`Infra.Data.Sql.Queries/<Area>/`، internal؛ ثبت خودکار با `AddSqlQueries`) | کوئری Dapper فقط خواندنی روی schema خود ناحیه | نوشتن، JOIN به schema ناحیهٔ دیگر | `conn.QueryAsync<UnitRowDto>(Sql.List, p)` | `conn.ExecuteAsync("UPDATE …")` |

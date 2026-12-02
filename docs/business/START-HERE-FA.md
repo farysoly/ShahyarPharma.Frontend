@@ -52,7 +52,7 @@
 
 ## ۴. قدم بعدی دقیق
 1. Farzad بستهٔ `docs/review/STEP-B0.md` (هر دو ریپو) را به بازبین بیرونی می‌دهد؛ یافته‌ها triage و اصلاح می‌شوند (B0 قدم دروازه‌ای ★ است).
-2. **B1 انجام شد (D-92):** هستهٔ مشترک درون‌پروژه با نام‌ها و الگوی Zamin (مثل Planote)، `enforce=true` لنگرها، قناری‌ها با انواع واقعی (بستهٔ بازبینی `docs/review/STEP-B1.md`، شرح خط لوله `docs/messaging.md`) ← تأیید Farzad. شرح اولیهٔ B1: (هستهٔ مشترک در پوشه‌های `Common/`؛ نام‌های لنگر در `build/Anchors.txt` و `ARCHITECTURE-GUARDRAILS` §۱ دقیقاً همان‌ها ساخته شوند؛ **معیار انجام:** `enforce=true` + اجرای دوبارهٔ قناری‌ها با انواع واقعی، D-86).
+2. **B1 انجام شد (D-92) و اصلاح شد (D-94 FluentValidation، D-95 Decoratorهای Logging/Performance، D-96 تأیید انتخاب‌ها)؛ B2 (Web) جزئی انجام شد:** ProblemDetails، `BaseApiController`، صفحه‌بندی، health، هدرهای امنیتی، Rate limit، Correlation-Id؛ OpenAPI/Scalar/Serilog منتظر تأیید پکیج و کار پایگاه داده طبق PHASE0 در B3 (D-97؛ بستهٔ بازبینی `docs/review/STEP-B2.md`، شرح خط لوله `docs/messaging.md`) ← پاسخ Farzad. شرح اولیهٔ B1: (هستهٔ مشترک در پوشه‌های `Common/`؛ نام‌های لنگر در `build/Anchors.txt` و `ARCHITECTURE-GUARDRAILS` §۱ دقیقاً همان‌ها ساخته شوند؛ **معیار انجام:** `enforce=true` + اجرای دوبارهٔ قناری‌ها با انواع واقعی، D-86).
 3. به ترتیب: B1 → B2 → **S1 (استقرار دودی IIS روی ویندوز Farzad)** → B3 → B4 → E1 → B5 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
 4. بررسی دستی پایگاه داده روی **SQL Server محلی ویندوز Farzad** (D-76)؛ کانتینر box اختیاری.
 

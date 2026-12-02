@@ -138,6 +138,10 @@ public sealed record Error(ErrorType Type, string Code, IReadOnlyDictionary<stri
 ```
 **نام‌های C# در B1 (D-92، سبک Zamin؛ شکل JSON بالا تغییر نکرد):** Handler فرمان `CommandResult` یا `CommandResult<T>` و Handler پرس‌وجو `QueryResult<T>` برمی‌گرداند (هر دو از `ApplicationServiceResult`)؛ `Error` در کد `ApplicationServiceError` نام دارد (`Error` در زبان‌های دیگر .NET کلیدواژه است، CA1716) و `FieldErrors` همان `errors[]` است؛ مقدار عددی `ErrorType` همان وضعیت HTTP جدول بالاست. نقض قاعدهٔ دامنه در Aggregate با `DomainStateException(code, params)` اعلام و در Dispatcher به 422 تبدیل می‌شود؛ کنترلر استثنا نمی‌بیند.
 
+**کدهای عمومی افزوده‌شده در B1/B2 (افزایشی، غیرشکستنی؛ ثابت‌ها در `Core.Contracts.Common.ErrorCodes`):** کدهای `errors[].code` از FluentValidation (D-94): `validation.required`، `validation.length` (`params`: `minLength`/`maxLength`/`totalLength`)، `validation.out_of_range` (`from`/`to` یا `comparisonValue`)، `validation.invalid_format`، `validation.invalid_value`، `validation.invalid`؛ بدنهٔ ناخوانا یا نوع نادرست ← 400 `validation.failed` با `errors[].code = validation.malformed`؛ فیلد ناشناخته ← `validation.unknown_field`. وضعیت‌های بدون بدنه از خود ASP.NET Core هم همین قالب را می‌گیرند: 404 `http.not_found`، 405 `http.method_not_allowed`، 415 `http.unsupported_media_type`، 401/403/429 با کدهای جدول بالا و بقیه `http.status_<N>`. `title` عبارت استاندارد HTTP است؛ `detail` فعلاً پر نمی‌شود. همهٔ پاسخ‌ها (موفق و خطا) هدر `X-Correlation-Id` دارند (GUID ورودی معتبر حفظ می‌شود، وگرنه UUID v7 تازه).
+
+**صفحه‌بندی در کد (B2):** پرس‌وجوی فهرست از `PageQuery<TItem>` مشتق می‌شود (`page`، `pageSize`، `sort` از query string؛ `EffectivePage`/`EffectivePageSize` قواعد بند ۵ را اعمال می‌کنند) و `PagedData<TItem>` برمی‌گرداند؛ `SortTerm.Parse` عبارت `sort` را می‌شکند و فهرست فیلدهای مجاز و افزودن `id` کار Query Repository هر endpoint است (B3 به بعد). ردِ «پارامتر ناشناختهٔ query» هنوز ساخته نشده (موکول به اولین endpoint فهرست).
+
 موفقیت **envelope ندارد** (`{data: …}` نداریم)؛ فقط فهرست‌ها `{page,pageSize,total,items}` هستند.
 
 ## ۷. احراز هویت، نشست و CSRF (D-50)

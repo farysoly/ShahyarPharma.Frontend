@@ -1,6 +1,6 @@
 # شهیار فارما — برنامهٔ اجرایی فاز ۰ (زیرساخت)
 
-**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0 (بک‌اند + فرانت F0) اجرا شد؛ B1 (هستهٔ مشترک با نام‌های Zamin، D-92) اجرا شد** (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** بازبینی بیرونی B0 (دور ۴) و تأیید B1 توسط Farzad ← B2 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
+**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0 (بک‌اند + فرانت F0) اجرا شد؛ B1 (هستهٔ مشترک با نام‌های Zamin، D-92؛ اصلاح D-94/D-95/D-96) اجرا شد؛ B2 (Web) جزئی اجرا شد (OpenAPI/Scalar/Serilog منتظر تأیید پکیج، D-97)** (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** پاسخ Farzad به پرسش‌های `STEP-B2.md` §۱۱ ← تکمیل B2 / S1 / B3 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
 
 ## تغییرات پس از بازبینی ۳ (2026-12-02، D-77 تا D-86)
 1. **ساختار Onion مثل Planote** (D-77، جایگزین D-65/D-66): ۶ پروژه: `src/1.Core/ShahyarPharma.Core.{Domain, Contracts, ApplicationService}`، `src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.{Commands, Queries}`، `src/3.Endpoints/ShahyarPharma.Endpoints.API`؛ ناحیه‌ها (IdentityAccess، Reference، Compliance) پوشه/namespace داخل هر پروژه؛ هستهٔ مشترک = `Common/`؛ تحلیلگر در `tools/`؛ بدون `tests/`.
@@ -177,7 +177,7 @@ ShahyarPharma.Backend/
 ├─ src/
 │  ├─ 1.Core/            ShahyarPharma.Core.{Domain, Contracts, ApplicationService}     هر کدام: Common/ IdentityAccess/ Reference/ Compliance/
 │  ├─ 2.Infra/Data/      ShahyarPharma.Infra.Data.Sql.{Commands (EF، تنها DbContext), Queries (Dapper)}
-│  └─ 3.Endpoints/       ShahyarPharma.Endpoints.API   (Program.cs، Controllers/<Area>/)
+│  └─ 3.Endpoints/       ShahyarPharma.Endpoints.API   (Program.cs، Common/، <Area>/ کنترلرها)
 └─ tools/                ShahyarPharma.Analyzers (B0) · ShahyarPharma.DbMigrator (B3)
    (بدون tests/ تا فاز ۳؛ D-45/D-61)
 ```
