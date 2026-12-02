@@ -14,7 +14,7 @@
 | ورود و providerها | `src/app/` (`main.tsx`، `App.tsx`) |
 | مسیرها | `src/routes/` (فقط تعریف و loader، بدون منطق) |
 | مشترک | `src/shared/{api,ui,data-grid,form-fields,gmp,lib,hooks}` |
-| کلاینت API | `src/shared/api/generated/` (خروجی Orval؛ **دست نزنید**) و `src/shared/api/http.ts` (mutator؛ تنها جای مجاز `fetch`) |
+| کلاینت API | `src/shared/api/generated/` (خروجی Orval؛ **دست نزنید**؛ عنصر جدای boundaries: فقط `shared/api` و `modules/*/api` import می‌کنند) و `src/shared/api/http.ts` (mutator؛ تنها جای مجاز `fetch`) |
 | قرارداد | `api/openapi.snapshot.json` (کپی از `contracts/openapi.v1.json` بک‌اند؛ `npm run api:sync`) |
 | قواعد Cursor | `.cursor/rules/*.mdc` |
 
@@ -46,6 +46,8 @@
 
 ## راستی‌آزمایی هر قدم (بدون تست خودکار)
 `npm run check` (typecheck + lint صفر هشدار + `api:check` + `docs:check` + build) · اسکرین‌شات روشن/تیره/موبایل.
+
+**hook (D-83):** پس از هر clone یک‌بار `git config core.hooksPath .githooks` (pre-commit = `npm run check`).
 
 ## وضعیت
 نگاه کنید به `docs/PLAN.md` (پیشرفت زنده) و «قدم بعدی دقیق» در `docs/business/START-HERE-FA.md` §۴. GitHub: ریپوی دور ساخته نشده؛ فقط git محلی.

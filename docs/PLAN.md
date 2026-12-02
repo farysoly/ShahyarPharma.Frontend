@@ -2,14 +2,14 @@
 
 > این فایل منبع حقیقت **پیشرفت** است (جدول §۶ در `docs/business/plans/PHASE0-PLAN-FA.md` فقط وضعیت اولیه است). پس از هر قدم به‌روز شود. به‌روزرسانی: 2026-12-02 (تهران).
 
-**قدم بعدی دقیق:** F0 انجام شد (بستهٔ بازبینی `docs/review/STEP-F0.md`) ← بازبینی و تأیید Farzad ← سپس F1. **F1 شروع نشده است.**
-**GitHub:** ریپوی دور ساخته نشده؛ push عقب افتاده (تصمیم Farzad). فقط git محلی.
+**قدم بعدی دقیق:** F0 انجام شد و یافته‌های بازبینی ۳ اعمال شد (بستهٔ بازبینی `docs/review/STEP-F0.md`) ← بازبینی و تأیید Farzad ← سپس F1. **F1 شروع نشده است.**
+**GitHub:** ریپوی دور ساخته نشده؛ push عقب افتاده (تصمیم Farzad). فقط git محلی + بکاپ bare روی `D:\Backups\ShahyarPharma` ویندوز (remote `backup`، D-85).
 
 ## وضعیت قدم‌ها (⏳ شروع‌نشده · 🟡 در جریان · ✅ انجام و بازبینی‌شده · ❌ ایراد)
 | قدم | شرح | کد | بازبینی ارشد (۲۲ بند) | بستهٔ بازبینی | بیرونی (★) | تأیید Farzad | commit |
 |---|---|---|---|---|---|---|---|
 | C0 | قرارداد API ۰٫۳ (`API-CONTRACT.md`) | ✅ | — | — | — | ✅ | |
-| F0 | اسکلت، lint سخت و چفت‌وبست فرانت | ✅ | ✅ ۲۲/۲۲ | ✅ `STEP-F0.md` | — | ⏳ | `feat(f0)` |
+| F0 | اسکلت، lint سخت و چفت‌وبست فرانت (+ بازبینی ۳) | ✅ | ✅ ۲۲/۲۲ | ✅ `STEP-F0.md` | — | ⏳ | `feat(f0)` + `fix(f0)` |
 | F1 | ظاهر و RTL (Tailwind 4، shadcn، Vazirmatn داخل بسته) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
 | F2 | مسیریابی و شِل | ⏳ | ⏳ | ⏳ | — | ⏳ | |
 | F3 | کلاینت API (snapshot، Orval، mutator) — بعد از B2 | ⏳ | ⏳ | ⏳ | — | ⏳ | |
@@ -26,27 +26,44 @@
 |---|---|---|---|---|---|
 | F0 | 2026-12-02 | ۲۲ بند: ✅ (بندهای بک‌اند N/A؛ ۱۶ و ۱۸ در F0 بدون صفحه/hook) | — | `npm run check`: guard OK، docs:check OK (35 فایل)، tsc صفر خطا، eslint صفر هشدار، prettier OK، vite build OK + ۱۱/۱۱ قناری | `docs/review/STEP-F0.md` |
 
-## آزمایش‌های قناری دستی F0 (2026-12-02، تهران) — ۱۱ از ۱۱ پاس
-> هر تخطی جداگانه اعمال، lint/guard اجرا و خطای همان قاعده دیده شد، سپس برگردانده شد. مثبت: import از `../reference` (index.ts) در ماژول compliance مجاز است (lint سبز).
+## آزمایش‌های قناری دستی F0 (2026-12-02، تهران؛ پس از بازبینی ۳) — 22 از 22 پاس
+> هر تخطی جداگانه اعمال، lint/guard اجرا و خطای همان قاعده دیده شد، سپس برگردانده شد. «(مثبت)» = باید سبز بماند. اسکریپت بیرون از ریپو (D-61).
 
-| # | قاعده | تخطی عمدی | خطای دیده‌شده (`npm run lint` / `guard` / `docs:check`) | برگردانده شد |
+| # | قاعده | تخطی عمدی | خطای دیده‌شده | نتیجه |
 |---|---|---|---|---|
-| 1 | no-restricted-globals | fetch خام در ماژول | 1:27 error Unexpected use of 'fetch'. Raw HTTP is forbidden. Use the generated Orval hooks via src/shared/api (C0 §12) no-restricted-globals | ✅ |
-| 2 | no-restricted-properties | window.fetch | 1:27 error 'window.fetch' is restricted from being used. Raw HTTP is forbidden. Use the generated Orval hooks via src/shared/api (C0 §12) no-restricted-properties | ✅ |
-| 3 | no-restricted-globals | localStorage برای توکن | 1:18 error Unexpected use of 'localStorage'. No tokens/state in web storage: the session is an HttpOnly cookie (D-50) no-restricted-globals | ✅ |
-| 4 | no-restricted-imports | import axios | 1:1 error 'axios' import is restricted from being used. Raw HTTP is forbidden. Use the generated Orval hooks via src/shared/api (C0 §12) no-restricted-imports | ✅ |
-| 5 | boundaries/dependencies | import عمیق بین ماژول‌ها | 1:19 error Import module "reference" only through its index.ts (public API) boundaries/dependencies | ✅ |
-| 6 | boundaries/dependencies | shared → module | 1:33 error There is no policy allowing dependencies from elements of type "shared" and captured values: area="lib" to elements of type "module" and captured values: name="reference" boundaries/dependencies | ✅ |
-| 7 | no-restricted-imports | alias @/ | 1:1 error '@/shared/lib' import is restricted from being used by a pattern. Path aliases are not enabled yet (F2 adds a TS resolver); use relative imports so boundaries can check them no-restricted-imports | ✅ |
-| 8 | no-restricted-syntax | کلاس فیزیکی ml-4 (RTL) | 2:25 error Use logical (RTL-safe) classes: ms-/me-/ps-/pe-/start-/end-/text-start/text-end no-restricted-syntax | ✅ |
-| 9 | max-lines | فایل بیش از ۲۵۰ خط | 251:1 error File has too many lines (260). Maximum allowed is 250 max-lines | ✅ |
+| 1 | no-restricted-globals | fetch خام در ماژول | api.ts: 1:27 error Unexpected use of 'fetch'. Raw HTTP is forbidden. Use the generated Orval hooks via src/shared/api (C0 §12) no-restricted-globals | ✅ |
+| 2 | no-restricted-properties | window.fetch | api.ts: 1:27 error 'window.fetch' is restricted from being used. Raw HTTP is forbidden. Use the generated Orval hooks via src/shared/api (C0 §12) no-restricted-properties | ✅ |
+| 3 | no-restricted-globals | localStorage برای توکن | token.ts: 1:18 error Unexpected use of 'localStorage'. No tokens/state in web storage: the session is an HttpOnly cookie (D-50) no-restricted-globals | ✅ |
+| 4 | no-restricted-imports | import axios | api.ts: 1:1 error 'axios' import is restricted from being used. Raw HTTP is forbidden. Use the generated Orval hooks via src/shared/api (C0 §12) no-restricted-imports | ✅ |
+| 5 | boundaries/dependencies | import عمیق بین ماژول‌ها | use.ts: 1:19 error Import module "reference" only through its index.ts (public API) boundaries/dependencies | ✅ |
+| 6 | boundaries/dependencies | shared → module | bad.ts: 1:33 error There is no policy allowing dependencies from elements of type "shared" and captured values: area="lib" to elements of type "module" and captured value… | ✅ |
+| 7 | no-restricted-imports | alias @/ | alias.ts: 1:1 error '@/shared/lib' import is restricted from being used by a pattern. Path aliases are not enabled yet (F2 adds a TS resolver); use relative imports so bo… | ✅ |
+| 8 | no-restricted-syntax | کلاس فیزیکی ml-4 (RTL) | Box.tsx: 2:25 error Use logical (RTL-safe) classes: ms-/me-/ps-/pe-/start-/end-/text-start/text-end no-restricted-syntax | ✅ |
+| 9 | max-lines | فایل بیش از ۲۵۰ خط | long.ts: 251:1 error File has too many lines (260). Maximum allowed is 250 max-lines | ✅ |
 | 10 | SP-GUARD | ویرایش eslint.config.js (شل‌کردن max-lines) بدون manifest | SP-GUARD: protected guardrail files differ from scripts/guardrails.sha256: eslint.config.js. | ✅ |
 | 11 | DRIFT | ویرایش اسناد کسب‌وکار در ریپوی فرانت | DRIFT: business docs differ from CHECKSUMS.sha256 (edit only in ShahyarPharma.Backend, then sync): | ✅ |
+| 12 | no-restricted-syntax | parseFloat روی مقدار decimal در ماژول | qty.ts: 1:33 error No parseFloat/Number() in feature code: API decimals are strings (C0 §3); use the decimal helpers in src/shared/lib (F5) no-restricted-syntax | ✅ |
+| 13 | no-restricted-syntax | Number() روی مقدار decimal در ماژول | qty.ts: 1:33 error No parseFloat/Number() in feature code: API decimals are strings (C0 §3); use the decimal helpers in src/shared/lib (F5) no-restricted-syntax | ✅ |
+| 14 | no-restricted-syntax | new Date(string) در ماژول | when.ts: 1:18 error No new Date(value)/toLocale*String in feature code: use the date helpers in src/shared/lib (UTC in, Jalali out; F5) no-restricted-syntax | ✅ |
+| 15 | no-restricted-syntax | toLocaleDateString در ماژول | when.ts: 1:31 error No new Date(value)/toLocale*String in feature code: use the date helpers in src/shared/lib (UTC in, Jalali out; F5) no-restricted-syntax | ✅ |
+| 16 | no-restricted-syntax | لیست ثابت وضعیت در ماژول (D-25) | statuses.ts: 1:30 error No hard-coded status/unit lists (D-25): they come from the API (lookups) — see docs/business/spec/02-principles.md no-restricted-syntax | ✅ |
+| 17 | boundaries/dependencies | import خروجی Orval از فایل غیر api ماژول | page.ts: 1:27 error There is no policy allowing dependencies from elements of type "module" and captured values: name="reference" to elements of type "generated" boundari… | ✅ |
+| 18 | boundaries/dependencies | import خروجی Orval از shared/lib | units.ts: 1:27 error There is no policy allowing dependencies from elements of type "shared" and captured values: area="lib" to elements of type "generated" boundaries/de… | ✅ |
+| 19 | — | (مثبت) import خروجی Orval از src/modules/reference/api/ — مجاز | eslint: 0 errors, 0 warnings | ✅ |
+| 20 | — | (مثبت) import فایل داخلی از همان ماژول — مجاز | eslint: 0 errors, 0 warnings | ✅ |
+| 21 | — | (مثبت) eslint.config.js با CRLF (ویرایشگر ویندوز) — SP-GUARD اشتباهی نمی‌دهد | OK: guardrail files match scripts/guardrails.sha256 | ✅ |
+| 22 | — | (مثبت) import خروجی Orval از src/shared/api — مجاز | eslint: 0 errors, 0 warnings | ✅ |
+
+## شواهد ویندوز (رایانهٔ Farzad، `C:\Projects\ShahyarPharma\ShahyarPharma.Frontend`)
+⏳ شواهد ویندوز پس از به‌روزرسانی clone ویندوز در commit بعدی (`docs: windows evidence`) ثبت می‌شود.
 
 ## انحراف‌ها و استثناهای ثبت‌شده
 | تاریخ | قدم | چه چیزی | دلیل | تأییدکننده |
 |---|---|---|---|---|
-| 2026-12-02 | F0 | `husky`/git hook نصب نشد؛ همان بررسی‌ها در `npm run build`/`lint` (guard اول اجرا می‌شود) و `npm run check` | نصب hook در git ویندوز Farzad را دست‌کاری می‌کند و پکیج جدید است؛ به تصمیم Farzad | منتظر Farzad |
+| 2026-12-02 | F0 | `husky` نصب نشد؛ به‌جای آن `.githooks/pre-commit` (`npm run check`) با `git config core.hooksPath .githooks` (بازبینی ۳) | بدون پکیج جدید؛ روی box و ویندوز تنظیم شد | Farzad (D-83) |
+| 2026-12-02 | F0 | `import/no-cycle` اضافه نشد | پکیج جدید (`eslint-plugin-import-x` + `eslint-import-resolver-typescript`) لازم دارد؛ در F2 همراه resolver alias با تأیید Farzad | Farzad (D-87) |
+| 2026-12-02 | F0 | محدودیت قاعدهٔ RTL: فقط className در JSX | `cva()`/`cn()` بیرون JSX و `space-x-*` دیده نمی‌شوند؛ در F1 با کد shadcn بررسی می‌شود | Farzad (D-87) |
+| 2026-12-02 | F0 | قناری مثبت import بین ماژول‌ها از `index.ts` | ماژول‌ها هنوز export واقعی ندارند؛ در F2 با اولین ماژول واقعی تکرار می‌شود | Farzad (D-87) |
 | 2026-12-02 | F0 | نقطهٔ ورود `src/app/main.tsx` (نه `src/main.tsx`) | eslint-plugin-boundaries v7 فقط پوشه را عنصر می‌شناسد؛ فایل تک در ریشهٔ `src` «ناشناخته» و خطا می‌شد | منتظر Farzad |
 | 2026-12-02 | F0 | alias `@/` موقتاً ممنوع؛ import نسبی | بدون resolver تایپ‌اسکریپت، boundaries مسیر alias را نمی‌شناسد و مرزها کور می‌شوند؛ در F2 با resolver باز شود (پکیج جدید = اجازه) | منتظر Farzad |
 | 2026-12-02 | F0 | TypeScript 5.9.3 (نه 6.x) | typescript-eslint 8.74 فقط `<6.1` را پشتیبانی می‌کند | — |

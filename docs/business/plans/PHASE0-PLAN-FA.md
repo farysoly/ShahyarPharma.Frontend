@@ -1,9 +1,18 @@
 # شهیار فارما — برنامهٔ اجرایی فاز ۰ (زیرساخت)
 
-**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0 (بک‌اند + فرانت F0) اجرا شد** (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** بازبینی بیرونی B0 ← B1 · **نسخه:** پس از بازبینی ۲
+**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0 (بک‌اند + فرانت F0) اجرا شد** (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** بازبینی بیرونی B0 (دور ۴) ← B1 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
+
+## تغییرات پس از بازبینی ۳ (2026-12-02، D-77 تا D-86)
+1. **ساختار Onion مثل Planote** (D-77، جایگزین D-65/D-66): ۶ پروژه: `src/1.Core/ShahyarPharma.Core.{Domain, Contracts, ApplicationService}`، `src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.{Commands, Queries}`، `src/3.Endpoints/ShahyarPharma.Endpoints.API`؛ ناحیه‌ها (IdentityAccess، Reference، Compliance) پوشه/namespace داخل هر پروژه؛ هستهٔ مشترک = `Common/`؛ تحلیلگر در `tools/`؛ بدون `tests/`.
+2. **قاعدهٔ namespace ناحیه‌ها** SP1009/SP1010 + `build/Areas.txt` (D-78).
+3. **بستن دور زدن بی‌صدا** (D-82): SP-PROJ، SP-SETTINGS (مقادیر ارزیابی‌شده)، SP-LAYOUT (فایل پیکربندی سرگردان)، SP1008 (`#pragma`/`SuppressMessage`) + `build/SuppressionAllowList.txt`؛ `NU1900/NU1801` خطا نیست (D-79).
+4. **ممنوعات جدید:** Minimal API و `GetService` در API؛ float/double (SP1011، D-81)، `Guid.NewGuid` (D-80)، `SqlCommand`، `ExecuteNonQuery`، `SqlBulkCopy`، `FromSqlRaw`، `TransactionScope`؛ SP1004: بدون سازنده و کلکسیون تغییرپذیر عمومی در Aggregate.
+5. **SP1000 لنگرها** (`build/Anchors.txt`)؛ **معیار انجام B1:** `enforce=true` + اجرای دوبارهٔ قناری‌ها با انواع واقعی (D-86).
+6. **hook pre-commit** با `core.hooksPath` (D-83)؛ هش با نرمال‌سازی CRLF و `.vscode/settings.json` (D-84)؛ **بکاپ** bare repo روی `D:\Backups\ShahyarPharma` ویندوز (D-85).
+7. فرانت F0: قواعد اعداد/تاریخ/لیست ثابت، `generated` عنصر جدای boundaries؛ `import/no-cycle` به F2 (پکیج جدید).
 
 ## تغییرات پس از بازبینی ۲ (2026-12-02، D-66 تا D-76)
-1. **هر ماژول ۴ پروژه** (D-66): `X.Contracts`، `X.Domain` (بدون I/O)، `X.Application` (فقط Domain + Contracts)، `X.Infrastructure` (تنها جای DbContext/Dapper)؛ کنترلرها در Host. نقشهٔ مرکزی ارجاع `build/ReferenceMap.txt` و manifest چک‌سام چفت‌وبست در B0.
+1. (منسوخ؛ جایگزین با **D-77 Onion**، بالا) هر ماژول ۴ پروژه (D-66): `X.Contracts`، `X.Domain` (بدون I/O)، `X.Application` (فقط Domain + Contracts)، `X.Infrastructure` (تنها جای DbContext/Dapper)؛ کنترلرها در Host. نقشهٔ مرکزی ارجاع `build/ReferenceMap.txt` و manifest چک‌سام چفت‌وبست در B0.
 2. **رویدادهای امنیتی** (امضای ناموفق، شمارندهٔ قفل PIN و ورود ناموفق، `sec.SecurityNotifications`) با تراکنش کوتاه مستقل؛ **استثنای دوم D-52** در B3 (D-67).
 3. **Data Protection** پایدار + `SetApplicationName` + `LoadUserProfile` در B4 (D-68).
 4. **ترتیب جدید:** B6 Audit ← B7 امضا ← **B8 برش مرجع Units** (از روز اول با Audit و امضا؛ الگو فقط پس از بازبینی بیرونی B8 معتبر است) (D-69). دروازه‌های ★: B0، S1، B7، B8.
@@ -32,7 +41,7 @@
 - **محدودیت‌های فنی ثابت:** بک‌اند C#/.NET 10، فرانت React 19 + Vite + TypeScript (اپ تک‌صفحه‌ای، Next.js نه)، SQL Server (Farzad با T-SQL و SSMS کار می‌کند)، استقرار روی **IIS در Windows Server** به صورت On-Premise. توسعه روی ویندوز انجام می‌شود و Farzad با لینوکس کار نمی‌کند. رابط فارسی و RTL است، تاریخ جلالی دارد و آمادهٔ انگلیسی است.
 - **نیازهای GMP:** Audit Trail با مقدار قبل و بعد، زمان سرور و دلیل؛ امضای الکترونیک (21 CFR Part 11)؛ دسترسی مجوزمحور؛ عدم حذف فیزیکی رکوردها؛ محرمانگی فرمول (BOM)؛ **«هیچ چیز هاردکد نیست»** (همهٔ لیست‌ها، وضعیت‌ها و واحدها قابل‌تعریف‌اند)؛ **منشأ داده** (برای هر عدد مشخص است که تعریف پایه است، ورود دستی با کدام نقش و منو، محاسبهٔ سیستم با کدام فرمول، یا یکپارچگی).
 - **تصمیم‌های Farzad (D-38 تا D-64، 2026-12-02):**
-  - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-66: **۴ پروژه** Contracts/Domain/Application/Infrastructure)؛ schema جدا برای هر ماژول.
+  - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-66: ۴ پروژه؛ **جایگزین با D-77: Onion، ۶ پروژه، ناحیه = پوشه**)؛ schema جدا برای هر ماژول.
   - D-39: shadcn/ui + Tailwind 4 (RTL) + AG Grid Community + TanStack Router.
   - D-40: **بک‌اند و فرانت دو ریپو، دو Solution و دو استقرار کاملاً جدا** هستند. فقط از راه HTTP API به هم وصل‌اند و کد یا پوشهٔ مشترک ندارند. تایپ‌های فرانت با Orval از OpenAPI بک‌اند تولید می‌شوند.
   - D-41: امضای الکترونیک با **وارد کردن دوبارهٔ رمز + PIN جداگانه**.
@@ -97,8 +106,8 @@
 ### ۲-۱ مسیر بک‌اند (ریپوی `ShahyarPharma.Backend`)
 | قدم | کار | وابسته به | معیار انجام (شاهد) |
 |---|---|---|---|
-| **B0** | **اسکلت و چفت‌وبست:** `ShahyarPharma.slnx`، `global.json` (10.0.400، `latestFeature`)، `Directory.Build.props/targets`، `Directory.Packages.props` (مدیریت مرکزی)، `.editorconfig` (شدت error)، `.gitattributes`/`.gitignore`؛ پروژه‌های BuildingBlocks (خالی) و **سه ماژول، هر کدام ۴ پروژه** (`Contracts`/`Domain`/`Application`/`Infrastructure`، خالی) و Host؛ **نقشهٔ مرکزی `build/ReferenceMap.txt` + `SpValidateProjectReferences`**، نقش پروژه از نام (`SP-ROLE`)، `build/banned/BannedSymbols.<نقش>.txt`، **تحلیلگر `ShahyarPharma.Analyzers`** (SP1001 تا SP1007؛ حداقل SP1002 و SP1003)، **manifest چک‌سام چفت‌وبست** (`build/guardrails.sha256` + `SpVerifyGuardrails` + `scripts/guardrails.ps1/.sh`)؛ `AGENTS.md`، قواعد Cursor، `docs/PLAN.md`، `docs/review/STEP-B0.md`؛ **آزمایش قناری دستی** برای هر قاعده؛ کپی به ویندوز Farzad و build آنجا | C0 | build صفر هشدار (لینوکس + ویندوز)؛ متن خطای هر قناری در `PLAN.md`؛ **بازبینی بیرونی الزامی** |
-| **B1** | **SharedKernel و Messaging:** Entity، AggregateRoot، ValueObject، Guard، `Result`/`Error` (نگاشت C0 بند ۶)، `ICommand/IQuery`، Dispatcher + Decoratorها (Validation، Logging، Performance، AuditContext، Transaction)، `IDomainEvent` | B0 | build؛ پوشهٔ راهنما `docs/messaging.md` |
+| **B0** | **اسکلت و چفت‌وبست:** `ShahyarPharma.slnx`، `global.json` (10.0.400، `latestFeature`)، `Directory.Build.props/targets`، `Directory.Packages.props` (مدیریت مرکزی)، `.editorconfig` (شدت error)، `.gitattributes`/`.gitignore`؛ **۶ پروژهٔ Onion** (`Core.Domain`، `Core.Contracts`، `Core.ApplicationService`، `Infra.Data.Sql.Commands`، `Infra.Data.Sql.Queries`، `Endpoints.API`) با پوشه‌های ناحیه (IdentityAccess، Reference، Compliance) و `Common/` (D-77)؛ **نقشهٔ مرکزی `build/ReferenceMap.txt` + `SpValidateProjectReferences`**، نقش پروژه از نام (`SP-ROLE`)، `build/banned/BannedSymbols.<نقش>.txt`، **تحلیلگر `tools/ShahyarPharma.Analyzers`** (SP1000 تا SP1011؛ حداقل SP1002 و SP1003)، **manifest چک‌سام چفت‌وبست** (`build/guardrails.sha256` + `SpVerifyGuardrails` + `scripts/guardrails.ps1/.sh`)؛ `AGENTS.md`، قواعد Cursor، `docs/PLAN.md`، `docs/review/STEP-B0.md`؛ **آزمایش قناری دستی** برای هر قاعده؛ کپی به ویندوز Farzad و build آنجا | C0 | build صفر هشدار (لینوکس + ویندوز)؛ متن خطای هر قناری در `PLAN.md`؛ **بازبینی بیرونی الزامی** |
+| **B1** | **هستهٔ مشترک (پوشه‌های `Common/`؛ D-77):** Entity، AggregateRoot، ValueObject، Guard، `Result`/`Error` (نگاشت C0 بند ۶)، `ICommand/IQuery`، Dispatcher + Decoratorها (Validation، Logging، Performance، AuditContext، Transaction)، `IDomainEvent`، `IIdGenerator` (D-80)؛ نام‌ها دقیقاً طبق `build/Anchors.txt` | B0 | build؛ `docs/messaging.md`؛ **`enforce=true` در Anchors.txt و اجرای دوبارهٔ قناری‌های SP1000–SP1007 با انواع واقعی (D-86)** |
 | **B2** | **Web و OpenAPI:** ProblemDetails، `BaseApiController.ToActionResult`، صفحه‌بندی، Scalar (Dev)، تولید `contracts/openapi.v1.json` با `info.version = 1.0.0+<commit>`، اسکریپت `oasdiff`، `/api/health` و `/api/health/ready`، Serilog، هدرهای امنیتی، Rate limit، `X-Correlation-Id`، `UsePathBase("/api")` در Dev | B1 | `curl /api/health`؛ فایل OpenAPI؛ اسکرین‌شات Scalar |
 | **S1** | **استقرار دودی IIS** (ویندوز Farzad یا VPS): یک سایت + `/api` Application جدا با App Pool جدا؛ `web.config` والد با fallback داخل `inheritInChildApplications="false"`؛ در `web.config` API **حذف `WebDAVModule` و handler آن** و `maxAllowedContentLength` (D-70)؛ صفحهٔ استاتیک ساده؛ بررسی PathBase، کوکی آزمایشی (`Secure; SameSite=Strict`)، مسیر عمیق `/x/y` به `index.html` برود ولی `/api/health` نه، Recycle | B2 | چک‌لیست `docs/deploy-iis.md` تیک‌خورده + اسکرین‌شات؛ **بازبینی بیرونی الزامی** |
 | **B3** | **پایگاه داده و تراکنش:** `DbMigrator` (DbUp + journal `dbo.SchemaVersions`)، اسکریپت ساخت DB (Collation `Persian_100_CI_AI`، `READ_COMMITTED_SNAPSHOT`)، `RequestDbSession` (یک اتصال و یک تراکنش)، `ModuleDbContext` پایه (`UseTransaction`)، Decorator `Transaction`، Interceptorهای Timestamps و ی/ک و **نرمال‌سازی ارقام**، Dapper reader، **`ISecurityEventWriter`: اتصال و تراکنش کوتاه مستقل برای رویدادهای امنیتی (استثنای دوم D-52، D-67)**، تصمیم Collation/tempdb (`COLLATE DATABASE_DEFAULT` + ارزیابی Contained DB، D-75)، رشتهٔ فارسی seed فقط `N'...'` و فایل `.sql` با UTF-8+BOM (D-70)، اسناد `docs/database.md` و `docs/transactions.md` | B1 | اجرای DbMigrator دو بار (دومی بی‌اثر) روی SQL کانتینری؛ **اثبات دستی موقت** که دو DbContext + Dapper در یک تراکنش rollback می‌شوند (کد اثبات commit نمی‌شود) |
@@ -154,21 +163,23 @@ C0 ─┬─ B0★ → B1 → B2 → [S1★ IIS دودی] → B3 → B4 ──�
 ```
 ShahyarPharma.Backend/
 ├─ AGENTS.md · README.md · ShahyarPharma.slnx · global.json
-├─ Directory.Build.props · Directory.Build.targets · Directory.Packages.props · .editorconfig
-├─ build/ReferenceMap.txt     ← نقشهٔ مرکزی ارجاع پروژه‌ها (SP-REF)
-├─ build/banned/              ← BannedSymbols.<نقش>.txt (All، Host، Contracts، Domain، Application، Infrastructure، Web، Kernel)
-├─ build/guardrails.sha256    ← manifest چک‌سام فایل‌های چفت‌وبست (SP-GUARD) · scripts/guardrails.ps1|.sh
+├─ Directory.Build.props · Directory.Build.targets · Directory.Packages.props · .editorconfig · .gitattributes
+├─ build/ReferenceMap.txt     ← گراف ارجاع Onion (SP-REF)
+├─ build/Areas.txt · Anchors.txt · SuppressionAllowList.txt   ← ناحیه‌ها (SP1009/10)، لنگرها (SP1000)، استثناهای suppress (SP1008)
+├─ build/banned/              ← BannedSymbols.<نقش>.txt (All، Domain، Contracts، ApplicationService، SqlCommands، SqlQueries، Api)
+├─ build/guardrails.sha256    ← manifest چک‌سام (SP-GUARD، CRLF نرمال) · scripts/guardrails.ps1|.sh
+├─ .githooks/pre-commit · .vscode/settings.json
 ├─ contracts/openapi.v1.json  ← قرارداد منتشرشده
-├─ db/<module>/NNNN_*.sql     ← اسکریپت‌های SQL مرتب (DbUp)
+├─ db/<area>/NNNN_*.sql       ← اسکریپت‌های SQL مرتب (DbUp)
 ├─ docs/  API-CONTRACT.md · ARCHITECTURE-GUARDRAILS.md · PLAN.md · deploy-iis.md · database.md · transactions.md
 │        ledger-digest.md · numbering.md · backup-restore.md · review/ · prompts/ · templates/ · adr/
 ├─ .cursor/rules/*.mdc
 ├─ src/
-│  ├─ 0.BuildingBlocks/  SharedKernel · Messaging · Persistence · Web
-│  ├─ 1.Modules/         <M>/ShahyarPharma.<M>.{Contracts,Domain,Application,Infrastructure} — M = IdentityAccess · Reference · Compliance
-│  ├─ 2.Host/            ShahyarPharma.Api   (Controllers/<Module>/)
-│  └─ 3.Tools/           ShahyarPharma.Analyzers (B0) · ShahyarPharma.DbMigrator (B3)
-└─ tests/                ← خالی تا فاز ۳ (D-45)
+│  ├─ 1.Core/            ShahyarPharma.Core.{Domain, Contracts, ApplicationService}     هر کدام: Common/ IdentityAccess/ Reference/ Compliance/
+│  ├─ 2.Infra/Data/      ShahyarPharma.Infra.Data.Sql.{Commands (EF، تنها DbContext), Queries (Dapper)}
+│  └─ 3.Endpoints/       ShahyarPharma.Endpoints.API   (Program.cs، Controllers/<Area>/)
+└─ tools/                ShahyarPharma.Analyzers (B0) · ShahyarPharma.DbMigrator (B3)
+   (بدون tests/ تا فاز ۳؛ D-45/D-61)
 ```
 ### ۳-۲ فرانت: `ShahyarPharma.Frontend`
 ```
@@ -232,7 +243,7 @@ ShahyarPharma.Frontend/
 |---|---|---|---|---|---|---|
 | C0 | قرارداد API ۰٫۳ | ✅ نوشته شد | — | — | — | ✅ |
 | B0★ | اسکلت و چفت‌وبست | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
-| B1 | SharedKernel و Messaging | ⏳ | ⏳ | ⏳ | — | ⏳ |
+| B1 | هستهٔ مشترک (Common) | ⏳ | ⏳ | ⏳ | — | ⏳ |
 | B2 | Web و OpenAPI | ⏳ | ⏳ | ⏳ | — | ⏳ |
 | S1★ | استقرار دودی IIS | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
 | B3 | DB، DbUp و تراکنش | ⏳ | ⏳ | ⏳ | — | ⏳ |
@@ -274,14 +285,15 @@ ShahyarPharma.Frontend/
 | قواعد Cursor | ۲ alwaysApply | D-58 |
 | یکدستی | ۵ محصول، MasterData فاز ۱، انحراف حداقلی، معنای MVP | D-59 |
 | برآورد | فاز ۰ حدود **۶ تا ۸ هفته** | D-60، D-74 |
-| ساختار ماژول | ۴ پروژه: Contracts، Domain، Application، Infrastructure؛ کنترلر در Host | D-66 |
+| ساختار بک‌اند | **Onion مثل Planote:** ۶ پروژه (Core.Domain/Contracts/ApplicationService، Infra.Data.Sql.Commands/Queries، Endpoints.API)؛ ناحیه = پوشه/namespace | D-77 (جایگزین D-65/D-66)، D-78 |
+| بازبینی ۳ | NU1900، Guid، float/double، بستن دور زدن، hook، CRLF، بکاپ D:، لنگرها | D-79 تا D-86 |
 | بازبینی ۲ | رویداد امنیتی مستقل، Data Protection، ترتیب B6–B8، IIS/Windows، چک‌لیست ۲۲ بندی، C0 ۰٫۳، B8/B9 | D-67 تا D-73 |
 | پیش‌فرض‌ها | Q-N/O/P/Q/G/K/M پذیرفته شد | D-75 |
 | SQL بررسی دستی | SQL محلی ویندوز Farzad (کانتینر box اختیاری) | D-76 |
 | تست | هیچ تستی تا فاز ۳ | D-45، D-61 |
 | چفت‌وبست و شیوهٔ کار | بخش ۱ و سند چفت‌وبست | D-62 تا D-64 |
 
-**تصمیم‌های باز:** هیچ‌کدام در سطح فاز ۰ (Q-R با D-66 و Q-G/K/M/N/O/P/Q با D-75 بسته شد). بندهای ۱ تا ۳ در C0 §۱۴ با پیش‌فرض ★ اجرا می‌شوند تا Farzad خلافش را بگوید.
+**تصمیم‌های باز:** هیچ‌کدام در سطح فاز ۰ (Q-R با D-66 و سپس D-77 و Q-G/K/M/N/O/P/Q با D-75 بسته شد). بندهای ۱ تا ۳ در C0 §۱۴ با پیش‌فرض ★ اجرا می‌شوند تا Farzad خلافش را بگوید.
 
 ## ۸. وضعیت C0
 `C0-API-CONTRACT-FA.md` **نسخهٔ ۰٫۳** (پس از بازبینی ۲، D-72) در `docs/API-CONTRACT.md` هر دو ریپو است. Farzad شروع B0 را تأیید کرد.
@@ -290,7 +302,7 @@ ShahyarPharma.Frontend/
 - **تصمیم Farzad (2026-12-02):** GitHub فعلاً مهم نیست. **push به GitHub عقب افتاده است.** `gh` روی box وارد نشده و ساخت ریپوی دور انجام نشد.
 - دو ریپوی **git محلی** با commit اولیه (README فارسی، `.gitignore`، `AGENTS.md`، `docs/`) در `/workspace/shahyar-repos-staging/ShahyarPharma.Backend` و `…/ShahyarPharma.Frontend` ساخته شده‌اند. هر قدم در همین ریپوها commit می‌شود.
 - هر زمان Farzad خواست: ساخت دو ریپوی خصوصی `farysoly/ShahyarPharma.Backend` و `…Frontend` و `git remote add origin … && git push -u origin main`.
-- طبق ریسک تحریم، یک **mirror** دوم (Gitea یا remote پشتیبان) هم باید داشته باشیم (P2).
+- طبق ریسک تحریم، یک **mirror** دوم (Gitea یا remote پشتیبان) هم باید داشته باشیم (P2). **گام اول انجام شد (D-85):** bare repo روی دیسک فیزیکی دیگر ویندوز (`D:\Backups\ShahyarPharma\*.git`، remote `backup`).
 
 ---
 
@@ -299,7 +311,7 @@ ShahyarPharma.Frontend/
 > ثابت (نقد نشود): هیچ تست خودکاری تا فاز ۳؛ دو ریپو؛ حسابداری فاز ۲؛ Cookie Auth؛ IIS با Application جدا.
 
 1. **ترتیب قدم‌ها** (B0–B13، F0–F9، S1 بعد از B2، E1 بعد از B4، Audit B6 ← امضا B7 ← برش مرجع B8): وابستگی پنهان یا قدم ناقص می‌بینید؟ آزمودن Audit و امضا روی نقش/کاربر پیش از Units کافی است؟
-2. **B0 (چفت‌وبست):** ۴ پروژه برای هر ماژول + نقشهٔ مرکزی ارجاع + BannedSymbols نقش‌محور + تحلیلگر SP1001–SP1007 + manifest چک‌سام + قناری دستی کافی است؟ بدون تست، چه راهی برای خراب‌شدن بی‌صدای این قواعد هست؟
+2. **B0 (چفت‌وبست):** Onion ۶ پروژه‌ای + قاعدهٔ namespace ناحیه + نقشهٔ مرکزی ارجاع + BannedSymbols نقش‌محور + تحلیلگر SP1000–SP1011 + SP-PROJ/SETTINGS/LAYOUT + manifest چک‌سام + قناری دستی کافی است؟ بدون تست، چه راهی برای خراب‌شدن بی‌صدای این قواعد هست؟
 3. **تراکنش مشترک (B3):** `UseTransaction` برای چند DbContext، `EnableRetryOnFailure` خاموش، Commit فقط در Decorator، `READ_COMMITTED_SNAPSHOT`: کدام دام‌ها؟
 4. **Ledger append-only + DDL دستی + Digest بیرونی (B6):** رویه کافی است؟
 5. **امضا (B7):** canonical JSON/RFC 8785 روی Snapshot نسخهٔ تغییرناپذیر، `Superseded`، PIN با pepper، قفل و اعلان: فاصله با §11.50/§11.70/§11.200/§11.300؟

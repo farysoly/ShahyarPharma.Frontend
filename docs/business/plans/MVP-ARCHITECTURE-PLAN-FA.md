@@ -4,6 +4,8 @@
 
 > **به‌روزرسانی بازبینی ۲ (2026-12-02، D-66 تا D-76):** هر ماژول **۴ پروژه** (Contracts، Domain بدون I/O، Application فقط Domain+Contracts، Infrastructure تنها جای DbContext/Dapper؛ کنترلر در Host)؛ رویدادهای امنیتی در تراکنش کوتاه مستقل (استثنای دوم D-52)؛ Data Protection پایدار؛ ترتیب فاز ۰: B6 Audit ← B7 امضا ← B8 برش مرجع Units؛ بهداشت IIS/Windows؛ چک‌لیست ۲۲ بندی؛ C0 ۰٫۳ (قالب ثابت decimal در هش امضا)؛ **برآورد فاز ۰: ۶ تا ۸ هفته**؛ Q-G/K/M/N/O/P/Q/R بسته شد؛ SQL محلی ویندوز Farzad پایگاه بررسی دستی.
 
+> **به‌روزرسانی بازبینی ۳ (2026-12-02، D-77 تا D-86):** ساختار بک‌اند به **Onion کلاسیک مثل Planote** تغییر کرد (D-77، جایگزین D-65/D-66): ۶ پروژه برای کل سیستم: `src/1.Core/ShahyarPharma.Core.{Domain, Contracts, ApplicationService}`، `src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.{Commands (EF، تنها DbContext), Queries (Dapper)}`، `src/3.Endpoints/ShahyarPharma.Endpoints.API`؛ ماژول‌ها/ناحیه‌ها (IdentityAccess، Reference، Compliance، …) = **پوشه و namespace** داخل هر پروژه با قاعدهٔ SP1009/SP1010 (D-78)؛ هستهٔ مشترک = پوشه‌های `Common/` (نه پروژهٔ جدا)؛ تحلیلگر در `tools/`؛ پوشهٔ `tests/` نداریم. همچنین: بستن راه‌های دور زدن بی‌صدا (D-82)، Guid و float/double (D-80/D-81)، hook pre-commit (D-83)، هش با نرمال‌سازی CRLF (D-84)، بکاپ روی دیسک دیگر (D-85)، لنگرهای SP1000 (D-86). هر جای این سند که «۴ پروژه برای هر ماژول»، Host، SharedKernel، Messaging، Persistence یا Web آمده، با ساختار Onion بخش ۳-۲ جایگزین شده است.
+
 ## تغییرات پس از بازبینی ۱ (2026-12-02)
 
 بازبین بیرونی نسخهٔ قدیمی این سند را (پیش از C0) خواند و Farzad این تغییرات را پذیرفت. **رد شد:** هر نوع تست خودکار تا فاز ۳ (حتی NetArchTest و تست موتورها؛ D-45 و D-61). شناسه‌ها D-50 تا D-61.
@@ -29,7 +31,7 @@
 - **محدودیت‌های فنی ثابت:** بک‌اند C#/.NET 10، فرانت React 19 + Vite + TypeScript (اپ تک‌صفحه‌ای، Next.js نه)، SQL Server (Farzad با T-SQL و SSMS کار می‌کند)، استقرار روی **IIS در Windows Server** به صورت On-Premise. توسعه روی ویندوز انجام می‌شود و Farzad با لینوکس کار نمی‌کند. رابط فارسی و RTL است، تاریخ جلالی دارد و آمادهٔ انگلیسی است.
 - **نیازهای GMP:** Audit Trail با مقدار قبل و بعد، زمان سرور و دلیل؛ امضای الکترونیک (21 CFR Part 11)؛ دسترسی مجوزمحور؛ عدم حذف فیزیکی رکوردها؛ محرمانگی فرمول (BOM)؛ **«هیچ چیز هاردکد نیست»** (همهٔ لیست‌ها، وضعیت‌ها و واحدها قابل‌تعریف‌اند)؛ **منشأ داده** (برای هر عدد مشخص است که تعریف پایه است، ورود دستی با کدام نقش و منو، محاسبهٔ سیستم با کدام فرمول، یا یکپارچگی).
 - **تصمیم‌های Farzad (D-38 تا D-64، 2026-12-02):**
-  - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-66: **۴ پروژه** Contracts/Domain/Application/Infrastructure)؛ schema جدا برای هر ماژول.
+  - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-66: ۴ پروژه؛ **جایگزین با D-77: Onion، ۶ پروژه، ناحیه = پوشه**)؛ schema جدا برای هر ماژول.
   - D-39: shadcn/ui + Tailwind 4 (RTL) + AG Grid Community + TanStack Router.
   - D-40: **بک‌اند و فرانت دو ریپو، دو Solution و دو استقرار کاملاً جدا** هستند. فقط از راه HTTP API به هم وصل‌اند و کد یا پوشهٔ مشترک ندارند. تایپ‌های فرانت با Orval از OpenAPI بک‌اند تولید می‌شوند.
   - D-41: امضای الکترونیک با **وارد کردن دوبارهٔ رمز + PIN جداگانه**.
@@ -184,55 +186,49 @@
 
 ```
 ShahyarPharma.Backend/   ← ریپوی جدای بک‌اند (D-40). AGENTS.md، .cursor/rules و docs/ مخصوص خودش را دارد. ریپوی فرانت `ShahyarPharma.Frontend` کاملاً جداست.
-├─ ShahyarPharma.slnx · global.json · Directory.Build.props · Directory.Packages.props · .editorconfig
+├─ ShahyarPharma.slnx · global.json · Directory.Build.props/targets · Directory.Packages.props · .editorconfig
+├─ build/  scripts/  .githooks/        ← چفت‌وبست (ReferenceMap، BannedSymbols، Areas، Anchors، SuppressionAllowList، manifest)
 ├─ contracts/openapi.v1.json          ← خروجی OpenAPI که commit می‌شود (ورودی oasdiff و فرانت)
-├─ db/                                ← اسکریپت‌های SQL مرتب، هر ماژول یک پوشه (db/identity-access/0001_…sql)
-├─ src/
-│  ├─ 0.BuildingBlocks/
-│  │  ├─ ShahyarPharma.SharedKernel   ← Entity، AggregateRoot، ValueObject، Guard، Result، Error، BusinessException + اینترفیس‌های سراسری کوچک (ICurrentUser، IPermissionChecker، IAuditContext)
-│  │  ├─ ShahyarPharma.Messaging      ← ICommand/IQuery/Handler، Dispatcher + Decoratorها (Validation، Logging، Performance، AuditContext، Transaction)، IDomainEvent
-│  │  ├─ ShahyarPharma.Persistence    ← RequestDbSession (یک اتصال و یک تراکنش برای هر درخواست)، ModuleDbContext پایه، Interceptorها (Timestamps، یکسان‌سازی ی/ک و ارقام، نوشتن Audit)، Dapper factory
-│  │  └─ ShahyarPharma.Web            ← BaseApiController، ProblemDetails، کوکی نشست، antiforgery و بررسی Origin، صفحه‌بندی، قراردادهای OpenAPI، `[RequirePermission]`
-│  ├─ 1.Modules/
-│  │  ├─ IdentityAccess/  ShahyarPharma.IdentityAccess.{Contracts,Domain,Application,Infrastructure} ← کاربر، نشست، نقش، مجوز، رمز و PIN (schema: sec)
-│  │  ├─ Reference/       ShahyarPharma.Reference.{Contracts,Domain,Application,Infrastructure}       ← Lookup، واحد و تبدیل، سری شماره‌گذاری (schema: cfg)
-│  │  ├─ Compliance/      ShahyarPharma.Compliance.{Contracts,Domain,Application,Infrastructure}      ← Audit، امضا، رجیستری منشأ (schemaها: aud، sig، cmp)
-│  │  └─ (فاز ۱ به بعد؛ هر کدام همین ۴ پروژه) Workflow، MasterData، Planning، Planning.Engine، Procurement، Quality، Inventory، Production، QaRelease، Deviation (حداقلی)، Reporting
-│  ├─ 2.Host/
-│  │  └─ ShahyarPharma.Api            ← تنها Composition Root: Program.cs فقط Add<Module>() صدا می‌زند
-│  └─ 3.Tools/
-│     ├─ ShahyarPharma.Analyzers      ← تحلیلگر Roslyn اختصاصی SP1001–SP1007 (B0)
-│     └─ ShahyarPharma.DbMigrator     ← برنامهٔ کنسول DbUp که اسکریپت‌های db/ را به ترتیب و با journal اجرا می‌کند
-└─ tests/                             ← خالی تا فاز ۳ (D-45؛ پوشهٔ رزرو)
+├─ db/                                ← اسکریپت‌های SQL مرتب، هر ناحیه یک پوشه (db/identity-access/0001_…sql)
+├─ src/                               ← Onion (D-77): ناحیه‌ها پوشه/namespace داخل هر پروژه‌اند
+│  ├─ 1.Core/
+│  │  ├─ ShahyarPharma.Core.Domain               ← Common/ (Entity، AggregateRoot، ValueObject، IRepository، Result، Error) + <Area>/ (Aggregate، VO، اینترفیس Repository، Domain Service، Engine)؛ بدون هیچ ارجاع و I/O
+│  │  ├─ ShahyarPharma.Core.Contracts            ← Common/ (IReadStore، صفحه‌بندی) + <Area>/{Commands, Queries, Integration}؛ فقط داده؛ بدون ارجاع
+│  │  └─ ShahyarPharma.Core.ApplicationService   ← Common/ (IDispatcher، ICommandHandler/IQueryHandler، Decoratorها، ICurrentUser، IIdGenerator) + <Area>/<Feature>/ (Handler، Validator)
+│  ├─ 2.Infra/Data/
+│  │  ├─ ShahyarPharma.Infra.Data.Sql.Commands   ← Common/ (تنها DbContext، UnitOfWork، Interceptorهای Audit و ی/ک، تراکنش درخواست) + <Area>/ (Repository، Configs، Provenance)
+│  │  └─ ShahyarPharma.Infra.Data.Sql.Queries    ← Common/ (Dapper connection factory) + <Area>/ (Read Storeها، فقط خواندن)
+│  └─ 3.Endpoints/
+│     └─ ShahyarPharma.Endpoints.API             ← Composition Root (Program.cs)، Controllers/<Area>/، کوکی نشست، antiforgery، ProblemDetails، `[RequirePermission]`
+└─ tools/
+   ├─ ShahyarPharma.Analyzers                    ← تحلیلگر Roslyn اختصاصی SP1000–SP1011 (B0)
+   └─ ShahyarPharma.DbMigrator                   ← برنامهٔ کنسول DbUp (B3)
+   (پوشهٔ tests/ نداریم تا فاز ۳؛ D-45/D-61)
+Areas: فاز ۰ = IdentityAccess (sec) · Reference (cfg) · Compliance (aud، sig، cmp)؛ فاز ۱ به بعد: Workflow، MasterData، Planning، Procurement، Quality، Inventory، Production، QaRelease، Deviation (حداقلی)، Reporting.
 ```
-(`SP.Gmp` حذف شد: قراردادهای Audit و امضا و منشأ به `Compliance.Contracts` رفتند؛ موتور وضعیت در فاز ۱ ماژول `Workflow` می‌شود؛ `[RequirePermission]` در `ShahyarPharma.Web` است.)
+(`SP.Gmp` حذف شد: قراردادهای Audit و امضا و منشأ در `Core.Contracts/Compliance/Integration` هستند؛ موتور وضعیت در فاز ۱ ناحیهٔ `Workflow` می‌شود؛ `[RequirePermission]` در `Endpoints.API` است.)
 
 **قواعد مرزی (نسخهٔ یکدست‌شده پس از بازبینی ۱):**
-- ماژول A فقط به `B.Contracts` ارجاع می‌دهد و هرگز به خود B. انواع داخلی `internal` هستند.
-- **چهار پروژه برای هر ماژول `X` (D-66):** `X.Contracts` (رابط عمومی)، `X.Domain` (Aggregate و اینترفیس Repository، **بدون EF و I/O**)، `X.Application` (Handlerها، Validatorها، پورت‌های خواندنی `I…ReadStore`؛ فقط Domain + Contracts؛ همه `internal`) و `X.Infrastructure` (**تنها جای DbContext، EF و Dapper**؛ پیاده‌سازی Repository و Read Store؛ همه `internal` به جز `XModule`). نقشهٔ مرکزی ارجاع `build/ReferenceMap.txt`؛ جزئیات در بخش ۳-۵ و `ARCHITECTURE-GUARDRAILS-FA.md`.
-- **Contracts «خدای همه» نمی‌شود:** دو namespace جدا: `Contracts.Messages` (Command/Query/DTO پاسخ؛ **فقط Host مصرف می‌کند**) و `Contracts.Integration` (اینترفیس خواندنی و رویداد؛ **ماژول‌های دیگر مصرف می‌کنند**). ماژول Y فقط `X.Contracts.Integration` را می‌تواند ببیند (با `BannedSymbols` از نوع `N:` اجبار می‌شود). Entity در Contracts نمی‌آید. افزودن به `Integration` فقط با نام‌بردن مصرف‌کننده در PR. اینترفیس‌های سراسری (`ICurrentUser` و مانند آن) در `SharedKernel` هستند.
+- **ساختار Onion (D-77):** ۶ پروژهٔ ثابت؛ گراف ارجاع: Domain ← هیچ؛ Contracts ← هیچ؛ ApplicationService ← Domain، Contracts؛ Sql.Commands ← Domain، Contracts، ApplicationService؛ Sql.Queries ← Contracts، ApplicationService؛ API ← ApplicationService، Contracts، Sql.Commands، Sql.Queries. نقشهٔ مرکزی `build/ReferenceMap.txt` (SP-REF)؛ جزئیات در بخش ۳-۵ و `docs/ARCHITECTURE-GUARDRAILS.md`.
+- **ناحیهٔ A فقط Contracts.B.Integration را می‌بیند (D-78):** کد ناحیهٔ A فقط namespaceهای خودش، `Common` و `ShahyarPharma.Core.Contracts.<B>.Integration` را استفاده می‌کند (تحلیلگر SP1009؛ جای namespace با SP1010). انواع داخلی `internal` هستند.
+- **Contracts «خدای همه» نمی‌شود:** برای هر ناحیه `Contracts/<Area>/{Commands, Queries}` (فقط API و ApplicationService) و `Contracts/<Area>/Integration` (اینترفیس خواندنی و رویداد که ناحیه‌های دیگر مصرف می‌کنند). Entity در Contracts نمی‌آید. افزودن به `Integration` فقط با نام‌بردن مصرف‌کننده در بستهٔ بازبینی.
 - **مالکیت schema:** هر schema دقیقاً یک ماژول مالک دارد و **فقط مالک در آن می‌نویسد.** تنها استثنا: Interceptor سراسری Audit که با ADO.NET در همان تراکنش به `aud` درج می‌کند (D-52). ماژول Compliance مالک `aud` است و نوشتن را فقط از این مسیر می‌پذیرد.
 - **FK بین schemaها مجاز است** (یکپارچگی ارجاعی را دیتابیس نگه می‌دارد، مثل `inv.Lots.ItemId` به `mdm.Items`). **JOIN منطقی بین ماژول‌ها در کد ممنوع است**؛ داده از راه اینترفیس خواندنی `Contracts` گرفته می‌شود. تنها `Reporting` اجازهٔ خواندن ترکیبی دارد، آن هم فقط‌خواندنی از روی viewهای schema `rpt` که خودش نگه می‌دارد.
 - schemaها: `sec` (IdentityAccess)، `cfg` (Reference)، `aud` و `sig` و `cmp` (Compliance)؛ در فاز ۱ به بعد `wfl`، `mdm`، `pln`، `pur`، `qc`، `inv`، `prd`، `qa`، `dev`، `rpt`.
-- هر ماژول یک `DbContext` دارد (نگاشت فقط به schema خودش).
-- هیچ ماژولی «ابر-ماژول» نمی‌شود. اگر ماژولی بیش از حدود ۸۰ فایل Feature پیدا کرد، شکستن آن بررسی می‌شود.
+- **یک `DbContext`** در `Sql.Commands/Common` (D-77)؛ پیکربندی EF هر ناحیه در `Sql.Commands/<Area>/Configs` و فقط به schema همان ناحیه نگاشت می‌شود. (پیامد: تراکنش مشترک D-52 ساده‌تر می‌شود.)
+- هیچ ناحیه‌ای «ابر-ناحیه» نمی‌شود. اگر ناحیه‌ای بیش از حدود ۸۰ فایل Feature پیدا کرد، شکستن آن بررسی می‌شود.
 
-**داخل هر ماژول (چهار پروژه، D-66):**
+**یک ناحیه در لایه‌های Onion (مثال Planning، D-77):**
 ```
-ShahyarPharma.Planning.Contracts/        Messages/Forecasts/ CalculateForecastCommand.cs, ForecastGridQuery.cs, ForecastDto.cs   ·   Integration/ IPlanningQueries.cs, MpsApproved.cs
-ShahyarPharma.Planning.Domain/           Forecasts/ Forecast.cs (Aggregate)، IForecastRepository.cs · Mps/ MpsPlan.cs … · Events/   (بدون EF/HTTP/زمان سیستم)
-ShahyarPharma.Planning.Application/      (همه internal)
-├─ Features/Forecasts/CalculateForecast/   CalculateForecastHandler.cs, CalculateForecastValidator.cs
-└─ Features/Forecasts/GetForecastGrid/     GetForecastGridQueryHandler.cs, IForecastReadStore.cs (پورت خواندنی)
-ShahyarPharma.Planning.Infrastructure/   (همه internal به جز PlanningModule)
-├─ Persistence/       PlanningDbContext.cs, Configurations/, Repositories/
-├─ ReadStores/        ForecastReadStore.cs (Dapper)، Sql.cs
-├─ Provenance/        PlanningProvenance.cs   ← ثبت منشأ فیلدها (بخش ۵-۶)
-└─ PlanningModule.cs  ← تنها نوع public: AddPlanningModule()
-ShahyarPharma.Api/Controllers/Planning/ForecastsController.cs   ← فقط Dispatcher
+src/1.Core/ShahyarPharma.Core.Contracts/Planning/            Commands/Forecasts/ CalculateForecastCommand.cs · Queries/Forecasts/ ForecastGridQuery.cs, ForecastDto.cs, IForecastReadStore.cs (پورت خواندنی) · Integration/ IPlanningQueries.cs, MpsApproved.cs
+src/1.Core/ShahyarPharma.Core.Domain/Planning/               Entities/ Forecast.cs (Aggregate)، MpsPlan.cs · Repositories/ IForecastRepository.cs · Engines/ · Events/   (بدون EF/HTTP/زمان سیستم)
+src/1.Core/ShahyarPharma.Core.ApplicationService/Planning/   Forecasts/CalculateForecast/ (Handler، Validator) · Forecasts/GetForecastGrid/ (QueryHandler)   (همه internal)
+src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Commands/Planning/   ForecastRepository.cs، Configs/ForecastConfig.cs، Provenance/PlanningProvenance.cs   (internal)
+src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Queries/Planning/    ForecastReadStore.cs (Dapper، internal)
+src/3.Endpoints/ShahyarPharma.Endpoints.API/Controllers/Planning/ForecastsController.cs   ← فقط Dispatcher
 ```
-- اسکریپت‌های SQL ماژول در `db/<ماژول>/` ریپوست، نه داخل پروژهٔ ماژول (بخش ۶).
-- **کنترلر در Host است** (`ShahyarPharma.Api/Controllers/<Module>/`)، نازک، یک کنترلر برای هر Aggregate؛ فقط `IDispatcher` تزریق می‌کند و `DbContext` را نمی‌بیند (بخش ۳-۵).
+- اسکریپت‌های SQL ناحیه در `db/<ناحیه>/` ریپوست، نه داخل پروژه‌ها (بخش ۶).
+- **کنترلر در Endpoints.API است** (`Controllers/<Area>/`)، نازک، یک کنترلر برای هر Aggregate؛ فقط `IDispatcher` تزریق می‌کند و `DbContext` را نمی‌بیند (بخش ۳-۵).
 - **سقف اندازه:** فایل حداکثر حدود ۳۰۰ خط و Handler حداکثر حدود ۱۵۰ خط. اگر بیشتر شد، منطق به Domain یا Engine برود.
 
 ### ۳-۳ الگوهای کلیدی
@@ -262,21 +258,21 @@ ShahyarPharma.Api/Controllers/Planning/ForecastsController.cs   ← فقط Dispa
 5. Interceptor Audit با همان اتصال و تراکنش به `aud` درج می‌کند؛ امضا هم به همین شکل (از راه سرویس Compliance).
 6. تضاد همزمانی (`rowversion`) به 412 و قفل‌های صریح (`UPDLOCK, HOLDLOCK` برای سری شماره و تخصیص FEFO) درون همین تراکنش اعمال می‌شوند.
 
-**API‌های ممنوع (BannedApiAnalyzers، `BannedSymbols.txt` در هر پروژهٔ ماژول):**
+**API‌های ممنوع (BannedApiAnalyzers، `build/banned/BannedSymbols.<نقش>.txt`):**
 - `ExecuteUpdate*` و `ExecuteDelete*` (دور زدن Interceptor و Audit)
-- `Database.ExecuteSql*` و `FromSqlRaw` برای نوشتن، خارج از `Persistence`
+- `Database.ExecuteSql*`، `SqlQuery*`، `FromSqlRaw/FromSql*`، `SqlCommand`، `SqlBulkCopy`، `ExecuteNonQuery`، `TransactionScope`
 - متدهای نوشتنی Dapper (`Execute`، `ExecuteAsync` و …) روی هر جدولی که موجودیت GMP است. Dapper فقط برای **خواندن** است.
-- `new SqlConnection(...)` خارج از `Persistence` و `DbMigrator`
-- `DateTime.Now/UtcNow` (فقط `TimeProvider`)، `float/double` برای مقدار، `Thread.Sleep`، `Guid.NewGuid` برای شناسه‌های کسب‌وکار
-- استثنای هر کدام فقط با `#pragma` و کامنت دلیل در `Persistence`/`DbMigrator` و ثبت در PR.
+- `new SqlConnection(...)` خارج از `Sql.Commands/Common`، `Sql.Queries/Common` و `DbMigrator`
+- `DateTime.Now/UtcNow` (فقط `TimeProvider`)، `float/double` (D-81، SP1011)، `Thread.Sleep`، `Guid.NewGuid` (D-80: `IIdGenerator`)
+- استثنا فقط در `build/SuppressionAllowList.txt` (`Sql.Commands/Common/**`، `DbMigrator`، `Program.cs`)؛ هر `#pragma`/`SuppressMessage` دیگر خطای SP1008 است (D-82).
 
 ### ۳-۵ چفت‌وبست معماری (D-62 تا D-64) — خلاصهٔ اجرایی
 **درد:** ایجنت‌ها قبلاً `DbContext` را در کنترلر تزریق کردند، منطق اشتباه در Aggregate گذاشتند و قواعد CQRS/DDD را شکستند. **نتیجه:** قانون باید ساخته شود، نه فقط نوشته شود، و بدون تست (D-45/D-61).
-1. **گراف ارجاع (D-66):** Host (کنترلرها) فقط `Web`، `Messaging`، `SharedKernel`، `X.Contracts` و `X.Infrastructure` (برای `XModule`) را ارجاع می‌دهد و با `DisableTransitiveProjectReferences` Domain، Application و Persistence را برای کامپایل نمی‌بیند. `DbContext` فقط در `X.Infrastructure` و `internal` است؛ `X.Application` فقط Domain + Contracts را می‌بیند و پکیج EF/Dapper ندارد؛ `X.Domain` فقط به SharedKernel وابسته است، پس I/O در دامنه ممکن نیست. ماژول Y فقط `X.Contracts.Integration` را می‌بیند. هر ارجاع باید در نقشهٔ مرکزی `build/ReferenceMap.txt` باشد (SP-REF).
-2. **اجبار در build:** `Directory.Build.targets` (خطای ارجاع ممنوع)، BannedApiAnalyzers (`DbContext/EF/Dapper` در Host و Domain، `ExecuteUpdate/Delete`، Dapper write، `DateTime.Now`، `new HttpClient`، `float`، `Guid.NewGuid` و …)، تحلیلگر کوچک `ShahyarPharma.Analyzers` با قواعد SP1001 تا SP1007 (کنترلر فقط Dispatcher و بدون `if`، Handler بدون DbContext، Aggregate بدون setter عمومی، `SaveChanges` فقط در Persistence، فقط `XModule` public)، manifest چک‌سام فایل‌های چفت‌وبست (SP-GUARD)، `TreatWarningsAsErrors`، `.editorconfig` با شدت error. در B0 هر قاعده با **آزمایش قناری دستی** (تخطی عمدی ← خطای build ← برگرداندن) نشان داده می‌شود؛ هیچ فایل تستی نمی‌ماند.
-3. **جدول «چه چیزی کجا»:** کنترلر = نگاشت مسیر و Dispatch؛ Validator = اعتبار ورودی؛ Handler = هماهنگی؛ Aggregate = ناوردایی‌های همان Aggregate بدون I/O؛ Engine = محاسبهٔ خالص؛ Repository/DbContext = فقط Infrastructure ماژول؛ بین ماژول‌ها فقط `Contracts.Integration`. (نمونهٔ درست و ممنوع در سند چفت‌وبست.)
+1. **گراف ارجاع Onion (D-77):** API فقط ApplicationService، Contracts، Sql.Commands و Sql.Queries را مستقیم ارجاع می‌دهد و چون فقط ارجاع مستقیم کامپایل می‌شود Domain را نمی‌بیند؛ `DbContext` فقط در `Sql.Commands/Common` و `internal` است و BannedSymbols نقش Api آن را هم ممنوع می‌کند؛ ApplicationService فقط Domain + Contracts را می‌بیند و پکیج EF/Dapper ندارد؛ Domain و Contracts هیچ ارجاعی ندارند، پس I/O در دامنه ممکن نیست. ناحیه‌ها فقط از `Contracts.<Area>.Integration` یکدیگر را می‌بینند (SP1009). هر ارجاع باید در `build/ReferenceMap.txt` باشد (SP-REF).
+2. **اجبار در build:** `Directory.Build.targets` (SP-ROLE، SP-REF، SP-PROJ، SP-SETTINGS، SP-LAYOUT، SP-GUARD)، BannedApiAnalyzers (`DbContext/EF/Dapper` در API و هسته، Minimal API و `GetService` در API، `ExecuteUpdate/Delete`، SQL خام، Dapper write، `DateTime.Now`، `new HttpClient`، `float/double`، `Guid.NewGuid`، `TransactionScope` و …)، تحلیلگر `tools/ShahyarPharma.Analyzers` با قواعد SP1000 تا SP1011 (لنگرها، کنترلر فقط Dispatcher و بدون `if`، CQRS در Handler، Aggregate بدون setter/سازندهٔ عمومی، `SaveChanges` فقط در `Sql.Commands/Common`، نشت public، suppress، مرز ناحیه، float/double)، manifest چک‌سام (SP-GUARD با نرمال‌سازی CRLF)، hook pre-commit، `TreatWarningsAsErrors`. در B0 هر قاعده با **آزمایش قناری دستی** نشان داده می‌شود؛ هیچ فایل تستی نمی‌ماند.
+3. **جدول «چه چیزی کجا»:** کنترلر = نگاشت مسیر و Dispatch؛ Validator = اعتبار ورودی؛ Handler = هماهنگی؛ Aggregate = ناوردایی‌های همان Aggregate بدون I/O؛ Engine = محاسبهٔ خالص؛ Repository/DbContext = فقط `Sql.Commands`؛ Read Store = فقط `Sql.Queries`؛ بین ناحیه‌ها فقط `Contracts.<Area>.Integration`. (نمونهٔ درست و ممنوع در سند چفت‌وبست.)
 4. **برش مرجع:** `Reference/Units` (B8، پس از Audit و امضا؛ D-69) کامل‌ترین الگو و کپی‌کردنی است. ایجنت ساختار جدید اختراع نمی‌کند. فرانت: صفحهٔ واحدها (F8).
-5. **فرانت (lint error):** `eslint-plugin-boundaries`، `no-restricted-imports/globals` (fetch، axios، localStorage)، خروجی Orval فقط از لایهٔ `api`، کلاس‌های logical، `max-lines`، `import/no-cycle`، `tsconfig` سخت.
+5. **فرانت (lint error):** `eslint-plugin-boundaries`، `no-restricted-imports/globals` (fetch، axios، localStorage)، خروجی Orval فقط از لایهٔ `api` (عنصر boundaries جدا)، کلاس‌های logical، اعداد/تاریخ فقط از `shared/lib`، `max-lines`، `tsconfig` سخت (`import/no-cycle` به F2 رفت: پکیج جدید).
 6. **چک‌لیست بازبینی ارشد هر قدم** (۲۲ بند؛ D-71) توسط PM پیش از commit، با ثبت در `docs/PLAN.md`؛ قدم تا گذر از آن «انجام‌شده» نیست.
 7. **شیوهٔ کار:** تا پایان MVP، PM کد می‌نویسد و بستهٔ بازبینی `docs/review/STEP-XX.md` برای ایجنت بیرونی آماده می‌کند؛ بعد از MVP، PM پرامپت دقیق می‌نویسد و خروجی ایجنت‌ها را بازبینی می‌کند.
 
@@ -467,17 +463,17 @@ ShahyarPharma.Frontend/src/        ← ریپوی جدای فرانت (D-40)
 | `AGENTS.md` (ریشه) | — | نقشهٔ پروژه، جدول «جای هر چیز»، لینک قواعد |
 | `00-workflow.mdc` | alwaysApply | قواعد گردش کار از Pethamoon: بدون پکیج یا پروژه یا migration یا git بدون اجازه، هر بار یک گام، گزارش، ایمنی دیتابیس، Definition of Done = build + lint + چک‌لیست دستی |
 | `01-core-guardrails.mdc` | alwaysApply | کوتاه و فقط ممنوعیت‌های سراسری: **تست ننویس و اجرا نکن (D-45/D-61)**، پیشوند `ShahyarPharma.*`، ممنوعیت حذف فیزیکی، `TimeProvider`، `decimal`، بدون کد هاردکد لیست |
-| `10-modular-boundaries.mdc` | globs: `src/1.Modules/**` | مرز ماژول‌ها، Contracts کوچک، مالکیت schema، `internal` |
+| `10-modular-boundaries.mdc` | globs: `src/**` | مرز ماژول‌ها، Contracts کوچک، مالکیت schema، `internal` |
 | `11-backend-slice.mdc` | globs: `**/Features/**` | اسکلت برش، نام‌گذاری Command و Query، کنترلر نازک، سقف اندازه، Result و ProblemDetails |
-| `12-persistence-transactions.mdc` | globs: `**/Persistence/**`, `**/Infrastructure/**`, `db/**` | تراکنش مشترک، **ممنوعیت `ExecuteUpdate/ExecuteDelete` و Dapper write روی GMP**، قرارداد SQL و DbUp، Collation و tempdb، استثنای `aud` |
+| `12-persistence-transactions.mdc` | globs: `src/2.Infra/**`, `db/**` | تراکنش مشترک، **ممنوعیت `ExecuteUpdate/ExecuteDelete` و Dapper write روی GMP**، قرارداد SQL و DbUp، Collation و tempdb، استثنای `aud` |
 | `13-concurrency-idempotency.mdc` | globs: `**/*Controller.cs`, `**/Features/**` | `rowversion`/`If-Match` (412/428)، `Idempotency-Key`، ممنوعیت Delete واقعی |
 | `14-decimal-date-text.mdc` | globs: `**/Domain/**`, `**/*Dto*.cs`, `**/*Qr.cs` | `decimal` رشتهٔ JSON، تاریخ و زمان UTC، نرمال‌سازی ارقام و ی/ک |
 | `15-architecture-guardrails.mdc` | globs: `**/*.cs`, `**/*.csproj`, `build/**` | جدول «چه چیزی کجا»، گراف ارجاع، ممنوعات، «برش مرجع را کپی کن و ساختار نساز» |
-| `20-gmp-audit-esign.mdc` | globs: `src/1.Modules/Compliance/**`, `**/Features/**` | Audit و دلیل، امضا (نسخهٔ تغییرناپذیر و هش)، حذف ممنوع |
+| `20-gmp-audit-esign.mdc` | globs: `src/**/Compliance/**`, `src/1.Core/ShahyarPharma.Core.ApplicationService/**` | Audit و دلیل، امضا (نسخهٔ تغییرناپذیر و هش)، حذف ممنوع |
 | `21-no-hardcode-lookups.mdc` | globs: `**/Domain/**`, `**/Features/**` | فهرست ثابت ممنوع؛ «معنای سیستمی» تنها ثابت مجاز |
 | `22-provenance.mdc` | globs: `**/Provenance/**`, `**/Domain/**` | ثبت منشأ برای هر فیلد جدید |
 | `23-formula-vault.mdc` | globs: `**/MasterData/**`, `**/*Bom*` | محرمانگی فرمول: مجوز، Audit مشاهده، بدون خروجی فایل |
-| `24-session-security.mdc` | globs: `src/1.Modules/IdentityAccess/**`, `**/ShahyarPharma.Web/**` | کوکی، antiforgery، Origin، بدون CORS، بدون JWT |
+| `24-session-security.mdc` | globs: `src/**/IdentityAccess/**`, `src/3.Endpoints/**` | کوکی، antiforgery، Origin، بدون CORS، بدون JWT |
 | `60-pharma-domain.mdc` | description (درخواست‌شدنی، نه alwaysApply) | واژه‌نامه (FEFO، Assay، Yield، Quarantine…)، شمارهٔ مراحل فلوچارت v4 به عنوان کلید اتصال (D-20)، قواعد وضعیت هر ماژول |
 
 **فرانت** (در ریپوی فرانت): `AGENTS.md`؛ alwaysApply: `00-workflow` و `01-core-guardrails`؛ با globs: `10-structure-boundaries` (`src/**`)، `11-api-client` (`src/shared/api/**` و `src/modules/**/api/**`؛ ویرایش دستی خروجی Orval ممنوع)، `12-routing` (`src/routes/**`)، `20-ui-rtl` (`**/*.tsx`؛ فقط کلاس‌های logical)، `21-forms-dates-decimals` (فرم‌ها و فیلدها؛ `decimal` رشته‌ای و تاریخ جلالی)، `22-data-grid-export` (`src/shared/data-grid/**`؛ خروجی Excel فقط سمت سرور)، `23-gmp-ui` (امضا، Audit، منشأ، `<Can>`)، `60-glossary` (درخواست‌شدنی).
@@ -575,7 +571,7 @@ ShahyarPharma.Frontend/src/        ← ریپوی جدای فرانت (D-40)
 ## ۱۱. فهرست کارهای فاز ۰ (خلاصه؛ جزئیات و ترتیب در `PHASE0-PLAN-FA.md`)
 
 - **C0:** قرارداد API (سند جدا).
-- **بک‌اند:** B0 اسکلت، چفت‌وبست و قواعد ← B1 SharedKernel و Messaging ← B2 وب و OpenAPI ← **استقرار دودی IIS (S1)** ← B3 پایگاه داده، DbUp و تراکنش مشترک ← B4 IdentityAccess (کوکی و نشست) ← **برش عمودی E1** ← B5 مجوزها ← B6 Audit (Ledger) ← B7 امضا و PIN ← **B8 برش مرجع Units با Audit و امضا (الگوی کپی‌کردنی، D-69)** ← B9 Lookup و تبدیل واحد (کپی از الگو، D-73) ← B10 سری شماره‌گذاری ← B11 رجیستری منشأ ← B12 بکاپ و بازیابی ← B13 آمادگی استقرار.
+- **بک‌اند:** B0 اسکلت، چفت‌وبست و قواعد ← B1 هستهٔ مشترک (پوشه‌های `Common/`: Entity/AggregateRoot، Result، Dispatcher و Decoratorها) ← B2 وب و OpenAPI ← **استقرار دودی IIS (S1)** ← B3 پایگاه داده، DbUp و تراکنش مشترک ← B4 IdentityAccess (کوکی و نشست) ← **برش عمودی E1** ← B5 مجوزها ← B6 Audit (Ledger) ← B7 امضا و PIN ← **B8 برش مرجع Units با Audit و امضا (الگوی کپی‌کردنی، D-69)** ← B9 Lookup و تبدیل واحد (کپی از الگو، D-73) ← B10 سری شماره‌گذاری ← B11 رجیستری منشأ ← B12 بکاپ و بازیابی ← B13 آمادگی استقرار.
 - **فرانت:** F0 اسکلت ← F1 ظاهر و RTL ← F2 مسیریابی و شِل ← F3 کلاینت API (Orval) ← F4 ورود و نشست (برش E1) ← F5 فیلدهای فرم و تاریخ جلالی (ارزیابی daypicker) ← F6 `<DataGrid>` ← F7 مؤلفه‌های GMP ← F8 برش مرجع Reference (Units، الگوی کپی‌کردنی) ← F9 آمادگی استقرار.
 - **مشترک:** S1 (بعد از B2) و S2 (پایان فاز ۰) استقرار IIS؛ رویه‌ها (بخش ۱۰-۱).
 - **موتور وضعیت** دیگر در فاز ۰ نیست و ابتدای فاز ۱ است.
@@ -634,7 +630,7 @@ Q-A: Modular Monolith (D-38) · Q-B: TanStack Router · Q-C: shadcn + AG Grid (D
 - **Q-N محل نگهداری Digest دفتر Ledger:** ★الف) پوشهٔ روی ماشین دیگر (VPS دوم یا فایل‌سرور) · ب) فقط دیسک دیگر همان سرور (ضعیف‌تر) · ج) خارج از سازمان (مشروط به تحریم) — **✅ بسته شد: گزینهٔ ★الف (D-75)**
 - **Q-O چاپ (لیبل و BMR):** ★الف) HTML چاپی از فرانت · ب) PDF سمت سرور (QuestPDF) پس از بررسی لایسنس — **✅ بسته شد: گزینهٔ ★الف (D-75)**
 - **Q-P سقف مطلق نشست:** ★الف) ۱۲ ساعت (یک شیفت) · ب) ۸ ساعت · ج) بدون سقف (فقط بی‌کاری ۲۰ دقیقه) — **✅ بسته شد: گزینهٔ ★الف (D-75)**
-- **Q-R ساختار پروژه‌ها:** ✅ بسته شد با **D-66: هر ماژول ۴ پروژه** (Contracts، Domain، Application، Infrastructure).
+- **Q-R ساختار پروژه‌ها:** ✅ بسته شد با D-66 و سپس **D-77: Onion مثل Planote** (۶ پروژه، ناحیه = پوشه/namespace).
 - **Q-Q Collation و tempdb:** ★الف) `COLLATE DATABASE_DEFAULT` صریح + ارزیابی Contained DB در B3 · ب) فقط Contained DB — **✅ بسته شد: گزینهٔ ★الف (D-75)**
 
 ---

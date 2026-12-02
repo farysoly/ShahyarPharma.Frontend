@@ -12,6 +12,7 @@ const files = [
   '.gitattributes',
   '.prettierignore',
   '.prettierrc.json',
+  '.githooks/pre-commit',
   'eslint.config.js',
   'package.json',
   'scripts/docs-check.mjs',
@@ -22,9 +23,10 @@ const files = [
   'vite.config.ts',
 ].sort();
 
+// SHA-256 with CRLF normalised to LF (D-84): a Windows editor/checkout must not raise a false SP-GUARD.
 const sha = (f) =>
   createHash('sha256')
-    .update(readFileSync(join(root, f)))
+    .update(readFileSync(join(root, f), 'utf8').replaceAll('\r\n', '\n'))
     .digest('hex');
 const lines = files.map((f) => `${sha(f)}  ${f}`);
 const mode = process.argv[2] ?? 'verify';
