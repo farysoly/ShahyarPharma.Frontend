@@ -1,0 +1,7 @@
+# همهٔ فایل‌های متنی با LF (چک‌سام اسناد کسب‌وکار به پایان خط حساس است)
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.zip binary
+*.ps1 text eol=lf
+*.sh text eol=lf

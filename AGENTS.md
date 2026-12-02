@@ -1,0 +1,50 @@
+# AGENTS.md — ShahyarPharma.Frontend
+
+> برای هر ایجنت کدنویسی (Cursor و غیره) که این ریپو را باز می‌کند. **فارسی** با Farzad صحبت کنید؛ اصطلاح فنی انگلیسی بماند.
+
+## ۰) پروژه در ۵ خط
+شهیار فارما = ERP برنامه‌ریزی و اجرای تولید برای کارخانهٔ داروسازی سافت‌ژل (GMP، 21 CFR Part 11). جریان: پیش‌بینی فروش ← MPS ← MRP ← خرید ← رسید و قرنطینه ← QC ← انبار FEFO ← تولید و بسته‌بندی ← آزادسازی QA ← انبار محصول و خروج ← ردیابی (فلوچارت v4، ۹۹ مرحله). مالک و توسعه‌دهنده: Farzad Soltani. MVP = پایلوت با دادهٔ واقعی برای هر ۵ محصول، نه جایگزین eBMR کاغذی.
+**این ریپو:** `ShahyarPharma.Frontend` — React 19 + Vite + TypeScript (SPA)، TanStack Router/Query، React Hook Form + Zod، shadcn/ui + Tailwind CSS 4 (RTL)، AG Grid Community، Orval. ریپوی `ShahyarPharma.Backend` کاملاً جداست و فقط از راه HTTP API و `api/openapi.snapshot.json` وصل می‌شود.
+**اسناد کسب‌وکار این ریپو کپی فقط‌خواندنی‌اند** (منبع حقیقت: ریپوی بک‌اند). `docs/business/**`، `docs/API-CONTRACT.md` و `docs/ARCHITECTURE-GUARDRAILS.md` را **اینجا ویرایش نکنید**؛ تغییر در بک‌اند و sync. بررسی drift: `npm run docs:check` (= `scripts/sync-business-docs.* --check`).
+
+## ۲) نقشهٔ پروژه (جای هر چیز)
+| چه چیزی | کجا |
+|---|---|
+| ماژول‌های کسب‌وکار | `src/modules/<name>/{api,components,forms,pages}` + `index.ts` (تنها خروجی عمومی) |
+| مسیرها | `src/routes/` (فقط تعریف و loader، بدون منطق) |
+| مشترک | `src/shared/{api,ui,data-grid,form-fields,gmp,lib,hooks}` |
+| کلاینت API | `src/shared/api/generated/` (خروجی Orval؛ **دست نزنید**) و `src/shared/api/http.ts` (mutator؛ تنها جای مجاز `fetch`) |
+| قرارداد | `api/openapi.snapshot.json` (کپی از `contracts/openapi.v1.json` بک‌اند؛ `npm run api:sync`) |
+| قواعد Cursor | `.cursor/rules/*.mdc` |
+
+> هنوز کدی نوشته نشده است؛ این نقشهٔ هدف قدم F0 است (`docs/business/plans/PHASE0-PLAN-FA.md` §۳-۲).
+
+## ۱) مطالعهٔ اجباری پیش از هر کار
+**پیش از هر کاری، حتی کوچک،** این‌ها را بخوانید:
+1. `docs/business/README.md` ← فهرست و ترتیب خواندن همهٔ اسناد کسب‌وکار (فلوچارت v4، spec، decisions log، دمو، واژه‌نامه، برنامه‌ها).
+2. `docs/business/START-HERE-FA.md` ← وضعیت، قدم بعدی، ترجیح‌های Farzad.
+3. `docs/business/spec/10-decisions-log.md` ← تصمیم‌ها (بر هر چیز مقدم).
+4. `docs/ARCHITECTURE-GUARDRAILS.md` ← چفت‌وبست معماری.
+5. `docs/API-CONTRACT.md` ← قرارداد API.
+6. بخش فلوچارت و spec مربوط به کار شما (مراحل `#N` در `docs/business/README.md` §۳ به ماژول نگاشت شده‌اند).
+اگر این‌ها را نخوانده‌اید، کد ننویسید.
+
+## قواعد سخت (خلاصه؛ جزئیات در `docs/ARCHITECTURE-GUARDRAILS.md`)
+1. **تست خودکار نه** (نه Unit، نه NetArchTest، نه E2E) **تا فاز ۳** (D-45/D-61). CI فقط build، lint، typecheck، `oasdiff`، snapshot check.
+2. **هیچ چیز هاردکد نیست** (D-25): لیست، وضعیت، واحد قابل‌تعریف؛ فقط «معنای سیستمی» وضعیت‌ها ثابت است.
+3. بدون اجازهٔ Farzad: پکیج جدید، پروژه یا پوشهٔ ساختاری جدید، migration روی دیتابیس واقعی، تغییر شکستنی API، push یا ساخت ریپوی دور.
+4. **هر تصمیم** یک شناسهٔ `D-xx` در `docs/business/spec/10-decisions-log.md` (فقط در ریپوی بک‌اند ویرایش و sync شود).
+5. **فارسی** با Farzad؛ تصمیم‌ها چندگزینه‌ای با ★؛ پیش از کار بزرگ تأیید بگیرید؛ مبهم است؟ بپرسید.
+6. فرمول BOM محرمانه است: مقدار واقعی در کد، لاگ، سند و نمونه نیاید.
+7. شواهد لینوکس نهایی نیست؛ **استقرار فقط روی Windows/IIS تأیید می‌شود** (D-51).
+
+## شیوهٔ کار (D-63، D-64)
+- **تا پایان MVP:** PM کد می‌نویسد و بعد از هر قدم `docs/review/STEP-XX.md` (از `docs/review/TEMPLATE.md`) برای code review ایجنت بیرونی می‌سازد؛ یافته‌ها triage و اصلاح می‌شوند.
+- **بعد از MVP:** پرامپت دقیق قدم در `docs/prompts/STEP-XX-PROMPT.md` ← ایجنت کدنویس ← بازبینی PM ← حلقهٔ اصلاح ← قدم بعدی.
+- **«انجام‌شده»** = build/lint سبز + چک‌لیست بازبینی ارشد ۲۰ بندی پاس (`docs/ARCHITECTURE-GUARDRAILS.md` §۷) + ثبت در `docs/PLAN.md` + بستهٔ بازبینی + commit (یک commit برای هر قدم، Conventional Commits).
+
+## راستی‌آزمایی هر قدم (بدون تست خودکار)
+`npm run check` (typecheck + lint صفر هشدار + `api:check` + `docs:check` + build) · اسکرین‌شات روشن/تیره/موبایل.
+
+## وضعیت
+نگاه کنید به `docs/PLAN.md` (پیشرفت زنده) و «قدم بعدی دقیق» در `docs/business/START-HERE-FA.md` §۴. GitHub: ریپوی دور ساخته نشده؛ فقط git محلی.

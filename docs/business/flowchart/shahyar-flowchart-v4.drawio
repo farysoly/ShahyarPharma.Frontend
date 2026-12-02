@@ -1,0 +1,1092 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Shahyar" version="24.7.17" type="device">
+  <diagram name="فلوچارت کامل شهیار فارما" id="f">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1654" pageHeight="2339" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ftitle" value="&lt;div dir=&quot;rtl&quot;&gt;&lt;b&gt;فلوچارت کامل شهیار فارما — از پیش‌بینی تا فروش&lt;/b&gt;&lt;br&gt;&lt;font style='font-size:12px' color='#4B5563'&gt;یک نمودار پیوسته | بر اساس طرح‌های شما (کاغذ و وایت‌برد) + مسیرهای رد و اصلاح طبق GMP | جهت کلی: بالا به پایین&lt;/font&gt;&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=right;verticalAlign=top;fontSize=20;fontColor=#6D28D9;fontFamily=Tahoma;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="1200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f0" value="&lt;div dir=&quot;rtl&quot;&gt;تقاضای بازار / پیش‌بینی فروش (Forecast)&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=50;fillColor=#6D28D9;strokeColor=#6D28D9;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="148" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="&lt;div dir=&quot;rtl&quot;&gt;برنامهٔ تولید (MPS)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;کدام محصول، چه تعداد، چند بچ با سایزهای مجاز بچ&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="268" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b0" value="&lt;div dir=&quot;rtl&quot;&gt;فرمول ساخت&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="402" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="&lt;div dir=&quot;rtl&quot;&gt;میزان مواد مصرفی مورد نیاز&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;محاسبهٔ MRP: نیاز خالص = نیاز − موجودی Released − رزرو&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="528" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" value="&lt;div dir=&quot;rtl&quot;&gt;موجود در انبار؟&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;موجودی Released کافی؟&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="639" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" value="&lt;div dir=&quot;rtl&quot;&gt;هست&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="792" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" value="&lt;div dir=&quot;rtl&quot;&gt;نیست&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="662" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" value="&lt;div dir=&quot;rtl&quot;&gt;برنامه‌ریزی&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;کسری = نیاز − موجودی Released − سفارش‌های باز&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="788" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;div dir=&quot;rtl&quot;&gt;سفارش خرید&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;برنامه‌ریزی «درخواست خرید» می‌دهد؛ خرید «سفارش خرید» صادر می‌کند&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="918" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;div dir=&quot;rtl&quot;&gt;مدیر تأمین&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1052" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی تأمین‌کننده‌ها&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1182" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;div dir=&quot;rtl&quot;&gt;انتخاب تأمین‌کننده&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;فقط از فهرست تأمین‌کنندگان تأییدشدهٔ QA&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1308" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;div dir=&quot;rtl&quot;&gt;دریافت مواد&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1442" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی جنس با سفارش&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;+ COA، پلمب، برچسب، سلامت بسته&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1745" y="1549" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;div dir=&quot;rtl&quot;&gt;ثبت عدم انطباق&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;نگهداری در محوطهٔ مرجوعی قفل‌شده (Rejected)&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="1568" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;div dir=&quot;rtl&quot;&gt;برگشت به تأمین‌کننده&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="2870" y="1962" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;div dir=&quot;rtl&quot;&gt;شکایت و ارزیابی مجدد تأمین‌کننده&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;اثر در امتیاز و فهرست تأییدشده&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="3150" y="1828" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;div dir=&quot;rtl&quot;&gt;قرنطینه&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;برچسب زرد Quarantine + ثبت رسید و شماره بچ داخلی&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1698" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;div dir=&quot;rtl&quot;&gt;نمونه‌برداری&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1832" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;div dir=&quot;rtl&quot;&gt;آزمایشگاه&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="1962" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&lt;div dir=&quot;rtl&quot;&gt;نتیجه OK؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#F5F3FF;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1745" y="2069" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی فاز ۱&lt;br&gt;خطای آزمایشگاه؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="2025" y="2069" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;div dir=&quot;rtl&quot;&gt;ابطال نتیجه و آزمون مجدد&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="1958" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;div dir=&quot;rtl&quot;&gt;وضعیت Rejected&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;برچسب قرمز؛ قفل در سیستم&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2310" y="2218" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="&lt;div dir=&quot;rtl&quot;&gt;انتقال به محوطهٔ مرجوعی جدا و قفل‌شده&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2310" y="2348" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="&lt;div dir=&quot;rtl&quot;&gt;برگشت یا&lt;br&gt;امحا؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="2305" y="2459" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;div dir=&quot;rtl&quot;&gt;برگشت به تأمین‌کننده&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="2590" y="2482" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="&lt;div dir=&quot;rtl&quot;&gt;امحا با صورتجلسه&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2310" y="2608" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="&lt;div dir=&quot;rtl&quot;&gt;لیبل‌گذاری&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;برچسب سبز Released + تاریخ انقضا / ری‌تست&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="2218" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;div dir=&quot;rtl&quot;&gt;چیدمان در قفسه به ترتیب FEFO&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="2348" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="W" value="&lt;div dir=&quot;rtl&quot;&gt;انبار مواد اولیه&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;وضعیت Released؛ چیدمان FEFO&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="3106" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" value="&lt;div dir=&quot;rtl&quot;&gt;مسئول انبار&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="2482" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b6" value="&lt;div dir=&quot;rtl&quot;&gt;برداشت به روش FEFO&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;فقط مواد Released؛ اول آنچه زودتر منقضی می‌شود&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="3208" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b7" value="&lt;div dir=&quot;rtl&quot;&gt;توزین&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="3576.0" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b8" value="&lt;div dir=&quot;rtl&quot;&gt;تأیید مواد مصرفی&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;کنترل نفر دوم: ماده، بچ، مقدار&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="3813.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b9" value="&lt;div dir=&quot;rtl&quot;&gt;توقف و ثبت انحراف&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;Deviation&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="3832.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b10" value="&lt;div dir=&quot;rtl&quot;&gt;اصلاح مقدار یا برگشت مواد به انبار&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;با برچسب و ثبت در سیستم&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="630" y="3832.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b11" value="&lt;div dir=&quot;rtl&quot;&gt;اتاق ایزوله&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="4096.0" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b12" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی مدیر تولید&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;+ تأیید تمیزی خط (Line Clearance)&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="4222.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b13" value="&lt;div dir=&quot;rtl&quot;&gt;دستگاه تولید&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="4356.0" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b14" value="&lt;div dir=&quot;rtl&quot;&gt;تست حین تولید&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;IPC — مدیر کیفی&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#F5F3FF;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="4463.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b15" value="&lt;div dir=&quot;rtl&quot;&gt;نگه‌داشت بچ (Hold)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;+ ثبت انحراف&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="4612.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b16" value="&lt;div dir=&quot;rtl&quot;&gt;اصلاح طبق&lt;br&gt;دستور ساخت مجاز است؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="905" y="4723.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b17" value="&lt;div dir=&quot;rtl&quot;&gt;اصلاح پارامتر و تکرار IPC&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="630" y="4742.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b18" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی و تحقیق QA&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="4872.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b19" value="&lt;div dir=&quot;rtl&quot;&gt;تصمیم QA&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="905" y="4983.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b20" value="&lt;div dir=&quot;rtl&quot;&gt;Rework / Reprocess فقط با تأیید QA&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="70" y="5002.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b21" value="&lt;div dir=&quot;rtl&quot;&gt;رد بچ (Reject)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;انبار ضایعات قفل‌شده، امحا با صورتجلسه&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="5132.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b22" value="&lt;div dir=&quot;rtl&quot;&gt;CAPA&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;اقدام اصلاحی و پیشگیرانه&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="5262.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b23" value="&lt;div dir=&quot;rtl&quot;&gt;QC&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;آزمون محصول بالک (پیش از بسته‌بندی)&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="4612.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b24" value="&lt;div dir=&quot;rtl&quot;&gt;نتیجهٔ تست&lt;br&gt;آزمایشگاهی&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#F5F3FF;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="4723.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b25" value="&lt;div dir=&quot;rtl&quot;&gt;نگه‌داشت بچ (OOS)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;نتیجه خارج از مشخصات&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="4742.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b26" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی فاز ۱&lt;br&gt;خطای آزمایشگاه؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1465" y="4853.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b27" value="&lt;div dir=&quot;rtl&quot;&gt;ابطال نتیجه و آزمون مجدد&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1750" y="4872.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b28" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی فاز ۲ (فرایند تولید)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;+ ثبت انحراف&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="5132.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b29" value="&lt;div dir=&quot;rtl&quot;&gt;تصمیم QA&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1465" y="5243.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b30" value="&lt;div dir=&quot;rtl&quot;&gt;Reprocess با تأیید QA&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="5002.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b31" value="&lt;div dir=&quot;rtl&quot;&gt;رد و امحا&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;انبار ضایعات قفل‌شده + صورتجلسه&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="5392.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b32" value="&lt;div dir=&quot;rtl&quot;&gt;CAPA&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;اقدام اصلاحی و پیشگیرانه&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="5522.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b33" value="&lt;div dir=&quot;rtl&quot;&gt;بسته‌بندی&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="4876.0" width="220" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="b34" value="&lt;div dir=&quot;rtl&quot;&gt;IPC بسته‌بندی&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;برچسب، شماره بچ، تاریخ انقضا&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="5002.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b35" value="&lt;div dir=&quot;rtl&quot;&gt;Batch&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;تکمیل سوابق بچ (BMR/BPR)&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="5132.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b36" value="&lt;div dir=&quot;rtl&quot;&gt;انبار&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;انبار محصول نهایی؛ وضعیت قرنطینه تا آزادسازی&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="5262.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b37" value="&lt;div dir=&quot;rtl&quot;&gt;QC محصول نهایی&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="5522.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b38" value="&lt;div dir=&quot;rtl&quot;&gt;مطابق&lt;br&gt;مشخصات؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="5633.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b40" value="&lt;div dir=&quot;rtl&quot;&gt;بازبینی سوابق بچ&lt;br&gt;و آزادسازی QA؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="5763.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b41" value="&lt;div dir=&quot;rtl&quot;&gt;تصمیم QA:&lt;br&gt;Rework یا رد؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="905" y="5763.0" width="230" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="b41r" value="&lt;div dir=&quot;rtl&quot;&gt;رد بچ (Reject)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;انبار ضایعات، امحا با صورتجلسه + CAPA&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="5912.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="b42" value="&lt;div dir=&quot;rtl&quot;&gt;برچسب Released&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;انبار محصول نهایی؛ خروج به روش FEFO&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="5912.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;div dir=&quot;rtl&quot;&gt;فروش و توزیع&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;فقط بچ Released، خروج FEFO؛ ثبت بچ و مشتری برای ردیابی و فراخوان&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="6922.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;div dir=&quot;rtl&quot;&gt;گزارش مدیریتی، شکایت و مرجوعی&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;بازخورد به پیش‌بینی دورهٔ بعد&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=50;fillColor=#6D28D9;strokeColor=#6D28D9;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="7062.0" width="220" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="pd" value="&lt;div dir=&quot;rtl&quot;&gt;داده‌ها و گزارش‌های برنامه‌ریزی دورهٔ بعد&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;فروش واقعی • موجودی و انقضا • Yield و OEE&lt;br&gt;نتایج QC و OOS • Lead Time تأمین‌کنندگان&lt;br&gt;گزارش‌ها: پیش‌بینی در برابر واقعی، پوشش موجودی، ظرفیت، MRP، سودآوری&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1531" y="116" width="350" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="&lt;div dir=&quot;rtl&quot;&gt;بررسی درخواست:&lt;br&gt;معتبر است؟&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;دستور تولید تأییدشده؛&lt;br&gt;کد، مقدار، واحد = BOM&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="2584" width="250" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="rq" value="&lt;div dir=&quot;rtl&quot;&gt;برگشت درخواست برای اصلاح&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;به تولید / برنامه‌ریزی&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="2609" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="&lt;div dir=&quot;rtl&quot;&gt;وضعیت بچ ماده&lt;br&gt;Released است؟&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;فقط Released قابل تحویل&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="2748" width="250" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="rb" value="&lt;div dir=&quot;rtl&quot;&gt;تحویل مسدود (قفل سیستمی)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;Quarantine، Rejected یا Hold؛ بچ Released دیگر انتخاب شود&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="900" y="2768" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="r3" value="&lt;div dir=&quot;rtl&quot;&gt;انقضا / Retest Date&lt;br&gt;تا پایان تولید معتبر؟&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="2942" width="250" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="rx" value="&lt;div dir=&quot;rtl&quot;&gt;کنار گذاشتن بچ؛ بچ بعدی طبق FEFO&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;اعلام به QC برای Retest&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="900" y="2962" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="r4" value="&lt;div dir=&quot;rtl&quot;&gt;در صورت لزوم: اصلاح مقدار مادهٔ مؤثره با Assay (فقط برای موادی که فرمول بر مبنای Assay دارند)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;مقدار واقعی = مقدار فرمول × ۱۰۰ ÷ Assay٪&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="3438" width="300" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="r5" value="&lt;div dir=&quot;rtl&quot;&gt;Dispensing در اتاق توزین&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;ترازوی کالیبره؛ برچسب: نام ماده، بچ ماده، بچ محصول؛ کنترل نفر دوم (تولید یا QA)&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="3694.0" width="250" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="r6" value="&lt;div dir=&quot;rtl&quot;&gt;ثبت حوالهٔ تحویل مواد&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;کسر موجودی + Traceability: بچ ماده ← بچ محصول&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="3957.0" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="r7" value="&lt;div dir=&quot;rtl&quot;&gt;برگشت مازاد به انبار&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;توزین، برچسب و ثبت در سیستم&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="3962.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="IA" value="&lt;div dir=&quot;rtl&quot;&gt;واحد IPQC&lt;br&gt;زیرمجموعهٔ QC&lt;br&gt;بررسی مواد: نوع مشکل؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#ECFEFF;strokeColor=#0E7490;strokeWidth=3;dashed=1;dashPattern=6 3;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="2295" y="2063" width="250" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="pb" value="&lt;div dir=&quot;rtl&quot;&gt;ارجاع به خرید / تأمین‌کننده&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;جبران کسری یا مغایرت وزنی؛ اصلاح فاکتور و مدارک&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2860" y="2083" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="qd" value="&lt;div dir=&quot;rtl&quot;&gt;ارجاع به QA&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;ثبت Deviation، تحقیق و CAPA&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="2870" y="2218" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="IB" value="&lt;div dir=&quot;rtl&quot;&gt;واحد IPQC حین تولید&lt;br&gt;توقف خط و بررسی&lt;br&gt;تصمیم؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#ECFEFF;strokeColor=#0E7490;strokeWidth=3;dashed=1;dashPattern=6 3;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="895" y="4457.0" width="250" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="rs" value="&lt;div dir=&quot;rtl&quot;&gt;راه‌اندازی مجدد دستگاه&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;Re-setup / تنظیم مجدد؛ ثبت در سوابق بچ&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="350" y="4482.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="rd" value="&lt;div dir=&quot;rtl&quot;&gt;امحای مواد&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;با صورتجلسه + ثبت انحراف&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="350" y="4612.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="IC" value="&lt;div dir=&quot;rtl&quot;&gt;واحد IPQC&lt;br&gt;سرنوشت محصول&lt;br&gt;معیوب؟&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#ECFEFF;strokeColor=#0E7490;strokeWidth=3;dashed=1;dashPattern=6 3;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1465" y="4977.0" width="230" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="fg1" value="&lt;div dir=&quot;rtl&quot;&gt;ثبت ورود محصول با وضعیت Quarantine&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;برچسب قرنطینه + شماره بچ؛ غیرقابل فروش تا آزادسازی&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="5387.0" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="fg2" value="&lt;div dir=&quot;rtl&quot;&gt;وضعیت Released در سیستم&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;پس از QC نهایی و آزادسازی QA ← قابل فروش&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="6037.0" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="fg3" value="&lt;div dir=&quot;rtl&quot;&gt;درخواست خروج از انبار&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;سفارش فروش / حوالهٔ واحد فروش یا پخش&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="6397.0" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="fg4" value="&lt;div dir=&quot;rtl&quot;&gt;کنترل خروج: Released؟&lt;br&gt;FEFO؟ حداقل Shelf Life؟&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;طبق مشتری یا قانون&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1175" y="6507.0" width="250" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="fg4n" value="&lt;div dir=&quot;rtl&quot;&gt;عدم خروج این بچ&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;انتخاب بچ دیگر طبق FEFO یا اطلاع به فروش&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="910" y="6532.0" width="220" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="fg5" value="&lt;div dir=&quot;rtl&quot;&gt;برداشت، شمارش و کنترل ظاهری&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;سلامت بسته، برچسب، تعداد&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="6657.0" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="fg6" value="&lt;div dir=&quot;rtl&quot;&gt;صدور حوالهٔ خروج با شمارهٔ بچ‌ها&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;پایهٔ ردیابی و فراخوان (Recall): کدام بچ به کدام مشتری&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="6787.0" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="f0" target="f1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="f1" target="b0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b0" target="b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b1" target="b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e5" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b2" target="b4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e6" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b2" target="b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b3" target="c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c1" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c2" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c3" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c4" target="c5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c5" target="c6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c6" target="c7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e14" value="&lt;div dir=&quot;rtl&quot;&gt;OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c7" target="c11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e15" value="&lt;div dir=&quot;rtl&quot;&gt;Not OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c7" target="c8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c8" target="IA">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c9" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c10" target="c4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c11" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c12" target="c13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c13" target="c14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e22" value="&lt;div dir=&quot;rtl&quot;&gt;OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="c14" target="c22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e23" value="&lt;div dir=&quot;rtl&quot;&gt;Not OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c14" target="c15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e24" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="c15" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c16" target="c13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e26" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c15" target="IA">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c17" target="c18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c18" target="c19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e29" value="&lt;div dir=&quot;rtl&quot;&gt;برگشت&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c19" target="c20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e30" value="&lt;div dir=&quot;rtl&quot;&gt;امحا&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c19" target="c21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c20" target="c10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3260.0" y="2515.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c21" target="c10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3260.0" y="2645.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e33" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="c22" target="c23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e34" value="&lt;div dir=&quot;rtl&quot;&gt;مواد آماده؛ ادامهٔ روال تحویل&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="c23" target="b5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e35" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b4" target="b5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e37" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b5" target="r1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b6" target="wl">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e39" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b7" target="r5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e40" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b8" target="r6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e41" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b8" target="b9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e42" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b9" target="b10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e43" value="&lt;div dir=&quot;rtl&quot;&gt;توزین مجدد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b10" target="b7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b11" target="b12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b12" target="b13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e46" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b13" target="b14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e47" value="&lt;div dir=&quot;rtl&quot;&gt;OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b14" target="b23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e48" value="&lt;div dir=&quot;rtl&quot;&gt;رد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b14" target="IB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e49" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b15" target="b16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e50" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b16" target="b17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e51" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b17" target="b13">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="4779.0" />
+              <mxPoint x="320" y="4389.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e52" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b16" target="b18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e53" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b18" target="b19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e54" value="&lt;div dir=&quot;rtl&quot;&gt;Rework&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b19" target="b20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e55" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b20" target="b13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e56" value="&lt;div dir=&quot;rtl&quot;&gt;رد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b19" target="b21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e57" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b21" target="b22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e58" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b23" target="b24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e59" value="&lt;div dir=&quot;rtl&quot;&gt;OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b24" target="b33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e60" value="&lt;div dir=&quot;rtl&quot;&gt;Not OK&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b24" target="b25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e61" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b25" target="b26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e62" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b26" target="b27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e63" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b27" target="b23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e64" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b26" target="IC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e65" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b28" target="b29">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e66" value="&lt;div dir=&quot;rtl&quot;&gt;Reprocess&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b29" target="b30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e67" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b30" target="b13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e68" value="&lt;div dir=&quot;rtl&quot;&gt;رد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b29" target="b31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e69" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b31" target="b32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e70" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b33" target="b34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e71" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b34" target="b35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e72" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b35" target="b36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e73" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b36" target="fg1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e74" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b37" target="b38">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e75" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b38" target="b40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e76" value="&lt;div dir=&quot;rtl&quot;&gt;خیر: روال OOS&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b38" target="b25">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2420.0" y="5689.0" />
+              <mxPoint x="2420.0" y="4779.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e77" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b40" target="b42">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e78" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="b40" target="b41">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e79" value="&lt;div dir=&quot;rtl&quot;&gt;Rework&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b41" target="b20">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180.0" y="5819.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e80" value="&lt;div dir=&quot;rtl&quot;&gt;رد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="b41" target="b41r">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e81" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="b42" target="fg2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e82" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e83" value="&lt;div dir=&quot;rtl&quot;&gt;بازخورد به پیش‌بینی دورهٔ بعد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="s2" target="pd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3540.0" y="7089.0" />
+              <mxPoint x="3540.0" y="175.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e84" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="pd" target="f0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e85" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r1" target="r2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e86" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r1" target="rq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e87" value="&lt;div dir=&quot;rtl&quot;&gt;درخواست اصلاح‌شده&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="rq" target="b5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e88" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2" target="r3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e89" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2" target="rb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e90" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r3" target="W">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e91" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r3" target="rx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e92" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.7;exitY=0;exitDx=0;exitDy=0;entryX=0.35;entryY=0.85;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="rx" target="r2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1068" y="2917" />
+              <mxPoint x="1262.5" y="2917" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e93" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="r4" target="b7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e94" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="r5" target="b8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e95" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="r6" target="b11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e96" value="&lt;div dir=&quot;rtl&quot;&gt;مازاد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="r6" target="r7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e97" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.85;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="r7" target="W">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e98" value="&lt;div dir=&quot;rtl&quot;&gt;عدم انطباق جنس / مدارک&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="IA" target="c9">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <Array as="points">
+              <mxPoint x="2700.0" y="2125.0" />
+              <mxPoint x="2700.0" y="1995.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e99" value="&lt;div dir=&quot;rtl&quot;&gt;کسری / مغایرت وزنی&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="IA" target="pb">
+          <mxGeometry relative="1" as="geometry" x="0.45" />
+        </mxCell>
+        <mxCell id="f_e100" value="&lt;div dir=&quot;rtl&quot;&gt;انحراف: ارجاع QA&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="IA" target="qd">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <Array as="points">
+              <mxPoint x="2700.0" y="2125.0" />
+              <mxPoint x="2700.0" y="2255.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e101" value="&lt;div dir=&quot;rtl&quot;&gt;عیب کیفی&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="IA" target="c17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e102" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="pb" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e103" value="&lt;div dir=&quot;rtl&quot;&gt;راه‌اندازی مجدد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="IB" target="rs">
+          <mxGeometry relative="1" as="geometry" x="0.1" />
+        </mxCell>
+        <mxCell id="f_e104" value="&lt;div dir=&quot;rtl&quot;&gt;امحای مواد&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="IB" target="rd">
+          <mxGeometry relative="1" as="geometry" x="0.55">
+            <Array as="points">
+              <mxPoint x="740.0" y="4519.0" />
+              <mxPoint x="740.0" y="4649.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e105" value="&lt;div dir=&quot;rtl&quot;&gt;ارجاع QA / سایر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="IB" target="b15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e106" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="rs" target="b13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e107" value="&lt;div dir=&quot;rtl&quot;&gt;ارجاع QA / Deviation&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="IC" target="b28">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e108" value="&lt;div dir=&quot;rtl&quot;&gt;Rework / Reprocess&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="IC" target="b30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e109" value="&lt;div dir=&quot;rtl&quot;&gt;امحا&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="IC" target="b31">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1436" y="5039.0" />
+              <mxPoint x="1436" y="5429.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_e110" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fg1" target="b37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e111" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fg2" target="fy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e112" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fg3" target="fg4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e113" value="&lt;div dir=&quot;rtl&quot;&gt;بله&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#15803D;fontColor=#15803D;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="fg4" target="fg5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e114" value="&lt;div dir=&quot;rtl&quot;&gt;خیر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#DC2626;fontColor=#DC2626;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="fg4" target="fg4n">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e115" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fg5" target="fg6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e116" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fg6" target="s1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flg" value="" style="rounded=1;arcSize=4;fillColor=#FAFAFF;strokeColor=#6D28D9;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="50" y="120" width="520" height="432" as="geometry" />
+        </mxCell>
+        <mxCell id="flgt" value="&lt;div dir=&quot;rtl&quot;&gt;&lt;b&gt;راهنمای رنگ‌ها&lt;/b&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;fontSize=14;fontColor=#6D28D9;align=right;" vertex="1" parent="1">
+          <mxGeometry x="60" y="126" width="500" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs0" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=50;fillColor=#6D28D9;strokeColor=#6D28D9;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="160" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx0" value="&lt;div dir=&quot;rtl&quot;&gt;شروع / پایان&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="160" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs1" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="480" y="204" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx1" value="&lt;div dir=&quot;rtl&quot;&gt;مرحلهٔ ترسیم‌شده توسط شما (بدون تغییر)&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="204" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs2" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#F5F3FF;strokeColor=#6D28D9;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="480" y="248" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx2" value="&lt;div dir=&quot;rtl&quot;&gt;تصمیم ترسیم‌شده توسط شما&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="248" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs3" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFEDD5;strokeColor=#6D28D9;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="480" y="292" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx3" value="&lt;div dir=&quot;rtl&quot;&gt;مرحلهٔ شما + پیشنهاد اصلاح (متن نارنجی)&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="292" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs4" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="480" y="336" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx4" value="&lt;div dir=&quot;rtl&quot;&gt;پیشنهاد اصلاح: مرحلهٔ اضافه‌شده&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="336" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs5" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="480" y="380" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx5" value="&lt;div dir=&quot;rtl&quot;&gt;پیشنهاد اصلاح: تصمیم اضافه‌شده&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="380" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs6" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="480" y="424" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx6" value="&lt;div dir=&quot;rtl&quot;&gt;پیشنهاد اصلاح: رد / مرجوعی / امحا&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="424" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgs7" value="" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rhombus;fillColor=#ECFEFF;strokeColor=#0E7490;strokeWidth=3;dashed=1;dashPattern=6 3;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="480" y="468" width="70" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgx7" value="&lt;div dir=&quot;rtl&quot;&gt;تصمیم واحد IPQC، زیرمجموعهٔ QC (اضافه‌شده)&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="468" width="410" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="flgy" value="&lt;div dir=&quot;rtl&quot;&gt;&lt;font color='#15803D'&gt;&lt;b&gt;فلش سبز: بله / تأیید&lt;/b&gt;&lt;/font&gt; | &lt;font color='#DC2626'&gt;&lt;b&gt;فلش قرمز: خیر / رد&lt;/b&gt;&lt;/font&gt; | &lt;font color='#EA580C'&gt;&lt;b&gt;فلش نارنجی خط‌چین: مسیر پیشنهادی&lt;/b&gt;&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;text;align=right;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="512" width="500" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wl" value="&lt;div dir=&quot;rtl&quot;&gt;صدور لیبل توزین&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;نام/کد ماده • بچ ماده • بچ محصول • مقدار لازم&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="3318" width="220" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e117" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#4B5563;fontColor=#4B5563;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="W" target="b6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e118" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="wl" target="r4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e119" value="&lt;div dir=&quot;rtl&quot;&gt;انتخاب بچ Released دیگر&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.15;entryY=0.65;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="rb" target="r2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="972" y="2892" />
+              <mxPoint x="1212.5" y="2892" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fy" value="&lt;div dir=&quot;rtl&quot;&gt;گزارش راندمان محصول (Yield)&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;مقدار واقعی ÷ مقدار تئوریک؛ تطبیق مواد (Reconciliation)&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="6157" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="fw" value="&lt;div dir=&quot;rtl&quot;&gt;گزارش ضایعات&lt;br&gt;&lt;font style='font-size:10px' color='#C2410C'&gt;ضایعات مواد، بسته‌بندی و محصول به تفکیک علت&lt;/font&gt;&lt;/div&gt;" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontSize=13;fontColor=#1F2937;fontFamily=Tahoma;rounded=1;arcSize=12;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=2;dashed=1;dashPattern=6 3;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="6277" width="240" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e120" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fy" target="fw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e121" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;dashed=1;dashPattern=6 3;" edge="1" parent="1" source="fw" target="fg3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_e122" value="&lt;div dir=&quot;rtl&quot;&gt;داده‌های ضایعات برای برنامه‌ریزی&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=1;strokeColor=#EA580C;fontColor=#EA580C;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontFamily=Tahoma;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.554;entryY=1;entryDx=0;entryDy=0;dashed=1;dashPattern=3 3;" edge="1" parent="1" source="fw" target="pd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1725" y="6319" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="num_f0" value="۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="134" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_f1" value="۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="254" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b0" value="۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="388" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b1" value="۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="514" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b2" value="۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1377" y="643" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b3" value="۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="648" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c1" value="۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="774" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c2" value="۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="904" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c3" value="۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1038" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c4" value="۱۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1168" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c5" value="۱۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1294" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c6" value="۱۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1428" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c7" value="۱۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1937" y="1553" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c8" value="۱۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2228" y="1554" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_IA" value="۱۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2507" y="2067" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c9" value="۱۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="3068" y="1948" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c10" value="۱۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="3348" y="1814" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_pb" value="۱۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="3078" y="2069" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_qd" value="۱۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="3068" y="2204" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c17" value="۲۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2508" y="2204" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c18" value="۲۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2508" y="2334" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c19" value="۲۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2497" y="2463" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c20" value="۲۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2788" y="2468" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c21" value="۲۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2508" y="2594" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c11" value="۲۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1684" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c12" value="۲۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1818" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c13" value="۲۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="1948" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c14" value="۲۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1937" y="2073" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c15" value="۲۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2217" y="2073" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c16" value="۳۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2228" y="1944" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c22" value="۳۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="2204" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_c23" value="۳۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="2334" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b4" value="۳۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="778" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b5" value="۳۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="2468" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r1" value="۳۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1387" y="2588" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_rq" value="۳۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="2595" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r2" value="۳۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1387" y="2752" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_rb" value="۳۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="2754" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r3" value="۳۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1387" y="2946" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_rx" value="۴۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1118" y="2948" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_W" value="۴۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="3092" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b6" value="۴۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="3194" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_wl" value="۴۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="3304" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r4" value="۴۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1428" y="3424" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b7" value="۴۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="3562" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r5" value="۴۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1403" y="3680" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b8" value="۴۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1377" y="3817" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b9" value="۴۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="3818" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b10" value="۴۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="828" y="3818" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r6" value="۵۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="3943" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_r7" value="۵۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1668" y="3948" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b11" value="۵۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="4082" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b12" value="۵۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="4208" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b13" value="۵۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="4342" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b14" value="۵۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1377" y="4467" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_IB" value="۵۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1107" y="4461" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_rs" value="۵۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="548" y="4468" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_rd" value="۵۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="548" y="4598" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b15" value="۵۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="4598" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b16" value="۶۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1097" y="4727" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b17" value="۶۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="828" y="4728" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b18" value="۶۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="4858" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b19" value="۶۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1097" y="4987" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b20" value="۶۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="268" y="4988" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b21" value="۶۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="5118" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b22" value="۶۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="5248" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b23" value="۶۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="4598" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b24" value="۶۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1377" y="4727" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b25" value="۶۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1668" y="4728" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b26" value="۷۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1657" y="4857" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b27" value="۷۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1948" y="4858" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_IC" value="۷۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1657" y="4981" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b28" value="۷۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1668" y="5118" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b29" value="۷۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1657" y="5247" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b30" value="۷۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="2228" y="4988" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b31" value="۷۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1668" y="5378" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b32" value="۷۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1668" y="5508" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b33" value="۷۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="4862" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b34" value="۷۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="4988" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b35" value="۸۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="5118" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b36" value="۸۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="5248" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg1" value="۸۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="5373" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b37" value="۸۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="5508" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b38" value="۸۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1377" y="5637" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b40" value="۸۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1377" y="5767" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b41" value="۸۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1097" y="5767" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b41r" value="۸۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="5898" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_b42" value="۸۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="5898" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg2" value="۸۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="6023" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fy" value="۹۰" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="6143" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fw" value="۹۱" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="6263" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg3" value="۹۲" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="6383" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg4" value="۹۳" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1387" y="6511" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg4n" value="۹۴" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="6518" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg5" value="۹۵" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="6643" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_fg6" value="۹۶" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1398" y="6773" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_s1" value="۹۷" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="6908" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_s2" value="۹۸" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1388" y="7048" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_pd" value="۹۹" style="ellipse;html=1;whiteSpace=wrap;aspect=fixed;fillColor=#1E1B4B;strokeColor=#FFFFFF;strokeWidth=2;fontColor=#FFFFFF;fontStyle=1;fontSize=14;fontFamily=Tahoma;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1859" y="102" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="num_legend" value="&lt;div dir=&quot;rtl&quot;&gt;&lt;b&gt;●&amp;nbsp;دایرهٔ سرمه‌ای = شمارهٔ مرحله&lt;/b&gt; (۱ تا ۹۹، یکتا، به ترتیب جریان کار؛ در هر تصمیم ابتدا شاخهٔ استثنا/رد شماره می‌گیرد و سپس مسیر اصلی ادامه می‌یابد) — مرجع گزارش شناخت&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;align=right;verticalAlign=top;fontSize=12;fontColor=#1E1B4B;fontFamily=Tahoma;" vertex="1" parent="1">
+          <mxGeometry x="50.0" y="560.0" width="520.0" height="44" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
