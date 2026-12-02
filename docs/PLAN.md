@@ -3,6 +3,8 @@
 > این فایل منبع حقیقت **پیشرفت** است (جدول §۶ در `docs/business/plans/PHASE0-PLAN-FA.md` فقط وضعیت اولیه است). پس از هر قدم به‌روز شود. به‌روزرسانی: 2026-12-02 (تهران).
 
 **قدم بعدی دقیق:** F0 انجام شد و یافته‌های بازبینی ۳ اعمال شد (بستهٔ بازبینی `docs/review/STEP-F0.md`) ← بازبینی و تأیید Farzad ← سپس F1. **F1 شروع نشده است.**
+
+**چفت‌وبست «بدون کار تکراری» (D-125، خواستهٔ Farzad، همراه B5 بک‌اند 2026-12-02):** `scripts/api-registry-check.mjs` در `npm run guard` (SP-API-UNTAGGED/UNKNOWN/DUP/CALL)؛ هر تابع صادرشدهٔ `api/` برچسب `@api-client <operationId>` و هر hook برچسب `@api-hook <operationId>` یا `@ui-hook` می‌خواهد؛ یک client و یک hook برای هر operationId؛ رجیستری مشترک `docs/CAPABILITIES.md` (همگام از بک‌اند) و `api/openapi.snapshot.json`؛ قاعدهٔ ۹ در `AGENTS.md`. قناری‌ها: بک‌اند `docs/review/STEP-B5.md` §۱۰ (فرانت 10/10).
 **GitHub:** ریپوی دور ساخته نشده؛ push عقب افتاده (تصمیم Farzad). فقط git محلی + بکاپ bare روی `D:\Backups\ShahyarPharma` ویندوز (remote `backup`، D-85).
 
 ## وضعیت قدم‌ها (⏳ شروع‌نشده · 🟡 در جریان · ✅ انجام و بازبینی‌شده · ❌ ایراد)
@@ -81,3 +83,4 @@
 | 2026-12-02 | F0 | نقطهٔ ورود `src/app/main.tsx` (نه `src/main.tsx`) | eslint-plugin-boundaries v7 فقط پوشه را عنصر می‌شناسد؛ فایل تک در ریشهٔ `src` «ناشناخته» و خطا می‌شد | منتظر Farzad |
 | 2026-12-02 | F0 | alias `@/` موقتاً ممنوع؛ import نسبی | بدون resolver تایپ‌اسکریپت، boundaries مسیر alias را نمی‌شناسد و مرزها کور می‌شوند؛ در F2 با resolver باز شود (پکیج جدید = اجازه) | منتظر Farzad |
 | 2026-12-02 | F0 | TypeScript 5.9.3 (نه 6.x) | typescript-eslint 8.74 فقط `<6.1` را پشتیبانی می‌کند | — |
+| 2026-12-02 | B5 (D-125) | چفت‌وبست تکرار API client/hook پیش از F1 (`api-registry-check.mjs`، `docs-check.mjs` با `CAPABILITIES.md`، `package.json` guard، manifest) | خواستهٔ Farzad: بدون کار تکراری در هیچ سطح؛ خروجی Orval مستثنا چون نامش از operationId یکتاست | ⏳ D-125 |

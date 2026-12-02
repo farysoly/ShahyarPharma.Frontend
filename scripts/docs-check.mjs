@@ -14,7 +14,12 @@ const walk = (dir) =>
     return skip.has(name) ? [] : [relative(docs, full).replaceAll('\\', '/')];
   });
 
-const actual = [...walk(join(docs, 'business')), 'API-CONTRACT.md', 'ARCHITECTURE-GUARDRAILS.md'].sort();
+const actual = [
+  ...walk(join(docs, 'business')),
+  'API-CONTRACT.md',
+  'ARCHITECTURE-GUARDRAILS.md',
+  'CAPABILITIES.md',
+].sort();
 const sums = readFileSync(join(docs, 'business', 'CHECKSUMS.sha256'), 'utf8')
   .split('\n')
   .filter(Boolean);

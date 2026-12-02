@@ -52,7 +52,7 @@ src/
   3.Endpoints/
     ShahyarPharma.Endpoints.API/            Program.cs  Common/ (BaseApiController، ProblemDetails، Middleware؛ B2)  <Area>/ (کنترلرها)
 tools/
-  ShahyarPharma.Analyzers/                  تحلیلگر Roslyn (SP1000–SP1013)
+  ShahyarPharma.Analyzers/                  تحلیلگر Roslyn (SP1000–SP1015)
   ShahyarPharma.DbMigrator/                 (B3) DbUp
 db/<area>/NNNN_*.sql   build/   scripts/   .githooks/   contracts/   docs/
 ```
@@ -101,7 +101,7 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 ### ۲-۱ تنظیمات سراسری
 - `Directory.Build.props`: `TreatWarningsAsErrors`، `MSBuildTreatWarningsAsErrors`، `CodeAnalysisTreatWarningsAsErrors`، `RunAnalyzers` صریحاً روشن؛ `Nullable=enable`؛ `AnalysisLevel=latest-recommended`؛ `EnforceCodeStyleInBuild=true`. **استثنای خطا فقط `NU1900;NU1801`** (D-79: خطای دسترسی به فید NuGet در محیط آفلاین/ویندوز نباید build را بشکند؛ هشدار آسیب‌پذیری واقعی NU1901–NU1904 خطا می‌ماند). **D-93:** `NU1900` (که فقط وقتی منبع آسیب‌پذیری در دسترس نیست رخ می‌دهد) با **`NoWarn` سراسری** خاموش است تا build ویندوز صفر هشدار باشد. `MSBuildWarningsAsMessages` کافی نبود (در build `.slnx` هشدار restore در زمینهٔ راه‌حل ثبت می‌شود)؛ `NoWarn` را خود NuGet می‌خواند (CLI، VS، Rider). هزینه: کاملاً بی‌صداست و build آفلاین نشان نمی‌دهد ممیزی انجام نشد؛ پیش از هر انتشار روی شبکهٔ آزاد `dotnet list package --vulnerable --include-transitive` اجرا شود. فهرست `NoWarn` و `WarningsAsMessages` با SP-SETTINGS قفل است (فقط NU1900 افزوده شد؛ `-p:NoWarn=NU1901` خطاست، قناری ۷۲؛ قناری ۷۰) و `NuGetAudit=false` هم خطاست.
 - **CA1812 (کلاس internal بدون نمونه‌سازی)** فقط در سه پروژهٔ ApplicationService، Sql.Commands و Sql.Queries خاموش است (`.editorconfig`): Handler، Validator، Repository و قدم‌های Dispatcher کلاس‌های internal هستند که فقط با قرارداد DI ساخته می‌شوند؛ CA1812 ثبت بازتابی را نمی‌بیند و public کردنشان را SP1006 ممنوع کرده است. بقیهٔ پروژه‌ها error می‌ماند.
-- `.editorconfig`: قواعد کلیدی با شدت `error` (`IDE0005`، `CS8602`، نام‌گذاری، SP1000–SP1013).
+- `.editorconfig`: قواعد کلیدی با شدت `error` (`IDE0005`، `CS8602`، نام‌گذاری، SP1000–SP1015).
 - `Microsoft.CodeAnalysis.BannedApiAnalyzers` برای همهٔ پروژه‌ها، با `build/banned/BannedSymbols.All.txt` + فایل نقش (`Domain`، `Contracts`، `ApplicationService`، `SqlCommands`، `SqlQueries`، `Api`)، وصل‌شده از `Directory.Build.targets`.
 
 ### ۲-۲ فهرست ممنوعات (`build/banned/BannedSymbols.<نقش>.txt`)
@@ -138,6 +138,8 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 | **SP1011** | float/double (D-81) | کلیدواژه، literal اعشاری بدون `m`، `var` استنتاجی، فراخوانی با خروجی double |
 | **SP1012** | Validator (هر پیاده‌سازی `FluentValidation.IValidator`) فقط شکل ورودی را می‌سنجد: بدون DbContext/Dapper/SqlClient، بدون `IQueryRepository`/`ICommandRepository`، بدون `IServiceProvider` و بدون Dispatcher (D-94) | سنجش یکتایی/وجود در Validator |
 | **SP1013** | هر کنترلر غیرانتزاعی از `Endpoints.API.Common.BaseApiController` مشتق می‌شود (B2) | دور زدن نگاشت یکسان Result به ProblemDetails |
+| **SP1014** (D-124) | هر action کنترلر مجوزش را اعلام می‌کند: `[RequirePermission(<Area>Permissions.X)]`، `[AllowAnonymous]` یا `[Authorize(Policy = ...)]` (روی action یا کنترلر)؛ کد مجوز ناشناخته در `[RequirePermission]` شروع API و تولید OpenAPI در build را متوقف می‌کند (D-120) | endpoint بی‌مجوز (فقط «واردشده») |
+| **SP1015** (D-125) | رجیستری قابلیت‌ها `docs/CAPABILITIES.md` = کد، دوطرفه: Command/Query/Handler/endpoint ثبت‌نشده، ردیف بی‌کد، verb+route یا operationId یا نام نوع درخواست تکراری، Handler دوم، یک درخواست در دو endpoint، ناهمخوانی operationId/درخواست/مجوز/Handler، ستون «هدف» خالی | **کار تکراری** (API دوم برای قابلیت موجود) |
 
 **فهرست مجاز suppress (`build/SuppressionAllowList.txt`، قالب `glob | ids | دلیل`):** فقط `Sql.Commands/Common/**` (RS0030)، `tools/ShahyarPharma.DbMigrator/**` (RS0030) و `Endpoints.API/Program.cs` (RS0030 برای ریشهٔ ترکیب). افزودن خط = تغییر چفت‌وبست (manifest).
 
@@ -156,6 +158,7 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 - **SP-BOM** (D-70): `guardrails.*` هر `.sql`/`.ps1` بدون UTF-8 BOM را رد می‌کند.
 - **SP-SCHEMA** (B3، MVP §3-2): مدل EF هنگام ساخت بررسی می‌شود: موجودیت ناحیهٔ X فقط در schemaهای مالکیت X (`AreaSchemas.cs` محافظت‌شده).
 - **SP-LAYOUT:** هر `Directory.Build.*`، `Directory.Packages.props`، `.editorconfig`، `.globalconfig`، `global.json` یا `nuget.config` **زیر ریشهٔ ریپو** (پوشهٔ تودرتو) خطاست.
+- **SP-API-*** (فرانت، D-125): `scripts/api-registry-check.mjs` در `npm run guard`: تابع صادرشدهٔ بدون `@api-client <operationId>`/`@api-hook <operationId>`/`@ui-hook` (UNTAGGED)، operationId نبود در `api/openapi.snapshot.json` (UNKNOWN)، دو client یا دو hook برای یک operationId (DUP)، `http()` بیرون از پوشهٔ `api/` (CALL).
 - **SP1008:** suppress درون کد (بالا).
 - **pre-commit hook** (D-83): `.githooks/pre-commit` (`guardrails verify` + `sync-business-docs --check` + `dotnet build`)؛ در هر clone یک‌بار: `git config core.hooksPath .githooks`.
 

@@ -8,7 +8,7 @@ docs="$root/docs"
 
 list_files() { # مسیرهای نسبت به docs/
   ( cd "$1/docs" && { find business -type f ! -name CHECKSUMS.sha256 ! -name VERSION ! -name .master ! -name .synced-copy
-      echo API-CONTRACT.md; echo ARCHITECTURE-GUARDRAILS.md; } | LC_ALL=C sort )
+      echo API-CONTRACT.md; echo ARCHITECTURE-GUARDRAILS.md; echo CAPABILITIES.md; } | LC_ALL=C sort )
 }
 make_sums() { ( cd "$1/docs" && list_files "$1" | while read -r f; do sha256sum "$f"; done ) ; }
 

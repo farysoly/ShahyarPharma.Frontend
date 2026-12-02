@@ -52,8 +52,8 @@
 
 ## ۴. قدم بعدی دقیق
 1. Farzad بستهٔ `docs/review/STEP-B0.md` (هر دو ریپو) را به بازبین بیرونی می‌دهد؛ یافته‌ها triage و اصلاح می‌شوند (B0 قدم دروازه‌ای ★ است).
-2. **B1، B2 و B3 انجام شد:** B1 هستهٔ مشترک (D-92، D-94..D-96)؛ B2 Web + OpenAPI/Scalar/Serilog (D-98..D-103، اصلاح 406 با D-107؛ `docs/review/STEP-B2.md`)؛ B3 پایگاه داده و تراکنش (DbMigrator، یک اتصال/تراکنش برای هر درخواست، `ISecurityEventWriter`، `/api/health/ready` با SQL؛ D-105/D-106/D-110؛ `docs/review/STEP-B3.md`). **B4 انجام شد** (احراز هویت کوکی، نشست `sec.Sessions`، CSRF/Origin، قفل حساب، تغییر گذرواژه، مدیر اولیه با `--create-admin`؛ D-114..D-118؛ `docs/review/STEP-B4.md`). **قدم بعد:** Farzad اجرای محلی زیر و §۸-۳ `STEP-B4.md` را خودش انجام می‌دهد و به §۹ پاسخ می‌دهد ← B5 (شروع نشده).
-3. به ترتیب: B1 → B2 → S1 (آماده؛ **اجرا با Farzad روی سرور در زمان MVP**، D-108) → B3 → **B4** → E1 → B5 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
+2. **B1، B2 و B3 انجام شد:** B1 هستهٔ مشترک (D-92، D-94..D-96)؛ B2 Web + OpenAPI/Scalar/Serilog (D-98..D-103، اصلاح 406 با D-107؛ `docs/review/STEP-B2.md`)؛ B3 پایگاه داده و تراکنش (DbMigrator، یک اتصال/تراکنش برای هر درخواست، `ISecurityEventWriter`، `/api/health/ready` با SQL؛ D-105/D-106/D-110؛ `docs/review/STEP-B3.md`). **B4 انجام شد** (احراز هویت کوکی، نشست `sec.Sessions`، CSRF/Origin، قفل حساب، تغییر گذرواژه، مدیر اولیه با `--create-admin`؛ D-114..D-118؛ `docs/review/STEP-B4.md`). تأیید Farzad: D-119. **B5 انجام شد** (نقش و مجوز در DB، `[RequirePermission]` + `x-permission`، مدیریت کاربر و نقش، If-Match/rowversion، نگهبان آخرین مدیر؛ **رجیستری قابلیت‌ها `docs/CAPABILITIES.md`: پیش از ساختن endpoint/Command/Query/api-client آن را بگردید، build تکرار را رد می‌کند** (SP1015، D-125)؛ D-120..D-125؛ `docs/review/STEP-B5.md`). **قدم بعد:** Farzad اجرای محلی §۸-۳ `STEP-B5.md` را خودش انجام می‌دهد و به §۹ پاسخ می‌دهد ← B6 (شروع نشده).
+3. به ترتیب: B1 → B2 → S1 (آماده؛ **اجرا با Farzad روی سرور در زمان MVP**، D-108) → B3 → B4 → **B5** (پیش از E1، D-119) → E1 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
 4. بررسی دستی پایگاه داده روی **SQL Server محلی ویندوز Farzad** (D-76)؛ کانتینر box اختیاری.
 
 ### اجرای محلی روی ویندوز (توسط خود Farzad، D-109)
@@ -75,10 +75,10 @@ curl.exe -s -i http://localhost:5199/api/health/ready    # 200 {"status":"Health
 ```powershell
 $p = Read-Host 'Temporary admin password' -AsSecureString
 $env:DbMigrator__Seed__AdminTemporaryPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))
-dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll --create-admin   # «Administrator admin: created …»
+dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll --create-admin   # «Administrator admin: created with the administrator role …» (B5: مدیر B4 بی‌نقش ← «already exists … administrator role given only if it had no role»)
 Remove-Item Env:DbMigrator__Seed__AdminTemporaryPassword
 ```
-آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳ (پروفایل `http` روی پورت 7791؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
+آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳؛ نقش/کاربر/403/If-Match: `docs/review/STEP-B5.md` §۸-۳ (پروفایل `http` روی پورت 7791؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
 
 بررسی دیتابیس در SSMS یا `sqlcmd -S localhost -E -C -d ShahyarPharma_Dev -Q "SELECT ScriptName FROM dbo.SchemaVersions"` ← سه اسکریپت؛ schemaهای `sec`، `cfg`، `aud`، `sig`، `cmp`؛ Collation `Persian_100_CI_AI`. جزئیات و خروجی مورد انتظار: `docs/review/STEP-B3.md` §۸. DbMigrator فقط دیتابیس `Database=` رشتهٔ اتصال (`ShahyarPharma_Dev`) را می‌سازد/ارتقا می‌دهد و به دیتابیس دیگری دست نمی‌زند.
 

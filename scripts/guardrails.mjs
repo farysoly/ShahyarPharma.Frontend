@@ -15,6 +15,7 @@ const files = [
   '.githooks/pre-commit',
   'eslint.config.js',
   'package.json',
+  'scripts/api-registry-check.mjs',
   'scripts/docs-check.mjs',
   'scripts/guardrails.mjs',
   'tsconfig.app.json',

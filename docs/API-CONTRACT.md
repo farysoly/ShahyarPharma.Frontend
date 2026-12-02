@@ -121,10 +121,10 @@
 | Validation | **400** | `validation.failed` + `errors[]` |
 | Unauthenticated | **401** | `auth.unauthenticated`، `auth.session_expired`، `auth.session_revoked`، `auth.invalid_credentials` (ورود؛ کاربر ناموجود/غیرفعال/رمز غلط یکسان، B4) |
 | Forbidden | **403** | `auth.permission_denied` (+ `params.requiredPermission`)، `auth.csrf_invalid`، `auth.origin_invalid`، `auth.password_change_required` (گذرواژهٔ موقت، B4)، `identity_access.password.current_invalid`، `signature.invalid_credentials` |
-| NotFound | **404** | `{module}.{entity}.not_found` |
-| Conflict (تکراری/وضعیت ناسازگار) | **409** | `master_data.item.code_duplicate`، `signature.record_changed` |
+| NotFound | **404** | `{module}.{entity}.not_found` (B5: `identity_access.user.not_found`، `identity_access.role.not_found`) |
+| Conflict (تکراری/وضعیت ناسازگار) | **409** | `master_data.item.code_duplicate`، `signature.record_changed`، `identity_access.user.user_name_duplicate`، `identity_access.role.duplicate` (B5) |
 | Precondition failed (rowVersion قدیمی) | **412** | `concurrency.version_mismatch` |
-| BusinessRule (قانون دامنه) | **422** | `inventory.lot.not_released`، `planning.mps.already_approved` |
+| BusinessRule (قانون دامنه) | **422** | `inventory.lot.not_released`، `planning.mps.already_approved`، `identity_access.user.unknown_role`، `identity_access.user.last_administrator`، `identity_access.user.self_deactivation`، `identity_access.role.unknown_permission` (B5، D-123) |
 | PreconditionRequired (نبود `If-Match`) | **428** | `concurrency.if_match_required` |
 | Locked (قفل حساب/PIN) | **423** | `auth.account_locked` (+ `params.lockedUntilUtc`)، `signature.pin_locked` |
 | RateLimited | **429** | `rate_limit.exceeded` (+ `Retry-After`) |
@@ -232,6 +232,7 @@ Content-Type: application/json
 **همزمانی خوش‌بینانه:**
 - هر Aggregate یک `rowVersion` (SQL `rowversion`، base64) دارد. در GET تکی هم هدر `ETag: "AAAAAAAB4kE="` و هم فیلد `rowVersion` برمی‌گردد؛ در فهرست فقط فیلد.
 - `PUT/PATCH/DELETE` و عمل‌ها **باید** `If-Match: "<rowVersion>"` بفرستند. نبود ← 428؛ ناهمخوانی ← 412 (فرانت داده را دوباره می‌خواند و تفاوت را نشان می‌دهد).
+- **پیاده‌سازی B5 (D-121):** `ConcurrencyCheck` + `IVersionedRepository.ExpectVersion` برای هر Aggregate؛ `If-Match` ناخوانا (base64 نامعتبر یا طول غیر ۸ بایت) هم 412 است؛ UPDATE شرطی روی `RowVersion` تغییر هم‌زمانِ پس از بررسی را هم 412 می‌کند. GET تکی با `IVersionedView` و `ToVersionedResult` هدر `ETag` می‌دهد.
 
 **حذف:** `DELETE` رکورد GMP را فقط **ابطال/غیرفعال** می‌کند (با `changeReason`) و ردیف همچنان در تاریخچه می‌ماند. حذف فیزیکی تنها برای داده‌های موقت غیر GMP (پیش‌نویس) و با تصریح در OpenAPI.
 
@@ -265,7 +266,7 @@ Content-Type: application/json
 6. مقادیر `format: decimal` در فرانت رشته می‌مانند و فقط برای نمایش/ورودی با یک کتابخانهٔ اعشاری فرمت می‌شوند؛ محاسبهٔ کسب‌وکاری در فرانت ممنوع است (سرور محاسبه می‌کند).
 
 ## ۱۳. چک‌لیست انطباق هر endpoint جدید
-مسیر طبق بند ۱ · مجوز و `x-permission` · DTO با `audit` و `rowVersion` · خطاها با `code` ثبت‌شده · `If-Match` برای نوشتن · `Idempotency-Key` اگر اثر جانبی دارد · `signature` اگر گذار امضادار است · `changeReason` اگر داده GMP است · منشأ فیلدها ثبت شده · OpenAPI به‌روز و `operationId` یکتا · ورودی در `api-catalog` ثبت شده.
+مسیر طبق بند ۱ · مجوز و `x-permission` · DTO با `audit` و `rowVersion` · خطاها با `code` ثبت‌شده · `If-Match` برای نوشتن · `Idempotency-Key` اگر اثر جانبی دارد · `signature` اگر گذار امضادار است · `changeReason` اگر داده GMP است · منشأ فیلدها ثبت شده · OpenAPI به‌روز و `operationId` یکتا · ردیف Endpoint و Request در `docs/CAPABILITIES.md` ثبت شده و پیش از ساختن، همان‌جا و در `contracts/openapi.v1.json` جست‌وجو شده که قابلیت تکراری نباشد (D-125، SP1015) · `[RequirePermission]`/`[AllowAnonymous]`/`[Authorize(Policy)]` اعلام شده (SP1014).
 
 ---
 

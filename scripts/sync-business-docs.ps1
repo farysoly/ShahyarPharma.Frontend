@@ -12,7 +12,7 @@ function Get-DocFiles([string]$r) {
   $files = Get-ChildItem (Join-Path $d 'business') -Recurse -File |
     Where-Object { $_.Name -notin @('CHECKSUMS.sha256','VERSION','.master','.synced-copy') } |
     ForEach-Object { $_.FullName.Substring($d.Length + 1).Replace('\','/') }
-  $files += 'API-CONTRACT.md'; $files += 'ARCHITECTURE-GUARDRAILS.md'
+  $files += 'API-CONTRACT.md'; $files += 'ARCHITECTURE-GUARDRAILS.md'; $files += 'CAPABILITIES.md'
   $files | Sort-Object { $_ } -CaseSensitive
 }
 function Get-Sums([string]$r) {
