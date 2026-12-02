@@ -71,7 +71,30 @@
 
 ## Reference (`cfg`)
 
-هنوز قابلیتی ندارد (B7).
+> برش مرجع B8 (الگوی `docs/templates/NEW-SLICE.md`). جست‌وجوی متنی لیست‌ها: `QueryRepository.ContainsPattern` (escape LIKE)؛
+> بررسی کد فهرست در Command: `ILookupCodes` (Sql.Commands/Common؛ نوع تازه = یک SQL ثابت در `LookupKind`).
+
+### Endpoints
+
+| Verb | Route | OperationId | Request | Permission | هدف |
+|---|---|---|---|---|---|
+| GET | v1/reference/units | reference_listUnits | GetUnitsQuery | Reference.Units.View | فهرست صفحه‌بندی/جست‌وجو/فیلتر واحدهای سنجش (B8) |
+| GET | v1/reference/units/{id} | reference_getUnit | GetUnitQuery | Reference.Units.View | یک واحد با rowVersion/ETag، integrity، signatures و allowedTransitions (B8) |
+| POST | v1/reference/units | reference_createUnit | CreateUnitCommand | Reference.Units.Manage | ایجاد واحد غیرسیستمی با کد UPPER_SNAKE و بُعد معتبر (B8) |
+| PUT | v1/reference/units/{id} | reference_updateUnit | UpdateUnitCommand | Reference.Units.Manage | ویرایش نام‌ها و رقم اعشار نمایشی با If-Match و changeReason (B8) |
+| POST | v1/reference/units/{id}/activate | reference_activateUnit | ActivateUnitCommand | Reference.Units.Manage | فعال‌کردن واحد با If-Match و changeReason (B8) |
+| POST | v1/reference/units/{id}/deactivate | reference_deactivateUnit | DeactivateUnitCommand | Reference.Units.Manage | غیرفعال‌کردن واحد؛ واحد سیستمی فقط با امضای الکترونیک (B8، D-69) |
+
+### Requests
+
+| Request | Kind | Handler | هدف |
+|---|---|---|---|
+| GetUnitsQuery | Query | GetUnitsQueryHandler | فهرست صفحه‌بندی واحدها |
+| GetUnitQuery | Query | GetUnitQueryHandler | یک واحد با بلوک‌های C0 §8 |
+| CreateUnitCommand | Command | CreateUnitCommandHandler | ایجاد واحد (کد یکتا، بُعد فعال) |
+| UpdateUnitCommand | Command | UpdateUnitCommandHandler | ویرایش واحد با کنترل همزمانی |
+| ActivateUnitCommand | Command | ActivateUnitCommandHandler | فعال‌کردن واحد |
+| DeactivateUnitCommand | Command | DeactivateUnitCommandHandler | غیرفعال‌کردن واحد؛ امضای الکترونیک برای واحد سیستمی |
 
 ## Compliance (`aud` / `sig` / `cmp`)
 
@@ -83,6 +106,10 @@
 > سرویس مشترک `IElectronicSigner` (ApplicationService/Common) را در Handler صدا بزن — Command را `ISignedCommand` کن،
 > `SignableRecord` نسخهٔ جاری را بساز و معنای لازم (`cmp.SignatureMeanings`) را بده؛ ردیف `sig.ESignatures` در همان تراکنش
 > نوشته می‌شود. بلوک `integrity` در GET: `RecordIntegrity.Integrity(record)`. هش/JCS، PIN و شمارش خطا را دوباره ننویس.
+> **B8:** گذار امضادار = کلید در `SignedTransitions` (Contracts/Common) + معنا در `ApplicationService:SignatureMeanings` (پیکربندی،
+> بررسی در شروع) + `[SignedTransition(key, Condition=...)]` روی action (OpenAPI: `x-requires-signature`). در GET:
+> `signatures[]` از `ISignatureQueryRepository` و `allowedTransitions[]` از `TransitionView`. نمونهٔ کامل: `UnitSignature` و
+> `DeactivateUnitCommandHandler` (نسخهٔ دیده‌شده بررسی، نسخهٔ حاصل امضا می‌شود — D-145).
 
 ### Endpoints
 
