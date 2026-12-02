@@ -1,6 +1,6 @@
 # شهیار فارما — برنامهٔ اجرایی فاز ۰ (زیرساخت)
 
-**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0، B1، B2 و B3 اجرا شد** (B3: DbMigrator، تراکنش مشترک، `/api/health/ready` با SQL؛ D-105/D-106/D-110)؛ **S1 آماده و واگذارشده به Farzad در زمان MVP (D-108)**؛ دستیار روی ویندوز Farzad چیزی اجرا نمی‌کند (D-109) (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** پاسخ Farzad به پرسش‌های `docs/review/STEP-B3.md` ← B4 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
+**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0، B1، B2، B3 و B4 اجرا شد** (B4: احراز هویت کوکی با نشست سمت سرور، D-114..D-118) (B3: DbMigrator، تراکنش مشترک، `/api/health/ready` با SQL؛ D-105/D-106/D-110)؛ **S1 آماده و واگذارشده به Farzad در زمان MVP (D-108)**؛ دستیار روی ویندوز Farzad چیزی اجرا نمی‌کند (D-109) (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** پاسخ Farzad به پرسش‌های `docs/review/STEP-B3.md` ← B4 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
 
 ## تغییرات پس از بازبینی ۳ (2026-12-02، D-77 تا D-86)
 1. **ساختار Onion مثل Planote** (D-77، جایگزین D-65/D-66): ۶ پروژه: `src/1.Core/ShahyarPharma.Core.{Domain, Contracts, ApplicationService}`، `src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.{Commands, Queries}`، `src/3.Endpoints/ShahyarPharma.Endpoints.API`؛ ناحیه‌ها (IdentityAccess، Reference، Compliance) پوشه/namespace داخل هر پروژه؛ هستهٔ مشترک = `Common/`؛ تحلیلگر در `tools/`؛ بدون `tests/`.

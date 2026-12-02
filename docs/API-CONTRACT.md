@@ -119,14 +119,14 @@
 | نوع شکست در `Result` | وضعیت HTTP | نمونه `code` |
 |---|---|---|
 | Validation | **400** | `validation.failed` + `errors[]` |
-| Unauthenticated | **401** | `auth.unauthenticated`، `auth.session_expired` |
-| Forbidden | **403** | `auth.permission_denied` (+ `params.requiredPermission`)، `auth.csrf_invalid`، `auth.origin_invalid`، `signature.invalid_credentials` |
+| Unauthenticated | **401** | `auth.unauthenticated`، `auth.session_expired`، `auth.session_revoked`، `auth.invalid_credentials` (ورود؛ کاربر ناموجود/غیرفعال/رمز غلط یکسان، B4) |
+| Forbidden | **403** | `auth.permission_denied` (+ `params.requiredPermission`)، `auth.csrf_invalid`، `auth.origin_invalid`، `auth.password_change_required` (گذرواژهٔ موقت، B4)، `identity_access.password.current_invalid`، `signature.invalid_credentials` |
 | NotFound | **404** | `{module}.{entity}.not_found` |
 | Conflict (تکراری/وضعیت ناسازگار) | **409** | `master_data.item.code_duplicate`، `signature.record_changed` |
 | Precondition failed (rowVersion قدیمی) | **412** | `concurrency.version_mismatch` |
 | BusinessRule (قانون دامنه) | **422** | `inventory.lot.not_released`، `planning.mps.already_approved` |
 | PreconditionRequired (نبود `If-Match`) | **428** | `concurrency.if_match_required` |
-| Locked (قفل حساب/PIN) | **423** | `auth.account_locked`، `signature.pin_locked` |
+| Locked (قفل حساب/PIN) | **423** | `auth.account_locked` (+ `params.lockedUntilUtc`)، `signature.pin_locked` |
 | RateLimited | **429** | `rate_limit.exceeded` (+ `Retry-After`) |
 | Unexpected | **500** | `server.unexpected` (+ `traceId`) |
 

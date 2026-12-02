@@ -52,7 +52,7 @@
 
 ## ۴. قدم بعدی دقیق
 1. Farzad بستهٔ `docs/review/STEP-B0.md` (هر دو ریپو) را به بازبین بیرونی می‌دهد؛ یافته‌ها triage و اصلاح می‌شوند (B0 قدم دروازه‌ای ★ است).
-2. **B1، B2 و B3 انجام شد:** B1 هستهٔ مشترک (D-92، D-94..D-96)؛ B2 Web + OpenAPI/Scalar/Serilog (D-98..D-103، اصلاح 406 با D-107؛ `docs/review/STEP-B2.md`)؛ B3 پایگاه داده و تراکنش (DbMigrator، یک اتصال/تراکنش برای هر درخواست، `ISecurityEventWriter`، `/api/health/ready` با SQL؛ D-105/D-106/D-110؛ `docs/review/STEP-B3.md`). **قدم بعد:** Farzad اجرای محلی زیر را خودش انجام می‌دهد و به پرسش‌های `STEP-B3.md` §۹ پاسخ می‌دهد ← B4.
+2. **B1، B2 و B3 انجام شد:** B1 هستهٔ مشترک (D-92، D-94..D-96)؛ B2 Web + OpenAPI/Scalar/Serilog (D-98..D-103، اصلاح 406 با D-107؛ `docs/review/STEP-B2.md`)؛ B3 پایگاه داده و تراکنش (DbMigrator، یک اتصال/تراکنش برای هر درخواست، `ISecurityEventWriter`، `/api/health/ready` با SQL؛ D-105/D-106/D-110؛ `docs/review/STEP-B3.md`). **B4 انجام شد** (احراز هویت کوکی، نشست `sec.Sessions`، CSRF/Origin، قفل حساب، تغییر گذرواژه، مدیر اولیه با `--create-admin`؛ D-114..D-118؛ `docs/review/STEP-B4.md`). **قدم بعد:** Farzad اجرای محلی زیر و §۸-۳ `STEP-B4.md` را خودش انجام می‌دهد و به §۹ پاسخ می‌دهد ← B5 (شروع نشده).
 3. به ترتیب: B1 → B2 → S1 (آماده؛ **اجرا با Farzad روی سرور در زمان MVP**، D-108) → B3 → **B4** → E1 → B5 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
 4. بررسی دستی پایگاه داده روی **SQL Server محلی ویندوز Farzad** (D-76)؛ کانتینر box اختیاری.
 
@@ -71,6 +71,15 @@ dotnet run --project src\3.Endpoints\ShahyarPharma.Endpoints.API --no-build --ur
 curl.exe -s http://localhost:5199/api/health          # {"status":"Healthy"}
 curl.exe -s -i http://localhost:5199/api/health/ready    # 200 {"status":"Healthy"}؛ اگر SQL خاموش باشد 503 Unhealthy (حداکثر ~5 ثانیه)
 ```
+**ورود (B4):** یک بار مدیر اولیه را بسازید؛ گذرواژهٔ موقت فقط در متغیر محیطی همان پنجره (روی صفحه دیده نمی‌شود) و پس از اجرا پاک می‌شود:
+```powershell
+$p = Read-Host 'Temporary admin password' -AsSecureString
+$env:DbMigrator__Seed__AdminTemporaryPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))
+dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll --create-admin   # «Administrator admin: created …»
+Remove-Item Env:DbMigrator__Seed__AdminTemporaryPassword
+```
+آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳ (پروفایل `http` روی پورت 7791؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
+
 بررسی دیتابیس در SSMS یا `sqlcmd -S localhost -E -C -d ShahyarPharma_Dev -Q "SELECT ScriptName FROM dbo.SchemaVersions"` ← سه اسکریپت؛ schemaهای `sec`، `cfg`، `aud`، `sig`، `cmp`؛ Collation `Persian_100_CI_AI`. جزئیات و خروجی مورد انتظار: `docs/review/STEP-B3.md` §۸. DbMigrator فقط دیتابیس `Database=` رشتهٔ اتصال (`ShahyarPharma_Dev`) را می‌سازد/ارتقا می‌دهد و به دیتابیس دیگری دست نمی‌زند.
 
 **در پایان هر قدم:** `docs/PLAN.md` ریپو، چک‌لیست بازبینی ارشد **۲۲ بندی**، بستهٔ بازبینی `docs/review/STEP-XX.md`، یک commit.
@@ -104,7 +113,7 @@ curl.exe -s -i http://localhost:5199/api/health/ready    # 200 {"status":"Health
 | ابزار box (Linux) | .NET SDK 10.0.404، Node v24، Docker با `sudo`. SQL برای شهیار (اختیاری): کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`, `127.0.0.1:14334`) **فقط هنگام بررسی**؛ به `nest-sql` دست نزنید. حافظهٔ آزاد کم (~۲٫۴GB). |
 | آینهٔ آفلاین پکیج‌ها (D-99) | `packages-offline` کنار ریپوها: ویندوز `C:\Projects\ShahyarPharma\packages-offline`، box `/workspace/shahyar-repos-staging/packages-offline` (`*.nupkg` + `tools/oasdiff/<os>/`). **پر کردن:** روی ماشین دارای اینترنت `bash scripts/offline-packages.sh` (restore در پوشهٔ خالی و کپی همهٔ پکیج‌ها با وابستگی‌ها) و سپس کپی کل پوشه به ویندوز. `nuget.config` ریشهٔ بک‌اند آن را با نام `shahyar-offline` کنار nuget.org دارد؛ اگر پوشه نباشد restore خطا می‌دهد. پکیج تازه = تأیید Farzad + نسخه در `Directory.Packages.props` + خط `build/PackageMap.txt` + اجرای دوبارهٔ اسکریپت. هرگز commit نمی‌شود. |
 | IIS | روی لینوکس نیست؛ اجرا روی ویندوز Farzad یا VPS (شهیارکو) |
-| DbMigrator (B3) | `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز)؛ دستورها در «اجرای محلی روی ویندوز» (§۴) و `docs/database.md` §۴؛ اجرا با خود Farzad (D-109)؛ SQL محلی 2019 است (D-106 بند ۹) |
+| DbMigrator (B3) | `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز)؛ دستورها در «اجرای محلی روی ویندوز» (§۴) و `docs/database.md` §۴؛ اجرا با خود Farzad (D-109)؛ SQL محلی 2019 است و هدف نیست؛ هدف SQL Server 2022 سرور MVP است (D-111) |
 | استقرار IIS (S1) | آماده (`deploy/iis/`، `docs/deploy-iis.md`)؛ **Farzad خودش در زمان MVP روی سرور مستقر می‌کند (D-108)**؛ پیش‌نیازهای نصب‌نشده روی ویندوز فعلی: `docs/review/STEP-S1.md` §۴ |
 | اجرا روی ویندوز Farzad (D-109) | دستیار **هیچ چیز** روی ویندوز Farzad اجرا نمی‌کند (build، DbMigrator، API، قناری، IIS). مجاز فقط: به‌روزرسانی کلون‌ها با bundle (`git fetch <bundle> main:refs/remotes/bundle/main` ← `git reset --hard refs/remotes/bundle/main` ← حذف ref و bundle) و `git push backup main`. راستی‌آزمایی دستیار روی box است. |
 | GitHub | `gh` وارد نشده؛ ریپوی دور ساخته نشده؛ push عقب افتاده. اگر Farzad خواست: دو ریپوی **خصوصی** `farysoly/ShahyarPharma.Backend` و `…Frontend` + `git remote add origin … && git push -u origin main`. |
