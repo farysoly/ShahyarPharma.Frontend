@@ -7,6 +7,8 @@
 **چفت‌وبست «بدون کار تکراری» (D-125، خواستهٔ Farzad، همراه B5 بک‌اند 2026-12-02):** `scripts/api-registry-check.mjs` در `npm run guard` (SP-API-UNTAGGED/UNKNOWN/DUP/CALL)؛ هر تابع صادرشدهٔ `api/` برچسب `@api-client <operationId>` و هر hook برچسب `@api-hook <operationId>` یا `@ui-hook` می‌خواهد؛ یک client و یک hook برای هر operationId؛ رجیستری مشترک `docs/CAPABILITIES.md` (همگام از بک‌اند) و `api/openapi.snapshot.json`؛ قاعدهٔ ۹ در `AGENTS.md`. قناری‌ها: بک‌اند `docs/review/STEP-B5.md` §۱۰ (فرانت 10/10).
 
 **B6 بک‌اند (2026-12-02، D-127..D-134):** ردپای ممیزی `GET /api/v1/compliance/audit/{entityType}/{entityId}` (`compliance_getAuditTrail`، مجوز `Compliance.Audit.View`) برای `<AuditHistoryDrawer>` در F7؛ بلوک `audit` در `UserView`/`RoleView`؛ تغییر موجودیت موجود `changeReason` می‌خواهد (فرم‌های ویرایش/فعال/غیرفعال/بازنشانی باید فیلد دلیل داشته باشند؛ 400 `audit.reason_required` با `params.minLength/maxLength`). در فرانت فعلاً فقط همگام‌سازی اسناد.
+
+**B7 بک‌اند (2026-12-02، D-137..D-140 ⏳):** `POST me/set-pin` `{currentPassword, currentPin?, newPin}`، `POST users/{id}/reset-pin` `{temporaryPin, changeReason}` + If-Match؛ `GET me` حالا `pinSet/pinMustChange/pinExpiresAtUtc/pinLockoutEndUtc` دارد. دیالوگ امضا (F-امضا) بلوک `signature` = `{password, pin, meaningCode, reason?, recordVersion, recordHash}` را درون خود درخواست عمل می‌فرستد؛ خطاها: 403 `signature.invalid_credentials`، 423 `signature.pin_locked`، 409 `signature.record_changed`. فعلاً فقط همگام‌سازی اسناد.
 **GitHub:** ریپوی دور ساخته نشده؛ push عقب افتاده (تصمیم Farzad). فقط git محلی + بکاپ bare روی `D:\Backups\ShahyarPharma` ویندوز (remote `backup`، D-85).
 
 ## وضعیت قدم‌ها (⏳ شروع‌نشده · 🟡 در جریان · ✅ انجام و بازبینی‌شده · ❌ ایراد)

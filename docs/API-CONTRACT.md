@@ -206,6 +206,7 @@ Content-Type: application/json
 ```
 - **خطاها:** رمز یا PIN غلط ← **403** `signature.invalid_credentials` (نه 401، تا نشست باطل نشود و فرانت به صفحهٔ ورود نرود)، با شمارش جدا (رمز و PIN) و Audit ناموفق؛ **هر تلاش ناموفق به خود کاربر و مدیر امنیت اعلان می‌شود**؛ بعد از N بار (پیش‌فرض ۳) قفل PIN ← 423 `signature.pin_locked`.
 - **ایمنی:** `password`، `pin` و کل `signature.*` در لاگ، Audit و هر ردیابی **ماسک** می‌شوند؛ فقط روی HTTPS؛ هرگز در URL/Query. رکورد امضا در جدول append-only Ledger (`sig.ESignatures`) ثبت می‌شود.
+- **پیاده‌سازی (B7، D-137..D-140):** PIN با `POST /api/v1/identity-access/me/set-pin` `{ currentPassword, currentPin?, newPin }` (PIN فعلی اگر هست الزامی؛ خطا شمرده می‌شود) و بازنشانی مدیر با `POST /api/v1/identity-access/users/{id}/reset-pin` `{ temporaryPin, changeReason }` + `If-Match` (نه برای حساب خود: `identity_access.user.self_pin_reset`). معنای نامعتبر ← 422 `signature.meaning_invalid` (`params.expected`)؛ نبود بلوک ← 400 `signature.required`؛ PIN تعیین‌نشده ← 403 `signature.pin_not_set`؛ PIN تکراری ← 422 `signature.pin_reused`. قفل پیش‌فرض تا بازنشانی مدیر است (`Auth:Signature:LockoutMinutes = 0`). اعلان تلاش ناموفق فعلاً فقط رویداد `security.signature_failed` (D-140).
 
 ## ۹. Audit و منشأ داده در DTO
 

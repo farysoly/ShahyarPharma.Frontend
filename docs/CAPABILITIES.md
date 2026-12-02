@@ -30,6 +30,7 @@
 | GET | v1/identity-access/me | identity_access_getMe | GetCurrentUserQuery | policy:SignedIn | کاربر واردشده و توکن CSRF تازه (B4) |
 | GET | v1/identity-access/me/permissions | identity_access_getMyPermissions | GetMyPermissionsQuery | policy:SignedIn | مجوزهای مؤثر کاربر واردشده برای منو/دکمه‌ها (B5) |
 | POST | v1/identity-access/me/change-password | identity_access_changePassword | ChangePasswordCommand | policy:SignedIn | تغییر گذرواژهٔ خود (B4) |
+| POST | v1/identity-access/me/set-pin | identity_access_setPin | SetMyPinCommand | policy:SignedIn | تعیین PIN امضای خود (گذرواژه + PIN فعلی اگر هست) (B7) |
 | GET | v1/identity-access/permissions | identity_access_listPermissions | GetPermissionCatalogQuery | IdentityAccess.Roles.View | فهرست مجوزهای تعریف‌شده در کد (B5) |
 | GET | v1/identity-access/roles | identity_access_listRoles | GetRolesQuery | IdentityAccess.Roles.View | فهرست نقش‌ها با مجوزهایشان (B5) |
 | GET | v1/identity-access/roles/{id} | identity_access_getRole | GetRoleQuery | IdentityAccess.Roles.View | یک نقش با rowVersion/ETag برای ویرایش (B5) |
@@ -42,6 +43,7 @@
 | POST | v1/identity-access/users/{id}/activate | identity_access_activateUser | ActivateUserCommand | IdentityAccess.Users.Manage | فعال‌کردن کاربر؛ بدنه changeReason (B5، B6) |
 | POST | v1/identity-access/users/{id}/deactivate | identity_access_deactivateUser | DeactivateUserCommand | IdentityAccess.Users.Manage | غیرفعال‌کردن کاربر و ابطال همهٔ نشست‌هایش؛ بدنه changeReason (B5، B6) |
 | POST | v1/identity-access/users/{id}/reset-password | identity_access_resetUserPassword | ResetUserPasswordCommand | IdentityAccess.Users.Manage | بازنشانی گذرواژه به موقت، رفع قفل، ابطال نشست‌ها؛ با changeReason (B5، B6) |
+| POST | v1/identity-access/users/{id}/reset-pin | identity_access_resetUserPin | ResetUserPinCommand | IdentityAccess.Users.Manage | PIN موقت برای کاربر و رفع قفل امضا با If-Match و changeReason (B7) |
 
 ### Requests
 
@@ -50,6 +52,7 @@
 | LoginCommand | Command | LoginCommandHandler | بررسی گذرواژه/قفل و ساخت نشست |
 | LogoutCommand | Command | LogoutCommandHandler | ثبت رویداد خروج (ابطال نشست در فیلتر API) |
 | ChangePasswordCommand | Command | ChangePasswordCommandHandler | تغییر گذرواژهٔ خود و ابطال نشست‌های دیگر |
+| SetMyPinCommand | Command | SetMyPinCommandHandler | تعیین PIN امضای خود؛ تلاش ناموفق شمرده می‌شود |
 | GetCurrentUserQuery | Query | GetCurrentUserQueryHandler | خواندن کاربر واردشده |
 | GetMyPermissionsQuery | Query | GetMyPermissionsQueryHandler | مجوزهای مؤثر نشست جاری |
 | GetPermissionCatalogQuery | Query | GetPermissionCatalogQueryHandler | کاتالوگ مجوزها (بازتاب [Permission] در Contracts) |
@@ -64,6 +67,7 @@
 | ActivateUserCommand | Command | ActivateUserCommandHandler | فعال‌کردن کاربر |
 | DeactivateUserCommand | Command | DeactivateUserCommandHandler | غیرفعال‌کردن کاربر (نه خود، نه آخرین مدیر) |
 | ResetUserPasswordCommand | Command | ResetUserPasswordCommandHandler | بازنشانی گذرواژهٔ کاربر توسط مدیر |
+| ResetUserPinCommand | Command | ResetUserPinCommandHandler | PIN موقت توسط مدیر و رفع قفل امضا |
 
 ## Reference (`cfg`)
 
@@ -74,6 +78,11 @@
 > ردپای ممیزی **endpoint نوشتن ندارد**: هر تغییر هر aggregate را `AuditInterceptor` (Sql.Commands/Common) در همان تراکنش
 > در `aud.AuditEntries` می‌نویسد (B6). برای ممیزی موجودیت تازه هیچ کد جدیدی لازم نیست؛ فقط ستون‌های رمز را
 > `.IsAuditMasked()` کن (SP-AUDIT). دلیل تغییر: Command را `IChangeReasonCommand` کن (SP1016 برای Commandهای دارای IfMatch).
+>
+> **امضای الکترونیک (B7) endpoint جدا ندارد:** امضا داخل درخواست خود عمل می‌آید (C0 §8). برای عمل امضادار تازه
+> سرویس مشترک `IElectronicSigner` (ApplicationService/Common) را در Handler صدا بزن — Command را `ISignedCommand` کن،
+> `SignableRecord` نسخهٔ جاری را بساز و معنای لازم (`cmp.SignatureMeanings`) را بده؛ ردیف `sig.ESignatures` در همان تراکنش
+> نوشته می‌شود. بلوک `integrity` در GET: `RecordIntegrity.Integrity(record)`. هش/JCS، PIN و شمارش خطا را دوباره ننویس.
 
 ### Endpoints
 
