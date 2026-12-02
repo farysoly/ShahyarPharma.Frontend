@@ -1,0 +1,11 @@
+---
+description: Frontend architecture guardrails (always on)
+alwaysApply: true
+---
+# Core guardrails (docs/ARCHITECTURE-GUARDRAILS.md §4)
+- Layers: `src/app` (entry, providers) → `src/routes` (paths/loaders only) → `src/modules/<name>` → `src/shared/<area>`. `shared` never imports `modules`.
+- A module or shared area is imported ONLY through its `index.ts` (eslint `boundaries/dependencies`). Use relative imports; `@/` aliases are banned until F2.
+- HTTP only through the Orval hooks / `src/shared/api/http.ts`. No `fetch`, `XMLHttpRequest`, axios, ky. No `localStorage`/`sessionStorage` (HttpOnly cookie session, D-50).
+- RTL: logical Tailwind classes only (`ms-/me-/ps-/pe-/start-/end-/text-start/text-end`). Files ≤ 250 lines.
+- Never hand-edit `src/shared/api/generated/`. Decimals stay strings (C0 v0.3); dates/numbers only via `shared/lib`.
+- Do NOT edit `eslint.config.js`, `tsconfig*.json`, `vite.config.ts`, `package.json`, `.prettier*`, `.editorconfig`, `.gitattributes` or `scripts/*.mjs` unless the step requires it; then `npm run guard:update` and list each file with a reason in the review package (#21). Never weaken a rule to pass lint.

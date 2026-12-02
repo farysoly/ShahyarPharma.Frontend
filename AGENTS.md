@@ -11,13 +11,14 @@
 | چه چیزی | کجا |
 |---|---|
 | ماژول‌های کسب‌وکار | `src/modules/<name>/{api,components,forms,pages}` + `index.ts` (تنها خروجی عمومی) |
+| ورود و providerها | `src/app/` (`main.tsx`، `App.tsx`) |
 | مسیرها | `src/routes/` (فقط تعریف و loader، بدون منطق) |
 | مشترک | `src/shared/{api,ui,data-grid,form-fields,gmp,lib,hooks}` |
 | کلاینت API | `src/shared/api/generated/` (خروجی Orval؛ **دست نزنید**) و `src/shared/api/http.ts` (mutator؛ تنها جای مجاز `fetch`) |
 | قرارداد | `api/openapi.snapshot.json` (کپی از `contracts/openapi.v1.json` بک‌اند؛ `npm run api:sync`) |
 | قواعد Cursor | `.cursor/rules/*.mdc` |
 
-> هنوز کدی نوشته نشده است؛ این نقشهٔ هدف قدم F0 است (`docs/business/plans/PHASE0-PLAN-FA.md` §۳-۲).
+> اسکلت F0 ساخته شده است: نقطهٔ ورود `src/app/main.tsx`، لایه‌ها app → routes → modules → shared. چفت‌وبست: `eslint.config.js` (boundaries، منع fetch/storage/axios/alias، کلاس logical، ≤۲۵۰ خط) و `scripts/guardrails.sha256` (`npm run guard`؛ تغییر آگاهانه `npm run guard:update` + گزارش با دلیل).
 
 ## ۱) مطالعهٔ اجباری پیش از هر کار
 **پیش از هر کاری، حتی کوچک،** این‌ها را بخوانید:

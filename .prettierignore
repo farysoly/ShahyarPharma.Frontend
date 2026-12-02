@@ -1,0 +1,8 @@
+dist
+node_modules
+docs
+package-lock.json
+scripts/guardrails.sha256
+src/shared/api/generated
+api/openapi.snapshot.json
+*.md

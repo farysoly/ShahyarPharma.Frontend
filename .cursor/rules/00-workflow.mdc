@@ -1,0 +1,11 @@
+---
+description: Workflow for every task in ShahyarPharma.Frontend (always on)
+alwaysApply: true
+---
+# Workflow (D-63, D-64)
+- Speak **Persian** with Farzad; keep technical terms in English. Decisions as multiple choice with a ★ default.
+- Before ANY work read: `AGENTS.md`, `docs/business/START-HERE-FA.md`, `docs/business/spec/10-decisions-log.md`, `docs/ARCHITECTURE-GUARDRAILS.md`, `docs/API-CONTRACT.md`, `docs/PLAN.md`.
+- `docs/business/**`, `docs/API-CONTRACT.md`, `docs/ARCHITECTURE-GUARDRAILS.md` are read-only copies; edit them in ShahyarPharma.Backend and sync. `npm run docs:check`.
+- **No automated tests of any kind until phase 3** (D-45/D-61): no vitest/jest/playwright.
+- Without Farzad's permission: no new npm package, structural folder, breaking change, git push or remote repo.
+- Done = `npm run check` green + 22-item checklist + `docs/PLAN.md` + `docs/review/STEP-XX.md` + one commit per step.
