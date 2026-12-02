@@ -82,22 +82,23 @@ db/<area>/NNNN_*.sql   build/   scripts/   .githooks/   contracts/   docs/
 1. `SpCompileOnlyDirectReferences`: API فقط ApplicationService/Contracts/Sql.* را مستقیم می‌بیند؛ Domain برای کامپایل API دیده نمی‌شود.
 2. `DbContext` در `Sql.Commands/Common` و `internal` است؛ تنها نوع public در Sql.Commands کلاس `SqlCommandsModule` است (SP1006).
 3. پکیج EF گذرا به API می‌رسد؛ پس BannedSymbols نقش Api نوع `DbContext`، `DbSet`، `IDbConnection` و Dapper را ممنوع می‌کند (RS0030). همچنین **Minimal API** (`Map*`، `Results`، `TypedResults`) و **service locator** (`HttpContext.RequestServices`، `GetService/GetRequiredService`، `ActivatorUtilities`) ممنوع است (بازبینی ۳ #۴)؛ فقط `Program.cs` (ریشهٔ ترکیب) در فهرست مجاز است.
-4. SP1001 سازندهٔ کنترلر را به `IDispatcher` و `ILogger<>` محدود می‌کند و `[FromServices]` را هم می‌گیرد.
+4. SP1001 سازندهٔ کنترلر را به `ICommandDispatcher`، `IQueryDispatcher` و `ILogger<>` محدود می‌کند و `[FromServices]` را هم می‌گیرد.
 
-### نام‌های لنگر (Anchor) که تحلیلگر می‌شناسد — B1 باید دقیقاً همین‌ها را بسازد (SP1000، D-86)
-فهرست در `build/Anchors.txt`:
-- `ShahyarPharma.Core.Domain.Common.Entity` · `…Domain.Common.AggregateRoot` · `…Domain.Common.IRepository` (نشانگر Repository)
-- `ShahyarPharma.Core.Contracts.Common.IReadStore` (نشانگر پورت خواندنی؛ مثل Planote، پورت‌های خواندنی در Contracts هستند تا Sql.Queries بدون دیدن Domain پیاده‌شان کند)
-- `ShahyarPharma.Core.ApplicationService.Common.IDispatcher` · `…ICommandHandler<…>` · `…IQueryHandler<…>`
+### نام‌های لنگر (Anchor) — هستهٔ مشترک B1 با نام‌های سبک Zamin (SP1000، D-86، D-92)
+هسته **درون‌پروژه** نوشته شده (بدون پکیج Zamin) ولی نام‌ها و شکلش مثل Planote است (جدول نگاشت: `docs/review/STEP-B1.md`). فهرست کامل در `build/Anchors.txt` (`enforce=true`):
+- **`Core.Domain.Common`:** `Entity<TId>` · `AggregateRoot<TId>` · `BaseValueObject<T>` · `IDomainEvent` · `ICommandRepository<TAggregate,TId>` (پورت نوشتن؛ چون Contracts نمی‌تواند Domain را ببیند، برخلاف Zamin اینجاست؛ **بدون Commit**، D-52) · `DomainStateException` (+ `InvalidValueObjectStateException`، `Guard`)
+- **`Core.Contracts.Common`:** `ICommand` / `ICommand<TData>` · `IQuery<TData>` · `IQueryRepository` (نشانگر پورت خواندنی؛ مثل Planote در Contracts تا Sql.Queries بدون دیدن Domain پیاده‌اش کند) · `ApplicationServiceResult` · `CommandResult` / `CommandResult<TData>` · `QueryResult<TData>` · `ApplicationServiceError` (همان `Error` در C0 §6؛ نام C# به‌خاطر CA1716) · `ErrorType` (مقدار = کد HTTP جدول C0 §6) · `FieldError` · `ErrorCodes`
+- **`Core.ApplicationService.Common`:** `ICommandDispatcher` · `IQueryDispatcher` · `ICommandHandler<…>` · `IQueryHandler<…>` · `CommandHandler<…>` · `QueryHandler<…>` · `CommandDispatcherDecorator` · `QueryDispatcherDecorator` · `IRequestValidator<T>` · `IClock` · `IIdGenerator`؛ ثبت DI با `ApplicationServiceModule.AddApplicationService()` (شرح خط لوله: `docs/messaging.md`)
 
-SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخته شود (near-miss) می‌شکند. `enforce=false` در B0 (هنوز نوعی نیست)؛ **معیار انجام B1:** `enforce=true` در `Anchors.txt` + اجرای دوبارهٔ قناری‌های SP1001–SP1007 (۶ تا ۱۱ و ۴۶ تا ۴۹) با انواع واقعی.
+SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخته شود (near-miss) می‌شکند و چون `enforce=true` است، نبودِ هر لنگر هم خطاست. قناری‌های ۶ تا ۱۱، ۴۶ تا ۴۹ و ۶۲ تا ۷۱ با انواع واقعی اجرا شده‌اند (`docs/review/STEP-B1.md`).
 
 ---
 
 ## ۲. اجبار در زمان build (نه تست)
 
 ### ۲-۱ تنظیمات سراسری
-- `Directory.Build.props`: `TreatWarningsAsErrors`، `MSBuildTreatWarningsAsErrors`، `CodeAnalysisTreatWarningsAsErrors`، `RunAnalyzers` صریحاً روشن؛ `Nullable=enable`؛ `AnalysisLevel=latest-recommended`؛ `EnforceCodeStyleInBuild=true`. **استثنای خطا فقط `NU1900;NU1801`** (D-79: خطای دسترسی به فید NuGet در محیط آفلاین/ویندوز نباید build را بشکند؛ هشدار آسیب‌پذیری واقعی NU1901–NU1904 خطا می‌ماند).
+- `Directory.Build.props`: `TreatWarningsAsErrors`، `MSBuildTreatWarningsAsErrors`، `CodeAnalysisTreatWarningsAsErrors`، `RunAnalyzers` صریحاً روشن؛ `Nullable=enable`؛ `AnalysisLevel=latest-recommended`؛ `EnforceCodeStyleInBuild=true`. **استثنای خطا فقط `NU1900;NU1801`** (D-79: خطای دسترسی به فید NuGet در محیط آفلاین/ویندوز نباید build را بشکند؛ هشدار آسیب‌پذیری واقعی NU1901–NU1904 خطا می‌ماند). **D-93:** `NU1900` (که فقط وقتی منبع آسیب‌پذیری در دسترس نیست رخ می‌دهد) با `MSBuildWarningsAsMessages` به **پیام** تبدیل می‌شود، نه حذف: در `-v:detailed` و binlog دیده می‌شود و build ویندوز صفر هشدار است. هزینه: build آفلاین دیگر نشان نمی‌دهد که ممیزی انجام نشد؛ پیش از هر انتشار روی شبکهٔ آزاد `dotnet list package --vulnerable --include-transitive` اجرا شود. فهرست `WarningsAsMessages` با SP-SETTINGS قفل است (فقط فهرست NoWarn + `NU1900`؛ قناری ۷۰) و `NuGetAudit=false` هم خطاست.
+- **CA1812 (کلاس internal بدون نمونه‌سازی)** فقط در سه پروژهٔ ApplicationService، Sql.Commands و Sql.Queries خاموش است (`.editorconfig`): Handler، Validator، Repository و قدم‌های Dispatcher کلاس‌های internal هستند که فقط با قرارداد DI ساخته می‌شوند؛ CA1812 ثبت بازتابی را نمی‌بیند و public کردنشان را SP1006 ممنوع کرده است. بقیهٔ پروژه‌ها error می‌ماند.
 - `.editorconfig`: قواعد کلیدی با شدت `error` (`IDE0005`، `CS8602`، نام‌گذاری، SP1000–SP1011).
 - `Microsoft.CodeAnalysis.BannedApiAnalyzers` برای همهٔ پروژه‌ها، با `build/banned/BannedSymbols.All.txt` + فایل نقش (`Domain`، `Contracts`، `ApplicationService`، `SqlCommands`، `SqlQueries`، `Api`)، وصل‌شده از `Directory.Build.targets`.
 
@@ -122,13 +123,13 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 | کد | قاعده | چه چیزی را می‌گیرد |
 |---|---|---|
 | **SP1000** | نام‌های لنگر (`build/Anchors.txt`): near-miss همیشه؛ نبودِ لنگر وقتی `enforce=true`؛ نبودِ فایل‌های داده (`Areas.txt`، `Anchors.txt`، `SuppressionAllowList.txt`) | تحلیلگر «کور» به‌خاطر نام اشتباه |
-| **SP1001** | سازندهٔ کنترلر فقط `IDispatcher` و `ILogger<>`؛ `[FromServices]` ممنوع | تزریق `DbContext`/Repository به کنترلر |
+| **SP1001** | سازندهٔ کنترلر فقط `ICommandDispatcher`، `IQueryDispatcher` و `ILogger<>`؛ `[FromServices]` ممنوع | تزریق `DbContext`/Repository به کنترلر |
 | **SP1002** | Action کنترلر منطق ندارد (بدون `if/switch/for/try/…`، حداکثر ۲ دستور) | منطق در کنترلر |
-| **SP1003** | Command Handler بدون `IReadStore`/`DbConnection`/EF/Dapper؛ Query Handler بدون `IRepository` و بدون لمس Entity/Aggregate | شکستن CQRS |
-| **SP1004** | در Domain: بدون setter عمومی/internal روی Entity؛ **Aggregate سازندهٔ public/internal ندارد** (حتی سازندهٔ ضمنی) و فقط با `Create(...)` ساخته می‌شود؛ **کلکسیون تغییرپذیر عمومی** (`List<>`، آرایه، `ICollection<>`…) ممنوع، فقط `IReadOnlyCollection/IReadOnlyList` | Anemic model |
+| **SP1003** | هر Handler: بدون `DbConnection`/EF/Dapper، بدون `IServiceProvider` (service locator) و بدون `ICommandDispatcher`/`IQueryDispatcher` (Handler پیام دیگری نمی‌فرستد)؛ Command Handler بدون `IQueryRepository`؛ Query Handler بدون `ICommandRepository` و **بدون هیچ نوعی از Core.Domain** | شکستن CQRS، خط لولهٔ تودرتو |
+| **SP1004** | در Domain: بدون setter عمومی/internal روی Entity، Aggregate و **Value Object**؛ **Aggregate سازندهٔ public/internal ندارد** (حتی سازندهٔ ضمنی) و فقط با `Create(...)` ساخته می‌شود؛ **کلکسیون تغییرپذیر عمومی** (`List<>`، آرایه، `ICollection<>`…) ممنوع، فقط `IReadOnlyCollection/IReadOnlyList` | Anemic model |
 | **SP1005** | `SaveChanges*`، `BeginTransaction`، `Commit`، `Rollback` فقط در `Sql.Commands/Common` (DbMigrator مستثنا) | commit از دل Handler/Repository |
 | **SP1006** | ApplicationService: public فقط `Common` و `ApplicationServiceModule`؛ Sql.Commands/Sql.Queries: فقط `SqlCommandsModule`/`SqlQueriesModule` public | نشت انواع داخلی |
-| **SP1007** | Aggregate به Aggregate دیگر شیء ارجاع نمی‌دهد (فقط Id) | گراف بزرگ |
+| **SP1007** | Aggregate، Entity، Value Object و Domain Event به Aggregate (دیگر) شیء ارجاع نمی‌دهند (فقط Id) | گراف بزرگ |
 | **SP1008** | `#pragma warning disable` خارج از `build/SuppressionAllowList.txt`، `#nullable disable`، `[SuppressMessage]`/`[UnconditionalSuppressMessage]`، `[GeneratedCode]`/`[CompilerGenerated]`، سربرگ `<auto-generated>` و نام‌های `*.g.cs`/`*.designer.cs` در فایل دست‌نوشته | دور زدن بی‌صدای تحلیلگرها |
 | **SP1009** | مرز ناحیه‌ها (D-78) | استفاده از Domain/Commands ناحیهٔ دیگر |
 | **SP1010** | جای namespace (D-78) | نوع بیرون از `<Project>.<Area|Common>` یا ناحیهٔ ثبت‌نشده |
@@ -158,17 +159,17 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 |---|---|---|---|---|
 | **Endpoint/Controller** (`Endpoints.API/Controllers/<Area>/`) | نگاشت مسیر و بدنه به یک Command/Query و تحویل به Dispatcher؛ نگاشت `Result` به HTTP | منطق، `if`، DbContext، Repository، Validator دستی، `try/catch` | `=> ToActionResult(await _d.Send(cmd with { Id = id }, ct));` | `var u = await _db.Units.FindAsync(id); if (u.IsActive) …` |
 | **Command/Query + DTO** (`Core.Contracts/<Area>/Commands|Queries`) | `record`های فقط‌داده | منطق، Entity، ارجاع به Domain | `public sealed record CreateUnitCommand(string Code, string NameFa) : ICommand<UnitDto>;` | کلاس با متد و منطق |
-| **Validator** (`Core.ApplicationService/<Area>/<Feature>/…Validator.cs`) | اعتبار **ورودی** (طول، الگو، اجباری، فرمت) با FluentValidation؛ بدون I/O | قاعدهٔ کسب‌وکار، دسترسی به DB | `RuleFor(x=>x.Code).NotEmpty().MaximumLength(20)` | `Must(code => !_db.Units.Any(...))` (یکتایی را Handler/DB می‌سنجد) |
-| **Command Handler** (`Core.ApplicationService/<Area>/<Feature>/…Handler.cs`) | **هماهنگی**: لود Aggregate از Repository، صدا زدن متد Aggregate، افزودن به Repository، برگرداندن `Result` | قاعدهٔ کسب‌وکار (باید در Aggregate باشد)، SQL، `SaveChanges`، `DbContext` | `var u = await _repo.Get(id); var r = u.Deactivate(reason, now); await _uow.Track(u); return r;` | `if (u.Status == 3 && …) u.Status = 4;` یا `_db.Database.ExecuteSql(...)` |
-| **Query Handler** (`Core.ApplicationService/<Area>/<Feature>/…QueryHandler.cs`) | فراخوانی پورت خواندنی `I…ReadStore` (اینترفیس در `Core.Contracts/<Area>/Queries`) و برگرداندن DTO | لود Aggregate، تغییر داده، SQL | `await _store.List(q, ct)` | `_repo.Get(id)` |
-| **Read Store (پیاده‌سازی)** (`Infra.Data.Sql.Queries/<Area>/`) | کوئری Dapper فقط خواندنی روی schema خود ناحیه | نوشتن، JOIN به schema ناحیهٔ دیگر | `conn.QueryAsync<UnitRowDto>(Sql.List, p)` | `conn.ExecuteAsync("UPDATE …")` |
-| **Aggregate/Entity** (`Core.Domain/<Area>/Entities`) | **ناوردایی‌های (Invariant) همین Aggregate**: اعتبار حالت، گذار مجاز، محاسبهٔ داخلی؛ همه‌چیز با متد، خطاها با `Result` | I/O، زمان سیستم، Logging، دسترسی به Aggregate دیگر، setter عمومی، ارجاع به ماژول دیگر | `public Result Deactivate(string reason, DateTime nowUtc) { if (!IsActive) return Error…; IsActive=false; … }` | `public bool IsActive { get; set; }` و تغییر از Handler |
+| **Validator** (`Core.ApplicationService/<Area>/<Feature>/…Validator.cs`) | اعتبار **ورودی** (طول، الگو، اجباری، فرمت) با `IRequestValidator<T>` دست‌نویس (FluentValidation تأیید نشده)؛ بدون I/O؛ خروجی `FieldError`ها ← 400 | قاعدهٔ کسب‌وکار، دسترسی به DB | `string.IsNullOrWhiteSpace(c.Code) ? [new FieldError("code", ErrorCodes.ValidationRequired)] : []` | `Must(code => !_db.Units.Any(...))` (یکتایی را Handler/DB می‌سنجد) |
+| **Command Handler** (`Core.ApplicationService/<Area>/<Feature>/…Handler.cs`) | **هماهنگی** (مشتق از `CommandHandler<…>`): لود Aggregate از `I…CommandRepository`، صدا زدن متد Aggregate با `_clock.UtcNow`، برگرداندن `CommandResult` | قاعدهٔ کسب‌وکار (باید در Aggregate باشد)، SQL، `SaveChanges`، `DbContext`، Dispatch پیام دیگر | `var u = await _units.GetAsync(c.Id, ct); if (u is null) return NotFound("reference.unit.not_found"); u.Deactivate(c.Reason, _clock.UtcNow); return Ok();` | `if (u.Status == 3 && …) u.Status = 4;` یا `_db.Database.ExecuteSql(...)` |
+| **Query Handler** (`Core.ApplicationService/<Area>/<Feature>/…QueryHandler.cs`) | (مشتق از `QueryHandler<…>`) فراخوانی پورت خواندنی `I…QueryRepository : IQueryRepository` (اینترفیس در `Core.Contracts/<Area>/Queries`) و برگرداندن Read Model | لود Aggregate، هر نوع Domain، تغییر داده، SQL | `ResultOrNotFound(await _units.FindById(q.Id, ct), "reference.unit.not_found")` | `_units.GetAsync(id)` (Repository) |
+| **Query Repository (پیاده‌سازی)** (`Infra.Data.Sql.Queries/<Area>/`، internal؛ ثبت خودکار با `AddSqlQueries`) | کوئری Dapper فقط خواندنی روی schema خود ناحیه | نوشتن، JOIN به schema ناحیهٔ دیگر | `conn.QueryAsync<UnitRowDto>(Sql.List, p)` | `conn.ExecuteAsync("UPDATE …")` |
+| **Aggregate/Entity** (`Core.Domain/<Area>/Entities`) | **ناوردایی‌های (Invariant) همین Aggregate**: اعتبار حالت، گذار مجاز، محاسبهٔ داخلی؛ همه‌چیز با متد؛ نقض قاعده = `DomainStateException` با کد C0 (معمولاً `Guard.Against(...)`) که Dispatcher به 422 تبدیل می‌کند (D-92، الگوی Zamin؛ Domain به Contracts دسترسی ندارد) | I/O، زمان سیستم، Logging، دسترسی به Aggregate دیگر، setter عمومی، ارجاع به ماژول دیگر | `public void Deactivate(string reason, DateTimeOffset nowUtc) { Guard.Against(!IsActive, "reference.unit.already_inactive"); IsActive = false; AddEvent(new UnitDeactivated(Id, nowUtc)); }` | `public bool IsActive { get; set; }` و تغییر از Handler |
 | **Value Object** (`Core.Domain/<Area>/ValueObjects`) | مقدار تغییرناپذیر با اعتبار خودش (`Quantity`، `Code`) | شناسه، I/O | `Quantity.Create("12.5", unit)` | `decimal` خام برای مقدار با واحد |
 | **Domain Service** (`Core.Domain/<Area>/Services`) | منطق دامنه‌ای که مال یک Aggregate نیست ولی خالص است (بین چند Aggregate **همین ناحیه**) | I/O، DB | `FefoAllocator.Allocate(lots, qty)` | سرویس با `DbContext` |
 | **Domain Event** | واقعهٔ رخ‌داده (`UnitDeactivated`) | منطق | `record UnitDeactivated(long UnitId)` | |
 | **Event Handler** (`Core.ApplicationService/<Area>/…`) | واکنش درون‌ناحیه یا ناحیهٔ دیگر (از `Contracts.<Area>.Integration`) در همان تراکنش | commit | | |
 | **Engine** (`Core.Domain/<Area>/Engines`؛ اگر double لازم شد پروژهٔ جدا با تأیید، D-81) | محاسبهٔ خالص: ورودی `record` ← خروجی `record` (پیش‌بینی، MPS، MRP، FEFO) | I/O، زمان سیستم، EF، رندوم | `MpsEngine.Calculate(input)` | خواندن DB داخل موتور |
-| **Repository (اینترفیس)** (`Core.Domain/<Area>/Repositories`، مشتق از `IRepository`) | قرارداد لود/ذخیرهٔ Aggregate | کوئری‌های گزارشی | `Task<Unit?> Get(long id)` | `IQueryable<Unit> Query()` |
+| **Repository (اینترفیس)** (`Core.Domain/<Area>/Repositories`، مشتق از `ICommandRepository<Unit, long>`) | قرارداد لود/افزودن Aggregate (بدون Commit، D-52) | کوئری‌های گزارشی | `Task<Unit?> GetAsync(long id, CancellationToken ct)` | `IQueryable<Unit> Query()` |
 | **Repository (پیاده‌سازی) و DbContext** (`Infra.Data.Sql.Commands/<Area>/` و `…/Common/`) | نگاشت EF و ذخیره؛ **فقط اینجا** `DbContext` دیده می‌شود | قاعدهٔ کسب‌وکار | `internal sealed class UnitRepository : IUnitRepository` | `public` بودن DbContext |
 | **ارتباط بین ناحیه‌ها** | فقط از `Core.Contracts.<Y>.Integration` (اینترفیس خواندنی یا رویداد) — SP1009 | `Domain.<Y>`، `Contracts.<Y>.Commands`، JOIN منطقی به جدول Y | `IInventoryQueries.GetReleasedStock(itemId)` | `FROM inv.Lots` در کد ناحیهٔ Planning |
 | **مجوز** | `[RequirePermission("Bom.ViewFormula")]` روی Action (بررسی در Pipeline) | `if (user.Role == "QA")` | | نام نقش در کد |
@@ -182,16 +183,16 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 // ✅ Controller
 [HttpPost("{id}/deactivate"), RequirePermission("Reference.Units.Manage")]
 public async Task<IActionResult> Deactivate(long id, DeactivateUnitCommand c, CancellationToken ct)
-    => ToActionResult(await _dispatcher.Send(c with { Id = id }, ct));
+    => ToActionResult(await _commands.Send(c with { Id = id }, ct));
 
 // ❌ Controller (SP1001 + SP1002 می‌شکند)
 public UnitsController(ShahyarDbContext db) { … }   // و RS0030: DbContext در Api ممنوع
 
-// ✅ Handler: هماهنگی
-var unit = await _units.Get(c.Id, ct);
-if (unit is null) return Error.NotFound("reference.unit.not_found");
-var r = unit.Deactivate(c.Reason, _time.GetUtcNow().UtcDateTime);   // قاعده در Aggregate
-return r.IsFailure ? r : Result.Ok(unit.ToDto());
+// ✅ Handler: هماهنگی (internal sealed class DeactivateUnitCommandHandler : CommandHandler<DeactivateUnitCommand>)
+var unit = await _units.GetAsync(c.Id, ct);
+if (unit is null) return NotFound("reference.unit.not_found");
+unit.Deactivate(c.Reason, _clock.UtcNow);   // قاعده در Aggregate؛ نقض = DomainStateException ← 422
+return Ok();
 
 // ❌ Handler (SP1003): _db.Units.Where(...).ExecuteUpdate(...)  /  if (unit.UsedInBoms) …
 ```
@@ -225,13 +226,13 @@ return r.IsFailure ? r : Result.Ok(unit.ToDto());
 **بک‌اند (قدم B8، D-69):** `Reference/Units` کامل از DB تا HTTP **همراه Audit، `changeReason` و امضا** (پس از B6 Audit و B7 امضا)، پیش از هر ماژول دیگر. هر برش بعدی با کپی از آن ساخته می‌شود (نه از حافظه). الگو فقط پس از **بازبینی بیرونی B8** معتبر است. مجموعهٔ فایل‌ها:
 ```
 src/1.Core/ShahyarPharma.Core.Contracts/Reference/Commands/Units/      CreateUnitCommand, DeactivateUnitCommand
-src/1.Core/ShahyarPharma.Core.Contracts/Reference/Queries/Units/       GetUnitQuery, ListUnitsQuery, UnitDto, IUnitReadStore (پورت خواندنی : IReadStore)
+src/1.Core/ShahyarPharma.Core.Contracts/Reference/Queries/Units/       GetUnitQuery, ListUnitsQuery, UnitDto, IUnitQueryRepository (پورت خواندنی : IQueryRepository)
 src/1.Core/ShahyarPharma.Core.Domain/Reference/Entities/               Unit (Aggregate)، UnitCode (VO)، UnitDeactivated
-src/1.Core/ShahyarPharma.Core.Domain/Reference/Repositories/           IUnitRepository : IRepository
+src/1.Core/ShahyarPharma.Core.Domain/Reference/Repositories/           IUnitCommandRepository : ICommandRepository<Unit, long>
 src/1.Core/ShahyarPharma.Core.ApplicationService/Reference/Units/      CreateUnit/ (Handler، Validator)  DeactivateUnit/  ListUnits/ (QueryHandler)
 src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Commands/Reference/      UnitRepository، Configs/UnitConfig (EF)، Provenance/
 src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Commands/Common/         ShahyarDbContext، UnitOfWork، TransactionDecorator (تنها DbContext)
-src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Queries/Reference/       UnitReadStore (Dapper، internal)
+src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Queries/Reference/       UnitQueryRepository (Dapper، internal)
 src/3.Endpoints/ShahyarPharma.Endpoints.API/Controllers/Reference/     UnitsController.cs
 db/reference/0001_units.sql                                            اسکریپت (idempotent، schema cfg، UTF-8 با BOM، N'...')
 ```
@@ -264,7 +265,7 @@ db/reference/0001_units.sql                                            اسکر�
 
 **ب) بک‌اند**
 6. `dotnet build -warnaserror` بدون هشدار؛ گراف ارجاع و BannedSymbols و تحلیلگر SP1xxx همه پاس.
-7. **کنترلر:** فقط `IDispatcher`+`ILogger`، یک خط، بدون `if`؛ مجوز با `[RequirePermission]`.
+7. **کنترلر:** فقط `ICommandDispatcher`/`IQueryDispatcher`+`ILogger`، یک خط، بدون `if`؛ مجوز با `[RequirePermission]`.
 8. **Handler:** orchestration فقط؛ هیچ قاعدهٔ کسب‌وکار؛ Command از Repository، Query از Dapper؛ commit فقط توسط Decorator.
 9. **Aggregate:** ناوردایی همان Aggregate، بدون setter عمومی، بدون I/O و زمان سیستم، خطا با `Result`.
 10. **داده:** `rowversion` و `If-Match`، `Idempotency-Key` برای POST اثردار، `decimal` به‌صورت رشته در JSON، زمان UTC فقط از `TimeProvider`.

@@ -192,12 +192,12 @@ ShahyarPharma.Backend/   ← ریپوی جدای بک‌اند (D-40). AGENTS.md
 ├─ db/                                ← اسکریپت‌های SQL مرتب، هر ناحیه یک پوشه (db/identity-access/0001_…sql)
 ├─ src/                               ← Onion (D-77): ناحیه‌ها پوشه/namespace داخل هر پروژه‌اند
 │  ├─ 1.Core/
-│  │  ├─ ShahyarPharma.Core.Domain               ← Common/ (Entity، AggregateRoot، ValueObject، IRepository، Result، Error) + <Area>/ (Aggregate، VO، اینترفیس Repository، Domain Service، Engine)؛ بدون هیچ ارجاع و I/O
-│  │  ├─ ShahyarPharma.Core.Contracts            ← Common/ (IReadStore، صفحه‌بندی) + <Area>/{Commands, Queries, Integration}؛ فقط داده؛ بدون ارجاع
-│  │  └─ ShahyarPharma.Core.ApplicationService   ← Common/ (IDispatcher، ICommandHandler/IQueryHandler، Decoratorها، ICurrentUser، IIdGenerator) + <Area>/<Feature>/ (Handler، Validator)
+│  │  ├─ ShahyarPharma.Core.Domain               ← Common/ (`Entity<TId>`، `AggregateRoot<TId>`، `BaseValueObject<T>`، `IDomainEvent`، `ICommandRepository<,>`، `DomainStateException`، `Guard`؛ نام‌های سبک Zamin، D-92) + <Area>/ (Aggregate، VO، اینترفیس Repository، Domain Service، Engine)؛ بدون هیچ ارجاع و I/O
+│  │  ├─ ShahyarPharma.Core.Contracts            ← Common/ (`ICommand`، `IQuery<T>`، `IQueryRepository`، `CommandResult`/`QueryResult`، `ApplicationServiceError`/`ErrorType`؛ صفحه‌بندی در B2) + <Area>/{Commands, Queries, Integration}؛ فقط داده و پورت؛ بدون ارجاع
+│  │  └─ ShahyarPharma.Core.ApplicationService   ← Common/ (`ICommandDispatcher`/`IQueryDispatcher`، `CommandHandler`/`QueryHandler`، Decoratorها، `IRequestValidator`، `IClock`، `IIdGenerator`؛ `ICurrentUser` بعداً) + <Area>/<Feature>/ (Handler، Validator)
 │  ├─ 2.Infra/Data/
 │  │  ├─ ShahyarPharma.Infra.Data.Sql.Commands   ← Common/ (تنها DbContext، UnitOfWork، Interceptorهای Audit و ی/ک، تراکنش درخواست) + <Area>/ (Repository، Configs، Provenance)
-│  │  └─ ShahyarPharma.Infra.Data.Sql.Queries    ← Common/ (Dapper connection factory) + <Area>/ (Read Storeها، فقط خواندن)
+│  │  └─ ShahyarPharma.Infra.Data.Sql.Queries    ← Common/ (Dapper connection factory) + <Area>/ (Query Repositoryها، فقط خواندن)
 │  └─ 3.Endpoints/
 │     └─ ShahyarPharma.Endpoints.API             ← Composition Root (Program.cs)، Controllers/<Area>/، کوکی نشست، antiforgery، ProblemDetails، `[RequirePermission]`
 └─ tools/
@@ -224,11 +224,11 @@ src/1.Core/ShahyarPharma.Core.Contracts/Planning/            Commands/Forecasts/
 src/1.Core/ShahyarPharma.Core.Domain/Planning/               Entities/ Forecast.cs (Aggregate)، MpsPlan.cs · Repositories/ IForecastRepository.cs · Engines/ · Events/   (بدون EF/HTTP/زمان سیستم)
 src/1.Core/ShahyarPharma.Core.ApplicationService/Planning/   Forecasts/CalculateForecast/ (Handler، Validator) · Forecasts/GetForecastGrid/ (QueryHandler)   (همه internal)
 src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Commands/Planning/   ForecastRepository.cs، Configs/ForecastConfig.cs، Provenance/PlanningProvenance.cs   (internal)
-src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Queries/Planning/    ForecastReadStore.cs (Dapper، internal)
+src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Queries/Planning/    ForecastQueryRepository.cs (Dapper، internal)
 src/3.Endpoints/ShahyarPharma.Endpoints.API/Controllers/Planning/ForecastsController.cs   ← فقط Dispatcher
 ```
 - اسکریپت‌های SQL ناحیه در `db/<ناحیه>/` ریپوست، نه داخل پروژه‌ها (بخش ۶).
-- **کنترلر در Endpoints.API است** (`Controllers/<Area>/`)، نازک، یک کنترلر برای هر Aggregate؛ فقط `IDispatcher` تزریق می‌کند و `DbContext` را نمی‌بیند (بخش ۳-۵).
+- **کنترلر در Endpoints.API است** (`Controllers/<Area>/`)، نازک، یک کنترلر برای هر Aggregate؛ فقط `ICommandDispatcher`/`IQueryDispatcher` تزریق می‌کند و `DbContext` را نمی‌بیند (بخش ۳-۵).
 - **سقف اندازه:** فایل حداکثر حدود ۳۰۰ خط و Handler حداکثر حدود ۱۵۰ خط. اگر بیشتر شد، منطق به Domain یا Engine برود.
 
 ### ۳-۳ الگوهای کلیدی

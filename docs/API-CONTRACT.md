@@ -136,6 +136,8 @@ public sealed record Error(ErrorType Type, string Code, IReadOnlyDictionary<stri
 // success → 200 + DTO | create → 201 + Location + DTO | no content → 204
 // failure → ProblemDetails with status from ErrorType
 ```
+**نام‌های C# در B1 (D-92، سبک Zamin؛ شکل JSON بالا تغییر نکرد):** Handler فرمان `CommandResult` یا `CommandResult<T>` و Handler پرس‌وجو `QueryResult<T>` برمی‌گرداند (هر دو از `ApplicationServiceResult`)؛ `Error` در کد `ApplicationServiceError` نام دارد (`Error` در زبان‌های دیگر .NET کلیدواژه است، CA1716) و `FieldErrors` همان `errors[]` است؛ مقدار عددی `ErrorType` همان وضعیت HTTP جدول بالاست. نقض قاعدهٔ دامنه در Aggregate با `DomainStateException(code, params)` اعلام و در Dispatcher به 422 تبدیل می‌شود؛ کنترلر استثنا نمی‌بیند.
+
 موفقیت **envelope ندارد** (`{data: …}` نداریم)؛ فقط فهرست‌ها `{page,pageSize,total,items}` هستند.
 
 ## ۷. احراز هویت، نشست و CSRF (D-50)
