@@ -214,8 +214,13 @@ Content-Type: application/json
 "audit": { "createdAtUtc": "2026-12-01T08:00:00.000Z", "createdBy": { "id": 12, "name": "…" },
            "modifiedAtUtc": "2026-12-02T10:30:00.000Z", "modifiedBy": { "id": 15, "name": "…" } }
 ```
-- تاریخچهٔ کامل: `GET /api/v1/compliance/audit/{entityType}/{entityId}` ← صفحه‌بندی‌شده، هر ردیف `{ at, user, action, field, oldValue, newValue, reason, correlationId }`.
-- **دلیل تغییر:** هر `PUT/PATCH/DELETE` و هر عملی روی داده‌ای که پیکربندی «GMP» دارد، `changeReason` (رشته، حداقل طول پیکربندی‌شدنی) در بدنه می‌خواهد؛ نبودش ← 400 `audit.reason_required`. دلیل در Audit ذخیره می‌شود.
+- `createdBy`/`modifiedBy` برای ردیف‌هایی که DbMigrator ساخته (seed) `null` است (B6، D-129). اکنون در `UserView` و `RoleView`.
+- تاریخچهٔ کامل: `GET /api/v1/compliance/audit/{entityType}/{entityId}?page=&pageSize=` (مجوز `Compliance.Audit.View`) ← صفحه‌بندی‌شده، **جدیدترین اول** (مرتب‌سازی ثابت)، هر ردیف `{ id, at, user: {id,name}|null, action, field, oldValue, newValue, reason, correlationId, command }` (B6، D-127):
+  - `entityType` = `Area.Aggregate` (مثل `IdentityAccess.User`، `IdentityAccess.Role`)؛ `action` = `Created | Updated | Deleted`؛ یک ردیف برای **هر فیلد** تغییرکرده.
+  - مقدارها متن invariant (زمان ISO-8601 UTC با میلی‌ثانیه، عدد invariant، `true/false`)؛ مجموعهٔ مالکیتی (نقش‌های کاربر، مجوزهای نقش) آرایهٔ JSON مرتب (`["1","4"]`)؛ رازها (هش گذرواژه، PIN) همیشه `***`.
+  - `command` نام نوع درخواستی است که تغییر را داد (`UpdateRoleCommand`)؛ جای «منو» در طرح MVP (انحراف D-127: سرور منو را نمی‌شناسد). ردیف‌های DbMigrator: `user = null`، `command = DbMigrator.*`.
+  - entity ناموجود ← 200 با صفحهٔ خالی (Audit حذف‌شده‌ها هم خواندنی است).
+- **دلیل تغییر (B6، D-130):** هر Command که موجودیتِ **موجود** را تغییر می‌دهد (`If-Match` دارد) `changeReason` در بدنه می‌خواهد (SP1016)؛ اکنون: `PUT roles/{id}`، `PUT users/{id}/roles`، `POST users/{id}/activate|deactivate` (بدنه `{ "changeReason": "…" }`)، `POST users/{id}/reset-password`. طول **پس از trim** بین `ApplicationService:ChangeReasonMinLength` (پیش‌فرض ۵) و ۵۰۰؛ وگرنه 400 `audit.reason_required` با `params: { minLength, maxLength }` و خطای فیلد `changeReason` (پیش از تراکنش؛ هیچ تغییری نمی‌شود). دلیل trimشده با هر ردیف Audit همان درخواست ذخیره می‌شود.
 
 **۹-۲ منشأ داده (Provenance):**
 - **سطح فیلد (ایستا):** `GET /api/v1/compliance/provenance/{entity}` برای هر فیلد می‌گوید `kind` (`BaseDefinition | ManualEntry | SystemCalculation | Integration`)، نقش واردکننده و منو (برای دستی)، فرمول یا نام موتور (برای محاسبه) و منبع (برای یکپارچگی). فرانت با آن «نمایش منشأ» را می‌سازد. DTO این‌ها را تکرار نمی‌کند.

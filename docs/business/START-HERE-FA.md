@@ -78,7 +78,7 @@ $env:DbMigrator__Seed__AdminTemporaryPassword = [Runtime.InteropServices.Marshal
 dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll --create-admin   # «Administrator admin: created with the administrator role …» (B5: مدیر B4 بی‌نقش ← «already exists … administrator role given only if it had no role»)
 Remove-Item Env:DbMigrator__Seed__AdminTemporaryPassword
 ```
-آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳؛ نقش/کاربر/403/If-Match: `docs/review/STEP-B5.md` §۸-۳ (پروفایل `http` روی پورت 7791؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
+آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳؛ نقش/کاربر/403/If-Match: `docs/review/STEP-B5.md` §۸-۳؛ ردپای ممیزی، `changeReason`، Ledger و Digest/Verify: `docs/review/STEP-B6.md` §۸-۳ و `docs/ledger-digest.md` (پروفایل `http` روی پورت 7791؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
 
 بررسی دیتابیس در SSMS یا `sqlcmd -S localhost -E -C -d ShahyarPharma_Dev -Q "SELECT ScriptName FROM dbo.SchemaVersions"` ← سه اسکریپت؛ schemaهای `sec`، `cfg`، `aud`، `sig`، `cmp`؛ Collation `Persian_100_CI_AI`. جزئیات و خروجی مورد انتظار: `docs/review/STEP-B3.md` §۸. DbMigrator فقط دیتابیس `Database=` رشتهٔ اتصال (`ShahyarPharma_Dev`) را می‌سازد/ارتقا می‌دهد و به دیتابیس دیگری دست نمی‌زند.
 

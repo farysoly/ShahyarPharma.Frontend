@@ -34,14 +34,14 @@
 | GET | v1/identity-access/roles | identity_access_listRoles | GetRolesQuery | IdentityAccess.Roles.View | فهرست نقش‌ها با مجوزهایشان (B5) |
 | GET | v1/identity-access/roles/{id} | identity_access_getRole | GetRoleQuery | IdentityAccess.Roles.View | یک نقش با rowVersion/ETag برای ویرایش (B5) |
 | POST | v1/identity-access/roles | identity_access_createRole | CreateRoleCommand | IdentityAccess.Roles.Manage | ایجاد نقش (B5) |
-| PUT | v1/identity-access/roles/{id} | identity_access_updateRole | UpdateRoleCommand | IdentityAccess.Roles.Manage | تغییر نام و مجموعهٔ مجوزهای نقش با If-Match (B5) |
+| PUT | v1/identity-access/roles/{id} | identity_access_updateRole | UpdateRoleCommand | IdentityAccess.Roles.Manage | تغییر نام و مجموعهٔ مجوزهای نقش با If-Match و changeReason (B5، B6) |
 | GET | v1/identity-access/users | identity_access_listUsers | GetUsersQuery | IdentityAccess.Users.View | فهرست صفحه‌بندی/جست‌وجوی کاربران (B5) |
 | GET | v1/identity-access/users/{id} | identity_access_getUser | GetUserQuery | IdentityAccess.Users.View | یک کاربر با rowVersion/ETag (B5) |
 | POST | v1/identity-access/users | identity_access_createUser | CreateUserCommand | IdentityAccess.Users.Manage | ایجاد کاربر با گذرواژهٔ موقت و نقش‌ها (B5) |
-| PUT | v1/identity-access/users/{id}/roles | identity_access_setUserRoles | SetUserRolesCommand | IdentityAccess.Users.Manage | جایگزینی نقش‌های کاربر با If-Match (B5) |
-| POST | v1/identity-access/users/{id}/activate | identity_access_activateUser | ActivateUserCommand | IdentityAccess.Users.Manage | فعال‌کردن کاربر (B5) |
-| POST | v1/identity-access/users/{id}/deactivate | identity_access_deactivateUser | DeactivateUserCommand | IdentityAccess.Users.Manage | غیرفعال‌کردن کاربر و ابطال همهٔ نشست‌هایش (B5) |
-| POST | v1/identity-access/users/{id}/reset-password | identity_access_resetUserPassword | ResetUserPasswordCommand | IdentityAccess.Users.Manage | بازنشانی گذرواژه به موقت، رفع قفل، ابطال نشست‌ها (B5) |
+| PUT | v1/identity-access/users/{id}/roles | identity_access_setUserRoles | SetUserRolesCommand | IdentityAccess.Users.Manage | جایگزینی نقش‌های کاربر با If-Match و changeReason (B5، B6) |
+| POST | v1/identity-access/users/{id}/activate | identity_access_activateUser | ActivateUserCommand | IdentityAccess.Users.Manage | فعال‌کردن کاربر؛ بدنه changeReason (B5، B6) |
+| POST | v1/identity-access/users/{id}/deactivate | identity_access_deactivateUser | DeactivateUserCommand | IdentityAccess.Users.Manage | غیرفعال‌کردن کاربر و ابطال همهٔ نشست‌هایش؛ بدنه changeReason (B5، B6) |
+| POST | v1/identity-access/users/{id}/reset-password | identity_access_resetUserPassword | ResetUserPasswordCommand | IdentityAccess.Users.Manage | بازنشانی گذرواژه به موقت، رفع قفل، ابطال نشست‌ها؛ با changeReason (B5، B6) |
 
 ### Requests
 
@@ -71,4 +71,18 @@
 
 ## Compliance (`aud` / `sig` / `cmp`)
 
-هنوز قابلیتی ندارد (B6 به بعد).
+> ردپای ممیزی **endpoint نوشتن ندارد**: هر تغییر هر aggregate را `AuditInterceptor` (Sql.Commands/Common) در همان تراکنش
+> در `aud.AuditEntries` می‌نویسد (B6). برای ممیزی موجودیت تازه هیچ کد جدیدی لازم نیست؛ فقط ستون‌های رمز را
+> `.IsAuditMasked()` کن (SP-AUDIT). دلیل تغییر: Command را `IChangeReasonCommand` کن (SP1016 برای Commandهای دارای IfMatch).
+
+### Endpoints
+
+| Verb | Route | OperationId | Request | Permission | هدف |
+|---|---|---|---|---|---|
+| GET | v1/compliance/audit/{entityType}/{entityId} | compliance_getAuditTrail | GetAuditTrailQuery | Compliance.Audit.View | ردپای ممیزی یک موجودیت (قبل/بعد، کاربر، زمان، دلیل)، جدیدترین اول (B6) |
+
+### Requests
+
+| Request | Kind | Handler | هدف |
+|---|---|---|---|
+| GetAuditTrailQuery | Query | GetAuditTrailQueryHandler | خواندن صفحه‌ای ردیف‌های aud.AuditEntries یک موجودیت |
