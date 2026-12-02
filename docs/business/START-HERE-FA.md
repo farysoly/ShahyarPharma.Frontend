@@ -87,6 +87,8 @@
 | ابزار box (Linux) | .NET SDK 10.0.404، Node v24، Docker با `sudo`. SQL برای شهیار (اختیاری): کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`, `127.0.0.1:14334`) **فقط هنگام بررسی**؛ به `nest-sql` دست نزنید. حافظهٔ آزاد کم (~۲٫۴GB). |
 | آینهٔ آفلاین پکیج‌ها (D-99) | `packages-offline` کنار ریپوها: ویندوز `C:\Projects\ShahyarPharma\packages-offline`، box `/workspace/shahyar-repos-staging/packages-offline` (`*.nupkg` + `tools/oasdiff/<os>/`). **پر کردن:** روی ماشین دارای اینترنت `bash scripts/offline-packages.sh` (restore در پوشهٔ خالی و کپی همهٔ پکیج‌ها با وابستگی‌ها) و سپس کپی کل پوشه به ویندوز. `nuget.config` ریشهٔ بک‌اند آن را با نام `shahyar-offline` کنار nuget.org دارد؛ اگر پوشه نباشد restore خطا می‌دهد. پکیج تازه = تأیید Farzad + نسخه در `Directory.Packages.props` + خط `build/PackageMap.txt` + اجرای دوبارهٔ اسکریپت. هرگز commit نمی‌شود. |
 | IIS | روی لینوکس نیست؛ اجرا روی ویندوز Farzad یا VPS (شهیارکو) |
+| DbMigrator (B3) | `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز): `$env:DOTNET_ENVIRONMENT='Development'; dotnet tools/ShahyarPharma.DbMigrator/bin/Debug/net10.0/ShahyarPharma.DbMigrator.dll` (اجرای دوم = بدون اسکریپت تازه)؛ SQL محلی 2019 است (D-106 بند ۹) |
+| استقرار IIS (S1) | فایل‌ها آماده (`deploy/iis/`، `docs/deploy-iis.md`)؛ روی ویندوز Farzad IIS/Hosting Bundle نصب نیست ← S1 معلق (D-104) |
 | GitHub | `gh` وارد نشده؛ ریپوی دور ساخته نشده؛ push عقب افتاده. اگر Farzad خواست: دو ریپوی **خصوصی** `farysoly/ShahyarPharma.Backend` و `…Frontend` + `git remote add origin … && git push -u origin main`. |
 | ریپو و docs | هر ریپو `AGENTS.md`، `docs/PLAN.md`، `docs/ARCHITECTURE-GUARDRAILS.md`، `docs/API-CONTRACT.md`، `docs/review/`، `docs/templates/` دارد |
 

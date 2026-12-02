@@ -152,6 +152,9 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 - **SP-SETTINGS:** مقادیر **ارزیابی‌شده** (نه متن فایل) سنجیده می‌شوند: `TreatWarningsAsErrors`، `RunAnalyzers`، `EnforceCodeStyleInBuild`… روشن؛ `NoWarn` فقط از فهرست مجاز؛ `WarningsNotAsErrors` فقط `NU1900;NU1801`؛ `@(Analyzer)` باید ShahyarPharma.Analyzers و BannedApiAnalyzers را داشته باشد؛ اگر `Directory.Build.targets` import نشود (`ImportDirectoryBuildTargets=false`) هدف سمت props می‌شکند.
 - **SP-PKG** (D-94): `PackageReference` هر csproj با `build/PackageMap.txt` (پروژه ← پکیج‌های مجاز) سنجیده می‌شود؛ نسخه فقط در `Directory.Packages.props`. پکیج تازه = تأیید Farzad + یک خط در PackageMap (فایل محافظت‌شده).
 - **SP-OPENAPI** (D-98، C0 §12): هر build `contracts/openapi.v1.json` را می‌سازد؛ `operationId` تکراری build را می‌شکند؛ hook با `scripts/openapi-check.*` فایل stage‌نشده یا تغییر شکستنی در برابر آخرین `api-release-*` (oasdiff) را رد می‌کند.
+- **SP-SQL** (B3، D-70): `DbMigrator --check-scripts` (در pre-commit و پیش از هر اجرا) اسکریپت بدون BOM، رشتهٔ غیر ASCII بدون `N'...'`، پوشهٔ بیرون از `DbMigrator:ScriptGroups` و نام نادرست را رد می‌کند (`ScriptCatalog.cs`/`SqlText.cs` محافظت‌شده).
+- **SP-BOM** (D-70): `guardrails.*` هر `.sql`/`.ps1` بدون UTF-8 BOM را رد می‌کند.
+- **SP-SCHEMA** (B3، MVP §3-2): مدل EF هنگام ساخت بررسی می‌شود: موجودیت ناحیهٔ X فقط در schemaهای مالکیت X (`AreaSchemas.cs` محافظت‌شده).
 - **SP-LAYOUT:** هر `Directory.Build.*`، `Directory.Packages.props`، `.editorconfig`، `.globalconfig`، `global.json` یا `nuget.config` **زیر ریشهٔ ریپو** (پوشهٔ تودرتو) خطاست.
 - **SP1008:** suppress درون کد (بالا).
 - **pre-commit hook** (D-83): `.githooks/pre-commit` (`guardrails verify` + `sync-business-docs --check` + `dotnet build`)؛ در هر clone یک‌بار: `git config core.hooksPath .githooks`.

@@ -1,4 +1,4 @@
-<#
+﻿<#
  همگام‌سازی اسناد کسب‌وکار از ریپوی بک‌اند (منبع حقیقت) به ریپوی فرانت.
    pwsh scripts/sync-business-docs.ps1 -Target ..\ShahyarPharma.Frontend   (فقط در بک‌اند؛ نیاز به docs/business/.master)
    pwsh scripts/sync-business-docs.ps1 -Check                              (بررسی drift در هر دو ریپو)
