@@ -4,6 +4,8 @@
 
 **قدم بعدی دقیق:** F0 انجام شد و یافته‌های بازبینی ۳ اعمال شد (بستهٔ بازبینی `docs/review/STEP-F0.md`) ← بازبینی و تأیید Farzad ← سپس F1. **F1 شروع نشده است.**
 
+**T-9 پکیج‌سازی (D-168..D-171، کد روی box، بدون commit):** کد `src/shared` و `src/modules` به ۱۳ پکیج `@shahyar/*` نسخهٔ 0.1.0 (ریپوی `Shahyar.Platform.Frontend`) رفت و از اینجا حذف شد؛ `scripts/guardrails.mjs` و `api-registry-check.mjs` جای خود را به `shahyar-guard`/`shahyar-api-registry` دادند؛ `npm run check` سبز با نصب آفلاین؛ CSS خروجی بایت‌به‌بایت همان قبل (`index-C-nUNCX7.css`). بستهٔ بازبینی: `docs/review/STEP-PKG.md` بک‌اند.
+
 **چفت‌وبست «بدون کار تکراری» (D-125، خواستهٔ Farzad، همراه B5 بک‌اند 2026-12-02):** `scripts/api-registry-check.mjs` در `npm run guard` (SP-API-UNTAGGED/UNKNOWN/DUP/CALL)؛ هر تابع صادرشدهٔ `api/` برچسب `@api-client <operationId>` و هر hook برچسب `@api-hook <operationId>` یا `@ui-hook` می‌خواهد؛ یک client و یک hook برای هر operationId؛ رجیستری مشترک `docs/CAPABILITIES.md` (همگام از بک‌اند) و `api/openapi.snapshot.json`؛ قاعدهٔ ۹ در `AGENTS.md`. قناری‌ها: بک‌اند `docs/review/STEP-B5.md` §۱۰ (فرانت 10/10).
 
 **B6 بک‌اند (2026-12-02، D-127..D-134):** ردپای ممیزی `GET /api/v1/compliance/audit/{entityType}/{entityId}` (`compliance_getAuditTrail`، مجوز `Compliance.Audit.View`) برای `<AuditHistoryDrawer>` در F7؛ بلوک `audit` در `UserView`/`RoleView`؛ تغییر موجودیت موجود `changeReason` می‌خواهد (فرم‌های ویرایش/فعال/غیرفعال/بازنشانی باید فیلد دلیل داشته باشند؛ 400 `audit.reason_required` با `params.minLength/maxLength`). در فرانت فعلاً فقط همگام‌سازی اسناد.
@@ -11,6 +13,8 @@
 **B7 بک‌اند (2026-12-02، D-137..D-140 ✅ D-141):** `POST me/set-pin` `{currentPassword, currentPin?, newPin}`، `POST users/{id}/reset-pin` `{temporaryPin, changeReason}` + If-Match؛ `GET me` حالا `pinSet/pinMustChange/pinExpiresAtUtc/pinLockoutEndUtc` دارد. دیالوگ امضا (F-امضا) بلوک `signature` = `{password, pin, meaningCode, reason?, recordVersion, recordHash}` را درون خود درخواست عمل می‌فرستد؛ خطاها: 403 `signature.invalid_credentials`، 423 `signature.pin_locked`، 409 `signature.record_changed`. فعلاً فقط همگام‌سازی اسناد.
 
 **B8 بک‌اند (2026-12-02، D-142..D-146 ⏳):** برش مرجع `v1/reference/units` (list/get/create/PUT/activate/deactivate؛ مجوز `Reference.Units.View/Manage`). `GET units/{id}` بلوک‌های C0 §8 را دارد: `integrity {version, hash, algorithm}`، `signatures[]` (Valid/Superseded)، `allowedTransitions[{code, requiresSignature, signatureMeaning}]`. `deactivate` برای واحد سیستمی بدنهٔ `signature` می‌خواهد (OpenAPI: `x-requires-signature`، `x-signature-condition: isSystem`) و 200 `{id, isActive, versionNumber, signature}` برمی‌گرداند. مبنای F7/F8 (هنوز شروع نشده).
+
+**B9..B13 بک‌اند (2026-12-02، بدون commit — D-152؛ D-148..D-156 ⏳):** `GET v1/reference/lookups/{typeCode}` برای همهٔ برچسب‌ها (شامل `units`، `unitDimensions`؛ ETag ضعیف/304 ← کش `queryKey` مشترک)، مدیریت اقلام `lookup-items/{id}`؛ `unit-conversions`؛ **decimal همیشه رشته** با `x-decimal-kind` (رقم اضافه ← 400 `validation.decimal_scale`)؛ `number-series` (فقط تنظیمات)؛ `GET v1/compliance/provenance/{entityType}` برای «نمایش منشأ» (فیلد `*` = کل جدول؛ `Demo.*` برای صفحه‌های بدون ماژول). `contracts/openapi.v1.json` هنوز به‌روز نشده (بدون build) — `api:gen` پس از اعتبارسنجی پایان فاز ۰. هیچ قدم F شروع نشد.
 **GitHub:** ریپوی دور ساخته نشده؛ push عقب افتاده (تصمیم Farzad). فقط git محلی + بکاپ bare روی `D:\Backups\ShahyarPharma` ویندوز (remote `backup`، D-85).
 
 ## وضعیت قدم‌ها (⏳ شروع‌نشده · 🟡 در جریان · ✅ انجام و بازبینی‌شده · ❌ ایراد)
@@ -18,15 +22,15 @@
 |---|---|---|---|---|---|---|---|
 | C0 | قرارداد API ۰٫۳ (`API-CONTRACT.md`) | ✅ | — | — | — | ✅ | |
 | F0 | اسکلت، lint سخت و چفت‌وبست فرانت (+ بازبینی ۳) | ✅ | ✅ ۲۲/۲۲ | ✅ `STEP-F0.md` | — | ⏳ | `feat(f0)` + `fix(f0)` |
-| F1 | ظاهر و RTL (Tailwind 4، shadcn، Vazirmatn داخل بسته) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F2 | مسیریابی و شِل | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F3 | کلاینت API (snapshot، Orval، mutator) — بعد از B2 (نیازمند `contracts/openapi.v1.json` که در B2 منتظر تأیید پکیج OpenAPI است، D-97) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F4 | ورود و نشست (E1) — بعد از B4 | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F5 | فیلدهای فرم و تاریخ جلالی (+ارزیابی daypicker) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F6 | `<DataGrid>` — بعد از B8 | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F7 | مؤلفه‌های GMP (امضا، Audit، منشأ، Can) — بعد از B7 | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F8 | برش مرجع Units (الگوی کپی‌کردنی فرانت) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
-| F9 | آمادگی استقرار (S1/استقرار IIS را Farzad در زمان MVP خودش انجام می‌دهد، D-108؛ دستیار روی ویندوز Farzad چیزی اجرا نمی‌کند، D-109) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
+| F1 | ظاهر و RTL (Tailwind 4، shadcn، Vazirmatn داخل بسته) | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F2 | مسیریابی و شِل | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F3 | کلاینت API (snapshot، Orval، mutator) — بعد از B2 (نیازمند `contracts/openapi.v1.json` که در B2 منتظر تأیید پکیج OpenAPI است، D-97) | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F4 | ورود و نشست (E1) — بعد از B4 | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F5 | فیلدهای فرم و تاریخ جلالی (+ارزیابی daypicker) | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F6 | `<DataGrid>` — بعد از B8 | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F7 | مؤلفه‌های GMP (امضا، Audit، منشأ، Can) — بعد از B7 | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F8 | برش مرجع Units (الگوی کپی‌کردنی فرانت) | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
+| F9 | آمادگی استقرار (S1/استقرار IIS را Farzad در زمان MVP خودش انجام می‌دهد، D-108؛ دستیار روی ویندوز Farzad چیزی اجرا نمی‌کند، D-109) | ✅ کد (D-158/D-164) | ✅ `npm run check` سبز | 🟡 `STEP-F1-F9.md` | — | ⏳ | بدون commit (D-158) |
 | S2 | استقرار کامل IIS Test (با بک‌اند) | ⏳ | ⏳ | ⏳ | — | ⏳ | |
 
 ## پس از فاز ۰ (D-113، تصمیم Farzad 2026-12-02)
@@ -90,3 +94,11 @@
 | 2026-12-02 | F0 | alias `@/` موقتاً ممنوع؛ import نسبی | بدون resolver تایپ‌اسکریپت، boundaries مسیر alias را نمی‌شناسد و مرزها کور می‌شوند؛ در F2 با resolver باز شود (پکیج جدید = اجازه) | منتظر Farzad |
 | 2026-12-02 | F0 | TypeScript 5.9.3 (نه 6.x) | typescript-eslint 8.74 فقط `<6.1` را پشتیبانی می‌کند | — |
 | 2026-12-02 | B5 (D-125) | چفت‌وبست تکرار API client/hook پیش از F1 (`api-registry-check.mjs`، `docs-check.mjs` با `CAPABILITIES.md`، `package.json` guard، manifest) | خواستهٔ Farzad: بدون کار تکراری در هیچ سطح؛ خروجی Orval مستثنا چون نامش از operationId یکتاست | ⏳ D-125 |
+
+## F1..F9 دسته‌ای (2026-12-02، D-158)
+کد همهٔ قدم‌ها نوشته شد (بستهٔ بازبینی `docs/review/STEP-F1-F9.md`)؛ پکیج‌ها نصب نشده‌اند (`docs/review/STEP-F-PACKAGES.md` ⏳ Farzad).
+`npm run guard`، `docs:check` و `prettier` سبز؛ `tsc`/`eslint`/`vite build` پس از نصب پکیج‌ها و `npm run api:gen`. تصمیم‌های باز: D-159..D-163.
+
+**D-164 (2026-12-02):** پکیج‌ها نصب شد، `api:gen` اجرا شد، `npm run check` کامل سبز (جزئیات و ۴ اصلاح: `docs/review/STEP-F1-F9.md`). مخزن آفلاین: `npm-offline/`. باقی: E1 دستی و اسکرین‌شات‌ها، X1، commit توسط Farzad.
+
+**بازبینی ساختار (2026-12-02، D-165..D-167):** proxy ← 7791، صفحه‌های lazy (main از ۱٫۸MB به ۴۸۵kB)، دسترسی سطح مسیر، نام PascalCase، `useDebouncedValue`؛ جزئیات `docs/review/STEP-F-REVIEW1.md`.

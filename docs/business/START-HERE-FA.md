@@ -40,6 +40,7 @@
 | چفت‌وبست معماری | ✅ سند + **پیاده‌سازی در B0** (نقشهٔ مرکزی ارجاع، BannedSymbols نقش‌محور، تحلیلگر SP1000–SP1011، SP-PROJ/SETTINGS/LAYOUT، manifest چک‌سام با نرمال‌سازی CRLF، hook pre-commit، ESLint سخت فرانت) |
 | ریپوهای git | ✅ دو ریپوی **محلی** در `/workspace/shahyar-repos-staging/` + **کپی روی ویندوز Farzad** در `C:\Projects\ShahyarPharma\` + **بکاپ bare** در `D:\Backups\ShahyarPharma\*.git` (remote `backup`، D-85)؛ GitHub عقب افتاده |
 | B0 (بک‌اند + اسکلت فرانت F0) | ✅ بازسازی Onion + یافته‌های بازبینی ۳ اعمال شد؛ قناری‌ها (بک‌اند ۶۱، فرانت ۲۲) و بستهٔ بازبینی `docs/review/STEP-B0.md`/`STEP-F0.md`؛ ⏳ **بازبینی بیرونی دور ۴ ★** و تأیید Farzad |
+| پلتفرم پکیج‌شده (T-9) | ✅ کد روی box، بدون commit (D-168..D-171): ریپوهای `Shahyar.Platform.Backend`/`.Frontend`، ۸ پکیج NuGet `Shahyar.*` + ۱۳ پکیج npm `@shahyar/*` نسخهٔ 0.1.0 در `C:\Projects\Packages`؛ ShahyarPharma فقط مصرف‌کننده است (`docs/review/STEP-PKG.md`) |
 | تست خودکار | ❌ **تا فاز ۳ هیچ** (D-45/D-61) |
 
 ### نقشهٔ سادهٔ لایه‌های بک‌اند (Onion، D-77)
@@ -54,7 +55,7 @@
 1. Farzad بستهٔ `docs/review/STEP-B0.md` (هر دو ریپو) را به بازبین بیرونی می‌دهد؛ یافته‌ها triage و اصلاح می‌شوند (B0 قدم دروازه‌ای ★ است).
 2. **B1، B2 و B3 انجام شد:** B1 هستهٔ مشترک (D-92، D-94..D-96)؛ B2 Web + OpenAPI/Scalar/Serilog (D-98..D-103، اصلاح 406 با D-107؛ `docs/review/STEP-B2.md`)؛ B3 پایگاه داده و تراکنش (DbMigrator، یک اتصال/تراکنش برای هر درخواست، `ISecurityEventWriter`، `/api/health/ready` با SQL؛ D-105/D-106/D-110؛ `docs/review/STEP-B3.md`). **B4 انجام شد** (احراز هویت کوکی، نشست `sec.Sessions`، CSRF/Origin، قفل حساب، تغییر گذرواژه، مدیر اولیه با `--create-admin`؛ D-114..D-118؛ `docs/review/STEP-B4.md`). تأیید Farzad: D-119. **B5 انجام شد** (نقش و مجوز در DB، `[RequirePermission]` + `x-permission`، مدیریت کاربر و نقش، If-Match/rowversion، نگهبان آخرین مدیر؛ **رجیستری قابلیت‌ها `docs/CAPABILITIES.md`: پیش از ساختن endpoint/Command/Query/api-client آن را بگردید، build تکرار را رد می‌کند** (SP1015، D-125)؛ D-120..D-125؛ `docs/review/STEP-B5.md`). **قدم بعد:** Farzad اجرای محلی §۸-۳ `STEP-B5.md` را خودش انجام می‌دهد و به §۹ پاسخ می‌دهد ← B6 (شروع نشده).
 3. به ترتیب: B1 → B2 → S1 (آماده؛ **اجرا با Farzad روی سرور در زمان MVP**، D-108) → B3 → B4 → **B5** (پیش از E1، D-119) → E1 → B6 Audit → B7★ امضا → B8★ برش مرجع Units → … (نمودار `PHASE0 §۲-۴`).
-4. بررسی دستی پایگاه داده روی **SQL Server محلی ویندوز Farzad** (D-76)؛ کانتینر box اختیاری.
+4. بررسی دستی پایگاه داده: **از گام‌های MVP روی دیتابیس آزمون سرور SQL Server 2022** (مثلاً `ShahyarPharma_Test`، D-175)؛ ساخت دیتابیس روی سرور فقط با Farzad؛ رشتهٔ اتصال فقط در user-secrets یا متغیر محیطی، هرگز در git یا چت. هیچ ایجنتی دیتابیس محلی نمی‌سازد. (B3..B13 روی SQL محلی ویندوز بررسی شدند، D-76.)
 
 ### اجرای محلی روی ویندوز (توسط خود Farzad، D-109)
 در PowerShell عادی (بدون ادمین)، ریشهٔ `C:\Projects\ShahyarPharma\ShahyarPharma.Backend`؛ SQL Server محلی `MSSQLSERVER` با Windows Authentication (بدون رمز):
@@ -63,7 +64,11 @@ git log --oneline -1                                   # همان commit گزا�
 dotnet build ShahyarPharma.slnx                        # باید: 0 Warning(s), 0 Error(s) (restore از nuget.org یا packages-offline)
 powershell -ExecutionPolicy Bypass -File scripts\guardrails.ps1 verify   # OK ×3
 $env:DOTNET_ENVIRONMENT = 'Development'
-dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll   # بار اول: ساخت/ارتقای ShahyarPharma_Dev
+# D-175: دیتابیس آزمون روی سرور (مثلاً ShahyarPharma_Test) را Farzad می‌سازد؛ رشتهٔ اتصال فقط اینجا (نه git/چت):
+#   dotnet user-secrets set ConnectionStrings:ShahyarPharma "<…>" --project tools\ShahyarPharma.DbMigrator   (و همین برای API)
+#   یا: $env:ConnectionStrings__ShahyarPharma = '<…>'
+$env:DbMigrator__CreateDatabase = 'false'
+dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll   # بار اول: ارتقای دیتابیس آزمون سرور
 dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll   # بار دوم: «0 new script(s) executed»
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet run --project src\3.Endpoints\ShahyarPharma.Endpoints.API --no-build --urls http://localhost:5199
@@ -71,6 +76,14 @@ dotnet run --project src\3.Endpoints\ShahyarPharma.Endpoints.API --no-build --ur
 curl.exe -s http://localhost:5199/api/health          # {"status":"Healthy"}
 curl.exe -s -i http://localhost:5199/api/health/ready    # 200 {"status":"Healthy"}؛ اگر SQL خاموش باشد 503 Unhealthy (حداکثر ~5 ثانیه)
 ```
+**پلتفرم و پکیج‌ها (D-168):** `dotnet build` بک‌اند پکیج‌های `Shahyar.*` را از `C:\Projects\Packages\nuget` می‌خواند (`nuget.config`)؛ فرانت `@shahyar/*` را از `C:\Projects\Packages\npm` (`file:` نسبی در `package.json`):
+```powershell
+cd C:\Projects\ShahyarPharma\ShahyarPharma.Frontend
+npm ci --offline --cache .\npm-offline\cache    # فقط بار اول یا پس از تغییر package-lock
+npm run check
+```
+تغییر کد پلتفرم فقط در `C:\Projects\Shahyar.Platform.Backend` / `…Frontend` و انتشار با نسخهٔ جدید (`bash scripts/pack-all.sh` / `npm run pack:all`؛ جزئیات `C:\Projects\Packages\RELEASES.md`).
+
 **ورود (B4):** یک بار مدیر اولیه را بسازید؛ گذرواژهٔ موقت فقط در متغیر محیطی همان پنجره (روی صفحه دیده نمی‌شود) و پس از اجرا پاک می‌شود:
 ```powershell
 $p = Read-Host 'Temporary admin password' -AsSecureString
@@ -78,7 +91,7 @@ $env:DbMigrator__Seed__AdminTemporaryPassword = [Runtime.InteropServices.Marshal
 dotnet tools\ShahyarPharma.DbMigrator\bin\Debug\net10.0\ShahyarPharma.DbMigrator.dll --create-admin   # «Administrator admin: created with the administrator role …» (B5: مدیر B4 بی‌نقش ← «already exists … administrator role given only if it had no role»)
 Remove-Item Env:DbMigrator__Seed__AdminTemporaryPassword
 ```
-آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳؛ نقش/کاربر/403/If-Match: `docs/review/STEP-B5.md` §۸-۳؛ ردپای ممیزی، `changeReason`، Ledger و Digest/Verify: `docs/review/STEP-B6.md` §۸-۳ و `docs/ledger-digest.md` (پروفایل `http` روی پورت 7791؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
+آزمون ورود/تغییر گذرواژه/خروج با `Invoke-RestMethod`: `docs/review/STEP-B4.md` §۸-۳؛ نقش/کاربر/403/If-Match: `docs/review/STEP-B5.md` §۸-۳؛ ردپای ممیزی، `changeReason`، Ledger و Digest/Verify: `docs/review/STEP-B6.md` §۸-۳ و `docs/ledger-digest.md` (پروفایل `http` روی پورت 7791 — Vite proxy فرانت `/api` هم به همین پورت می‌رود، D-165؛ هدرهای `X-CSRF-Token` و `Origin: http://localhost:5173` لازم است).
 
 بررسی دیتابیس در SSMS یا `sqlcmd -S localhost -E -C -d ShahyarPharma_Dev -Q "SELECT ScriptName FROM dbo.SchemaVersions"` ← سه اسکریپت؛ schemaهای `sec`، `cfg`، `aud`، `sig`، `cmp`؛ Collation `Persian_100_CI_AI`. جزئیات و خروجی مورد انتظار: `docs/review/STEP-B3.md` §۸. DbMigrator فقط دیتابیس `Database=` رشتهٔ اتصال (`ShahyarPharma_Dev`) را می‌سازد/ارتقا می‌دهد و به دیتابیس دیگری دست نمی‌زند.
 
@@ -109,11 +122,13 @@ Remove-Item Env:DbMigrator__Seed__AdminTemporaryPassword
 | ریپوی فرانت (git محلی) | `/workspace/shahyar-repos-staging/ShahyarPharma.Frontend` |
 | دمو (مرجع نمایشی) | `/workspace/shahyar-demo-v2/` (و `shahyar-pharma-demo-source.zip`) |
 | پروژه‌های الگوی Farzad (فقط‌خواندنی، الگو) | `/workspace/mezon` (الگوی اصلی بک‌اند)، `/workspace/planote`, `/workspace/planote-src`, `/workspace/peth` (Pethamoon)، `/workspace/nest-current`/`nesting109`، `/workspace/hediato-*` |
-| رایانهٔ ویندوزی Farzad (D-76) | machineId `87c67380-3144-490b-a428-22387323bcab`؛ .NET SDK 10.0.401، Node 24.19، git 2.46، **SQL Server محلی `MSSQLSERVER` = پایگاه اصلی بررسی دستی**؛ الگو `C:\Projects\Mezon` (فقط‌خواندنی)؛ ریپوها: `C:\Projects\ShahyarPharma\ShahyarPharma.Backend` و `…\ShahyarPharma.Frontend` |
+| رایانهٔ ویندوزی Farzad (D-76) | machineId `87c67380-3144-490b-a428-22387323bcab`؛ .NET SDK 10.0.401، Node 24.19، git 2.46، SQL Server محلی `MSSQLSERVER` (فقط B3..B13؛ از MVP دیتابیس آزمون سرور، D-175)؛ الگو `C:\Projects\Mezon` (فقط‌خواندنی)؛ ریپوها: `C:\Projects\ShahyarPharma\ShahyarPharma.Backend` و `…\ShahyarPharma.Frontend` |
 | ابزار box (Linux) | .NET SDK 10.0.404، Node v24، Docker با `sudo`. SQL برای شهیار (اختیاری): کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`, `127.0.0.1:14334`) **فقط هنگام بررسی**؛ به `nest-sql` دست نزنید. حافظهٔ آزاد کم (~۲٫۴GB). |
 | آینهٔ آفلاین پکیج‌ها (D-99) | `packages-offline` کنار ریپوها: ویندوز `C:\Projects\ShahyarPharma\packages-offline`، box `/workspace/shahyar-repos-staging/packages-offline` (`*.nupkg` + `tools/oasdiff/<os>/`). **پر کردن:** روی ماشین دارای اینترنت `bash scripts/offline-packages.sh` (restore در پوشهٔ خالی و کپی همهٔ پکیج‌ها با وابستگی‌ها) و سپس کپی کل پوشه به ویندوز. `nuget.config` ریشهٔ بک‌اند آن را با نام `shahyar-offline` کنار nuget.org دارد؛ اگر پوشه نباشد restore خطا می‌دهد. پکیج تازه = تأیید Farzad + نسخه در `Directory.Packages.props` + خط `build/PackageMap.txt` + اجرای دوبارهٔ اسکریپت. هرگز commit نمی‌شود. |
+| ریپوهای پلتفرم (D-168) | box: `/workspace/Shahyar.Platform.Backend` و `/workspace/Shahyar.Platform.Frontend`؛ ویندوز: `C:\Projects\Shahyar.Platform.Backend` و `C:\Projects\Shahyar.Platform.Frontend` (git محلی، بدون commit تا تأیید Farzad) |
+| فید پکیج پلتفرم | box `/workspace/Packages/{nuget,npm}`؛ ویندوز `C:\Projects\Packages\{nuget,npm}` + `SHA256SUMS` + `RELEASES.md`؛ نسخهٔ واحد هم‌گام (اکنون 0.1.0)؛ نسخهٔ منتشرشده بازنویسی نمی‌شود |
 | IIS | روی لینوکس نیست؛ اجرا روی ویندوز Farzad یا VPS (شهیارکو) |
-| DbMigrator (B3) | `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز)؛ دستورها در «اجرای محلی روی ویندوز» (§۴) و `docs/database.md` §۴؛ اجرا با خود Farzad (D-109)؛ SQL محلی 2019 است و هدف نیست؛ هدف SQL Server 2022 سرور MVP است (D-111) |
+| DbMigrator (B3؛ از MVP: D-175) | **از MVP: دیتابیس آزمون روی SQL Server 2022 سرور** (مثلاً `ShahyarPharma_Test`) که Farzad می‌سازد؛ رشتهٔ اتصال در user-secrets/متغیر محیطی؛ `CreateDatabase=false`؛ ایجنت هرگز دیتابیس محلی نمی‌سازد. قبلاً (B3..B13): `ShahyarPharma_Dev` روی `MSSQLSERVER` ویندوز با Windows Authentication (بدون رمز)؛ دستورها در «اجرای محلی روی ویندوز» (§۴) و `docs/database.md` §۴؛ اجرا با خود Farzad (D-109)؛ SQL محلی 2019 است و هدف نیست؛ هدف SQL Server 2022 سرور MVP است (D-111) |
 | استقرار IIS (S1) | آماده (`deploy/iis/`، `docs/deploy-iis.md`)؛ **Farzad خودش در زمان MVP روی سرور مستقر می‌کند (D-108)**؛ پیش‌نیازهای نصب‌نشده روی ویندوز فعلی: `docs/review/STEP-S1.md` §۴ |
 | اجرا روی ویندوز Farzad (D-109) | دستیار **هیچ چیز** روی ویندوز Farzad اجرا نمی‌کند (build، DbMigrator، API، قناری، IIS). مجاز فقط: به‌روزرسانی کلون‌ها با bundle (`git fetch <bundle> main:refs/remotes/bundle/main` ← `git reset --hard refs/remotes/bundle/main` ← حذف ref و bundle) و `git push backup main`. راستی‌آزمایی دستیار روی box است. |
 | GitHub | `gh` وارد نشده؛ ریپوی دور ساخته نشده؛ push عقب افتاده. اگر Farzad خواست: دو ریپوی **خصوصی** `farysoly/ShahyarPharma.Backend` و `…Frontend` + `git remote add origin … && git push -u origin main`. |

@@ -1,15 +1,16 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-// No CDN, everything bundled (sanctions / offline factory, D-57).
-// /api is proxied to the local Kestrel backend in dev; in IIS /api is a separate Application on the same site (D-51).
+// No CDN, everything bundled (sanctions / offline factory, D-57). Tailwind 4 via its Vite plugin (F1).
+// /api is proxied in dev to the backend's launch profile "http" (http://localhost:7791, D-165); in IIS /api is a separate Application on the same site (D-51).
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': { target: 'http://localhost:5080', changeOrigin: false },
+      '/api': { target: 'http://localhost:7791', changeOrigin: false },
     },
   },
   build: {

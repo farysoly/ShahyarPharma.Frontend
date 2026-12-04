@@ -2,6 +2,8 @@
 
 **تاریخ:** 2026-12-02 · **وضعیت:** تصمیم Farzad (D-62 تا D-64، D-71، **D-77 ساختار Onion** که جایگزین D-65/D-66 شد، D-78 تا D-86 بازبینی ۳)؛ در B0 پیاده‌سازی و با قناری‌ها نشان داده شد (شواهد قناری در `docs/PLAN.md` ریپوی بک‌اند) · **ریپو:** این سند در هر دو ریپو در `docs/ARCHITECTURE-GUARDRAILS.md` هم هست.
 
+> **D-168 (پکیج‌سازی):** قواعد این سند بی‌تغییر است، اما پیاده‌سازی آن‌ها حالا در پکیج `Shahyar.Build` (ریپوی `Shahyar.Platform.Backend`: `tools/Shahyar.Analyzers`، `build/Shahyar.Build/`) و برای فرانت در `@shahyar/eslint-config` و `@shahyar/guard-scripts` است. هرجا نوشته شده `tools/ShahyarPharma.Analyzers`، `build/Anchors.txt` یا `build/banned/`، منظور همان فایل در ریپوی پلتفرم است؛ نقش پروژه = پسوند نام بعد از `$(SpProduct).`. کد `Common/` و ناحیه‌های فاز ۰ در پکیج‌های `Shahyar.*` هم‌لایه است.
+
 ## زمینهٔ کوتاه (سند بدون فایل دیگری قابل فهم است)
 شهیار فارما یک ERP برنامه‌ریزی و تولید داروسازی (GMP، 21 CFR Part 11) است: بک‌اند .NET 10 با ساختار Onion (Modular Monolith با ناحیه‌های کسب‌وکار به‌صورت پوشه/namespace) روی SQL Server 2022 و IIS، فرانت React 19 + Vite + TypeScript. دو ریپوی جدا: `ShahyarPharma.Backend` و `ShahyarPharma.Frontend`. توسعه با ایجنت‌های هوش مصنوعی انجام می‌شود.
 
@@ -251,7 +253,7 @@ src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.Queries/Reference/       UnitQuery
 src/3.Endpoints/ShahyarPharma.Endpoints.API/Controllers/Reference/     UnitsController.cs
 db/reference/0001_units.sql                                            اسکریپت (idempotent، schema cfg، UTF-8 با BOM، N'...')
 ```
-**فرانت (قدم F8):** `src/modules/reference/{api,components,forms,pages}`.
+**فرانت (قدم F8):** `src/modules/reference/{api,components,pages}` (فرم‌ها در `components/`؛ پوشهٔ `forms/` فقط برای فرم بزرگ، D-166).
 
 **راهنمای کپی:** `docs/templates/NEW-SLICE.md` (در هر ریپو) شامل چک‌لیست «ساخت برش جدید»: ۱) پوشه‌ها را کپی و نام‌ها را عوض کن ۲) Command/Query در Contracts ۳) Aggregate و قاعده‌ها در Domain ۴) Repository و EF Config در `Sql.Commands/<Area>`، Read Store در `Sql.Queries/<Area>` ۵) Handler و Validator در `ApplicationService/<Area>` ۶) Controller (یک خط) ۷) اسکریپت SQL ۸) منشأ فیلدها در `Provenance/` ۹) OpenAPI و `api:gen` فرانت ۱۰) گزارش قدم. **ایجنت مجاز نیست ساختار جدیدی اختراع کند؛ اگر نیاز دید، می‌پرسد.**
 

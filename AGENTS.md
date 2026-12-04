@@ -10,16 +10,17 @@
 ## ۲) نقشهٔ پروژه (جای هر چیز)
 | چه چیزی | کجا |
 |---|---|
-| ماژول‌های کسب‌وکار | `src/modules/<name>/{api,components,forms,pages}` + `index.ts` (تنها خروجی عمومی) |
-| ورود و providerها | `src/app/` (`main.tsx`، `App.tsx`) |
-| مسیرها | `src/routes/` (فقط تعریف و loader، بدون منطق) |
-| مشترک | `src/shared/{api,ui,data-grid,form-fields,gmp,lib,hooks}` |
-| کلاینت API | `src/shared/api/generated/` (خروجی Orval؛ **دست نزنید**؛ عنصر جدای boundaries: فقط `shared/api` و `modules/*/api` import می‌کنند) و `src/shared/api/http.ts` (mutator؛ تنها جای مجاز `fetch`) |
+| ماژول‌های کسب‌وکار | ماژول‌های فاز ۰ در پکیج‌ها: `@shahyar/identity-access`، `@shahyar/reference`، `@shahyar/compliance`، `@shahyar/gmp` (D-168/D-171)؛ ماژول خود ShahyarPharma: `src/modules/<name>/{api,components,pages}` + `index.ts` (تنها خروجی عمومی؛ صفحه‌ها فقط با loader lazy) |
+| ورود و providerها | `src/app/` (`main.tsx`، `App.tsx` + ساخت router، `route-states.tsx` = NotFound/RouteError/Pending) |
+| مسیرها | `src/routes/` (فقط تعریف مسیر، `lazyRouteComponent` و `staticData.permission`؛ بدون مؤلفه و منطق، D-167) |
+| مشترک | پکیج‌های `@shahyar/{lib,hooks,api,ui,form-fields,data-grid}` (ریپوی `C:\Projects\Shahyar.Platform.Frontend`، فید `C:\Projects\Packages\npm`)؛ کد تکراری آن‌ها در `src/` ممنوع |
+| کلاینت API | پلتفرم: `@shahyar/api` (`http()`) و `@shahyar/api/generated`؛ محصول: `npm run api:gen` ← `src/shared/api/generated/` فقط برای تگ‌های خود ShahyarPharma (**دست نزنید**؛ هنوز ساخته نشده) |
 | رجیستری قابلیت‌ها | `docs/CAPABILITIES.md` (کپی همگام از بک‌اند؛ ویرایش فقط در بک‌اند) — پیش از نوشتن client/hook بگردید (D-125) |
 | قرارداد | `api/openapi.snapshot.json` (کپی از `contracts/openapi.v1.json` بک‌اند؛ `npm run api:sync`) |
 | قواعد Cursor | `.cursor/rules/*.mdc` |
+| نام فایل (D-166) | مؤلفه‌ها PascalCase هم‌نام مؤلفه؛ hook با `use*`؛ `index.ts`؛ فایل‌های UI پایهٔ shadcn در `@shahyar/ui` |
 
-> اسکلت F0 ساخته شده است: نقطهٔ ورود `src/app/main.tsx`، لایه‌ها app → routes → modules → shared. چفت‌وبست: `eslint.config.js` (boundaries، منع fetch/storage/axios/alias، کلاس logical، ≤۲۵۰ خط) ، `scripts/api-registry-check.mjs` (SP-API-*، D-125) و `scripts/guardrails.sha256` (`npm run guard`؛ تغییر آگاهانه `npm run guard:update` + گزارش با دلیل).
+> نقطهٔ ورود `src/app/main.tsx`، لایه‌ها app → routes → modules → پکیج‌های `@shahyar/*`. چفت‌وبست از پکیج‌ها: `eslint.config.js` = `shahyarConfig({ mode: 'app' })` از `@shahyar/eslint-config`؛ `npm run guard` = `shahyar-guard verify` (فهرست `scripts/guardrails.files` + `scripts/guardrails.sha256`) و `shahyar-api-registry` (SP-API-*، D-125/D-170)؛ تغییر آگاهانه `npm run guard:update` + گزارش با دلیل. پکیج‌ها: `npm ci --offline --cache .\npm-offline\cache` (`file:` نسبی به `../../Packages/npm`).
 
 ## ۱) مطالعهٔ اجباری پیش از هر کار
 **پیش از هر کاری، حتی کوچک،** این‌ها را بخوانید:
@@ -40,7 +41,7 @@
 6. فرمول BOM محرمانه است: مقدار واقعی در کد، لاگ، سند و نمونه نیاید.
 7. شواهد لینوکس نهایی نیست؛ **استقرار فقط روی Windows/IIS تأیید می‌شود** (D-51).
 8. **روی ویندوز Farzad هیچ چیز اجرا نکنید** (D-109): نه build/run، نه DbMigrator/ساخت دیتابیس، نه قناری، نه IIS. فقط به‌روزرسانی کد کلون‌ها با bundle، `git push backup` و حذف bundle. اجرا و تأیید روی ویندوز با خود Farzad است (`START-HERE-FA.md` §۴)؛ استقرار IIS را Farzad در زمان MVP انجام می‌دهد (D-108).
-9. **بدون کار تکراری در هیچ سطحی** (D-125): پیش از نوشتن هر تابع API client یا hook، `docs/CAPABILITIES.md` (کپی همگام از بک‌اند)، `api/openapi.snapshot.json` و برچسب‌های موجود `@api-client`/`@api-hook` را جست‌وجو کنید (`rg "@api-client <operationId>"`) و **همان را استفاده یا گسترش دهید**. هر operationId حداکثر یک `@api-client` و یک `@api-hook` دارد؛ `npm run guard` تکرار، تابع بی‌برچسب در `api/`، operationId ناموجود و `http()` بیرون از `api/` را می‌شکند (SP-API-*). قابلیتی که در بک‌اند نیست را در فرانت شبیه‌سازی نکنید؛ درخواستش را به Farzad بدهید.
+9. **بدون کار تکراری در هیچ سطحی** (D-125): پیش از نوشتن هر تابع API client یا hook، `docs/CAPABILITIES.md` (کپی همگام از بک‌اند)، `node_modules/@shahyar/*/shahyar.api-registry.json`، `api/openapi.snapshot.json` و برچسب‌های موجود `@api-client`/`@api-hook` را جست‌وجو کنید (`rg "@api-client <operationId>"`) و **همان را استفاده یا گسترش دهید**. هر operationId حداکثر یک `@api-client` و یک `@api-hook` دارد؛ `npm run guard` تکرار، تابع بی‌برچسب در `api/`، operationId ناموجود و `http()` بیرون از `api/` را می‌شکند (SP-API-*). قابلیتی که در بک‌اند نیست را در فرانت شبیه‌سازی نکنید؛ درخواستش را به Farzad بدهید.
 
 ## شیوهٔ کار (D-63، D-64)
 - **تا پایان MVP:** PM کد می‌نویسد و بعد از هر قدم `docs/review/STEP-XX.md` (از `docs/review/TEMPLATE.md`) برای code review ایجنت بیرونی می‌سازد؛ یافته‌ها triage و اصلاح می‌شوند.

@@ -1,11 +1,6 @@
-/* F0 placeholder. Tailwind 4 + shadcn (RTL, logical properties only) arrive in F1. Fonts are bundled (no CDN). */
-:root {
-  font-family: system-ui, Tahoma, sans-serif;
-}
+/* ShahyarPharma styles (F1, D-168): Tailwind 4 + the platform theme (@shahyar/ui: shadcn tokens light/dark, RTL, Vazirmatn
+   bundled from npm, no CDN, D-57). Tailwind does not scan node_modules by itself: @source adds the platform packages' classes. */
+@import 'tailwindcss';
+@import '@shahyar/ui/styles.css';
 
-.app-shell {
-  max-inline-size: 48rem;
-  margin-inline: auto;
-  padding-block: 2rem;
-  padding-inline: 1rem;
-}
+@source '../../node_modules/@shahyar';

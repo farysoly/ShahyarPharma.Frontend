@@ -1,0 +1,16 @@
+# Protected guardrail files of ShahyarPharma.Frontend (shahyar-guard from @shahyar/guard-scripts, D-71/D-168).
+# Changing one = npm run guard:update + every file with a reason in the review package (checklist #21).
+# package.json is protected: it pins the @shahyar/* versions (eslint-config, guard-scripts, tsconfig are guardrails too).
+.editorconfig
+.gitattributes
+.prettierignore
+.prettierrc.json
+.githooks/pre-commit
+eslint.config.js
+package.json
+scripts/docs-check.mjs
+scripts/guardrails.files
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts

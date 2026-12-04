@@ -1,0 +1,39 @@
+{
+  "package": "workflow",
+  "clients": {
+    "workflow_activateStatus": "activateStatus",
+    "workflow_activateStatusSet": "activateStatusSet",
+    "workflow_activateTransition": "activateTransition",
+    "workflow_createStatus": "createStatus",
+    "workflow_createStatusSet": "createStatusSet",
+    "workflow_createTransition": "createTransition",
+    "workflow_deactivateStatus": "deactivateStatus",
+    "workflow_deactivateStatusSet": "deactivateStatusSet",
+    "workflow_deactivateTransition": "deactivateTransition",
+    "workflow_getStatusHistory": "getStatusHistory",
+    "workflow_getStatusSet": "getStatusSet",
+    "workflow_listPermissionOptions": "listPermissionOptions",
+    "workflow_listSignatureMeanings": "listSignatureMeanings",
+    "workflow_listStatusSets": "listStatusSets",
+    "workflow_updateStatus": "updateStatus",
+    "workflow_updateStatusSet": "updateStatusSet",
+    "workflow_updateTransition": "updateTransition"
+  },
+  "hooks": {
+    "workflow_activateStatus": "useActivateStatus",
+    "workflow_activateStatusSet": "useActivateStatusSet",
+    "workflow_activateTransition": "useActivateTransition",
+    "workflow_createStatus": "useCreateStatus",
+    "workflow_createStatusSet": "useCreateStatusSet",
+    "workflow_createTransition": "useCreateTransition",
+    "workflow_deactivateStatus": "useDeactivateStatus",
+    "workflow_deactivateStatusSet": "useDeactivateStatusSet",
+    "workflow_deactivateTransition": "useDeactivateTransition",
+    "workflow_getStatusHistory": "useStatusHistory",
+    "workflow_getStatusSet": "useStatusSet",
+    "workflow_listStatusSets": "useStatusSets",
+    "workflow_updateStatus": "useUpdateStatus",
+    "workflow_updateStatusSet": "useUpdateStatusSet",
+    "workflow_updateTransition": "useUpdateTransition"
+  }
+}
