@@ -1,0 +1,11 @@
+{
+  "package": "finished-goods",
+  "clients": {
+    "finished_goods_listLots": "listFgLots",
+    "finished_goods_getLot": "getFgLot"
+  },
+  "hooks": {
+    "finished_goods_listLots": "useFgLots",
+    "finished_goods_getLot": "useFgLot"
+  }
+}

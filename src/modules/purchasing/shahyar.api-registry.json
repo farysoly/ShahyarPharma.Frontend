@@ -1,0 +1,33 @@
+{
+  "package": "purchasing",
+  "clients": {
+    "purchasing_createPurchaseOrder": "createOrder",
+    "purchasing_createPurchaseOrderFromRequisition": "createOrderFromRequisition",
+    "purchasing_createPurchaseRequisition": "createRequisition",
+    "purchasing_createPurchaseRequisitionFromMrp": "createRequisitionFromMrp",
+    "purchasing_getPurchaseOrder": "getOrder",
+    "purchasing_getPurchaseRequisition": "getRequisition",
+    "purchasing_listPurchaseOrders": "listOrders",
+    "purchasing_listPurchaseRequisitions": "listRequisitions",
+    "purchasing_printPurchaseOrder": "printPurchaseOrder",
+    "purchasing_transitionPurchaseOrder": "transitionOrder",
+    "purchasing_transitionPurchaseRequisition": "transitionRequisition",
+    "purchasing_updatePurchaseOrder": "updateOrder",
+    "purchasing_updatePurchaseRequisition": "updateRequisition"
+  },
+  "hooks": {
+    "purchasing_createPurchaseOrder": "useCreateOrder",
+    "purchasing_createPurchaseOrderFromRequisition": "useCreateOrderFromRequisition",
+    "purchasing_createPurchaseRequisition": "useCreateRequisition",
+    "purchasing_createPurchaseRequisitionFromMrp": "useCreateRequisitionFromMrp",
+    "purchasing_getPurchaseOrder": "useOrder",
+    "purchasing_getPurchaseRequisition": "useRequisition",
+    "purchasing_listPurchaseOrders": "useOrders",
+    "purchasing_listPurchaseRequisitions": "useRequisitions",
+    "purchasing_printPurchaseOrder": "usePrintPurchaseOrder",
+    "purchasing_transitionPurchaseOrder": "useTransitionOrder",
+    "purchasing_transitionPurchaseRequisition": "useTransitionRequisition",
+    "purchasing_updatePurchaseOrder": "useUpdateOrder",
+    "purchasing_updatePurchaseRequisition": "useUpdateRequisition"
+  }
+}

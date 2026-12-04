@@ -14,7 +14,11 @@ export const STATUS_SET_ENTITY = 'Workflow.StatusSet';
  * Must stay aligned with ShahyarPharma.Core.Contracts.Workflow.WorkflowHistoryEntityPermissions (see scripts/workflow-permissions-contract.mjs).
  */
 export const HISTORY_VIEW_BY_ENTITY_TYPE: Readonly<Record<string, string>> = {
-  'MasterData.Bom': WORKFLOW_PERMISSIONS.statusSetView,
+  'MasterData.Bom': 'MasterData.Bom.View',
+  'MasterData.ApprovedSource': 'MasterData.Supplier.View',
+  'MasterData.Spec': 'MasterData.Spec.View',
+  'Planning.MpsVersion': 'Planning.Mps.View',
+  'Planning.PlannedBatch': 'Planning.Batch.View',
   // B35 / WorkflowHistoryEntityPermissions — literal codes (no import from mrp/purchasing modules).
   'Mrp.MrpRun': 'Mrp.Run.View',
   'Purchasing.PurchaseRequisition': 'Purchasing.Requisition.View',

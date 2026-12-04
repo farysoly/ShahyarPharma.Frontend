@@ -1,0 +1,41 @@
+{
+  "package": "planning",
+  "clients": {
+    "planning_adjustForecast": "adjustForecast",
+    "planning_calculateMps": "calculateMps",
+    "planning_createMps": "createMps",
+    "planning_getForecasts": "getForecasts",
+    "planning_getMps": "getMps",
+    "planning_getSalesHistory": "getSalesHistory",
+    "planning_listMps": "listMps",
+    "planning_listMpsPlannedBatches": "listMpsPlannedBatches",
+    "planning_listParameters": "listPlanningParameters",
+    "planning_listPlannedBatches": "listPlannedBatches",
+    "planning_runForecast": "runForecast",
+    "planning_setParameter": "setPlanningParameter",
+    "planning_setProductForecastMethod": "setProductForecastMethod",
+    "planning_transitionMps": "transitionMps",
+    "planning_transitionPlannedBatch": "transitionPlannedBatch",
+    "planning_updateMpsLines": "updateMpsLines",
+    "planning_upsertSalesHistory": "upsertSalesHistory"
+  },
+  "hooks": {
+    "planning_adjustForecast": "useAdjustForecast",
+    "planning_calculateMps": "useCalculateMps",
+    "planning_createMps": "useCreateMps",
+    "planning_getForecasts": "useForecasts",
+    "planning_getMps": "useMps",
+    "planning_getSalesHistory": "useSalesHistory",
+    "planning_listMps": "useMpsList",
+    "planning_listMpsPlannedBatches": "useMpsPlannedBatches",
+    "planning_listParameters": "usePlanningParameters",
+    "planning_listPlannedBatches": "usePlannedBatches",
+    "planning_runForecast": "useRunForecast",
+    "planning_setParameter": "useSetPlanningParameter",
+    "planning_setProductForecastMethod": "useSetProductForecastMethod",
+    "planning_transitionMps": "useTransitionMps",
+    "planning_transitionPlannedBatch": "useTransitionPlannedBatch",
+    "planning_updateMpsLines": "useUpdateMpsLines",
+    "planning_upsertSalesHistory": "useUpsertSalesHistory"
+  }
+}

@@ -1,0 +1,16 @@
+export type {
+  CreateGoodsReceiptRequest,
+  GoodsReceiptDetailView,
+  GoodsReceiptLineInput,
+  GoodsReceiptLineView,
+  GoodsReceiptPostResult,
+  GoodsReceiptSummaryView,
+  GoodsReceiptTransitionResult,
+  IntegrityView,
+  PagedDataOfGoodsReceiptSummaryView,
+  PostedGrnLot,
+  ReceivingListGoodsReceiptsParams,
+  TransitionGoodsReceiptRequest,
+  TransitionView,
+  UpdateGoodsReceiptRequest,
+} from '../../../shared/api/generated/model';

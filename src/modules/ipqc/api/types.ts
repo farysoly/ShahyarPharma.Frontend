@@ -1,9 +1,24 @@
-// Re-exports for Ipqc API (MVP-1f). Ipqc-specific models appear after openapi includes /v1/ipqc/* (api:sync + api:gen).
 export type {
   AuditStampView,
+  CreateIpqcDecisionRequest,
+  CreateIpqcOutcomeEffectRequest,
+  DecideIpqcDecisionRequest,
   IntegrityView,
+  IpqcDecisionView,
+  IpqcGetQueueParams,
+  IpqcListDecisionsParams,
+  IpqcListOutcomeEffectsParams,
+  IpqcOutcomeEffectView,
+  IpqcQueueItemView,
+  PagedDataOfIpqcDecisionView,
+  PagedDataOfIpqcOutcomeEffectView,
+  PagedDataOfIpqcQueueItemView,
+  SetIpqcOutcomeEffectActiveRequest,
   SignatureReceiptView,
+  TransitionIpqcDecisionRequest,
   TransitionView,
+  UpdateIpqcOutcomeEffectRequest,
+  WorkflowTransitionResult,
 } from '../../../shared/api/generated/model';
 
 export type { SignaturePayload } from '@shahyar/gmp';

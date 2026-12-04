@@ -1,0 +1,27 @@
+{
+  "package": "ipqc",
+  "clients": {
+    "ipqc_listDecisions": "listIpqcDecisions",
+    "ipqc_getDecision": "getIpqcDecision",
+    "ipqc_getQueue": "getIpqcQueue",
+    "ipqc_createDecision": "createIpqcDecision",
+    "ipqc_decideDecision": "decideIpqcDecision",
+    "ipqc_transitionDecision": "transitionIpqcDecision",
+    "ipqc_listOutcomeEffects": "listOutcomeEffects",
+    "ipqc_createOutcomeEffect": "createOutcomeEffect",
+    "ipqc_updateOutcomeEffect": "updateOutcomeEffect",
+    "ipqc_setOutcomeEffectActive": "setOutcomeEffectActive"
+  },
+  "hooks": {
+    "ipqc_listDecisions": "useIpqcDecisions",
+    "ipqc_getDecision": "useIpqcDecision",
+    "ipqc_getQueue": "useIpqcQueue",
+    "ipqc_createDecision": "useCreateIpqcDecision",
+    "ipqc_decideDecision": "useDecideIpqcDecision",
+    "ipqc_transitionDecision": "useTransitionIpqcDecision",
+    "ipqc_listOutcomeEffects": "useOutcomeEffects",
+    "ipqc_createOutcomeEffect": "useCreateOutcomeEffect",
+    "ipqc_updateOutcomeEffect": "useUpdateOutcomeEffect",
+    "ipqc_setOutcomeEffectActive": "useSetOutcomeEffectActive"
+  }
+}

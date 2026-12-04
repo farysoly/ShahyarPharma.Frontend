@@ -1,0 +1,104 @@
+import { problemMessage } from '@shahyar/api';
+import { DataGrid } from '@shahyar/data-grid';
+import { Can, SignatureDialog } from '@shahyar/gmp';
+import { Alert, Button } from '@shahyar/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  useProcessRecords,
+  useVerifyProcessRecord,
+  type IntegrityView,
+  type ProcessRecordView,
+  type SignaturePayload,
+} from '../../api';
+import { PRODUCTION_PERMISSIONS } from '../../permissions';
+import { toSignatureRequest } from '../../signature';
+import { staticGrid } from '../../staticGrid';
+import { ProcessRecordFormDialog } from './ProcessRecordFormDialog';
+import { useProcessRecordGridColumns } from './processRecordGridColumns';
+
+export function ProcessRecordsTab({
+  batchId,
+  productId,
+  integrity,
+}: {
+  readonly batchId: number;
+  readonly productId: number;
+  readonly integrity: IntegrityView | null;
+}) {
+  const { t } = useTranslation();
+  const records = useProcessRecords(batchId);
+  const verify = useVerifyProcessRecord();
+  const columns = useProcessRecordGridColumns(t);
+  const [creating, setCreating] = useState(false);
+  const [verifyRow, setVerifyRow] = useState<ProcessRecordView | null>(null);
+  const rows = records.data ?? [];
+  const pending = rows.find((r) => r.isStepCritical && r.checkedById === null) ?? null;
+  const runVerify = async (signature: SignaturePayload) => {
+    if (verifyRow === null) return;
+    await verify.mutateAsync({
+      recordId: verifyRow.id,
+      rowVersion: verifyRow.rowVersion,
+      body: { signature: toSignatureRequest(signature) },
+    });
+    setVerifyRow(null);
+  };
+  return (
+    <section className="grid gap-3">
+      <p className="text-sm text-muted-foreground">{t('production.records.secondPersonHint')}</p>
+      {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
+      {verify.isError && <Alert variant="destructive">{problemMessage(verify.error)}</Alert>}
+      <div className="flex flex-wrap gap-2">
+        <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
+          <Button
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t('production.records.new')}
+          </Button>
+        </Can>
+        <Can permission={PRODUCTION_PERMISSIONS.batchVerify}>
+          <Button
+            variant="outline"
+            disabled={pending === null}
+            onClick={() => {
+              setVerifyRow(pending);
+            }}
+          >
+            {t('production.records.verify')}
+          </Button>
+        </Can>
+      </div>
+      <DataGrid<ProcessRecordView>
+        columns={columns}
+        rows={rows}
+        total={rows.length}
+        query={staticGrid(rows.length)}
+        onQueryChange={() => undefined}
+        rowId={(r) => String(r.id)}
+        loading={records.isFetching}
+      />
+      <ProcessRecordFormDialog
+        open={creating}
+        onOpenChange={setCreating}
+        batchId={batchId}
+        productId={productId}
+        integrity={integrity}
+      />
+      {verifyRow?.integrity !== null && verifyRow !== null && (
+        <SignatureDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setVerifyRow(null);
+          }}
+          meaningCode="VERIFY"
+          integrity={verifyRow.integrity}
+          onSign={runVerify}
+          onRecordChanged={() => undefined}
+        />
+      )}
+    </section>
+  );
+}

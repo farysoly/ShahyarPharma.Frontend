@@ -1,0 +1,97 @@
+import { problemMessage } from '@shahyar/api';
+import { DataGrid } from '@shahyar/data-grid';
+import { Can } from '@shahyar/gmp';
+import { Alert, Button } from '@shahyar/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useTestResults, type SampleView, type TestResultView } from '../../api';
+import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
+import { staticGrid } from '../../staticGrid';
+import { OosFormDialog } from '../oos/OosFormDialog';
+import { TestResultFormDialog } from './TestResultFormDialog';
+import { useResultGridColumns } from './resultGridColumns';
+
+export function SampleResultsSection({ sample }: { readonly sample: SampleView | null }) {
+  const { t } = useTranslation();
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<TestResultView | null>(null);
+  const [oosFor, setOosFor] = useState<TestResultView | null>(null);
+  const results = useTestResults({
+    ...(sample === null ? {} : { sampleId: sample.id }),
+    page: 1,
+    pageSize: 100,
+  });
+  const columns = useResultGridColumns(t);
+  const items = results.data?.items ?? [];
+  if (sample === null) return null;
+  return (
+    <section className="grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">{t('qc.results.title')}</h2>
+        <Can permission={QUALITY_CONTROL_PERMISSIONS.resultEnter}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setCreating(true);
+            }}
+          >
+            {t('qc.results.create')}
+          </Button>
+        </Can>
+      </div>
+      {results.isError && <Alert variant="destructive">{problemMessage(results.error)}</Alert>}
+      <DataGrid<TestResultView>
+        columns={columns}
+        rows={items}
+        total={results.data?.total ?? items.length}
+        query={staticGrid(results.data?.total ?? items.length)}
+        onQueryChange={() => undefined}
+        rowId={(r) => String(r.id)}
+        loading={results.isFetching}
+        onRowClicked={(row) => {
+          if (!row.hasOos) setEditing(row);
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        {items
+          .filter((row) => row.isPass === false && !row.hasOos)
+          .map((row) => (
+            <Can key={row.id} permission={QUALITY_CONTROL_PERMISSIONS.oosManage}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setOosFor(row);
+                }}
+              >
+                {t('qc.results.createOos')}
+              </Button>
+            </Can>
+          ))}
+      </div>
+      {(creating || editing !== null) && (
+        <TestResultFormDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setCreating(false);
+              setEditing(null);
+            }
+          }}
+          sampleId={sample.id}
+          editing={editing}
+        />
+      )}
+      {oosFor !== null && (
+        <OosFormDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setOosFor(null);
+          }}
+          testResultId={oosFor.id}
+        />
+      )}
+    </section>
+  );
+}

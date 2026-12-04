@@ -20,18 +20,39 @@ const frontendTs = join(root, 'src', 'modules', 'workflow', 'permissions.ts');
 
 const cs = readFileSync(backendCs, 'utf8');
 const ts = readFileSync(frontendTs, 'utf8');
-const entityMatch = cs.match(/\["([^"]+)"\]\s*=\s*WorkflowPermissions\.(\w+)/);
-if (entityMatch === null) {
-  console.error('workflow permissions contract: no entity mapping in WorkflowHistoryEntityPermissions.cs');
+
+const csMaps = new Map([...cs.matchAll(/\["([^"]+)"\]\s*=\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+const historyBlock = ts.match(/HISTORY_VIEW_BY_ENTITY_TYPE[\s\S]*?};/);
+if (historyBlock === null) {
+  console.error('workflow permissions contract: HISTORY_VIEW_BY_ENTITY_TYPE missing in permissions.ts');
+  process.exit(1);
+}
+const tsMaps = new Map([...historyBlock[0].matchAll(/'([^']+)':\s*'([^']+)'/g)].map((m) => [m[1], m[2]]));
+
+if (csMaps.size === 0) {
+  console.error('workflow permissions contract: no entity mappings in WorkflowHistoryEntityPermissions.cs');
   process.exit(1);
 }
 
-const entityType = entityMatch[1];
-const permissionField = entityMatch[2];
-const expectedSnippet = `'${entityType}': WORKFLOW_PERMISSIONS.${permissionField.charAt(0).toLowerCase()}${permissionField.slice(1)}`;
-if (!ts.includes(expectedSnippet)) {
-  console.error(`workflow permissions contract: expected ${expectedSnippet} in permissions.ts`);
+let failed = false;
+for (const [entity, permission] of csMaps) {
+  if (tsMaps.get(entity) !== permission) {
+    console.error(
+      `workflow permissions contract: frontend missing ${entity} → ${permission} (got ${tsMaps.get(entity) ?? 'none'})`,
+    );
+    failed = true;
+  }
+}
+for (const [entity, permission] of tsMaps) {
+  if (csMaps.get(entity) !== permission) {
+    console.error(
+      `workflow permissions contract: backend missing ${entity} → ${permission} (got ${csMaps.get(entity) ?? 'none'})`,
+    );
+    failed = true;
+  }
+}
+if (failed) {
   process.exit(1);
 }
 
-console.log('OK: workflow history permission mapping contract');
+console.log(`OK: workflow history permission mapping contract (${csMaps.size} entities)`);

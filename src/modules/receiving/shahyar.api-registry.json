@@ -1,0 +1,19 @@
+{
+  "package": "receiving",
+  "clients": {
+    "receiving_createGoodsReceipt": "createGrn",
+    "receiving_getGoodsReceipt": "getGrn",
+    "receiving_listGoodsReceipts": "listGrns",
+    "receiving_postGoodsReceipt": "postGrn",
+    "receiving_transitionGoodsReceipt": "transitionGrn",
+    "receiving_updateGoodsReceipt": "updateGrn"
+  },
+  "hooks": {
+    "receiving_createGoodsReceipt": "useCreateGrn",
+    "receiving_getGoodsReceipt": "useGrn",
+    "receiving_listGoodsReceipts": "useGrns",
+    "receiving_postGoodsReceipt": "usePostGrn",
+    "receiving_transitionGoodsReceipt": "useTransitionGrn",
+    "receiving_updateGoodsReceipt": "useUpdateGrn"
+  }
+}

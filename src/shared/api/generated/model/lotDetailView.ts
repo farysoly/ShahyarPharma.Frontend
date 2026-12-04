@@ -36,6 +36,7 @@ export interface LotDetailView {
   containers: ContainerView[];
   audit: AuditStampView;
   rowVersion: string;
+  versionNumber: number;
   integrity?: null | IntegrityView;
   signatures?: SignatureReceiptView[];
   allowedTransitions?: TransitionView[];

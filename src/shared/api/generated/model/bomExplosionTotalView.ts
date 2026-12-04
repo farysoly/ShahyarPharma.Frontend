@@ -10,8 +10,11 @@ export interface BomExplosionTotalView {
   /** @nullable */
   itemCode: string | null;
   itemName: string;
-  /** @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$ */
-  quantity: string;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  quantity: string | null;
   unitId: number;
   /** @nullable */
   unitCode: string | null;

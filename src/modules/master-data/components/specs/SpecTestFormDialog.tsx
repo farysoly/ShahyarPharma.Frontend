@@ -1,0 +1,168 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { problemMessage } from '@shahyar/api';
+import { DecimalField, FormField, ReasonField } from '@shahyar/form-fields';
+import { LookupSelect } from '@shahyar/reference';
+import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { useForm, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+
+import { useCreateSpecTest, useUpdateSpecTest, type SpecDetailView, type SpecTestView } from '../../api';
+import { applyFieldErrors } from '../../formErrors';
+import { emptyToNull } from '../../formText';
+import { CheckboxField } from '../CheckboxField';
+import { specTestEditFormSchema, specTestFormSchema, type SpecTestForm } from './specTestFormSchema';
+
+export function SpecTestFormDialog({
+  open,
+  onOpenChange,
+  spec,
+  test,
+}: {
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+  readonly spec: SpecDetailView;
+  readonly test: SpecTestView | null;
+}) {
+  const { t } = useTranslation();
+  const create = useCreateSpecTest();
+  const update = useUpdateSpecTest();
+  const mutation = test === null ? create : update;
+  const form = useForm<SpecTestForm>({
+    resolver: zodResolver(test === null ? specTestFormSchema : specTestEditFormSchema),
+    values: {
+      testCode: test?.testCode ?? '',
+      minValue: test?.minValue ?? '',
+      maxValue: test?.maxValue ?? '',
+      textLimit: test?.textLimit ?? '',
+      isPlaceholder: test?.isPlaceholder ?? false,
+      changeReason: '',
+    },
+  });
+  const testCode = useWatch({ control: form.control, name: 'testCode' });
+  const minValue = useWatch({ control: form.control, name: 'minValue' });
+  const maxValue = useWatch({ control: form.control, name: 'maxValue' });
+  const textLimit = useWatch({ control: form.control, name: 'textLimit' });
+  const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof SpecTestForm) => {
+    const m = form.formState.errors[name]?.message;
+    return m === undefined ? undefined : t(m);
+  };
+  const onSubmit = form.handleSubmit((v) => {
+    const body = {
+      testCode: v.testCode.trim(),
+      minValue: emptyToNull(v.minValue),
+      maxValue: emptyToNull(v.maxValue),
+      textLimit: emptyToNull(v.textLimit),
+      unitId: test?.unitId ?? null,
+      isPlaceholder: v.isPlaceholder,
+      changeReason: emptyToNull(v.changeReason),
+    };
+    const done = {
+      onSuccess: () => {
+        onOpenChange(false);
+      },
+      onError: (error: unknown) => {
+        applyFieldErrors(error, specTestFormSchema.shape, form.setError);
+      },
+    };
+    if (test === null) {
+      create.mutate({ specId: spec.id, rowVersion: spec.rowVersion, body }, done);
+      return;
+    }
+    update.mutate({ specId: spec.id, testId: test.id, rowVersion: spec.rowVersion, body }, done);
+  });
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        title={test === null ? t('masterData.specTest.create') : t('masterData.specTest.edit')}
+        closeLabel={t('app.close')}
+      >
+        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        <form
+          className="grid gap-3"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void onSubmit();
+          }}
+        >
+          <LookupSelect
+            id="md-st-test"
+            label={t('masterData.specTest.test')}
+            typeCode="tests"
+            value={testCode}
+            onChange={(v) => {
+              form.setValue('testCode', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('testCode')}
+          />
+          <DecimalField
+            id="md-st-min"
+            label={t('masterData.specTest.min')}
+            kind="quantity"
+            value={minValue}
+            onChange={(v) => {
+              form.setValue('minValue', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('minValue')}
+          />
+          <DecimalField
+            id="md-st-max"
+            label={t('masterData.specTest.max')}
+            kind="quantity"
+            value={maxValue}
+            onChange={(v) => {
+              form.setValue('maxValue', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('maxValue')}
+          />
+          <FormField
+            id="md-st-text"
+            label={t('masterData.specTest.textLimit')}
+            error={fieldMessage('textLimit')}
+          >
+            <Input
+              value={textLimit}
+              onChange={(e) => {
+                form.setValue('textLimit', e.target.value, { shouldValidate: true });
+              }}
+            />
+          </FormField>
+          <CheckboxField
+            id="md-st-placeholder"
+            label={t('masterData.placeholder')}
+            checked={isPlaceholder}
+            onChange={(v) => {
+              form.setValue('isPlaceholder', v);
+            }}
+          />
+          {test !== null && (
+            <ReasonField
+              id="md-st-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, { shouldValidate: true });
+              }}
+              error={fieldMessage('changeReason')}
+            />
+          )}
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                onOpenChange(false);
+              }}
+            >
+              {t('app.cancel')}
+            </Button>
+            <Button type="submit" disabled={mutation.isPending}>
+              {t('app.save')}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

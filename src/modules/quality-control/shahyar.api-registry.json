@@ -1,0 +1,35 @@
+{
+  "package": "quality-control",
+  "clients": {
+    "quality_control_listSamples": "listSamples",
+    "quality_control_getSample": "getSample",
+    "quality_control_createSample": "createSample",
+    "quality_control_listSampleSpecTests": "listSampleSpecTests",
+    "quality_control_listTestResults": "listTestResults",
+    "quality_control_createTestResult": "createTestResult",
+    "quality_control_updateTestResult": "updateTestResult",
+    "quality_control_createDecision": "createQcDecision",
+    "quality_control_listDecisions": "listQcDecisions",
+    "quality_control_listOos": "listOos",
+    "quality_control_getOos": "getOos",
+    "quality_control_createOos": "createOos",
+    "quality_control_transitionOos": "transitionOos",
+    "quality_control_getQueue": "getQcQueue"
+  },
+  "hooks": {
+    "quality_control_listSamples": "useSamples",
+    "quality_control_getSample": "useSample",
+    "quality_control_createSample": "useCreateSample",
+    "quality_control_listSampleSpecTests": "useSampleSpecTests",
+    "quality_control_listTestResults": "useTestResults",
+    "quality_control_createTestResult": "useCreateTestResult",
+    "quality_control_updateTestResult": "useUpdateTestResult",
+    "quality_control_createDecision": "useCreateQcDecision",
+    "quality_control_listDecisions": "useLotQcDecisions",
+    "quality_control_listOos": "useOosList",
+    "quality_control_getOos": "useOos",
+    "quality_control_createOos": "useCreateOos",
+    "quality_control_transitionOos": "useTransitionOos",
+    "quality_control_getQueue": "useQcQueue"
+  }
+}

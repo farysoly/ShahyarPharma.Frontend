@@ -9837,6 +9837,13 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -19369,7 +19376,8 @@
           "grnLineId",
           "containers",
           "audit",
-          "rowVersion"
+          "rowVersion",
+          "versionNumber"
         ],
         "type": "object",
         "properties": {
@@ -19452,6 +19460,10 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "format": "int32"
           },
           "integrity": {
             "oneOf": [
@@ -20249,6 +20261,7 @@
           "horizonMonths",
           "statusCode",
           "inventoryAvailable",
+          "versionNumber",
           "audit",
           "rowVersion"
         ],
@@ -20278,6 +20291,10 @@
           },
           "inventoryAvailable": {
             "type": "boolean"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "format": "int32"
           },
           "audit": {
             "$ref": "#/components/schemas/AuditStampView"

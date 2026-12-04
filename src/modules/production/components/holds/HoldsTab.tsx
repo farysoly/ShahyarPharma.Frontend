@@ -1,0 +1,105 @@
+import { problemMessage } from '@shahyar/api';
+import { DataGrid } from '@shahyar/data-grid';
+import { Can, StatusBadge } from '@shahyar/gmp';
+import { formatJalaliDateTime } from '@shahyar/lib';
+import { Alert, Button } from '@shahyar/ui';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useHolds, type HoldView, type IntegrityView } from '../../api';
+import { PRODUCTION_PERMISSIONS } from '../../permissions';
+import { staticGrid } from '../../staticGrid';
+import { PlaceHoldDialog } from './PlaceHoldDialog';
+import { ReleaseHoldDialog } from './ReleaseHoldDialog';
+
+export function HoldsTab({
+  batchId,
+  integrity,
+}: {
+  readonly batchId: number;
+  readonly integrity: IntegrityView | null;
+}) {
+  const { t } = useTranslation();
+  const holds = useHolds(batchId);
+  const [placing, setPlacing] = useState(false);
+  const [release, setRelease] = useState<HoldView | null>(null);
+  const rows = holds.data ?? [];
+  const active = rows.find((h) => h.isActive) ?? null;
+  const columns = useMemo(
+    () => [
+      {
+        field: 'reasonCode' as const,
+        headerName: t('production.holds.reason'),
+        cellClass: 'font-mono',
+      },
+      { field: 'note' as const, headerName: t('production.holds.note') },
+      {
+        field: 'previousBatchStatusCode' as const,
+        headerName: t('production.holds.previousStatus'),
+        cellClass: 'font-mono',
+      },
+      {
+        field: 'heldAtUtc' as const,
+        headerName: t('production.holds.heldAt'),
+        valueFormatter: (p: { data?: HoldView | undefined }) => formatJalaliDateTime(p.data?.heldAtUtc),
+      },
+      {
+        field: 'releasedAtUtc' as const,
+        headerName: t('production.holds.releasedAt'),
+        valueFormatter: (p: { data?: HoldView | undefined }) => formatJalaliDateTime(p.data?.releasedAtUtc),
+      },
+      {
+        field: 'isActive' as const,
+        headerName: t('production.holds.active'),
+        cellRenderer: (p: { data?: HoldView | undefined }) =>
+          p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
+      },
+    ],
+    [t],
+  );
+  return (
+    <section className="grid gap-3">
+      {holds.isError && <Alert variant="destructive">{problemMessage(holds.error)}</Alert>}
+      <div className="flex flex-wrap gap-2">
+        <Can permission={PRODUCTION_PERMISSIONS.holdManage}>
+          <Button
+            onClick={() => {
+              setPlacing(true);
+            }}
+          >
+            {t('production.holds.place')}
+          </Button>
+        </Can>
+        <Can permission={PRODUCTION_PERMISSIONS.holdManage}>
+          <Button
+            variant="outline"
+            disabled={active === null}
+            onClick={() => {
+              setRelease(active);
+            }}
+          >
+            {t('production.holds.release')}
+          </Button>
+        </Can>
+      </div>
+      <DataGrid<HoldView>
+        columns={columns}
+        rows={rows}
+        total={rows.length}
+        query={staticGrid(rows.length)}
+        onQueryChange={() => undefined}
+        rowId={(r) => String(r.id)}
+        loading={holds.isFetching}
+      />
+      <PlaceHoldDialog open={placing} onOpenChange={setPlacing} batchId={batchId} integrity={integrity} />
+      <ReleaseHoldDialog
+        open={release !== null}
+        onOpenChange={(open) => {
+          if (!open) setRelease(null);
+        }}
+        hold={release}
+        integrity={integrity}
+      />
+    </section>
+  );
+}

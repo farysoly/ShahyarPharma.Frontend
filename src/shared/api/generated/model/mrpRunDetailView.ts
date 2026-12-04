@@ -17,6 +17,7 @@ export interface MrpRunDetailView {
   horizonMonths: number;
   statusCode: string;
   inventoryAvailable: boolean;
+  versionNumber: number;
   audit: AuditStampView;
   rowVersion: string;
   integrity?: null | IntegrityView;

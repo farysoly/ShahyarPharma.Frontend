@@ -1,0 +1,67 @@
+import { DataGrid } from '@shahyar/data-grid';
+import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { ContainerView } from '../../api';
+import { staticGrid } from '../../staticGrid';
+
+export function LotContainersSection({ containers }: { readonly containers: readonly ContainerView[] }) {
+  const { t } = useTranslation();
+  const dash = '—';
+  const columns = useMemo(
+    () => [
+      {
+        field: 'no' as const,
+        headerName: t('inventory.lot.containerNo'),
+        cellRenderer: (p: { data?: ContainerView | undefined }) =>
+          p.data === undefined ? null : (
+            <span dir="ltr" className="font-mono">
+              {formatInteger(p.data.no)}
+            </span>
+          ),
+      },
+      {
+        field: 'qty' as const,
+        headerName: t('inventory.lot.txQty'),
+        valueFormatter: (p: { data?: ContainerView | undefined }) =>
+          p.data === undefined ? '' : formatDecimal(p.data.qty),
+      },
+      {
+        field: 'unitId' as const,
+        headerName: t('inventory.lots.unit'),
+        cellRenderer: (p: { data?: ContainerView | undefined }) =>
+          p.data === undefined ? null : (
+            <span dir="ltr" className="font-mono">
+              {formatInteger(p.data.unitId)}
+            </span>
+          ),
+      },
+      {
+        field: 'locationCode' as const,
+        headerName: t('inventory.lot.location'),
+        cellRenderer: (p: { data?: ContainerView | undefined }) =>
+          p.data === undefined ? null : (
+            <span dir="ltr" className="font-mono">
+              {p.data.locationCode ?? dash}
+            </span>
+          ),
+      },
+    ],
+    [t],
+  );
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-semibold">{t('inventory.lot.containers')}</h3>
+      <DataGrid<ContainerView>
+        columns={columns}
+        rows={[...containers]}
+        total={containers.length}
+        query={staticGrid(containers.length)}
+        onQueryChange={() => undefined}
+        rowId={(r) => String(r.id)}
+        loading={false}
+      />
+    </section>
+  );
+}

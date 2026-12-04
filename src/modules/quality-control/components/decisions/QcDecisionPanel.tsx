@@ -1,0 +1,80 @@
+import { problemMessage } from '@shahyar/api';
+import { Can } from '@shahyar/gmp';
+import { formatDecimal, formatInteger, formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
+import { Alert, Button } from '@shahyar/ui';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useLotQcDecisions } from '../../api';
+import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
+import { QcDecisionDialog } from './QcDecisionDialog';
+
+export function QcDecisionPanel({
+  lotId,
+  lotRowVersion,
+  integrity,
+}: {
+  readonly lotId: number;
+  readonly lotRowVersion: string;
+  readonly integrity: { readonly version: number; readonly hash: string } | null;
+}) {
+  const { t } = useTranslation();
+  const history = useLotQcDecisions(lotId);
+  const [kind, setKind] = useState<string | null>(null);
+  return (
+    <section className="grid gap-3">
+      <h2 className="font-semibold">{t('qc.decision.title')}</h2>
+      {history.isError && <Alert variant="destructive">{problemMessage(history.error)}</Alert>}
+      <div className="flex flex-wrap gap-2">
+        <Can permission={QUALITY_CONTROL_PERMISSIONS.lotRelease}>
+          <Button
+            onClick={() => {
+              setKind('RELEASE');
+            }}
+          >
+            {t('qc.decision.release')}
+          </Button>
+        </Can>
+        <Can permission={QUALITY_CONTROL_PERMISSIONS.lotReject}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setKind('REJECT');
+            }}
+          >
+            {t('qc.decision.reject')}
+          </Button>
+        </Can>
+      </div>
+      <h3 className="font-semibold">{t('qc.decision.history')}</h3>
+      <ul className="grid gap-2 text-sm">
+        {(history.data ?? []).map((row) => (
+          <li key={row.id} className="flex flex-wrap gap-2 rounded-md border border-border p-2">
+            <span dir="ltr" className="font-mono">
+              {row.decision}
+            </span>
+            <span>{row.assay === null ? '' : formatDecimal(row.assay)}</span>
+            <span>{row.retestDate === null ? '' : formatJalaliDate(row.retestDate)}</span>
+            <span>{row.reason ?? ''}</span>
+            <span dir="ltr" className="font-mono">
+              {formatInteger(row.decidedById)}
+            </span>
+            <span>{formatJalaliDateTime(row.decidedAtUtc)}</span>
+          </li>
+        ))}
+      </ul>
+      {kind !== null && (
+        <QcDecisionDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setKind(null);
+          }}
+          lotId={lotId}
+          lotRowVersion={lotRowVersion}
+          integrity={integrity}
+          decision={kind}
+        />
+      )}
+    </section>
+  );
+}

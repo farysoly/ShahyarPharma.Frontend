@@ -19,3 +19,4 @@ export { WORKFLOW_PERMISSIONS, STATUS_SET_ENTITY } from './permissions';
 export const loadStatusSetsPage = () => import('./pages/StatusSetsPage');
 export { TransitionActions } from './components/TransitionActions';
 export { StatusTimeline } from './components/StatusTimeline';
+export { destinationStatus } from './destinationStatus';

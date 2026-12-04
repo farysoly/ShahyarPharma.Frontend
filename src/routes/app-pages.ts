@@ -1,0 +1,114 @@
+import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-router';
+
+import { loadUnitsPage, REFERENCE_PERMISSIONS } from '@shahyar/reference';
+import { loadFgLotsPage, FINISHED_GOODS_PERMISSIONS } from '../modules/finished-goods';
+import {
+  INVENTORY_PERMISSIONS,
+  loadDispensingPage,
+  loadLocationsPage,
+  loadLotDetailsPage,
+  loadLotsPage,
+  loadMaterialRequestAllocationPage,
+  loadMaterialRequestsPage,
+  loadOpeningBalancePage,
+  loadStockReportPage,
+} from '../modules/inventory';
+import { IPQC_PERMISSIONS, loadIpqcQueuePage, loadOutcomeEffectsPage } from '../modules/ipqc';
+import {
+  loadApprovedSourcesPage,
+  loadBomDetailPage,
+  loadBomsPage,
+  loadCustomersPage,
+  loadItemsPage,
+  loadProductsPage,
+  loadSpecsPage,
+  loadSuppliersPage,
+  MASTER_DATA_PERMISSIONS,
+} from '../modules/master-data';
+import { loadMrpRunResultsPage, loadMrpRunsPage, MRP_PERMISSIONS } from '../modules/mrp';
+import {
+  loadForecastsPage,
+  loadMpsDetailPage,
+  loadMpsListPage,
+  loadPlannedBatchesPage,
+  loadPlanningParametersPage,
+  loadSalesHistoryPage,
+  PLANNING_PERMISSIONS,
+} from '../modules/planning';
+import {
+  loadProcessDefinitionsPage,
+  loadProductionBatchFilePage,
+  loadProductionBatchesPage,
+  PRODUCTION_PERMISSIONS,
+} from '../modules/production';
+import { loadPurchaseOrdersPage, loadRequisitionsPage, PURCHASING_PERMISSIONS } from '../modules/purchasing';
+import {
+  loadOosListPage,
+  loadQcLotWorkbenchPage,
+  loadQcQueuePage,
+  QUALITY_CONTROL_PERMISSIONS,
+} from '../modules/quality-control';
+import { loadGoodsReceiptsPage, RECEIVING_PERMISSIONS } from '../modules/receiving';
+import { loadStatusSetsPage, WORKFLOW_PERMISSIONS } from '../modules/workflow';
+
+function appPage<T extends Record<E, unknown>, E extends string>(
+  parent: AnyRoute,
+  path: string,
+  permission: string,
+  loader: () => Promise<T>,
+  exportName: E,
+) {
+  return createRoute({
+    getParentRoute: () => parent,
+    path,
+    staticData: { permission },
+    component: lazyRouteComponent(
+      loader as () => Promise<Record<string, (props: Record<string, never>) => unknown>>,
+      exportName,
+    ),
+  });
+}
+
+export function createAppPages(parent: AnyRoute) {
+  // prettier-ignore
+  return [
+    appPage(parent, '/reference/units', REFERENCE_PERMISSIONS.unitsView, loadUnitsPage, 'UnitsPage'),
+    appPage(parent, '/settings/workflow/status-sets', WORKFLOW_PERMISSIONS.statusSetView, loadStatusSetsPage, 'StatusSetsPage'),
+    appPage(parent, '/master-data/items', MASTER_DATA_PERMISSIONS.itemView, loadItemsPage, 'ItemsPage'),
+    appPage(parent, '/master-data/products', MASTER_DATA_PERMISSIONS.productView, loadProductsPage, 'ProductsPage'),
+    appPage(parent, '/master-data/boms', MASTER_DATA_PERMISSIONS.bomView, loadBomsPage, 'BomsPage'),
+    appPage(parent, '/master-data/boms/$bomId', MASTER_DATA_PERMISSIONS.bomView, loadBomDetailPage, 'BomDetailPage'),
+    appPage(parent, '/master-data/suppliers', MASTER_DATA_PERMISSIONS.supplierView, loadSuppliersPage, 'SuppliersPage'),
+    appPage(parent, '/master-data/approved-sources', MASTER_DATA_PERMISSIONS.supplierView, loadApprovedSourcesPage, 'ApprovedSourcesPage'),
+    appPage(parent, '/master-data/specs', MASTER_DATA_PERMISSIONS.specView, loadSpecsPage, 'SpecsPage'),
+    appPage(parent, '/master-data/customers', MASTER_DATA_PERMISSIONS.customerView, loadCustomersPage, 'CustomersPage'),
+    appPage(parent, '/planning/sales-history', PLANNING_PERMISSIONS.salesView, loadSalesHistoryPage, 'SalesHistoryPage'),
+    appPage(parent, '/planning/parameters', PLANNING_PERMISSIONS.parameterManage, loadPlanningParametersPage, 'PlanningParametersPage'),
+    appPage(parent, '/planning/forecasts', PLANNING_PERMISSIONS.forecastView, loadForecastsPage, 'ForecastsPage'),
+    appPage(parent, '/planning/mps', PLANNING_PERMISSIONS.mpsView, loadMpsListPage, 'MpsListPage'),
+    appPage(parent, '/planning/mps/$mpsId', PLANNING_PERMISSIONS.mpsView, loadMpsDetailPage, 'MpsDetailPage'),
+    appPage(parent, '/planning/planned-batches', PLANNING_PERMISSIONS.batchView, loadPlannedBatchesPage, 'PlannedBatchesPage'),
+    appPage(parent, '/mrp/runs', MRP_PERMISSIONS.runView, loadMrpRunsPage, 'MrpRunsPage'),
+    appPage(parent, '/mrp/runs/$runId', MRP_PERMISSIONS.runView, loadMrpRunResultsPage, 'MrpRunResultsPage'),
+    appPage(parent, '/purchasing/requisitions', PURCHASING_PERMISSIONS.requisitionView, loadRequisitionsPage, 'RequisitionsPage'),
+    appPage(parent, '/purchasing/orders', PURCHASING_PERMISSIONS.orderView, loadPurchaseOrdersPage, 'PurchaseOrdersPage'),
+    appPage(parent, '/receiving/grns', RECEIVING_PERMISSIONS.grnView, loadGoodsReceiptsPage, 'GoodsReceiptsPage'),
+    appPage(parent, '/inventory/lots', INVENTORY_PERMISSIONS.lotView, loadLotsPage, 'LotsPage'),
+    appPage(parent, '/inventory/lots/$lotId', INVENTORY_PERMISSIONS.lotView, loadLotDetailsPage, 'LotDetailsPage'),
+    appPage(parent, '/inventory/locations', INVENTORY_PERMISSIONS.stockView, loadLocationsPage, 'LocationsPage'),
+    appPage(parent, '/inventory/stock', INVENTORY_PERMISSIONS.stockView, loadStockReportPage, 'StockReportPage'),
+    appPage(parent, '/inventory/opening-balances', INVENTORY_PERMISSIONS.openingPost, loadOpeningBalancePage, 'OpeningBalancePage'),
+    appPage(parent, '/inventory/material-requests', INVENTORY_PERMISSIONS.requestView, loadMaterialRequestsPage, 'MaterialRequestsPage'),
+    appPage(parent, '/inventory/material-requests/$requestId', INVENTORY_PERMISSIONS.requestView, loadMaterialRequestAllocationPage, 'MaterialRequestAllocationPage'),
+    appPage(parent, '/inventory/dispensing', INVENTORY_PERMISSIONS.requestView, loadDispensingPage, 'DispensingPage'),
+    appPage(parent, '/quality-control/queue', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcQueuePage, 'QcQueuePage'),
+    appPage(parent, '/quality-control/lots/$lotId', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcLotWorkbenchPage, 'QcLotWorkbenchPage'),
+    appPage(parent, '/quality-control/oos', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosListPage, 'OosListPage'),
+    appPage(parent, '/production/process-definitions', PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage'),
+    appPage(parent, '/production/batches', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchesPage, 'ProductionBatchesPage'),
+    appPage(parent, '/production/batches/$batchId', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchFilePage, 'ProductionBatchFilePage'),
+    appPage(parent, '/ipqc/queue', IPQC_PERMISSIONS.decisionView, loadIpqcQueuePage, 'IpqcQueuePage'),
+    appPage(parent, '/ipqc/outcome-effects', IPQC_PERMISSIONS.decisionView, loadOutcomeEffectsPage, 'OutcomeEffectsPage'),
+    appPage(parent, '/finished-goods/lots', FINISHED_GOODS_PERMISSIONS.lotView, loadFgLotsPage, 'FgLotsPage'),
+  ];
+}

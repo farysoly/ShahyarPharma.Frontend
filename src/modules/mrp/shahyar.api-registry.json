@@ -1,0 +1,17 @@
+{
+  "package": "mrp",
+  "clients": {
+    "mrp_executeMrpRun": "executeMrpRun",
+    "mrp_getMrpRun": "getMrpRun",
+    "mrp_getMrpRunResults": "getMrpRunResults",
+    "mrp_listMrpRuns": "listMrpRuns",
+    "mrp_transitionMrpRun": "transitionMrpRun"
+  },
+  "hooks": {
+    "mrp_executeMrpRun": "useExecuteMrpRun",
+    "mrp_getMrpRun": "useMrpRun",
+    "mrp_getMrpRunResults": "useMrpRunResults",
+    "mrp_listMrpRuns": "useMrpRuns",
+    "mrp_transitionMrpRun": "useTransitionMrpRun"
+  }
+}

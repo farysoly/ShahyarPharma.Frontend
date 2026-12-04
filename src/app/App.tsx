@@ -8,10 +8,30 @@ import { createQueryClient } from './query-client';
 import { NotFound, Pending, RouteError } from './route-states';
 import { i18n } from '@shahyar/lib';
 
+import { finishedGoodsMessages } from '../modules/finished-goods';
+import { inventoryI18nKeys } from '../modules/inventory';
+import { ipqcMessages } from '../modules/ipqc';
+import { masterDataI18nKeys } from '../modules/master-data';
+import { mrpFaMessages } from '../modules/mrp';
+import { planningFaMessages } from '../modules/planning';
+import { productionMessages } from '../modules/production';
+import { purchasingFaMessages } from '../modules/purchasing';
+import { qualityControlI18nKeys } from '../modules/quality-control';
+import { receivingI18nKeys } from '../modules/receiving';
 import { messagesFa } from './messages.fa';
 
 // ShahyarPharma texts on top of the platform messages (@shahyar/lib, D-168).
 i18n.addResourceBundle('fa', 'translation', messagesFa, true, true);
+i18n.addResourceBundle('fa', 'translation', masterDataI18nKeys, true, true);
+i18n.addResourceBundle('fa', 'translation', planningFaMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', mrpFaMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', purchasingFaMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', receivingI18nKeys, true, true);
+i18n.addResourceBundle('fa', 'translation', inventoryI18nKeys, true, true);
+i18n.addResourceBundle('fa', 'translation', qualityControlI18nKeys, true, true);
+i18n.addResourceBundle('fa', 'translation', productionMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', ipqcMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', finishedGoodsMessages, true, true);
 
 const router = createRouter({
   routeTree,

@@ -25,7 +25,7 @@ export function CheckboxField({
           type="checkbox"
           className="size-4"
           checked={checked}
-          disabled={disabled}
+          disabled={disabled ?? false}
           onChange={(e) => {
             onChange(e.target.checked);
           }}

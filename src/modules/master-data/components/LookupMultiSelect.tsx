@@ -19,7 +19,7 @@ export function LookupMultiSelect({
   readonly typeCode: string;
   readonly values: readonly string[];
   readonly onChange: (codes: readonly string[]) => void;
-  readonly disabled?: boolean;
+  readonly disabled?: boolean | undefined;
   readonly error?: string | undefined;
 }) {
   const { t } = useTranslation();
@@ -43,10 +43,10 @@ export function LookupMultiSelect({
               typeCode={typeCode}
               value={pending}
               onChange={setPending}
-              disabled={disabled}
+              disabled={disabled ?? false}
             />
           </div>
-          <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={addPending}>
+          <Button type="button" variant="outline" size="sm" disabled={disabled ?? false} onClick={addPending}>
             {t('masterData.add')}
           </Button>
         </div>
@@ -60,7 +60,7 @@ export function LookupMultiSelect({
                 type="button"
                 className="text-muted-foreground hover:text-foreground ms-1 text-xs leading-none disabled:opacity-50"
                 aria-label={t('masterData.remove')}
-                disabled={disabled}
+                disabled={disabled ?? false}
                 onClick={() => {
                   removeCode(code);
                 }}

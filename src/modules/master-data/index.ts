@@ -8,21 +8,13 @@ export const masterDataModule: ModuleDescriptor = {
 };
 
 export const masterDataNav: readonly NavItem[] = [
-  {
-    to: '/master-data/items',
-    labelKey: 'nav.masterDataItems',
-    permission: MASTER_DATA_PERMISSIONS.itemView,
-  },
+  { to: '/master-data/items', labelKey: 'nav.masterDataItems', permission: MASTER_DATA_PERMISSIONS.itemView },
   {
     to: '/master-data/products',
     labelKey: 'nav.masterDataProducts',
     permission: MASTER_DATA_PERMISSIONS.productView,
   },
-  {
-    to: '/master-data/boms',
-    labelKey: 'nav.masterDataBoms',
-    permission: MASTER_DATA_PERMISSIONS.bomView,
-  },
+  { to: '/master-data/boms', labelKey: 'nav.masterDataBoms', permission: MASTER_DATA_PERMISSIONS.bomView },
   {
     to: '/master-data/suppliers',
     labelKey: 'nav.masterDataSuppliers',
@@ -33,11 +25,7 @@ export const masterDataNav: readonly NavItem[] = [
     labelKey: 'nav.masterDataApprovedSources',
     permission: MASTER_DATA_PERMISSIONS.supplierView,
   },
-  {
-    to: '/master-data/specs',
-    labelKey: 'nav.masterDataSpecs',
-    permission: MASTER_DATA_PERMISSIONS.specView,
-  },
+  { to: '/master-data/specs', labelKey: 'nav.masterDataSpecs', permission: MASTER_DATA_PERMISSIONS.specView },
   {
     to: '/master-data/customers',
     labelKey: 'nav.masterDataCustomers',
@@ -46,6 +34,8 @@ export const masterDataNav: readonly NavItem[] = [
 ];
 
 export { MASTER_DATA_PERMISSIONS } from './permissions';
+export { masterDataI18nKeys } from './i18n-keys';
+
 export const loadItemsPage = () => import('./pages/ItemsPage');
 export const loadProductsPage = () => import('./pages/ProductsPage');
 export const loadBomsPage = () => import('./pages/BomsPage');

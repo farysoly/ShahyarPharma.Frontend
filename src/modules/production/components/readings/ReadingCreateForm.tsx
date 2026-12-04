@@ -1,0 +1,112 @@
+import { problemMessage } from '@shahyar/api';
+import { DecimalField, SelectField } from '@shahyar/form-fields';
+import { Can } from '@shahyar/gmp';
+import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { Alert, Button } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  useCreateReading,
+  useProcessDefinitions,
+  useProcessRecords,
+  type ParameterReadingResult,
+} from '../../api';
+import { PRODUCTION_PERMISSIONS } from '../../permissions';
+
+export function ReadingCreateForm({
+  batchId,
+  productId,
+}: {
+  readonly batchId: number;
+  readonly productId: number;
+}) {
+  const { t } = useTranslation();
+  const create = useCreateReading();
+  const records = useProcessRecords(batchId);
+  const defs = useProcessDefinitions({ productId, isActive: true, page: 1, pageSize: 100 });
+  const [recordId, setRecordId] = useState('');
+  const [parameterId, setParameterId] = useState('');
+  const [value, setValue] = useState('');
+  const [result, setResult] = useState<ParameterReadingResult | null>(null);
+  const recId = parseIntegerText(recordId);
+  const record = (records.data ?? []).find((r) => r.id === recId);
+  const step = (defs.data?.items ?? []).find((s) => s.id === record?.stepId);
+  const paramOptions = (step?.parameters ?? []).map((p) => ({
+    value: formatInteger(p.id),
+    label: `${p.code} — ${p.name}`,
+  }));
+  return (
+    <div className="grid gap-3">
+      {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
+      {result?.suggestedIpqcDecisionId !== null && result !== null && (
+        <Alert variant="warning">
+          {t('production.readings.ipqcSuggested')} — <Link to="/ipqc/queue">{t('ipqc.queue.title')}</Link>
+        </Alert>
+      )}
+      {result?.suggestHold === true && (
+        <Alert variant="warning">{t('production.readings.holdSuggested')}</Alert>
+      )}
+      <SelectField
+        id="prd-rd-rec"
+        label={t('production.records.step')}
+        required
+        options={(records.data ?? []).map((r) => ({
+          value: formatInteger(r.id),
+          label: `${formatInteger(r.stepNo)} — ${r.stepName}`,
+        }))}
+        value={recordId}
+        onChange={(v) => {
+          setRecordId(v);
+          setParameterId('');
+        }}
+      />
+      <SelectField
+        id="prd-rd-par"
+        label={t('production.readings.parameter')}
+        required
+        options={paramOptions}
+        value={parameterId}
+        onChange={setParameterId}
+      />
+      <DecimalField
+        id="prd-rd-val"
+        label={t('production.readings.value')}
+        kind="quantity"
+        required
+        value={value}
+        onChange={setValue}
+      />
+      <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
+        <Button
+          className="justify-self-start"
+          disabled={
+            create.isPending ||
+            recId === null ||
+            parseIntegerText(parameterId) === null ||
+            value.trim() === ''
+          }
+          onClick={() => {
+            const pid = parseIntegerText(parameterId);
+            if (recId === null || pid === null) return;
+            create.mutate(
+              {
+                batchId,
+                body: { processRecordId: recId, parameterId: pid, value: value.trim(), readAtUtc: null },
+              },
+              {
+                onSuccess: (r) => {
+                  setResult(r);
+                  setValue('');
+                },
+              },
+            );
+          }}
+        >
+          {t('production.readings.new')}
+        </Button>
+      </Can>
+    </div>
+  );
+}
