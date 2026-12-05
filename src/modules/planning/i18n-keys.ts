@@ -18,7 +18,7 @@ export const planningFaMessages = {
   'nav.planningSalesHistory': 'سابقهٔ فروش',
   'nav.planningForecasts': 'پیش‌بینی فروش',
   'nav.planningParameters': 'پارامترهای برنامه‌ریزی',
-  'nav.planningMps': 'MPS',
+  'nav.planningMps': 'برنامهٔ اصلی تولید',
   'nav.planningPlannedBatches': 'Batchهای برنامه‌ریزی‌شده',
   'planning.salesHistory.title': 'سابقهٔ فروش ماهانه',
   'planning.forecasts.title': 'پیش‌بینی فروش',

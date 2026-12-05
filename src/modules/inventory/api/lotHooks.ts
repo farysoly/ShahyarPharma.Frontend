@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { openHtmlPrint } from '../../../shared/api';
+import { getInventoryGetLotLabelUrl } from '../../../shared/api/generated/endpoints';
 import { inventoryIfMatch } from '../http-helpers';
 import { getLot, listLotContainers, listLots, listLotTransactions, transitionLot } from './clients';
 import { invalidateInventoryQueries } from '../invalidateQueries';
@@ -50,6 +52,19 @@ export function useLotTransactions(id: number | null, params: InventoryListLotTr
     queryFn: ({ signal }) => listLotTransactions(id ?? 0, params, { signal }),
     enabled: id !== null,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** @api-hook inventory_getLotLabel */
+export function useLotLabel() {
+  return useMutation({
+    mutationFn: (v: { id: number; containerNo?: number }) =>
+      openHtmlPrint(
+        getInventoryGetLotLabelUrl(
+          v.id,
+          v.containerNo === undefined ? undefined : { containerNo: v.containerNo },
+        ),
+      ),
   });
 }
 

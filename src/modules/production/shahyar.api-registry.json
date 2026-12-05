@@ -12,6 +12,7 @@
     "production_getBatch": "getProductionBatch",
     "production_startBatch": "startProductionBatch",
     "production_transitionBatch": "transitionProductionBatch",
+    "production_getProcessRecord": "getProcessRecord",
     "production_listProcessRecords": "listProcessRecords",
     "production_createProcessRecord": "createProcessRecord",
     "production_verifyProcessRecord": "verifyProcessRecord",
@@ -22,6 +23,8 @@
     "production_getPackaging": "getPackaging",
     "production_savePackaging": "savePackaging",
     "production_getYield": "getYield",
+    "production_getYieldSettings": "getYieldSettings",
+    "production_updateYieldSettings": "updateYieldSettings",
     "production_listHolds": "listHolds",
     "production_placeHold": "placeHold",
     "production_releaseHold": "releaseHold"
@@ -38,6 +41,7 @@
     "production_getBatch": "useProductionBatch",
     "production_startBatch": "useStartProductionBatch",
     "production_transitionBatch": "useTransitionProductionBatch",
+    "production_getProcessRecord": "useProcessRecord",
     "production_listProcessRecords": "useProcessRecords",
     "production_createProcessRecord": "useCreateProcessRecord",
     "production_verifyProcessRecord": "useVerifyProcessRecord",
@@ -48,6 +52,8 @@
     "production_getPackaging": "usePackaging",
     "production_savePackaging": "useSavePackaging",
     "production_getYield": "useYield",
+    "production_getYieldSettings": "useYieldSettings",
+    "production_updateYieldSettings": "useUpdateYieldSettings",
     "production_listHolds": "useHolds",
     "production_placeHold": "usePlaceHold",
     "production_releaseHold": "useReleaseHold"

@@ -42,6 +42,11 @@ export interface BomLineView {
      */
   wastePct: string | null;
   isAssayAdjusted: boolean;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  referenceAssayPct: string | null;
   isPlaceholder: boolean;
   isActive: boolean;
   masked: boolean;

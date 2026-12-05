@@ -1,17 +1,30 @@
 import { Alert } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-export function BulkQcTab({ plannedBatchId }: { readonly plannedBatchId: number }) {
+import { BatchQcPanel } from './BatchQcPanel';
+
+export function BulkQcTab({
+  plannedBatchId,
+  unitId,
+}: {
+  readonly plannedBatchId: number;
+  readonly unitId: number | null;
+}) {
   const { t } = useTranslation();
   return (
     <section className="grid gap-3">
       <h2 className="font-semibold">{t('production.bulkQc.title')}</h2>
-      <Alert>
-        {t('production.bulkQc.hint')} — Planning.PlannedBatch /{' '}
-        <span dir="ltr" className="font-mono">
-          {plannedBatchId}
-        </span>
-      </Alert>
+      <Alert>{t('production.bulkQc.hint')}</Alert>
+      <div className="flex flex-wrap gap-3">
+        <Link to="/quality-control/queue" className="underline">
+          {t('nav.qcQueue')}
+        </Link>
+        <Link to="/ipqc/queue" className="underline">
+          {t('nav.ipqcQueue')}
+        </Link>
+      </div>
+      <BatchQcPanel plannedBatchId={plannedBatchId} unitId={unitId} stage="BULK" />
     </section>
   );
 }

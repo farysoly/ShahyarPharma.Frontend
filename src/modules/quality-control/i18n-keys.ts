@@ -1,6 +1,6 @@
 export const qualityControlI18nKeys = {
   'nav.qcQueue': 'کارتابل QC',
-  'nav.qcOos': 'OOS',
+  'nav.qcOos': 'خارج از مشخصات',
   'qc.queue.title': 'کارتابل کنترل کیفیت',
   'qc.queue.sampleCount': 'نمونه‌ها',
   'qc.queue.testResultCount': 'نتایج',
@@ -22,7 +22,8 @@ export const qualityControlI18nKeys = {
   'qc.samples.containers': 'ظرف‌های نمونه‌برداری‌شده',
   'qc.samples.sampledBy': 'نمونه‌بردار',
   'qc.samples.sampledAt': 'زمان نمونه‌برداری',
-  'qc.samples.seriesMissing': 'سری SMP تعریف نشده',
+  'qc.samples.seriesMissing':
+    'شمارندهٔ نمونه تعریف نشده است. از منوی اطلاعات پایه و تنظیمات، شمارندهٔ سندها را باز کنید.',
   'qc.samples.unit': 'واحد',
   'qc.results.title': 'نتایج آزمون',
   'qc.results.create': 'ثبت نتیجه',
@@ -46,6 +47,7 @@ export const qualityControlI18nKeys = {
   'qc.decision.assay': 'Assay',
   'qc.decision.retestDate': 'تاریخ Retest',
   'qc.decision.reason': 'دلیل',
+  'qc.decision.retentionQty': 'مقدار نمونهٔ نگهداری',
   'qc.decision.history': 'تصمیم‌های قبلی',
   'qc.oos.title': 'OOS',
   'qc.oos.create': 'ثبت OOS',
@@ -59,7 +61,8 @@ export const qualityControlI18nKeys = {
   'qc.oos.resultConfirmed': 'تأییدشده',
   'qc.oos.details': 'جزئیات OOS',
   'qc.oos.status': 'وضعیت',
-  'qc.oos.seriesMissing': 'سری OOS تعریف نشده',
+  'qc.oos.seriesMissing':
+    'شمارندهٔ خارج‌ازمشخصات تعریف نشده است. از منوی اطلاعات پایه و تنظیمات، شمارندهٔ سندها را باز کنید.',
   'error:quality_control.sample.not_found': 'نمونه یافت نشد.',
   'error:quality_control.sample.lot_not_found': 'Lot نمونه یافت نشد.',
   'error:quality_control.sample.lot_not_in_quarantine': 'Lot در قرنطینه نیست؛ نمونه‌گیری مجاز نیست.',
@@ -94,4 +97,8 @@ export const qualityControlI18nKeys = {
   'error:quality_control.decision.transition_missing': 'گذار تصمیم در گردش کار تعریف نشده است.',
   'error:quality_control.decision.kind_invalid': 'نوع تصمیم معتبر نیست.',
   'error:quality_control.decision.assay_invalid': 'مقدار Assay تصمیم معتبر نیست.',
+  'error:quality_control.decision.spec_tests_incomplete': 'برای هر ردیف Spec باید نتیجهٔ قبول ثبت شود.',
+  'error:quality_control.decision.sample_required': 'پیش از تصمیم، نمونه ثبت کنید.',
+  'error:quality_control.decision.stage_invalid': 'مرحلهٔ QC معتبر نیست.',
+  'error:quality_control.decision.retention_required': 'برای QC نهایی، مقدار نمونهٔ نگهداری الزامی است.',
 } as const;

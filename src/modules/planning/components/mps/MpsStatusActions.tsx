@@ -1,8 +1,9 @@
+import { Can } from '@shahyar/gmp';
 import { useTranslation } from 'react-i18next';
 
 import { StatusTimeline, TransitionActions } from '../../../workflow';
 import { useTransitionMps, type MpsVersionDetailView, type SignaturePayload } from '../../api';
-import { MPS_VERSION_ENTITY } from '../../permissions';
+import { MPS_VERSION_ENTITY, PLANNING_PERMISSIONS } from '../../permissions';
 import { toSignatureRequest } from '../../signature';
 import { transitionTarget } from '../../transitionTarget';
 
@@ -18,24 +19,26 @@ export function MpsStatusActions({
   return (
     <section className="grid gap-3">
       <div className="flex flex-wrap gap-2">
-        <TransitionActions
-          integrity={mps.integrity}
-          transitions={mps.allowedTransitions ?? []}
-          labelFor={(tr) => tr.code}
-          pending={transition.isPending}
-          onTransition={async (args: { code: string; reason: string; signature?: SignaturePayload }) => {
-            await transition.mutateAsync({
-              id: mps.id,
-              rowVersion: mps.rowVersion,
-              body: {
-                toStatus: transitionTarget(mps.transitionTargets, args.code),
-                changeReason: args.reason === '' ? null : args.reason,
-                signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
-              },
-            });
-          }}
-          onRecordChanged={onRecordChanged}
-        />
+        <Can permission={PLANNING_PERMISSIONS.mpsApprove}>
+          <TransitionActions
+            integrity={mps.integrity}
+            transitions={mps.allowedTransitions ?? []}
+            labelFor={(tr) => tr.code}
+            pending={transition.isPending}
+            onTransition={async (args: { code: string; reason: string; signature?: SignaturePayload }) => {
+              await transition.mutateAsync({
+                id: mps.id,
+                rowVersion: mps.rowVersion,
+                body: {
+                  toStatus: transitionTarget(mps.transitionTargets, args.code),
+                  changeReason: args.reason === '' ? null : args.reason,
+                  signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
+                },
+              });
+            }}
+            onRecordChanged={onRecordChanged}
+          />
+        </Can>
       </div>
       <div className="grid gap-2">
         <h3 className="font-semibold">{t('planning.statusHistory')}</h3>

@@ -23,4 +23,13 @@ export interface CreateQcDecisionRequest {
   /** @nullable */
   reason: string | null;
   signature: null | SignatureRequest;
+  /** @nullable */
+  stage: string | null;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  retentionQty: string | null;
+  /** @nullable */
+  retentionUnitId: number | null;
 }

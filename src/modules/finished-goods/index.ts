@@ -18,6 +18,11 @@ export const finishedGoodsNav: readonly NavItem[] = [
     labelKey: 'nav.fgExitRequests',
     permission: FINISHED_GOODS_PERMISSIONS.exitView,
   },
+  {
+    to: '/finished-goods/delivery-notes',
+    labelKey: 'nav.fgDeliveryNotes',
+    permission: FINISHED_GOODS_PERMISSIONS.exitView,
+  },
 ];
 
 export {
@@ -31,4 +36,5 @@ export { finishedGoodsMessages } from './i18n-keys';
 export const loadFgLotsPage = () => import('./pages/FgLotsPage');
 export const loadExitRequestsPage = () => import('./pages/ExitRequestsPage');
 export const loadExitRequestDetailPage = () => import('./pages/ExitRequestDetailPage');
+export const loadDeliveryNotesPage = () => import('./pages/DeliveryNotesPage');
 export const loadDeliveryNotePage = () => import('./pages/DeliveryNotePage');

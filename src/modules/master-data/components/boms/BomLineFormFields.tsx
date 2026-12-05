@@ -5,6 +5,7 @@ import type { UseFormReturn } from 'react-hook-form';
 
 import { CheckboxField } from '../CheckboxField';
 import { ItemPicker } from '../ItemPicker';
+import { UnitIdSelect } from '../UnitIdSelect';
 import type { BomLineForm } from './bomLineFormSchema';
 
 export function BomLineFormFields({
@@ -49,6 +50,15 @@ export function BomLineFormFields({
         }}
         error={fieldMessage('quantity')}
         disabled={quantityDisabled}
+      />
+      <UnitIdSelect
+        id="md-bl-unit"
+        label={t('masterData.unit')}
+        value={form.watch('unitId')}
+        onChange={(v) => {
+          form.setValue('unitId', v, { shouldValidate: true });
+        }}
+        error={fieldMessage('unitId')}
       />
       <LookupSelect
         id="md-bl-basis"
@@ -120,6 +130,20 @@ export function BomLineFormFields({
           form.setValue('isAssayAdjusted', v);
         }}
       />
+      {form.watch('isAssayAdjusted') ? (
+        <DecimalField
+          id="md-bl-ref-assay"
+          label={t('masterData.bomLine.referenceAssayPct')}
+          kind="percent"
+          required
+          value={form.watch('referenceAssayPct')}
+          onChange={(v) => {
+            form.setValue('referenceAssayPct', v, { shouldValidate: true });
+          }}
+          error={fieldMessage('referenceAssayPct')}
+          disabled={quantityDisabled}
+        />
+      ) : null}
       <CheckboxField
         id="md-bl-placeholder"
         label={t('masterData.placeholder')}

@@ -15,7 +15,7 @@ export function TopNav({ groups, pathname }: TopNavProps) {
   const home = pathname === '/';
   return (
     <nav
-      className="flex items-center gap-1 overflow-x-auto px-3 pb-2 pt-0.5 sm:px-5"
+      className="flex flex-wrap items-center gap-1 overflow-visible px-3 pb-2 pt-0.5 sm:px-5"
       aria-label={t('app.menu')}
     >
       <Link

@@ -5,6 +5,7 @@ import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import type { GoodsReceiptForm } from './goodsReceiptFormSchema';
+import { InspectionFields } from './InspectionFields';
 
 export function GoodsReceiptLineFields({
   control,
@@ -152,6 +153,7 @@ export function GoodsReceiptLineFields({
           </FormField>
         )}
       />
+      <InspectionFields control={control} index={index} />
     </div>
   );
 }

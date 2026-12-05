@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import type { DispenseRecordView, MaterialRequestView } from '../../api';
 import { INVENTORY_PERMISSIONS } from '../../permissions';
 import { DispenseFormDialog } from './DispenseFormDialog';
+import { DispensingLabelPrintButton } from './DispensingLabelPrintButton';
+import { SurplusReturnDialog } from './SurplusReturnDialog';
 import { VerifyDispenseDialog } from './VerifyDispenseDialog';
 
 export function DispenseAllocationsPanel({
@@ -19,11 +21,12 @@ export function DispenseAllocationsPanel({
   const { t } = useTranslation();
   const [authorAlloc, setAuthorAlloc] = useState<{ id: number; containerId: number | null } | null>(null);
   const [verifyRecord, setVerifyRecord] = useState<DispenseRecordView | null>(null);
+  const [surplusRecord, setSurplusRecord] = useState<DispenseRecordView | null>(null);
   const rows = request.lines.flatMap((line) =>
     line.allocations.map((alloc) => ({
       line,
       alloc,
-      record: records.find((r) => r.allocationId === alloc.id),
+      record: pickRecord(records, alloc.id),
     })),
   );
   return (
@@ -46,13 +49,7 @@ export function DispenseAllocationsPanel({
             <span>
               {t('inventory.dispense.targetQty')}: {formatDecimal(alloc.targetQty)}
             </span>
-            {record === undefined ? (
-              <Badge variant="outline">{t('inventory.dispense.status')}</Badge>
-            ) : record.verifiedAtUtc === null ? (
-              <Badge variant="warning">{t('inventory.dispense.recorded')}</Badge>
-            ) : (
-              <Badge variant="success">{t('inventory.dispense.verified')}</Badge>
-            )}
+            {recordStatus(t, record)}
             {record !== undefined && (
               <span>
                 {t('inventory.dispense.net')}: {formatDecimal(record.net)}
@@ -60,7 +57,8 @@ export function DispenseAllocationsPanel({
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {record === undefined && (
+            <DispensingLabelPrintButton allocationId={alloc.id} />
+            {record?.rejectedAtUtc !== null && (
               <Can permission={INVENTORY_PERMISSIONS.dispensePerform}>
                 <Button
                   size="sm"
@@ -72,7 +70,7 @@ export function DispenseAllocationsPanel({
                 </Button>
               </Can>
             )}
-            {record?.verifiedAtUtc === null && (
+            {record?.verifiedAtUtc === null && record.rejectedAtUtc === null && (
               <Can permission={INVENTORY_PERMISSIONS.dispenseVerify}>
                 <Button
                   size="sm"
@@ -82,6 +80,19 @@ export function DispenseAllocationsPanel({
                   }}
                 >
                   {t('inventory.dispense.verify')}
+                </Button>
+              </Can>
+            )}
+            {record !== undefined && record.verifiedAtUtc !== null && record.rejectedAtUtc === null && (
+              <Can permission={INVENTORY_PERMISSIONS.dispensePerform}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSurplusRecord(record);
+                  }}
+                >
+                  {t('inventory.dispense.surplusReturn')}
                 </Button>
               </Can>
             )}
@@ -107,6 +118,37 @@ export function DispenseAllocationsPanel({
           record={verifyRecord}
         />
       )}
+      {surplusRecord !== null && (
+        <SurplusReturnDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setSurplusRecord(null);
+          }}
+          record={surplusRecord}
+        />
+      )}
     </section>
   );
+}
+
+function pickRecord(records: readonly DispenseRecordView[], allocationId: number) {
+  const matches = records.filter((r) => r.allocationId === allocationId);
+  const open = matches.filter((r) => r.rejectedAtUtc === null);
+  if (open.length > 0) {
+    return open[open.length - 1];
+  }
+  return matches.length > 0 ? matches[matches.length - 1] : undefined;
+}
+
+function recordStatus(t: (k: string) => string, record: DispenseRecordView | undefined) {
+  if (record === undefined) {
+    return <Badge variant="outline">{t('inventory.dispense.status')}</Badge>;
+  }
+  if (record.rejectedAtUtc !== null) {
+    return <Badge variant="warning">{t('inventory.dispense.rejected')}</Badge>;
+  }
+  if (record.verifiedAtUtc === null) {
+    return <Badge variant="warning">{t('inventory.dispense.recorded')}</Badge>;
+  }
+  return <Badge variant="success">{t('inventory.dispense.verified')}</Badge>;
 }

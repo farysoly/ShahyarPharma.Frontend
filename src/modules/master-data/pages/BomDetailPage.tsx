@@ -12,7 +12,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useBom } from '../api';
+import { useBom, useCreateNextBomVersion } from '../api';
 import { BomExplosionPanel } from '../components/boms/BomExplosionPanel';
 import { BomFormDialog } from '../components/boms/BomFormDialog';
 import { BomHeaderFields } from '../components/boms/BomHeaderFields';
@@ -34,6 +34,7 @@ export function BomDetailPage() {
   const bomId = integerFromUnknown(useParams({ strict: false }), 'bomId');
   const detail = useBom(bomId);
   const [editing, setEditing] = useState(false);
+  const nextVersion = useCreateNextBomVersion();
   if (bomId === null) {
     return <p>{t('app.notFound')}</p>;
   }
@@ -48,7 +49,7 @@ export function BomDetailPage() {
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-xl font-bold">
-                BOM —{' '}
+                {t('masterData.boms.title')} —{' '}
                 {data.itemCode === null || data.itemCode === ''
                   ? data.itemName
                   : `${data.itemCode} — ${data.itemName}`}{' '}
@@ -77,17 +78,32 @@ export function BomDetailPage() {
                   {t('app.edit')}
                 </Button>
               </Can>
+              <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={nextVersion.isPending}
+                  onClick={() => {
+                    nextVersion.mutate(data.id);
+                  }}
+                >
+                  {t('masterData.bom.nextVersion')}
+                </Button>
+              </Can>
               <Can permission={MASTER_DATA_PERMISSIONS.auditView}>
                 <AuditHistoryDrawer entityType={BOM_ENTITY} entityId={data.id} />
               </Can>
             </div>
             <BomLinesSection bom={data} />
-            <BomStatusActions
-              bom={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
+            {nextVersion.isError && <Alert variant="destructive">{problemMessage(nextVersion.error)}</Alert>}
+            <Can permission={MASTER_DATA_PERMISSIONS.bomApprove}>
+              <BomStatusActions
+                bom={data}
+                onRecordChanged={() => {
+                  void detail.refetch();
+                }}
+              />
+            </Can>
             <BomExplosionPanel bom={data} />
             <BomFormDialog open={editing} onOpenChange={setEditing} bom={data} />
           </>

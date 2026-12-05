@@ -9,17 +9,22 @@ import {
   createDeviationFromIpqc,
   getBatchReleaseChecklist,
   getDeviation,
+  getDeviationAllowedTransitions,
   listPendingIpqc,
   listReleaseDecisions,
   recordReleaseDecision,
   searchDeviations,
+  transitionDeviation,
+  updateDeviation,
 } from './clients';
 import type {
   AllowMinorReleaseRequest,
   CloseDeviationRequest,
   CreateDeviationRequest,
+  DeviationTransitionRequest,
   QualityAssuranceSearchDeviationsParams,
   RecordReleaseDecisionRequest,
+  UpdateDeviationRequest,
 } from './types';
 
 function useInvalidateQa() {
@@ -43,6 +48,35 @@ export function useDeviation(id: number | null) {
     queryFn: ({ signal }) => getDeviation(id ?? 0, { signal }),
     enabled: id !== null,
     staleTime: 0,
+  });
+}
+
+/** @api-hook quality_assurance_updateDeviation */
+export function useUpdateDeviation() {
+  const invalidate = useInvalidateQa();
+  return useMutation({
+    mutationFn: (v: { id: number; rowVersion: string; body: UpdateDeviationRequest }) =>
+      updateDeviation(v.id, v.body, qualityAssuranceIfMatch(v.rowVersion)),
+    onSettled: invalidate,
+  });
+}
+
+/** @api-hook quality_assurance_getDeviationAllowedTransitions */
+export function useDeviationAllowedTransitions(id: number | null) {
+  return useQuery({
+    queryKey: [...QUALITY_ASSURANCE_KEY, 'deviations', 'transitions', id],
+    queryFn: ({ signal }) => getDeviationAllowedTransitions(id ?? 0, { signal }),
+    enabled: id !== null,
+  });
+}
+
+/** @api-hook quality_assurance_transitionDeviation */
+export function useTransitionDeviation() {
+  const invalidate = useInvalidateQa();
+  return useMutation({
+    mutationFn: (v: { id: number; rowVersion: string; body: DeviationTransitionRequest }) =>
+      transitionDeviation(v.id, v.body, qualityAssuranceIfMatch(v.rowVersion)),
+    onSettled: invalidate,
   });
 }
 

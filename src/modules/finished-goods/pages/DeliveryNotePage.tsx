@@ -15,6 +15,7 @@ import {
   type AllocateDeliveryNoteResult,
 } from '../api';
 import { DeliveryNoteLinesEditor } from '../components/delivery/DeliveryNoteLinesEditor';
+import { DeliveryNotePrintButton } from '../components/delivery/DeliveryNotePrintButton';
 import { FefoProposalPanel } from '../components/delivery/FefoProposalPanel';
 import { PostDeliveryNoteDialog } from '../components/delivery/PostDeliveryNoteDialog';
 import { integerFromUnknown, todayIsoDate } from '../formText';
@@ -58,7 +59,10 @@ export function DeliveryNotePage() {
                   {data.number}
                 </span>
               </h1>
-              <StatusBadge isActive label={data.statusCode} />
+              <div className="flex flex-wrap items-center gap-2">
+                <DeliveryNotePrintButton deliveryNoteId={data.id} />
+                <StatusBadge isActive label={data.statusCode} />
+              </div>
             </div>
             <p>
               {t('fg.exitRequests.number')}: {data.exitRequestNumber ?? formatInteger(data.exitRequestId)}

@@ -1,4 +1,5 @@
 import { isApiError, problemMessage } from '@shahyar/api';
+import { Link } from '@tanstack/react-router';
 import { DecimalField } from '@shahyar/form-fields';
 import { formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
@@ -29,7 +30,14 @@ export function SampleFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t('qc.samples.create')} closeLabel={t('app.close')}>
-        {seriesMissing && <Alert variant="warning">{t('qc.samples.seriesMissing')}</Alert>}
+        {seriesMissing && (
+          <Alert variant="warning">
+            {t('qc.samples.seriesMissing')}{' '}
+            <Link to="/settings/number-series" className="underline">
+              {t('ref.series.openPage')}
+            </Link>
+          </Alert>
+        )}
         {create.isError && !seriesMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}
@@ -89,6 +97,7 @@ export function SampleFormDialog({
                   qty: qty.trim(),
                   unitId,
                   containerNos: selected,
+                  stage: null,
                 },
                 {
                   onSuccess: () => {

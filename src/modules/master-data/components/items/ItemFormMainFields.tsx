@@ -5,6 +5,7 @@ import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { LookupMultiSelect } from '../LookupMultiSelect';
+import { UnitIdSelect } from '../UnitIdSelect';
 import type { ItemForm } from './itemFormSchema';
 
 export function ItemFormMainFields({
@@ -52,6 +53,20 @@ export function ItemFormMainFields({
             onChange={field.onChange}
             required
             error={fieldMessage('itemTypeCode')}
+            disabled={off}
+          />
+        )}
+      />
+      <Controller
+        name="baseUnitId"
+        control={control}
+        render={({ field }) => (
+          <UnitIdSelect
+            id="md-item-unit"
+            label={t('masterData.item.baseUnit')}
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldMessage('baseUnitId')}
             disabled={off}
           />
         )}

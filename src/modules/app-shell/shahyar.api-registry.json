@@ -1,0 +1,11 @@
+{
+  "package": "app-shell",
+  "clients": {
+    "identity_access_getSetupStatus": "getSetupStatus",
+    "identity_access_createFirstAdmin": "createFirstAdmin"
+  },
+  "hooks": {
+    "identity_access_getSetupStatus": "useSetupStatus",
+    "identity_access_createFirstAdmin": "useCreateFirstAdmin"
+  }
+}

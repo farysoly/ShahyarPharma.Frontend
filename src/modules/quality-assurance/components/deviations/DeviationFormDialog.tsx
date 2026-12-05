@@ -1,4 +1,5 @@
 import { isApiError, problemMessage } from '@shahyar/api';
+import { Link } from '@tanstack/react-router';
 import { FormField, IntegerField, SelectField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
@@ -33,7 +34,14 @@ export function DeviationFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t('qa.deviations.create')} closeLabel={t('app.close')}>
-        {seriesMissing && <Alert variant="warning">{t('qa.deviations.seriesMissing')}</Alert>}
+        {seriesMissing && (
+          <Alert variant="warning">
+            {t('qa.deviations.seriesMissing')}{' '}
+            <Link to="/settings/number-series" className="underline">
+              {t('ref.series.openPage')}
+            </Link>
+          </Alert>
+        )}
         {create.isError && !seriesMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}

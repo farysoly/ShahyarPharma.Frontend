@@ -29,6 +29,7 @@
     "finished_goods_createDeliveryNote": "useCreateDeliveryNote",
     "finished_goods_allocateDeliveryNote": "useAllocateDeliveryNote",
     "finished_goods_saveDeliveryNoteLines": "useSaveDeliveryNoteLines",
-    "finished_goods_postDeliveryNote": "usePostDeliveryNote"
+    "finished_goods_postDeliveryNote": "usePostDeliveryNote",
+    "finished_goods_printDeliveryNote": "usePrintDeliveryNote"
   }
 }

@@ -1,7 +1,9 @@
 export const ipqcMessages = {
-  'nav.ipqcQueue': 'کارتابل IPQC',
-  'nav.ipqcEffects': 'نگاشت اثر outcome',
-  'ipqc.queue.title': 'کارتابل IPQC',
+  'nav.ipqcQueue': 'کارتابل کنترل حین تولید',
+  'nav.ipqcDecisions': 'تصمیم‌های کنترل حین تولید',
+  'nav.ipqcEffects': 'نگاشت اثر نتیجه',
+  'ipqc.queue.title': 'کارتابل کنترل حین تولید',
+  'ipqc.decisions.title': 'تصمیم‌های کنترل حین تولید',
   'ipqc.queue.p15': 'P15 — Lot مادهٔ ردشده',
   'ipqc.queue.p56': 'P56 — حین تولید',
   'ipqc.queue.p72': 'P72 — پس از QC بالک',

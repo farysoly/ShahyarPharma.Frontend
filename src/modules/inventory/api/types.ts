@@ -6,6 +6,7 @@ export type {
   CreateDispenseRecordRequest,
   CreateLocationRequest,
   DispenseRecordView,
+  DispenseSettingsView,
   FefoProposalItemView,
   FefoProposalLineView,
   FefoProposalView,
@@ -42,6 +43,7 @@ export type {
   TransitionLotRequest,
   TransitionMaterialRequestRequest,
   TransitionView,
+  UpdateDispenseSettingsRequest,
   UpdateLocationRequest,
   VerifyDispenseRecordRequest,
 } from '../../../shared/api/generated/model';

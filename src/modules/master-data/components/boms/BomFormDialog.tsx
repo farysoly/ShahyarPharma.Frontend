@@ -12,6 +12,7 @@ import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
 import { ItemPicker } from '../ItemPicker';
+import { UnitIdSelect } from '../UnitIdSelect';
 import { bomEditFormSchema, bomFormSchema, type BomForm } from './bomFormSchema';
 
 export function BomFormDialog({
@@ -32,6 +33,7 @@ export function BomFormDialog({
     values: {
       itemId: bom === null ? '' : formatInteger(bom.itemId),
       baseQuantity: bom?.baseQuantity ?? '',
+      unitId: bom?.unitId === null || bom?.unitId === undefined ? '' : formatInteger(bom.unitId),
       effectiveFrom: bom?.effectiveFrom ?? '',
       dataSourceCode: bom?.dataSourceCode ?? '',
       isPlaceholder: bom?.isPlaceholder ?? false,
@@ -40,6 +42,7 @@ export function BomFormDialog({
   });
   const itemId = useWatch({ control: form.control, name: 'itemId' });
   const baseQuantity = useWatch({ control: form.control, name: 'baseQuantity' });
+  const unitId = useWatch({ control: form.control, name: 'unitId' });
   const effectiveFrom = useWatch({ control: form.control, name: 'effectiveFrom' });
   const dataSourceCode = useWatch({ control: form.control, name: 'dataSourceCode' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
@@ -50,6 +53,7 @@ export function BomFormDialog({
   };
   const onSubmit = form.handleSubmit((v) => {
     const itemId = parseIntegerText(v.itemId);
+    const parsedUnitId = parseIntegerText(v.unitId);
     if (itemId === null) return;
     const done = {
       onSuccess: () => {
@@ -64,7 +68,7 @@ export function BomFormDialog({
         {
           itemId,
           baseQuantity: emptyToNull(v.baseQuantity),
-          unitId: null,
+          unitId: parsedUnitId,
           effectiveFrom: emptyToNull(v.effectiveFrom),
           dataSourceCode: emptyToNull(v.dataSourceCode),
           isPlaceholder: v.isPlaceholder,
@@ -79,7 +83,7 @@ export function BomFormDialog({
         rowVersion: bom.rowVersion,
         body: {
           baseQuantity: emptyToNull(v.baseQuantity),
-          unitId: bom.unitId,
+          unitId: parsedUnitId,
           effectiveFrom: emptyToNull(v.effectiveFrom),
           dataSourceCode: emptyToNull(v.dataSourceCode),
           isPlaceholder: v.isPlaceholder,
@@ -124,6 +128,15 @@ export function BomFormDialog({
               form.setValue('baseQuantity', v, { shouldValidate: true });
             }}
             error={fieldMessage('baseQuantity')}
+          />
+          <UnitIdSelect
+            id="md-bom-unit"
+            label={t('masterData.unit')}
+            value={unitId}
+            onChange={(v) => {
+              form.setValue('unitId', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('unitId')}
           />
           <JalaliDateField
             id="md-bom-from"

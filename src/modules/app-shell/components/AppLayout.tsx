@@ -67,6 +67,10 @@ export function AppLayout({ nav }: { readonly nav: readonly NavItem[] }) {
   if (!session.isSuccess || permissions.isPending)
     return <Spinner className="p-8" label={t('app.loading')} />;
 
+  if (session.data.user?.mustChangePassword === true && pathname !== '/change-password') {
+    return <Navigate to="/change-password" />;
+  }
+
   const granted = permissions.data ?? new Set<string>();
   const groups = groupNav(nav.filter((i) => i.permission === undefined || granted.has(i.permission)));
   const logout = () => {
@@ -79,7 +83,7 @@ export function AppLayout({ nav }: { readonly nav: readonly NavItem[] }) {
     <PermissionsProvider permissions={granted}>
       <div className="flex min-h-svh flex-col bg-background text-[13.5px] leading-5">
         <header
-          className="sticky top-0 z-30 shrink-0 text-sidebar-foreground shadow-md"
+          className="sticky top-0 z-40 shrink-0 overflow-visible text-sidebar-foreground shadow-md"
           style={{
             background: 'linear-gradient(180deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%)',
             borderBottom: '1px solid var(--sidebar-border)',

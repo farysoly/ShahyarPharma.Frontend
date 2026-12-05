@@ -1,0 +1,37 @@
+{
+  "package": "identity-admin",
+  "clients": {
+    "identity_access_listUsers": "listUsers",
+    "identity_access_getUser": "getUser",
+    "identity_access_createUser": "createUser",
+    "identity_access_setUserRoles": "setUserRoles",
+    "identity_access_activateUser": "activateUser",
+    "identity_access_deactivateUser": "deactivateUser",
+    "identity_access_resetUserPassword": "resetUserPassword",
+    "identity_access_resetUserPin": "resetUserPin",
+    "identity_access_listRoles": "listRoles",
+    "identity_access_getRole": "getRole",
+    "identity_access_createRole": "createRole",
+    "identity_access_updateRole": "updateRole",
+    "identity_access_listPermissions": "listPermissions",
+    "identity_access_changePassword": "changePassword",
+    "identity_access_setPin": "setPin"
+  },
+  "hooks": {
+    "identity_access_listUsers": "useUsers",
+    "identity_access_getUser": "useUser",
+    "identity_access_createUser": "useCreateUser",
+    "identity_access_setUserRoles": "useSetUserRoles",
+    "identity_access_activateUser": "useActivateUser",
+    "identity_access_deactivateUser": "useDeactivateUser",
+    "identity_access_resetUserPassword": "useResetUserPassword",
+    "identity_access_resetUserPin": "useResetUserPin",
+    "identity_access_listRoles": "useRoles",
+    "identity_access_getRole": "useRole",
+    "identity_access_createRole": "useCreateRole",
+    "identity_access_updateRole": "useUpdateRole",
+    "identity_access_listPermissions": "usePermissionCatalog",
+    "identity_access_changePassword": "useChangePassword",
+    "identity_access_setPin": "useSetPin"
+  }
+}

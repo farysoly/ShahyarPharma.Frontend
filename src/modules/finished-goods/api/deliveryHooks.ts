@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { openHtmlPrint } from '../../../shared/api';
+import { getFinishedGoodsPrintDeliveryNoteUrl } from '../../../shared/api/generated/endpoints';
 import { finishedGoodsIfMatch } from '../http-helpers';
 import { FINISHED_GOODS_KEY } from '../queryKeys';
 import {
@@ -65,6 +67,13 @@ export function useSaveDeliveryNoteLines() {
     mutationFn: (v: { id: number; rowVersion: string; body: SaveDeliveryNoteLinesRequest }) =>
       saveDeliveryNoteLines(v.id, v.body, finishedGoodsIfMatch(v.rowVersion)),
     onSettled: invalidate,
+  });
+}
+
+/** @api-hook finished_goods_printDeliveryNote */
+export function usePrintDeliveryNote() {
+  return useMutation({
+    mutationFn: (id: number) => openHtmlPrint(getFinishedGoodsPrintDeliveryNoteUrl(id)),
   });
 }
 

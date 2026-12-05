@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { problemMessage } from '@shahyar/api';
 import { DecimalField, ReasonField } from '@shahyar/form-fields';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import { useCreateBatchSize, useUpdateBatchSize, type AllowedBatchSizeView } fro
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
+import { UnitIdSelect } from '../UnitIdSelect';
 import { batchSizeEditFormSchema, batchSizeFormSchema, type BatchSizeForm } from './batchSizeFormSchema';
 
 export function BatchSizeFormDialog({
@@ -32,6 +34,7 @@ export function BatchSizeFormDialog({
     resolver: zodResolver(batchSize === null ? batchSizeFormSchema : batchSizeEditFormSchema),
     values: {
       quantity: batchSize?.quantity ?? '',
+      unitId: batchSize?.unitId === null || batchSize?.unitId === undefined ? '' : String(batchSize.unitId),
       expectedYieldPct: batchSize?.expectedYieldPct ?? '',
       isDefault: batchSize?.isDefault ?? false,
       isPlaceholder: batchSize?.isPlaceholder ?? false,
@@ -39,6 +42,7 @@ export function BatchSizeFormDialog({
     },
   });
   const quantity = useWatch({ control: form.control, name: 'quantity' });
+  const unitId = useWatch({ control: form.control, name: 'unitId' });
   const expectedYieldPct = useWatch({ control: form.control, name: 'expectedYieldPct' });
   const isDefault = useWatch({ control: form.control, name: 'isDefault' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
@@ -50,7 +54,7 @@ export function BatchSizeFormDialog({
   const onSubmit = form.handleSubmit((v) => {
     const body = {
       quantity: emptyToNull(v.quantity),
-      unitId: batchSize?.unitId ?? null,
+      unitId: parseIntegerText(v.unitId),
       expectedYieldPct: emptyToNull(v.expectedYieldPct),
       isDefault: v.isDefault,
       isPlaceholder: v.isPlaceholder,
@@ -95,6 +99,15 @@ export function BatchSizeFormDialog({
               form.setValue('quantity', v, { shouldValidate: true });
             }}
             error={fieldMessage('quantity')}
+          />
+          <UnitIdSelect
+            id="md-bs-unit"
+            label={t('masterData.unit')}
+            value={unitId}
+            onChange={(v) => {
+              form.setValue('unitId', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('unitId')}
           />
           <DecimalField
             id="md-bs-yield"

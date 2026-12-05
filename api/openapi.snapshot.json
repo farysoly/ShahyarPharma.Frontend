@@ -1663,6 +1663,28 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "refType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "refId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1776,6 +1798,13 @@
             "schema": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -4738,6 +4767,127 @@
           }
         },
         "x-permission": "Production.Batch.View"
+      }
+    },
+    "/v1/production/waste-report": {
+      "get": {
+        "tags": [
+          "production"
+        ],
+        "operationId": "production_getWasteReport",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WasteReportView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Production.Batch.View"
+      }
+    },
+    "/v1/production/yield-settings": {
+      "get": {
+        "tags": [
+          "production"
+        ],
+        "operationId": "production_getYieldSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YieldSettingsView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Production.Yield.Manage"
+      },
+      "put": {
+        "tags": [
+          "production"
+        ],
+        "operationId": "production_updateYieldSettings",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateYieldSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Production.Yield.Manage"
       }
     },
     "/v1/planning/forecasts": {
@@ -9170,6 +9320,44 @@
         "x-permission": "Ipqc.Effect.Manage"
       }
     },
+    "/v1/inventory/allocations/{id}/dispensing-label/print": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "inventory_printDispensingLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": { }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Inventory.Request.View"
+      }
+    },
     "/v1/inventory/dispense-records": {
       "post": {
         "tags": [
@@ -9332,6 +9520,220 @@
           }
         },
         "x-permission": "Inventory.Dispense.Verify"
+      }
+    },
+    "/v1/inventory/dispense-records/{id}/reject": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "inventory_rejectDispenseRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectDispenseRecordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Inventory.Dispense.Verify"
+      }
+    },
+    "/v1/inventory/dispense-records/{id}/surplus-return": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "inventory_returnDispenseSurplus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnDispenseSurplusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Inventory.Dispense.Perform"
+      }
+    },
+    "/v1/inventory/dispense-records/{id}/return-label": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "inventory_printReturnLabel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": { }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Inventory.Request.View"
+      }
+    },
+    "/v1/inventory/dispense-settings": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "inventory_getDispenseSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DispenseSettingsView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Inventory.Dispense.Manage"
+      },
+      "put": {
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "inventory_updateDispenseSettings",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDispenseSettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Inventory.Dispense.Manage"
       }
     },
     "/v1/inventory/issue-notes/{id}/print": {
@@ -10518,6 +10920,77 @@
           }
         },
         "x-permission": "Inventory.Stock.View"
+      }
+    },
+    "/v1/setup/status": {
+      "get": {
+        "tags": [
+          "identity_access"
+        ],
+        "operationId": "identity_access_getSetupStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatusView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/setup/admin": {
+      "post": {
+        "tags": [
+          "identity_access"
+        ],
+        "operationId": "identity_access_createFirstAdmin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFirstAdminCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/finished-goods/delivery-notes": {
@@ -14463,6 +14936,7 @@
           "overagePct",
           "wastePct",
           "isAssayAdjusted",
+          "referenceAssayPct",
           "isPlaceholder",
           "changeReason"
         ],
@@ -14537,6 +15011,15 @@
           "isAssayAdjusted": {
             "type": "boolean"
           },
+          "referenceAssayPct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
           "isPlaceholder": {
             "type": "boolean"
           },
@@ -14567,6 +15050,7 @@
           "overagePct",
           "wastePct",
           "isAssayAdjusted",
+          "referenceAssayPct",
           "isPlaceholder",
           "isActive",
           "masked"
@@ -14666,6 +15150,15 @@
           },
           "isAssayAdjusted": {
             "type": "boolean"
+          },
+          "referenceAssayPct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
           },
           "isPlaceholder": {
             "type": "boolean"
@@ -15165,6 +15658,26 @@
             "items": {
               "$ref": "#/components/schemas/ExitRequestLineInput"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateFirstAdminCommand": {
+        "required": [
+          "userName",
+          "displayName",
+          "temporaryPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "userName": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "temporaryPassword": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -15797,7 +16310,10 @@
           "assay",
           "retestDate",
           "reason",
-          "signature"
+          "signature",
+          "stage",
+          "retentionQty",
+          "retentionUnitId"
         ],
         "type": "object",
         "properties": {
@@ -15852,6 +16368,28 @@
                 "$ref": "#/components/schemas/SignatureRequest"
               }
             ]
+          },
+          "stage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "retentionQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "retentionUnitId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
           }
         },
         "additionalProperties": false
@@ -15887,7 +16425,8 @@
           "refId",
           "qty",
           "unitId",
-          "containerNos"
+          "containerNos",
+          "stage"
         ],
         "type": "object",
         "properties": {
@@ -15924,6 +16463,12 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          "stage": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -17107,6 +17652,9 @@
           "verifiedAtUtc",
           "verifySignatureId",
           "tolerancePct",
+          "rejectedAtUtc",
+          "rejectReason",
+          "surplusReturnedQty",
           "versionNumber",
           "targetQty",
           "isWithinTolerance",
@@ -17205,6 +17753,25 @@
             "format": "decimal",
             "x-decimal-kind": "quantity"
           },
+          "rejectedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "rejectReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "surplusReturnedQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
           "versionNumber": {
             "type": "integer",
             "format": "int32"
@@ -17236,6 +17803,48 @@
             "items": {
               "$ref": "#/components/schemas/SignatureReceiptView"
             }
+          },
+          "rowVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DispenseSettingsView": {
+        "required": [
+          "id",
+          "weightTolerancePct",
+          "isPlaceholder",
+          "note",
+          "audit",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "weightTolerancePct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "isPlaceholder": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "audit": {
+            "$ref": "#/components/schemas/AuditStampView"
           },
           "rowVersion": {
             "type": "string"
@@ -18300,6 +18909,26 @@
               "null",
               "string"
             ]
+          },
+          "inspectionOk": {
+            "type": "boolean",
+            "default": true
+          },
+          "inspectionCoa": {
+            "type": "boolean",
+            "default": false
+          },
+          "inspectionSeal": {
+            "type": "boolean",
+            "default": false
+          },
+          "inspectionLabel": {
+            "type": "boolean",
+            "default": false
+          },
+          "inspectionPackage": {
+            "type": "boolean",
+            "default": false
           }
         },
         "additionalProperties": false
@@ -18319,6 +18948,11 @@
           "unitId",
           "qtyPerContainer",
           "damageNote",
+          "inspectionOk",
+          "inspectionCoa",
+          "inspectionSeal",
+          "inspectionLabel",
+          "inspectionPackage",
           "lotId",
           "lotNumber",
           "poLineQty",
@@ -18394,6 +19028,21 @@
               "null",
               "string"
             ]
+          },
+          "inspectionOk": {
+            "type": "boolean"
+          },
+          "inspectionCoa": {
+            "type": "boolean"
+          },
+          "inspectionSeal": {
+            "type": "boolean"
+          },
+          "inspectionLabel": {
+            "type": "boolean"
+          },
+          "inspectionPackage": {
+            "type": "boolean"
           },
           "lotId": {
             "type": [
@@ -19816,6 +20465,7 @@
           "lines",
           "integrity",
           "signatures",
+          "issueNoteId",
           "versionNumber",
           "rowVersion"
         ],
@@ -19873,12 +20523,26 @@
               "$ref": "#/components/schemas/SignatureReceiptView"
             }
           },
+          "issueNoteId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
           "versionNumber": {
             "type": "integer",
             "format": "int32"
           },
           "rowVersion": {
             "type": "string"
+          },
+          "productionEndDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           }
         },
         "additionalProperties": false
@@ -22470,6 +23134,16 @@
             "items": {
               "$ref": "#/components/schemas/TransitionTargetView"
             }
+          },
+          "integrity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IntegrityView"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -22570,6 +23244,36 @@
           },
           "signature": {
             "$ref": "#/components/schemas/SignatureRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PostedDeliveryTotalView": {
+        "required": [
+          "year",
+          "month",
+          "productId",
+          "qty"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "qty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
           }
         },
         "additionalProperties": false
@@ -23857,7 +24561,10 @@
           "reason",
           "decidedById",
           "decidedAtUtc",
-          "signatureId"
+          "signatureId",
+          "stage",
+          "retentionQty",
+          "retentionUnitId"
         ],
         "type": "object",
         "properties": {
@@ -23903,6 +24610,25 @@
             "format": "date-time"
           },
           "signatureId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "retentionQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "retentionUnitId": {
             "type": [
               "null",
               "integer"
@@ -24008,6 +24734,18 @@
           },
           "signature": {
             "$ref": "#/components/schemas/SignatureRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RejectDispenseRecordRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -24248,6 +24986,28 @@
         },
         "additionalProperties": false,
         "description": "Body of POST users/{id}/reset-pin (B7): a TEMPORARY PIN the user must replace at first use (C0 §8)."
+      },
+      "ReturnDispenseSurplusRequest": {
+        "required": [
+          "qty",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "qty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "RoleView": {
         "required": [
@@ -24519,7 +25279,8 @@
           "sampledById",
           "sampledAtUtc",
           "lotStatusCode",
-          "audit"
+          "audit",
+          "stage"
         ],
         "type": "object",
         "properties": {
@@ -24583,6 +25344,9 @@
           },
           "audit": {
             "$ref": "#/components/schemas/AuditStampView"
+          },
+          "stage": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -24826,6 +25590,18 @@
         "properties": {
           "methodCode": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetupStatusView": {
+        "required": [
+          "needsSetup"
+        ],
+        "type": "object",
+        "properties": {
+          "needsSetup": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -26762,6 +27538,35 @@
         },
         "additionalProperties": false
       },
+      "UpdateDispenseSettingsRequest": {
+        "required": [
+          "weightTolerancePct",
+          "note",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "weightTolerancePct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateExitRequestRequest": {
         "required": [
           "customerId",
@@ -27715,6 +28520,28 @@
         "additionalProperties": false,
         "description": "Body of PUT /v1/reference/units/{id}."
       },
+      "UpdateYieldSettingsRequest": {
+        "required": [
+          "warningLimitPct",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "warningLimitPct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "UpsertSalesHistoryCommand": {
         "required": [
           "productId",
@@ -27858,6 +28685,35 @@
         },
         "additionalProperties": false
       },
+      "WasteCauseTotalView": {
+        "required": [
+          "wasteTypeCode",
+          "qty",
+          "unitId",
+          "batchCount"
+        ],
+        "type": "object",
+        "properties": {
+          "wasteTypeCode": {
+            "type": "string"
+          },
+          "qty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "unitId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "batchCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "WasteRecordView": {
         "required": [
           "id",
@@ -27925,6 +28781,28 @@
         },
         "additionalProperties": false
       },
+      "WasteReportView": {
+        "required": [
+          "causes",
+          "postedDeliveries"
+        ],
+        "type": "object",
+        "properties": {
+          "causes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WasteCauseTotalView"
+            }
+          },
+          "postedDeliveries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostedDeliveryTotalView"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "WorkflowTransitionResult": {
         "required": [
           "toCode",
@@ -27962,6 +28840,41 @@
                 "$ref": "#/components/schemas/SignatureReceiptView"
               }
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "YieldSettingsView": {
+        "required": [
+          "id",
+          "warningLimitPct",
+          "isPlaceholder",
+          "audit",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "warningLimitPct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "isPlaceholder": {
+            "type": "boolean"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/AuditStampView"
+          },
+          "rowVersion": {
+            "type": "string"
           }
         },
         "additionalProperties": false

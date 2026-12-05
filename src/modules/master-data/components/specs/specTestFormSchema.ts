@@ -19,6 +19,7 @@ export const specTestFormSchema = z.object({
   minValue: optionalDecimal,
   maxValue: optionalDecimal,
   textLimit: z.string(),
+  unitId: z.string(),
   isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });

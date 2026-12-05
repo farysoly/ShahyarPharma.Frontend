@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { problemMessage } from '@shahyar/api';
 import { DecimalField, FormField, ReasonField } from '@shahyar/form-fields';
+import { parseIntegerText } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
@@ -10,6 +11,7 @@ import { useCreateSpecTest, useUpdateSpecTest, type SpecDetailView, type SpecTes
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
+import { UnitIdSelect } from '../UnitIdSelect';
 import { specTestEditFormSchema, specTestFormSchema, type SpecTestForm } from './specTestFormSchema';
 
 export function SpecTestFormDialog({
@@ -34,6 +36,7 @@ export function SpecTestFormDialog({
       minValue: test?.minValue ?? '',
       maxValue: test?.maxValue ?? '',
       textLimit: test?.textLimit ?? '',
+      unitId: test?.unitId === null || test?.unitId === undefined ? '' : String(test.unitId),
       isPlaceholder: test?.isPlaceholder ?? false,
       changeReason: '',
     },
@@ -42,6 +45,7 @@ export function SpecTestFormDialog({
   const minValue = useWatch({ control: form.control, name: 'minValue' });
   const maxValue = useWatch({ control: form.control, name: 'maxValue' });
   const textLimit = useWatch({ control: form.control, name: 'textLimit' });
+  const unitId = useWatch({ control: form.control, name: 'unitId' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
   const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof SpecTestForm) => {
@@ -54,7 +58,7 @@ export function SpecTestFormDialog({
       minValue: emptyToNull(v.minValue),
       maxValue: emptyToNull(v.maxValue),
       textLimit: emptyToNull(v.textLimit),
-      unitId: test?.unitId ?? null,
+      unitId: parseIntegerText(v.unitId),
       isPlaceholder: v.isPlaceholder,
       changeReason: emptyToNull(v.changeReason),
     };
@@ -116,6 +120,15 @@ export function SpecTestFormDialog({
               form.setValue('maxValue', v, { shouldValidate: true });
             }}
             error={fieldMessage('maxValue')}
+          />
+          <UnitIdSelect
+            id="md-st-unit"
+            label={t('masterData.specTest.unit')}
+            value={unitId}
+            onChange={(v) => {
+              form.setValue('unitId', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('unitId')}
           />
           <FormField
             id="md-st-text"

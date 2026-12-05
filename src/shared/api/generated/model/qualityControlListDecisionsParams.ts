@@ -7,4 +7,7 @@
 
 export type QualityControlListDecisionsParams = {
   lotId?: number;
+  refType?: string;
+  refId?: number;
+  stage?: string;
 };

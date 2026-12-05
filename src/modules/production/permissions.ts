@@ -5,6 +5,7 @@ export const PRODUCTION_PERMISSIONS = {
   batchExecute: 'Production.Batch.Execute',
   batchVerify: 'Production.Batch.Verify',
   holdManage: 'Production.Hold.Manage',
+  yieldManage: 'Production.Yield.Manage',
 } as const;
 
 export const PRODUCTION_BATCH_ENTITY = 'Planning.PlannedBatch';

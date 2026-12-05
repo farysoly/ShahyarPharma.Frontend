@@ -9,6 +9,7 @@ export const BATCH_FILE_TABS = [
   'yield',
   'hold',
   'bulkQc',
+  'finalQc',
 ] as const;
 
 export type BatchFileTab = (typeof BATCH_FILE_TABS)[number];
@@ -29,6 +30,7 @@ export function BatchFileTabs({
     { id: 'yield', label: t('production.file.tabYield') },
     { id: 'hold', label: t('production.file.tabHolds') },
     { id: 'bulkQc', label: t('production.file.tabBulkQc') },
+    { id: 'finalQc', label: t('production.file.tabFinalQc') },
   ];
   return (
     <div role="tablist" className="flex flex-wrap gap-2">

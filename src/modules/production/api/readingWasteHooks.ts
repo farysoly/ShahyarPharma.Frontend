@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { createReading, createWaste, listReadings, listWaste } from './clients';
+import { createReading, createWaste, getWasteReport, listReadings, listWaste } from './clients';
 import { PRODUCTION_BATCHES_KEY, PRODUCTION_KEY } from '../queryKeys';
 import type { CreateParameterReadingRequest, CreateWasteRecordRequest } from './types';
 
@@ -43,5 +43,15 @@ export function useCreateWaste() {
   return useMutation({
     mutationFn: (v: { batchId: number; body: CreateWasteRecordRequest }) => createWaste(v.batchId, v.body),
     onSettled: invalidate,
+  });
+}
+
+/** @api-hook production_getWasteReport */
+export function useWasteReport(enabled: boolean) {
+  return useQuery({
+    queryKey: [...PRODUCTION_KEY, 'waste-report'],
+    enabled,
+    queryFn: ({ signal }) => getWasteReport(undefined, { signal }),
+    staleTime: 30_000,
   });
 }

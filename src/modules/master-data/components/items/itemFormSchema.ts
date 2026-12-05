@@ -22,6 +22,7 @@ export const itemFormSchema = z.object({
   code: z.string().trim().min(1, REQUIRED).max(50, LENGTH_ERROR),
   name: z.string().trim().min(1, REQUIRED).max(200, LENGTH_ERROR),
   itemTypeCode: z.string().trim().min(1, REQUIRED),
+  baseUnitId: z.string(),
   materialStateCode: z.string(),
   storageConditionCode: z.string(),
   flags: z.array(z.string()),

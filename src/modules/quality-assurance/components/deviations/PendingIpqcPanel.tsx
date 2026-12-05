@@ -1,4 +1,5 @@
 import { isApiError, problemMessage } from '@shahyar/api';
+import { Link } from '@tanstack/react-router';
 import { LookupSelect } from '@shahyar/reference';
 import { formatInteger } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
@@ -19,7 +20,14 @@ export function PendingIpqcPanel() {
   return (
     <div className="grid gap-3">
       {pending.isError && <Alert variant="destructive">{problemMessage(pending.error)}</Alert>}
-      {seriesMissing && <Alert variant="warning">{t('qa.deviations.seriesMissing')}</Alert>}
+      {seriesMissing && (
+        <Alert variant="warning">
+          {t('qa.deviations.seriesMissing')}{' '}
+          <Link to="/settings/number-series" className="underline">
+            {t('ref.series.openPage')}
+          </Link>
+        </Alert>
+      )}
       {create.isError && !seriesMissing && (
         <Alert variant="destructive">{problemMessage(create.error)}</Alert>
       )}

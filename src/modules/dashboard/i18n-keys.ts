@@ -29,5 +29,9 @@ export const dashboardMessages = {
   'dash.shortcut.batches': 'بچ‌ها',
   'dash.shortcut.deviations': 'انحراف‌ها',
   'dash.error': 'خواندن این بخش ممکن نشد.',
+  'dash.waste.title': 'اتلاف بر اساس علت',
+  'dash.waste.hint': 'برای دورهٔ بعد',
+  'dash.waste.empty': 'اتلافی ثبت نشده است.',
+  'dash.waste.deliveries': 'حواله‌های خروج ثبت‌شده',
   'status.HOLD': 'توقیف',
 };

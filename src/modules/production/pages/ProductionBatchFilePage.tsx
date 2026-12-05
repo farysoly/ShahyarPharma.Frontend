@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { useProductionBatch } from '../api';
 import { StartProductionBatchDialog } from '../components/batches/StartProductionBatchDialog';
 import { BulkQcTab } from '../components/bulk-qc/BulkQcTab';
+import { FinalQcTab } from '../components/bulk-qc/FinalQcTab';
 import { BatchFileHeader } from '../components/file/BatchFileHeader';
 import { BatchFileTabs, type BatchFileTab } from '../components/file/BatchFileTabs';
 import { BatchTransitions } from '../components/file/BatchTransitions';
@@ -51,7 +52,12 @@ export function ProductionBatchFilePage() {
                 setStarting(true);
               }}
             />
-            <BatchTransitions batch={batch} onRecordChanged={() => undefined} />
+            <BatchTransitions
+              batch={batch}
+              onRecordChanged={() => {
+                void detail.refetch();
+              }}
+            />
             <BatchFileTabs value={tab} onChange={setTab} />
             {tab === 'process' && (
               <ProcessRecordsTab
@@ -65,7 +71,18 @@ export function ProductionBatchFilePage() {
             {tab === 'packaging' && <PackagingTab batchId={batch.plannedBatchId} />}
             {tab === 'yield' && <YieldTab batchId={batch.plannedBatchId} />}
             {tab === 'hold' && <HoldsTab batchId={batch.plannedBatchId} integrity={batch.integrity} />}
-            {tab === 'bulkQc' && <BulkQcTab plannedBatchId={batch.plannedBatchId} />}
+            {tab === 'bulkQc' && (
+              <BulkQcTab
+                plannedBatchId={batch.plannedBatchId}
+                unitId={batch.actualBatchSizeUnitId ?? batch.batchSizeUnitId}
+              />
+            )}
+            {tab === 'finalQc' && (
+              <FinalQcTab
+                plannedBatchId={batch.plannedBatchId}
+                unitId={batch.actualBatchSizeUnitId ?? batch.batchSizeUnitId}
+              />
+            )}
             <StartProductionBatchDialog
               open={starting}
               onOpenChange={setStarting}

@@ -1,4 +1,4 @@
-import { formatInteger } from '@shahyar/lib';
+import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { DecimalField, IntegerField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Button } from '@shahyar/ui';
@@ -9,11 +9,13 @@ import type { AllocationDraft } from './allocationDraft';
 export function AllocationLineFields({
   draft,
   index,
+  lotAssayPct,
   onChange,
   onRemove,
 }: {
   readonly draft: AllocationDraft;
   readonly index: number;
+  readonly lotAssayPct: string | null;
   readonly onChange: (next: AllocationDraft) => void;
   readonly onRemove: () => void;
 }) {
@@ -34,6 +36,11 @@ export function AllocationLineFields({
           onChange({ ...draft, lotId });
         }}
       />
+      {lotAssayPct !== null ? (
+        <p className="text-sm text-muted-foreground">
+          {t('inventory.assay.lotPct')}: {formatDecimal(lotAssayPct)}
+        </p>
+      ) : null}
       <IntegerField
         id={`alloc-ctr-${formatInteger(draft.materialRequestLineId)}-${formatInteger(index)}`}
         label={t('inventory.allocation.container')}

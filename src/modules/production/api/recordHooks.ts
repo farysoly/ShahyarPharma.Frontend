@@ -1,13 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { productionIfMatch } from '../http-helpers';
-import { createProcessRecord, listProcessRecords, verifyProcessRecord } from './clients';
+import { createProcessRecord, getProcessRecord, listProcessRecords, verifyProcessRecord } from './clients';
 import { PRODUCTION_BATCHES_KEY, PRODUCTION_KEY } from '../queryKeys';
 import type { CreateProcessRecordRequest, VerifyProcessRecordRequest } from './types';
 
 function useInvalidateProduction() {
   const queryClient = useQueryClient();
   return () => queryClient.invalidateQueries({ queryKey: PRODUCTION_KEY });
+}
+
+/** @api-hook production_getProcessRecord */
+export function useProcessRecord(recordId: number | null) {
+  return useQuery({
+    queryKey: [...PRODUCTION_BATCHES_KEY, 'records', 'one', recordId],
+    queryFn: ({ signal }) => getProcessRecord(recordId ?? 0, { signal }),
+    enabled: recordId !== null,
+  });
 }
 
 /** @api-hook production_listProcessRecords */

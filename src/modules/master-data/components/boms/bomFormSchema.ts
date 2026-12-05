@@ -17,6 +17,7 @@ const optionalDecimal = z
 export const bomFormSchema = z.object({
   itemId: z.string().trim().min(1, REQUIRED),
   baseQuantity: optionalDecimal,
+  unitId: z.string(),
   effectiveFrom: z.string(),
   dataSourceCode: z.string(),
   isPlaceholder: z.boolean(),

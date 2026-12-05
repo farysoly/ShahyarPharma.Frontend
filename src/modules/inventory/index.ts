@@ -30,6 +30,11 @@ export const inventoryNav: readonly NavItem[] = [
     labelKey: 'nav.inventoryDispensing',
     permission: INVENTORY_PERMISSIONS.requestView,
   },
+  {
+    to: '/inventory/dispense-settings',
+    labelKey: 'nav.inventoryDispenseSettings',
+    permission: INVENTORY_PERMISSIONS.dispenseManage,
+  },
 ];
 
 export { INVENTORY_PERMISSIONS, LOT_ENTITY, MATERIAL_REQUEST_ENTITY } from './permissions';
@@ -44,3 +49,4 @@ export const loadOpeningBalancePage = () => import('./pages/OpeningBalancePage')
 export const loadMaterialRequestsPage = () => import('./pages/MaterialRequestsPage');
 export const loadMaterialRequestAllocationPage = () => import('./pages/MaterialRequestAllocationPage');
 export const loadDispensingPage = () => import('./pages/DispensingPage');
+export const loadDispenseSettingsPage = () => import('./pages/DispenseSettingsPage');

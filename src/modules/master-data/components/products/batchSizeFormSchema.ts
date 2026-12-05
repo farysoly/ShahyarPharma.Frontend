@@ -16,6 +16,7 @@ const optionalDecimal = z
 
 export const batchSizeFormSchema = z.object({
   quantity: z.string().trim().min(1, REQUIRED).regex(DECIMAL_PATTERN, INVALID_FORMAT),
+  unitId: z.string(),
   expectedYieldPct: optionalDecimal,
   isDefault: z.boolean(),
   isPlaceholder: z.boolean(),

@@ -46,6 +46,9 @@ export function QcDecisionDialog({
         retestDate: emptyToNull(retestDate),
         reason: emptyToNull(reason),
         signature: toSignatureRequest(signature),
+        stage: null,
+        retentionQty: null,
+        retentionUnitId: null,
       },
     });
     setSignOpen(false);

@@ -12,6 +12,8 @@ import { dashboardMessages } from '../modules/dashboard';
 import { finishedGoodsMessages } from '../modules/finished-goods';
 import { qualityAssuranceMessages } from '../modules/quality-assurance';
 import { traceabilityMessages } from '../modules/traceability';
+import { identityAdminI18nKeys } from '../modules/identity-admin';
+import { referenceAdminI18nKeys } from '../modules/reference-admin';
 import { inventoryI18nKeys } from '../modules/inventory';
 import { ipqcMessages } from '../modules/ipqc';
 import { masterDataI18nKeys } from '../modules/master-data';
@@ -26,6 +28,8 @@ import { messagesFa } from './messages.fa';
 // ShahyarPharma texts on top of the platform messages (@shahyar/lib, D-168).
 i18n.addResourceBundle('fa', 'translation', messagesFa, true, true);
 i18n.addResourceBundle('fa', 'translation', dashboardMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', identityAdminI18nKeys, true, true);
+i18n.addResourceBundle('fa', 'translation', referenceAdminI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', masterDataI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', planningFaMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', mrpFaMessages, true, true);

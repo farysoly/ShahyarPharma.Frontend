@@ -80,6 +80,15 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
           p.data?.isAssayAdjusted === true ? t('app.yes') : t('app.no'),
       },
       {
+        field: 'referenceAssayPct',
+        headerName: t('masterData.bomLine.referenceAssayPct'),
+        cellRenderer: (p: { data?: BomLineView | undefined }) => {
+          if (p.data === undefined) return null;
+          if (isMasked(p.data)) return t('masterData.masked');
+          return p.data.referenceAssayPct === null ? '—' : formatDecimal(p.data.referenceAssayPct);
+        },
+      },
+      {
         colId: 'placeholder',
         headerName: t('masterData.placeholder'),
         cellRenderer: (p: { data?: BomLineView | undefined }) =>

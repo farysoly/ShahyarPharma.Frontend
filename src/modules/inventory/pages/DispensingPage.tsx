@@ -4,6 +4,7 @@ import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Alert, Input, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from '@tanstack/react-router';
 
 import {
   useDispenseRecords,
@@ -12,6 +13,7 @@ import {
   type MaterialRequestSummaryView,
 } from '../api';
 import { DispenseAllocationsPanel } from '../components/dispense/DispenseAllocationsPanel';
+import { IssueNotePrintButton } from '../components/requests/IssueNotePrintButton';
 import { useRequestGridColumns } from '../components/requests/requestGridColumns';
 
 export function DispensingPage() {
@@ -69,7 +71,19 @@ export function DispensingPage() {
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
         {detail.data !== undefined && (
-          <DispenseAllocationsPanel request={detail.data} records={records.data?.items ?? []} />
+          <div className="grid gap-3">
+            <Link
+              to="/inventory/material-requests/$requestId"
+              params={{ requestId: String(detail.data.id) }}
+              className="w-fit underline"
+            >
+              {t('inventory.requests.openAllocation')}
+            </Link>
+            {detail.data.issueNoteId !== null && (
+              <IssueNotePrintButton issueNoteId={detail.data.issueNoteId} />
+            )}
+            <DispenseAllocationsPanel request={detail.data} records={records.data?.items ?? []} />
+          </div>
         )}
       </div>
     </ProvenanceProvider>

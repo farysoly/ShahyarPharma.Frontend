@@ -15,4 +15,6 @@ export interface CreateSampleRequest {
   qty: string;
   unitId: number;
   containerNos: number[];
+  /** @nullable */
+  stage: string | null;
 }

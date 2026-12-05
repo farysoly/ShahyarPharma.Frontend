@@ -13,7 +13,12 @@ import { emptyToNull } from '../../formText';
 import { isMasked } from '../../masked';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { BomLineFormFields } from './BomLineFormFields';
-import { bomLineEditFormSchema, bomLineFormSchema, type BomLineForm } from './bomLineFormSchema';
+import {
+  bomLineEditFormSchema,
+  bomLineFormSchema,
+  bomLineFormSchemaWithAssay,
+  type BomLineForm,
+} from './bomLineFormSchema';
 
 export function BomLineFormDialog({
   open,
@@ -34,11 +39,12 @@ export function BomLineFormDialog({
   const masked = line !== null && isMasked(line);
   const blocked = masked && !canSeeFormula;
   const form = useForm<BomLineForm>({
-    resolver: zodResolver(line === null ? bomLineFormSchema : bomLineEditFormSchema),
+    resolver: zodResolver(line === null ? bomLineFormSchemaWithAssay : bomLineEditFormSchema),
     values: {
       lineNo: line === null ? '' : formatInteger(line.lineNo),
       componentItemId: line === null ? '' : formatInteger(line.componentItemId),
       quantity: masked ? '' : (line?.quantity ?? ''),
+      unitId: line?.unitId === null || line?.unitId === undefined ? '' : formatInteger(line.unitId),
       qtyBasisCode: line?.qtyBasisCode ?? '',
       categoryCode: line?.categoryCode ?? '',
       lineRoleCode: line?.lineRoleCode ?? '',
@@ -46,6 +52,7 @@ export function BomLineFormDialog({
       overagePct: masked ? '' : (line?.overagePct ?? ''),
       wastePct: masked ? '' : (line?.wastePct ?? ''),
       isAssayAdjusted: line?.isAssayAdjusted ?? false,
+      referenceAssayPct: masked ? '' : (line?.referenceAssayPct ?? ''),
       isPlaceholder: line?.isPlaceholder ?? false,
       changeReason: '',
     },
@@ -64,7 +71,7 @@ export function BomLineFormDialog({
       lineNo,
       componentItemId,
       quantity: masked ? line.quantity : emptyToNull(v.quantity),
-      unitId: line?.unitId ?? null,
+      unitId: parseIntegerText(v.unitId),
       qtyBasisCode: emptyToNull(v.qtyBasisCode),
       categoryCode: emptyToNull(v.categoryCode),
       lineRoleCode: emptyToNull(v.lineRoleCode),
@@ -72,6 +79,7 @@ export function BomLineFormDialog({
       overagePct: masked ? line.overagePct : emptyToNull(v.overagePct),
       wastePct: masked ? line.wastePct : emptyToNull(v.wastePct),
       isAssayAdjusted: v.isAssayAdjusted,
+      referenceAssayPct: v.isAssayAdjusted ? emptyToNull(v.referenceAssayPct) : null,
       isPlaceholder: v.isPlaceholder,
       changeReason: emptyToNull(v.changeReason),
     };

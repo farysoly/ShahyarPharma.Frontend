@@ -22,4 +22,12 @@ export interface QcDecisionView {
   decidedAtUtc: string;
   /** @nullable */
   signatureId: number | null;
+  stage: string;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  retentionQty: string | null;
+  /** @nullable */
+  retentionUnitId: number | null;
 }

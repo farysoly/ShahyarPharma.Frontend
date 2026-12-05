@@ -70,7 +70,7 @@ export function OutcomeEffectsPage() {
               >
                 {t('ipqc.effects.edit')}
               </Button>
-              {selected.isActive && (
+              {selected.isActive ? (
                 <Button
                   variant="outline"
                   onClick={() => {
@@ -78,6 +78,15 @@ export function OutcomeEffectsPage() {
                   }}
                 >
                   {t('app.inactive')}
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setDeactivate(selected);
+                  }}
+                >
+                  {t('app.active')}
                 </Button>
               )}
             </div>
@@ -95,7 +104,10 @@ export function OutcomeEffectsPage() {
           }
         }}
       >
-        <DialogContent title={t('app.inactive')} closeLabel={t('app.close')}>
+        <DialogContent
+          title={deactivate?.isActive === true ? t('app.inactive') : t('app.active')}
+          closeLabel={t('app.close')}
+        >
           {setActive.isError && <Alert variant="destructive">{problemMessage(setActive.error)}</Alert>}
           <ReasonField id="ipqc-ef-off" value={reason} onChange={setReason} />
           <div className="flex justify-end gap-2">
@@ -115,7 +127,7 @@ export function OutcomeEffectsPage() {
                   {
                     id: deactivate.id,
                     rowVersion: deactivate.rowVersion,
-                    body: { isActive: false, changeReason: emptyToNull(reason) },
+                    body: { isActive: !deactivate.isActive, changeReason: emptyToNull(reason) },
                   },
                   {
                     onSuccess: () => {

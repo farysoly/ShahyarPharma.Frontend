@@ -11,6 +11,7 @@ import { AllocationEditor } from '../components/allocation/AllocationEditor';
 import { FefoProposalPanel } from '../components/allocation/FefoProposalPanel';
 import { RequestHeaderFields } from '../components/allocation/RequestHeaderFields';
 import { RequestStatusActions } from '../components/allocation/RequestStatusActions';
+import { IssueNotePrintButton } from '../components/requests/IssueNotePrintButton';
 import { integerFromUnknown } from '../formText';
 import { INVENTORY_PERMISSIONS } from '../permissions';
 
@@ -44,7 +45,10 @@ export function MaterialRequestAllocationPage() {
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-xl font-bold">{t('inventory.allocation.title')}</h1>
-              <ProvenanceToggle />
+              <div className="flex flex-wrap items-center gap-2">
+                {data.issueNoteId !== null && <IssueNotePrintButton issueNoteId={data.issueNoteId} />}
+                <ProvenanceToggle />
+              </div>
             </div>
             <RequestHeaderFields request={data} />
             <Can permission={INVENTORY_PERMISSIONS.requestManage}>

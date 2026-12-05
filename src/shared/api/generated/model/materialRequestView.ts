@@ -21,6 +21,10 @@ export interface MaterialRequestView {
   lines: MaterialRequestLineView[];
   integrity: null | IntegrityView;
   signatures: SignatureReceiptView[];
+  /** @nullable */
+  issueNoteId: number | null;
   versionNumber: number;
   rowVersion: string;
+  /** @nullable */
+  productionEndDate?: string | null;
 }

@@ -2,6 +2,7 @@ export const qualityAssuranceMessages = {
   'nav.qaDeviations': 'انحراف‌ها',
   'qa.deviations.title': 'کارتابل انحراف',
   'qa.deviations.create': 'ثبت انحراف',
+  'qa.deviations.edit': 'ویرایش انحراف',
   'qa.deviations.pendingTab': 'IPQC منتظر انحراف',
   'qa.deviations.listTab': 'انحراف‌ها',
   'qa.deviations.number': 'شماره',
@@ -20,7 +21,8 @@ export const qualityAssuranceMessages = {
   'qa.deviations.allowMinor': 'اجازهٔ آزادسازی با MINOR باز',
   'qa.deviations.dueDateMissing': 'مهلت طبقه تعریف نشده',
   'qa.deviations.fromIpqc': 'ساخت انحراف از IPQC',
-  'qa.deviations.seriesMissing': 'سری DEV تعریف نشده',
+  'qa.deviations.seriesMissing':
+    'شمارندهٔ انحراف تعریف نشده است. از منوی اطلاعات پایه و تنظیمات، شمارندهٔ سندها را باز کنید.',
   'qa.ref.batch': 'Batch برنامه‌ریزی',
   'qa.ref.lot': 'Lot ماده',
   'qa.ref.fgLot': 'FG Lot',

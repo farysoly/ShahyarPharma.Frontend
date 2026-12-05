@@ -1,11 +1,12 @@
 import { isApiError, problemMessage } from '@shahyar/api';
+import { ReasonField } from '@shahyar/form-fields';
 import { SignatureDialog, type SignaturePayload } from '@shahyar/gmp';
 import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useVerifyDispenseRecord, type DispenseRecordView } from '../../api';
+import { useRejectDispenseRecord, useVerifyDispenseRecord, type DispenseRecordView } from '../../api';
 import { toSignatureRequest } from '../../signature';
 
 export function VerifyDispenseDialog({
@@ -19,7 +20,9 @@ export function VerifyDispenseDialog({
 }) {
   const { t } = useTranslation();
   const verify = useVerifyDispenseRecord();
+  const reject = useRejectDispenseRecord();
   const [signOpen, setSignOpen] = useState(false);
+  const [reason, setReason] = useState('');
   const sameUser =
     verify.isError &&
     isApiError(verify.error) &&
@@ -40,6 +43,8 @@ export function VerifyDispenseDialog({
         <Alert variant="warning">{t('inventory.dispense.secondPersonHint')}</Alert>
         {sameUser && <Alert variant="destructive">{t('inventory.dispense.sameUser')}</Alert>}
         {verify.isError && !sameUser && <Alert variant="destructive">{problemMessage(verify.error)}</Alert>}
+        {reject.isError && <Alert variant="destructive">{problemMessage(reject.error)}</Alert>}
+        <ReasonField id="dispense-reject-reason" value={reason} onChange={setReason} />
         <dl className="grid gap-2 text-sm">
           <div className="grid grid-cols-[8rem_1fr] gap-2">
             <dt>{t('inventory.dispense.tare')}</dt>
@@ -69,6 +74,20 @@ export function VerifyDispenseDialog({
             }}
           >
             {t('app.cancel')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={reject.isPending || reason.trim().length < 5}
+            onClick={() => {
+              void reject
+                .mutateAsync({ id: record.id, rowVersion: record.rowVersion, reason: reason.trim() })
+                .then(() => {
+                  onOpenChange(false);
+                });
+            }}
+          >
+            {t('inventory.dispense.reject')}
           </Button>
           <Button
             type="button"

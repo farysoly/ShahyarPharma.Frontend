@@ -1,5 +1,6 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { ReasonField } from '@shahyar/form-fields';
+import { useCan } from '@shahyar/gmp';
 import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ import {
   type MaterialRequestView,
 } from '../../api';
 import { emptyToNull, optionalInteger, requiredInteger } from '../../formText';
+import { INVENTORY_PERMISSIONS } from '../../permissions';
 import { AssayAdjustedBadge } from './AssayAdjustedBadge';
 import { AllocationLineFields } from './AllocationLineFields';
 import { emptyAllocationDraft, type AllocationDraft } from './allocationDraft';
@@ -63,8 +65,10 @@ export function AllocationEditor({
 }) {
   const { t } = useTranslation();
   const save = useSaveAllocations();
+  const canOverride = useCan(INVENTORY_PERMISSIONS.allocationOverride);
   const [drafts, setDrafts] = useState<AllocationDraft[]>(() => fromRequest(request));
   const [changeReason, setChangeReason] = useState('');
+  const needsOverride = drafts.some((d) => d.nonFefoReasonCode.trim() !== '');
   const needsReason =
     save.isError &&
     isApiError(save.error) &&
@@ -93,6 +97,11 @@ export function AllocationEditor({
               {t('inventory.allocation.allocatedQty')}: {formatDecimal(line.allocatedQty)}
             </span>
             <AssayAdjustedBadge line={line} />
+            {line.isAssayAdjusted && line.referenceAssayPct !== null ? (
+              <span>
+                {t('inventory.assay.referencePct')}: {formatDecimal(line.referenceAssayPct)}
+              </span>
+            ) : null}
             <Button
               type="button"
               size="sm"
@@ -112,6 +121,9 @@ export function AllocationEditor({
                 key={`${formatInteger(line.id)}-${formatInteger(index)}`}
                 draft={draft}
                 index={index}
+                lotAssayPct={
+                  line.allocations.find((a) => formatInteger(a.lotId) === draft.lotId)?.lotAssayPct ?? null
+                }
                 onChange={(next) => {
                   replaceAt(index, next);
                 }}
@@ -140,9 +152,12 @@ export function AllocationEditor({
             {t('inventory.allocation.applyProposal')}
           </Button>
         )}
+        {needsOverride && !canOverride && (
+          <Alert variant="warning">{t('inventory.allocation.overrideRequired')}</Alert>
+        )}
         <Button
           type="button"
-          disabled={save.isPending}
+          disabled={save.isPending || (needsOverride && !canOverride)}
           onClick={() => {
             save.mutate(
               {

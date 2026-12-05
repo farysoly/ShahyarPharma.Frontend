@@ -9,9 +9,7 @@ export interface NavGroupDef {
   readonly labelKey: string;
   readonly prefixes: readonly string[];
   readonly icon: IconName;
-  readonly number: number;
   readonly tone: NavTone;
-  readonly stepRange: string;
 }
 
 export const NAV_GROUPS: readonly NavGroupDef[] = [
@@ -20,54 +18,42 @@ export const NAV_GROUPS: readonly NavGroupDef[] = [
     labelKey: 'navGroup.planning',
     prefixes: ['/planning', '/mrp', '/purchasing'],
     icon: 'clipboard',
-    number: 1,
     tone: 'info',
-    stepRange: '#۱–۱۱',
   },
   {
     id: 'warehouse',
     labelKey: 'navGroup.warehouse',
     prefixes: ['/receiving', '/inventory'],
     icon: 'layers',
-    number: 2,
     tone: 'warning',
-    stepRange: '#۱۲–۱۸',
   },
   {
     id: 'quality',
     labelKey: 'navGroup.quality',
     prefixes: ['/quality-control'],
     icon: 'shield',
-    number: 3,
     tone: 'danger',
-    stepRange: '#۱۹–۲۴',
   },
   {
     id: 'production',
     labelKey: 'navGroup.production',
     prefixes: ['/production', '/ipqc'],
     icon: 'factory',
-    number: 4,
     tone: 'success',
-    stepRange: '#۲۵–۳۲',
   },
   {
     id: 'assurance',
     labelKey: 'navGroup.assurance',
     prefixes: ['/quality-assurance', '/finished-goods', '/traceability'],
     icon: 'shield',
-    number: 5,
     tone: 'violet',
-    stepRange: '#۳۳–۴۰',
   },
   {
     id: 'settings',
     labelKey: 'navGroup.settings',
     prefixes: [],
     icon: 'settings',
-    number: 6,
     tone: 'muted',
-    stepRange: '',
   },
 ];
 
@@ -109,16 +95,4 @@ export function trailFor(
     if (item !== undefined) return { group: g.group, item };
   }
   return {};
-}
-
-const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-
-export function faDigits(n: number): string {
-  const src = String(n);
-  let out = '';
-  for (let i = 0; i < src.length; i += 1) {
-    const digit = FA_DIGITS[src.charCodeAt(i) - 48];
-    out += digit ?? src.charAt(i);
-  }
-  return out;
 }

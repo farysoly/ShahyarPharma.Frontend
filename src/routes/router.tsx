@@ -1,9 +1,11 @@
 ﻿import { createRootRoute, createRoute, lazyRouteComponent, Outlet } from '@tanstack/react-router';
 
-import { identityAccessNav, loadMePage } from '@shahyar/identity-access';
-import { AppLayout, loadLoginPage } from '../modules/app-shell';
+import { identityAccessNav } from '@shahyar/identity-access';
+import { AppLayout, loadLoginPage, loadSetupPage } from '../modules/app-shell';
+import { identityAdminNav, loadChangePasswordPage, loadProfilePage } from '../modules/identity-admin';
 import { loadDashboardPage } from '../modules/dashboard';
 import { referenceNav } from '@shahyar/reference';
+import { referenceAdminNav } from '../modules/reference-admin';
 import { finishedGoodsNav } from '../modules/finished-goods';
 import { qualityAssuranceNav } from '../modules/quality-assurance';
 import { traceabilityNav } from '../modules/traceability';
@@ -29,9 +31,17 @@ const loginRoute = createRoute({
   component: lazyRouteComponent(loadLoginPage, 'LoginPage'),
 });
 
+const setupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/setup',
+  component: lazyRouteComponent(loadSetupPage, 'SetupPage'),
+});
+
 const nav = [
   ...identityAccessNav,
+  ...identityAdminNav,
   ...referenceNav,
+  ...referenceAdminNav,
   ...workflowNav,
   ...masterDataNav,
   ...planningNav,
@@ -61,10 +71,17 @@ const homeRoute = createRoute({
 const profileRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/profile',
-  component: lazyRouteComponent(loadMePage, 'MePage'),
+  component: lazyRouteComponent(loadProfilePage, 'ProfilePage'),
+});
+
+const changePasswordRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/change-password',
+  component: lazyRouteComponent(loadChangePasswordPage, 'ChangePasswordPage'),
 });
 
 export const routeTree = rootRoute.addChildren([
   loginRoute,
-  appRoute.addChildren([homeRoute, profileRoute, ...createAppPages(appRoute)]),
+  setupRoute,
+  appRoute.addChildren([homeRoute, profileRoute, changePasswordRoute, ...createAppPages(appRoute)]),
 ]);

@@ -18,6 +18,8 @@ export const qualityControlNav: readonly NavItem[] = [
 
 export { QUALITY_CONTROL_PERMISSIONS, OOS_ENTITY } from './permissions';
 export { qualityControlI18nKeys } from './i18n-keys';
+export { useCreateSample, useSamples } from './api/sampleHooks';
+export { useCreateQcDecision, useQcDecisions } from './api/decisionHooks';
 
 export const loadQcQueuePage = () => import('./pages/QcQueuePage');
 export const loadQcLotWorkbenchPage = () => import('./pages/QcLotWorkbenchPage');

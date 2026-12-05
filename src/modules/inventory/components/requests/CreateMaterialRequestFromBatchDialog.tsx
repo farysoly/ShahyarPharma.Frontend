@@ -1,4 +1,5 @@
 import { isApiError, problemMessage } from '@shahyar/api';
+import { Link } from '@tanstack/react-router';
 import { IntegerField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
@@ -24,7 +25,14 @@ export function CreateMaterialRequestFromBatchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t('inventory.requests.dialogTitle')} closeLabel={t('app.close')}>
-        {seriesMissing && <Alert variant="warning">{t('inventory.requests.seriesMissing')}</Alert>}
+        {seriesMissing && (
+          <Alert variant="warning">
+            {t('inventory.requests.seriesMissing')}{' '}
+            <Link to="/settings/number-series" className="underline">
+              {t('ref.series.openPage')}
+            </Link>
+          </Alert>
+        )}
         {create.isError && !seriesMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}

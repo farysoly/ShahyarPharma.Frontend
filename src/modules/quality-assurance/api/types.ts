@@ -2,6 +2,7 @@ export type {
   AllowMinorReleaseRequest,
   CloseDeviationRequest,
   CreateDeviationRequest,
+  DeviationTransitionRequest,
   DeviationDetail,
   DeviationListItem,
   IntegrityView,
@@ -14,6 +15,7 @@ export type {
   ReleaseDecisionView,
   ReleasePreconditionView,
   TransitionView,
+  UpdateDeviationRequest,
 } from '../../../shared/api/generated/model';
 
 export type { SignaturePayload } from '@shahyar/gmp';

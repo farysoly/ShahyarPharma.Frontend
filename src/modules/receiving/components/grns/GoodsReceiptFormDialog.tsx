@@ -41,6 +41,11 @@ function toForm(grn: GoodsReceiptDetailView | null): GoodsReceiptForm {
             unitId: String(line.unitId),
             qtyPerContainer: line.qtyPerContainer ?? '',
             damageNote: line.damageNote ?? '',
+            inspectionOk: line.inspectionOk,
+            inspectionCoa: line.inspectionCoa,
+            inspectionSeal: line.inspectionSeal,
+            inspectionLabel: line.inspectionLabel,
+            inspectionPackage: line.inspectionPackage,
           })),
   };
 }
@@ -57,6 +62,11 @@ function toLines(form: GoodsReceiptForm): GoodsReceiptLineInput[] {
     unitId: requiredInteger(line.unitId),
     qtyPerContainer: emptyToNull(line.qtyPerContainer),
     damageNote: emptyToNull(line.damageNote),
+    inspectionOk: line.inspectionOk,
+    inspectionCoa: line.inspectionCoa,
+    inspectionSeal: line.inspectionSeal,
+    inspectionLabel: line.inspectionLabel,
+    inspectionPackage: line.inspectionPackage,
   }));
 }
 

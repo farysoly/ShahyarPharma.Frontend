@@ -37,6 +37,12 @@ export interface DispenseRecordView {
      * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
      */
   tolerancePct: string | null;
+  /** @nullable */
+  rejectedAtUtc: string | null;
+  /** @nullable */
+  rejectReason: string | null;
+  /** @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$ */
+  surplusReturnedQty: string;
   versionNumber: number;
   /** @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$ */
   targetQty: string;

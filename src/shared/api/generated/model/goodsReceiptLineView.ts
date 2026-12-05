@@ -28,6 +28,11 @@ export interface GoodsReceiptLineView {
   qtyPerContainer: string | null;
   /** @nullable */
   damageNote: string | null;
+  inspectionOk: boolean;
+  inspectionCoa: boolean;
+  inspectionSeal: boolean;
+  inspectionLabel: boolean;
+  inspectionPackage: boolean;
   /** @nullable */
   lotId: number | null;
   /** @nullable */

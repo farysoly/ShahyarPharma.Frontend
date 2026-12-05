@@ -20,7 +20,11 @@ export function BatchTransitions({
         <TransitionActions
           integrity={batch.integrity}
           transitions={batch.allowedTransitions}
-          labelFor={(tr) => tr.code}
+          labelFor={(tr) => {
+            const key = `production.transition.${tr.code}`;
+            const label = t(key);
+            return label === key ? tr.code : label;
+          }}
           pending={transition.isPending}
           onTransition={async (args: { code: string; reason: string; signature?: SignaturePayload }) => {
             await transition.mutateAsync({

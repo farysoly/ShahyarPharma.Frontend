@@ -15,6 +15,7 @@ import {
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 import { toSignatureRequest } from '../../signature';
 import { staticGrid } from '../../staticGrid';
+import { ProcessRecordDetailDialog } from './ProcessRecordDetailDialog';
 import { ProcessRecordFormDialog } from './ProcessRecordFormDialog';
 import { useProcessRecordGridColumns } from './processRecordGridColumns';
 
@@ -33,6 +34,7 @@ export function ProcessRecordsTab({
   const columns = useProcessRecordGridColumns(t);
   const [creating, setCreating] = useState(false);
   const [verifyRow, setVerifyRow] = useState<ProcessRecordView | null>(null);
+  const [detailId, setDetailId] = useState<number | null>(null);
   const rows = records.data ?? [];
   const pending = rows.find((r) => r.isStepCritical && r.checkedById === null) ?? null;
   const runVerify = async (signature: SignaturePayload) => {
@@ -79,6 +81,16 @@ export function ProcessRecordsTab({
         onQueryChange={() => undefined}
         rowId={(r) => String(r.id)}
         loading={records.isFetching}
+        onRowClicked={(row) => {
+          setDetailId(row.id);
+        }}
+      />
+      <ProcessRecordDetailDialog
+        open={detailId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailId(null);
+        }}
+        recordId={detailId}
       />
       <ProcessRecordFormDialog
         open={creating}

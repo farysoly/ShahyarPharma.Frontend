@@ -1,6 +1,5 @@
-// Runtime settings of the ShahyarPharma UI. Edit on the IIS frontend site after publish (no rebuild).
-// apiBaseUrl: '' → same-origin '/api' (dev Vite proxy, D-165). Separate IIS sites: the backend site origin,
-// e.g. 'https://erp.example.local:8443' (backend site at its root, Web:PathBase empty → routes /v1/...).
+// Runtime settings of the ShahyarPharma UI. Vite copies this into dist on build.
+// Local `npm run dev`: temporarily set apiBaseUrl to '' so the Vite proxy is used.
 globalThis.SHAHYAR_CONFIG = {
-  apiBaseUrl: '',
+  apiBaseUrl: 'https://pharma-api.shahyarco.com',
 };

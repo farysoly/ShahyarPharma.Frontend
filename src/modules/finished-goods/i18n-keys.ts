@@ -1,6 +1,7 @@
 export const finishedGoodsMessages = {
   'nav.finishedGoodsLots': 'Lotهای محصول نهایی',
   'nav.fgExitRequests': 'درخواست‌های خروج',
+  'nav.fgDeliveryNotes': 'حواله‌های خروج',
   'finishedGoods.lots.title': 'FG Lotها',
   'finishedGoods.lots.number': 'شمارهٔ FG Lot',
   'finishedGoods.lots.batch': 'Batch',
@@ -49,6 +50,9 @@ export const finishedGoodsMessages = {
   'fg.delivery.qty': 'تعداد',
   'fg.delivery.isFefo': 'FEFO',
   'fg.delivery.back': 'بازگشت به درخواست خروج',
+  'fg.delivery.print': 'چاپ حواله',
+  'fg.delivery.listTitle': 'حواله‌های خروج',
+  'fg.exitRequests.edit': 'ویرایش پیش‌نویس',
   'fg.delivery.nonFefoRequired': 'برای انتخاب غیر FEFO دلیل لازم است',
   'fg.delivery.changeReason': 'دلیل تغییر',
   'error:finished_goods.exit.not_approved': 'درخواست خروج تأیید فروش ندارد',

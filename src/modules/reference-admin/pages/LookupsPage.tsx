@@ -1,0 +1,151 @@
+import { problemMessage } from '@shahyar/api';
+import { DataGrid, type GridQuery } from '@shahyar/data-grid';
+import { SelectField } from '@shahyar/form-fields';
+import { Can, StatusBadge } from '@shahyar/gmp';
+import { Alert, Button } from '@shahyar/ui';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  useActivateLookupItem,
+  useDeactivateLookupItem,
+  useLookupCatalog,
+  useLookupTypes,
+  type LookupEntryView,
+} from '../api';
+import { LookupItemFormDialog } from '../components/LookupItemFormDialog';
+import { ReasonDialog } from '../components/ReasonDialog';
+import { REFERENCE_ADMIN_PERMISSIONS } from '../permissions';
+
+export function LookupsPage() {
+  const { t } = useTranslation();
+  const types = useLookupTypes();
+  const [typeCode, setTypeCode] = useState('');
+  const selected = types.data?.find((x) => x.code === typeCode) ?? types.data?.[0];
+  const effectiveType = selected?.code ?? '';
+  const lookup = useLookupCatalog(effectiveType);
+  const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 50, sort: 'sortOrder' });
+  const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<LookupEntryView | null>(null);
+  const [toggling, setToggling] = useState<LookupEntryView | null>(null);
+  const activate = useActivateLookupItem();
+  const deactivate = useDeactivateLookupItem();
+  const items = useMemo(() => lookup.data?.items ?? [], [lookup.data]);
+  const pageItems = useMemo(() => {
+    const start = (query.page - 1) * query.pageSize;
+    return items.slice(start, start + query.pageSize);
+  }, [items, query.page, query.pageSize]);
+  const typeOptions = useMemo(
+    () => (types.data ?? []).map((x) => ({ value: x.code, label: x.titleFa })),
+    [types.data],
+  );
+  const columns = useMemo(
+    () => [
+      { field: 'code' as const, headerName: t('ref.lookups.code'), cellClass: 'font-mono' },
+      {
+        colId: 'labelFa',
+        headerName: t('ref.lookups.labelFa'),
+        cellRenderer: (p: { data?: LookupEntryView }) => p.data?.labels.fa ?? null,
+      },
+      { field: 'sortOrder' as const, headerName: t('ref.lookups.sortOrder') },
+      {
+        field: 'isActive' as const,
+        headerName: t('identity.users.status'),
+        cellRenderer: (p: { data?: LookupEntryView }) =>
+          p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
+      },
+    ],
+    [t],
+  );
+  const readOnly = selected?.isReadOnly ?? false;
+  const toggleItem = editing === null || editing.isSystem || editing.id === null ? null : editing;
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold">{t('ref.lookups.title')}</h1>
+        <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
+          <Button
+            disabled={readOnly || effectiveType === ''}
+            onClick={() => {
+              setEditing(null);
+              setCreating(true);
+            }}
+          >
+            {t('ref.lookups.create')}
+          </Button>
+        </Can>
+      </div>
+      {types.isError && <Alert variant="destructive">{problemMessage(types.error)}</Alert>}
+      {lookup.isError && <Alert variant="destructive">{problemMessage(lookup.error)}</Alert>}
+      {readOnly && <Alert variant="warning">{t('ref.lookups.readOnly')}</Alert>}
+      <SelectField
+        id="ref-lu-type"
+        label={t('ref.lookups.types')}
+        value={effectiveType}
+        options={typeOptions}
+        onChange={(v) => {
+          setTypeCode(v);
+          setQuery((q) => ({ ...q, page: 1 }));
+          setEditing(null);
+        }}
+      />
+      <DataGrid<LookupEntryView>
+        columns={columns}
+        rows={pageItems}
+        total={items.length}
+        query={query}
+        onQueryChange={setQuery}
+        rowId={(r) => r.code}
+        loading={lookup.isFetching}
+        onRowClicked={(r) => {
+          if (readOnly || r.id === null) return;
+          setCreating(false);
+          setEditing(r);
+        }}
+      />
+      <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
+        {toggleItem !== null && (
+          <Button
+            variant="outline"
+            className="w-fit"
+            onClick={() => {
+              setToggling(toggleItem);
+            }}
+          >
+            {toggleItem.isActive ? t('ref.lookups.deactivate') : t('ref.lookups.activate')}
+          </Button>
+        )}
+      </Can>
+      <LookupItemFormDialog
+        key={editing === null ? 'new' : editing.code}
+        open={!readOnly && (creating || editing !== null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCreating(false);
+            setEditing(null);
+          }
+        }}
+        typeCode={effectiveType}
+        item={editing}
+      />
+      <ReasonDialog
+        open={toggling !== null}
+        onOpenChange={(open) => {
+          if (!open) setToggling(null);
+        }}
+        title={toggling?.isActive === true ? t('ref.lookups.deactivate') : t('ref.lookups.activate')}
+        pending={activate.isPending || deactivate.isPending}
+        error={activate.error ?? deactivate.error}
+        onConfirm={(changeReason) => {
+          if (toggling?.id === null || toggling?.id === undefined || toggling.rowVersion === null) return;
+          const req = { id: toggling.id, rowVersion: toggling.rowVersion, body: { changeReason } };
+          const done = () => {
+            setToggling(null);
+          };
+          if (toggling.isActive) deactivate.mutate(req, { onSuccess: done });
+          else activate.mutate(req, { onSuccess: done });
+        }}
+      />
+    </div>
+  );
+}

@@ -24,4 +24,5 @@ export interface SampleView {
   /** @nullable */
   lotStatusCode: string | null;
   audit: AuditStampView;
+  stage: string;
 }

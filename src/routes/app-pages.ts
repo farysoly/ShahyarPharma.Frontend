@@ -2,7 +2,15 @@ import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-
 
 import { loadUnitsPage, REFERENCE_PERMISSIONS } from '@shahyar/reference';
 import {
+  loadLookupsPage,
+  loadNumberSeriesPage,
+  loadUnitConversionsPage,
+  REFERENCE_ADMIN_PERMISSIONS,
+} from '../modules/reference-admin';
+import { IDENTITY_PERMISSIONS, loadRolesPage, loadUsersPage } from '../modules/identity-admin';
+import {
   loadDeliveryNotePage,
+  loadDeliveryNotesPage,
   loadExitRequestDetailPage,
   loadExitRequestsPage,
   loadFgLotsPage,
@@ -10,6 +18,7 @@ import {
 } from '../modules/finished-goods';
 import {
   INVENTORY_PERMISSIONS,
+  loadDispenseSettingsPage,
   loadDispensingPage,
   loadLocationsPage,
   loadLotDetailsPage,
@@ -19,7 +28,12 @@ import {
   loadOpeningBalancePage,
   loadStockReportPage,
 } from '../modules/inventory';
-import { IPQC_PERMISSIONS, loadIpqcQueuePage, loadOutcomeEffectsPage } from '../modules/ipqc';
+import {
+  IPQC_PERMISSIONS,
+  loadIpqcDecisionsPage,
+  loadIpqcQueuePage,
+  loadOutcomeEffectsPage,
+} from '../modules/ipqc';
 import {
   loadApprovedSourcesPage,
   loadBomDetailPage,
@@ -45,6 +59,7 @@ import {
   loadProcessDefinitionsPage,
   loadProductionBatchFilePage,
   loadProductionBatchesPage,
+  loadYieldSettingsPage,
   PRODUCTION_PERMISSIONS,
 } from '../modules/production';
 import { loadPurchaseOrdersPage, loadRequisitionsPage, PURCHASING_PERMISSIONS } from '../modules/purchasing';
@@ -63,7 +78,7 @@ import {
 } from '../modules/quality-control';
 import { loadTraceabilityPage, TRACEABILITY_PERMISSIONS } from '../modules/traceability';
 import { loadGoodsReceiptsPage, RECEIVING_PERMISSIONS } from '../modules/receiving';
-import { loadStatusSetsPage, WORKFLOW_PERMISSIONS } from '../modules/workflow';
+import { loadAuditTrailPage, loadStatusSetsPage, WORKFLOW_PERMISSIONS } from '../modules/workflow';
 
 function appPage<T extends Record<E, unknown>, E extends string>(
   parent: AnyRoute,
@@ -87,7 +102,13 @@ export function createAppPages(parent: AnyRoute) {
   // prettier-ignore
   return [
     appPage(parent, '/reference/units', REFERENCE_PERMISSIONS.unitsView, loadUnitsPage, 'UnitsPage'),
+    appPage(parent, '/settings/number-series', REFERENCE_ADMIN_PERMISSIONS.seriesView, loadNumberSeriesPage, 'NumberSeriesPage'),
+    appPage(parent, '/settings/lookups', REFERENCE_ADMIN_PERMISSIONS.lookupsView, loadLookupsPage, 'LookupsPage'),
+    appPage(parent, '/settings/unit-conversions', REFERENCE_ADMIN_PERMISSIONS.unitsManage, loadUnitConversionsPage, 'UnitConversionsPage'),
+    appPage(parent, '/settings/users', IDENTITY_PERMISSIONS.usersView, loadUsersPage, 'UsersPage'),
+    appPage(parent, '/settings/roles', IDENTITY_PERMISSIONS.rolesView, loadRolesPage, 'RolesPage'),
     appPage(parent, '/settings/workflow/status-sets', WORKFLOW_PERMISSIONS.statusSetView, loadStatusSetsPage, 'StatusSetsPage'),
+    appPage(parent, '/settings/audit-trail', WORKFLOW_PERMISSIONS.auditView, loadAuditTrailPage, 'AuditTrailPage'),
     appPage(parent, '/master-data/items', MASTER_DATA_PERMISSIONS.itemView, loadItemsPage, 'ItemsPage'),
     appPage(parent, '/master-data/products', MASTER_DATA_PERMISSIONS.productView, loadProductsPage, 'ProductsPage'),
     appPage(parent, '/master-data/boms', MASTER_DATA_PERMISSIONS.bomView, loadBomsPage, 'BomsPage'),
@@ -115,17 +136,21 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/inventory/material-requests', INVENTORY_PERMISSIONS.requestView, loadMaterialRequestsPage, 'MaterialRequestsPage'),
     appPage(parent, '/inventory/material-requests/$requestId', INVENTORY_PERMISSIONS.requestView, loadMaterialRequestAllocationPage, 'MaterialRequestAllocationPage'),
     appPage(parent, '/inventory/dispensing', INVENTORY_PERMISSIONS.requestView, loadDispensingPage, 'DispensingPage'),
+    appPage(parent, '/inventory/dispense-settings', INVENTORY_PERMISSIONS.dispenseManage, loadDispenseSettingsPage, 'DispenseSettingsPage'),
     appPage(parent, '/quality-control/queue', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcQueuePage, 'QcQueuePage'),
     appPage(parent, '/quality-control/lots/$lotId', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcLotWorkbenchPage, 'QcLotWorkbenchPage'),
     appPage(parent, '/quality-control/oos', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosListPage, 'OosListPage'),
     appPage(parent, '/quality-control/oos/$oosId', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosDetailPage, 'OosDetailPage'),
     appPage(parent, '/production/process-definitions', PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage'),
+    appPage(parent, '/production/yield-settings', PRODUCTION_PERMISSIONS.yieldManage, loadYieldSettingsPage, 'YieldSettingsPage'),
     appPage(parent, '/production/batches', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchesPage, 'ProductionBatchesPage'),
     appPage(parent, '/production/batches/$batchId', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchFilePage, 'ProductionBatchFilePage'),
     appPage(parent, '/ipqc/queue', IPQC_PERMISSIONS.decisionView, loadIpqcQueuePage, 'IpqcQueuePage'),
+    appPage(parent, '/ipqc/decisions', IPQC_PERMISSIONS.decisionView, loadIpqcDecisionsPage, 'IpqcDecisionsPage'),
     appPage(parent, '/ipqc/outcome-effects', IPQC_PERMISSIONS.decisionView, loadOutcomeEffectsPage, 'OutcomeEffectsPage'),
     appPage(parent, '/finished-goods/lots', FINISHED_GOODS_PERMISSIONS.lotView, loadFgLotsPage, 'FgLotsPage'),
     appPage(parent, '/finished-goods/exit-requests', FINISHED_GOODS_PERMISSIONS.exitView, loadExitRequestsPage, 'ExitRequestsPage'),
+    appPage(parent, '/finished-goods/delivery-notes', FINISHED_GOODS_PERMISSIONS.exitView, loadDeliveryNotesPage, 'DeliveryNotesPage'),
     appPage(parent, '/finished-goods/exit-requests/$exitRequestId', FINISHED_GOODS_PERMISSIONS.exitView, loadExitRequestDetailPage, 'ExitRequestDetailPage'),
     appPage(parent, '/finished-goods/delivery-notes/$deliveryNoteId', FINISHED_GOODS_PERMISSIONS.exitView, loadDeliveryNotePage, 'DeliveryNotePage'),
     appPage(parent, '/quality-assurance/deviations', QUALITY_ASSURANCE_PERMISSIONS.deviationView, loadDeviationsPage, 'DeviationsPage'),

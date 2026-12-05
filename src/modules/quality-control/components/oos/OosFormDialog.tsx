@@ -1,4 +1,5 @@
 import { isApiError, problemMessage } from '@shahyar/api';
+import { Link } from '@tanstack/react-router';
 import { FormField } from '@shahyar/form-fields';
 import { formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
@@ -24,7 +25,14 @@ export function OosFormDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t('qc.oos.create')} closeLabel={t('app.close')}>
-        {seriesMissing && <Alert variant="warning">{t('qc.oos.seriesMissing')}</Alert>}
+        {seriesMissing && (
+          <Alert variant="warning">
+            {t('qc.oos.seriesMissing')}{' '}
+            <Link to="/settings/number-series" className="underline">
+              {t('ref.series.openPage')}
+            </Link>
+          </Alert>
+        )}
         {create.isError && !seriesMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}

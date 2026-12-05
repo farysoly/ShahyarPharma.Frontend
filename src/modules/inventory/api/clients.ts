@@ -2,6 +2,7 @@ import {
   inventoryCreateDispenseRecord,
   inventoryCreateLocation,
   inventoryCreateMaterialRequestFromBatch,
+  inventoryGetDispenseSettings,
   inventoryGetFefoProposal,
   inventoryGetLocation,
   inventoryGetLot,
@@ -17,11 +18,16 @@ import {
   inventoryListOpeningBalances,
   inventoryMoveContainer,
   inventoryPostOpeningBalance,
+  inventoryPrintDispensingLabel,
   inventoryPrintIssueNote,
+  inventoryPrintReturnLabel,
+  inventoryRejectDispenseRecord,
+  inventoryReturnDispenseSurplus,
   inventorySaveAllocations,
   inventorySetLocationActive,
   inventoryTransitionLot,
   inventoryTransitionMaterialRequest,
+  inventoryUpdateDispenseSettings,
   inventoryUpdateLocation,
   inventoryVerifyDispenseRecord,
 } from '../../../shared/api/generated/endpoints';
@@ -76,3 +82,15 @@ export const createDispenseRecord = inventoryCreateDispenseRecord;
 export const verifyDispenseRecord = inventoryVerifyDispenseRecord;
 /** @api-client inventory_printIssueNote */
 export const printIssueNote = inventoryPrintIssueNote;
+/** @api-client inventory_rejectDispenseRecord */
+export const rejectDispenseRecord = inventoryRejectDispenseRecord;
+/** @api-client inventory_returnDispenseSurplus */
+export const returnDispenseSurplus = inventoryReturnDispenseSurplus;
+/** @api-client inventory_printDispensingLabel */
+export const printDispensingLabel = inventoryPrintDispensingLabel;
+/** @api-client inventory_printReturnLabel */
+export const printReturnLabel = inventoryPrintReturnLabel;
+/** @api-client inventory_getDispenseSettings */
+export const getDispenseSettings = inventoryGetDispenseSettings;
+/** @api-client inventory_updateDispenseSettings */
+export const updateDispenseSettings = inventoryUpdateDispenseSettings;

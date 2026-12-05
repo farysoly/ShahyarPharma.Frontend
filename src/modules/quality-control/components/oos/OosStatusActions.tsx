@@ -1,5 +1,6 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { SelectField } from '@shahyar/form-fields';
+import { Can } from '@shahyar/gmp';
 import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { destinationStatus, StatusTimeline, TransitionActions } from '../../../workflow';
 import { useTransitionOos, type OosView } from '../../api';
 import { emptyToNull } from '../../formText';
-import { OOS_ENTITY } from '../../permissions';
+import { OOS_ENTITY, QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
 import { toSignatureRequest } from '../../signature';
 
 export function OosStatusActions({
@@ -43,25 +44,27 @@ export function OosStatusActions({
       />
       {allowed.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          <TransitionActions
-            integrity={oos.integrity}
-            transitions={allowed}
-            labelFor={(tr) => tr.code}
-            pending={transition.isPending}
-            onTransition={async (args) => {
-              await transition.mutateAsync({
-                id: oos.id,
-                rowVersion: oos.rowVersion,
-                body: {
-                  toStatus: destinationStatus(args.code),
-                  result: emptyToNull(result),
-                  changeReason: args.reason === '' ? null : args.reason,
-                  signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
-                },
-              });
-            }}
-            onRecordChanged={onRecordChanged}
-          />
+          <Can permission={QUALITY_CONTROL_PERMISSIONS.oosClose}>
+            <TransitionActions
+              integrity={oos.integrity}
+              transitions={allowed}
+              labelFor={(tr) => tr.code}
+              pending={transition.isPending}
+              onTransition={async (args) => {
+                await transition.mutateAsync({
+                  id: oos.id,
+                  rowVersion: oos.rowVersion,
+                  body: {
+                    toStatus: destinationStatus(args.code),
+                    result: emptyToNull(result),
+                    changeReason: args.reason === '' ? null : args.reason,
+                    signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
+                  },
+                });
+              }}
+              onRecordChanged={onRecordChanged}
+            />
+          </Can>
         </div>
       )}
       <div className="grid gap-2">

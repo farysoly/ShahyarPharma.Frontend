@@ -5,9 +5,10 @@ import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { SpecDetailView, SpecTestView } from '../../api';
+import { useDeactivateSpecTest, type SpecDetailView, type SpecTestView } from '../../api';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
+import { ReasonDialog } from '../ReasonDialog';
 import { SpecTestFormDialog } from './SpecTestFormDialog';
 import { useSpecTestGridColumns } from './specTestGridColumns';
 
@@ -17,21 +18,37 @@ export function SpecTestsSection({ spec }: { readonly spec: SpecDetailView }) {
   const columns = useSpecTestGridColumns(t);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<SpecTestView | null>(null);
+  const [deactivating, setDeactivating] = useState<SpecTestView | null>(null);
+  const deactivate = useDeactivateSpecTest();
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{t('masterData.spec.tests')}</h3>
         <Can permission={MASTER_DATA_PERMISSIONS.specManage}>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={spec.isLocked}
-            onClick={() => {
-              setCreating(true);
-            }}
-          >
-            {t('masterData.specTest.create')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={spec.isLocked}
+              onClick={() => {
+                setCreating(true);
+              }}
+            >
+              {t('masterData.specTest.create')}
+            </Button>
+            {editing !== null && editing.isActive && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={spec.isLocked}
+                onClick={() => {
+                  setDeactivating(editing);
+                }}
+              >
+                {t('masterData.specTest.deactivate')}
+              </Button>
+            )}
+          </div>
         </Can>
       </div>
       <DataGrid<SpecTestView>
@@ -57,6 +74,32 @@ export function SpecTestsSection({ spec }: { readonly spec: SpecDetailView }) {
           test={editing}
         />
       )}
+      <ReasonDialog
+        open={deactivating !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeactivating(null);
+        }}
+        title={t('masterData.specTest.deactivate')}
+        pending={deactivate.isPending}
+        error={deactivate.error}
+        onConfirm={(changeReason) => {
+          if (deactivating === null) return;
+          deactivate.mutate(
+            {
+              specId: spec.id,
+              testId: deactivating.id,
+              rowVersion: spec.rowVersion,
+              body: { changeReason },
+            },
+            {
+              onSuccess: () => {
+                setDeactivating(null);
+                setEditing(null);
+              },
+            },
+          );
+        }}
+      />
     </section>
   );
 }

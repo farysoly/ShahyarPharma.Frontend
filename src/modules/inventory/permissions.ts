@@ -10,6 +10,7 @@ export const INVENTORY_PERMISSIONS = {
   allocationOverride: 'Inventory.Allocation.Override',
   dispensePerform: 'Inventory.Dispense.Perform',
   dispenseVerify: 'Inventory.Dispense.Verify',
+  dispenseManage: 'Inventory.Dispense.Manage',
 } as const;
 
 export const LOT_ENTITY = 'Inventory.Lot';

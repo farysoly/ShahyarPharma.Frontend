@@ -25,4 +25,9 @@ export interface GoodsReceiptLineInput {
   qtyPerContainer: string | null;
   /** @nullable */
   damageNote: string | null;
+  inspectionOk?: boolean;
+  inspectionCoa?: boolean;
+  inspectionSeal?: boolean;
+  inspectionLabel?: boolean;
+  inspectionPackage?: boolean;
 }

@@ -1,0 +1,37 @@
+{
+  "package": "reference-admin",
+  "clients": {
+    "reference_listNumberSeries": "listNumberSeries",
+    "reference_createNumberSeries": "createNumberSeries",
+    "reference_updateNumberSeries": "updateNumberSeries",
+    "reference_activateNumberSeries": "activateNumberSeries",
+    "reference_deactivateNumberSeries": "deactivateNumberSeries",
+    "reference_listLookupTypes": "listLookupTypes",
+    "reference_createLookupItem": "createLookupItem",
+    "reference_updateLookupItem": "updateLookupItem",
+    "reference_activateLookupItem": "activateLookupItem",
+    "reference_deactivateLookupItem": "deactivateLookupItem",
+    "reference_listUnitConversions": "listUnitConversions",
+    "reference_createUnitConversion": "createUnitConversion",
+    "reference_updateUnitConversion": "updateUnitConversion",
+    "reference_activateUnitConversion": "activateUnitConversion",
+    "reference_deactivateUnitConversion": "deactivateUnitConversion"
+  },
+  "hooks": {
+    "reference_listNumberSeries": "useNumberSeries",
+    "reference_createNumberSeries": "useCreateNumberSeries",
+    "reference_updateNumberSeries": "useUpdateNumberSeries",
+    "reference_activateNumberSeries": "useActivateNumberSeries",
+    "reference_deactivateNumberSeries": "useDeactivateNumberSeries",
+    "reference_listLookupTypes": "useLookupTypes",
+    "reference_createLookupItem": "useCreateLookupItem",
+    "reference_updateLookupItem": "useUpdateLookupItem",
+    "reference_activateLookupItem": "useActivateLookupItem",
+    "reference_deactivateLookupItem": "useDeactivateLookupItem",
+    "reference_listUnitConversions": "useUnitConversions",
+    "reference_createUnitConversion": "useCreateUnitConversion",
+    "reference_updateUnitConversion": "useUpdateUnitConversion",
+    "reference_activateUnitConversion": "useActivateUnitConversion",
+    "reference_deactivateUnitConversion": "useDeactivateUnitConversion"
+  }
+}

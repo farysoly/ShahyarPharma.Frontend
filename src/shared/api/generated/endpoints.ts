@@ -61,6 +61,7 @@ import type {
   DeliveryNoteDetail,
   DeviationDetail,
   DeviationTransitionRequest,
+  DispenseSettingsView,
   ExecuteMrpRunRequest,
   ExitRequestDetail,
   ExitRequestTransitionRequest,
@@ -159,6 +160,7 @@ import type {
   ProcessStepDefinitionView,
   ProductDetailView,
   ProductionBatchView,
+  ProductionGetWasteReportParams,
   ProductionListBatchesParams,
   ProductionListProcessDefinitionsParams,
   PurchaseOrderDetailView,
@@ -176,9 +178,11 @@ import type {
   QualityControlListTestResultsParams,
   ReceivingListGoodsReceiptsParams,
   RecordReleaseDecisionRequest,
+  RejectDispenseRecordRequest,
   ReleaseChecklistView,
   ReleaseDecisionView,
   ReleaseHoldRequest,
+  ReturnDispenseSurplusRequest,
   RunForecastRequest,
   RunForecastResult,
   SalesHistoryMatrixView,
@@ -216,6 +220,7 @@ import type {
   UpdateBomRequest,
   UpdateCustomerRequest,
   UpdateDeviationRequest,
+  UpdateDispenseSettingsRequest,
   UpdateExitRequestRequest,
   UpdateGoodsReceiptRequest,
   UpdateIpqcOutcomeEffectRequest,
@@ -232,13 +237,16 @@ import type {
   UpdateSupplierRequest,
   UpdateTestResultRequest,
   UpdateTransitionRequest,
+  UpdateYieldSettingsRequest,
   UpsertSalesHistoryCommand,
   VerifyDispenseRecordRequest,
   VerifyProcessRecordRequest,
   WasteRecordView,
+  WasteReportView,
   WorkflowGetStatusHistoryParams,
   WorkflowListStatusSetsParams,
   WorkflowTransitionResult,
+  YieldSettingsView,
   YieldView
 } from './model';
 
@@ -2308,6 +2316,76 @@ export const productionTransitionBatch = async (id: number,
 
 
 
+export const getProductionGetWasteReportUrl = (params?: ProductionGetWasteReportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/production/waste-report?${stringifiedParams}` : `/v1/production/waste-report`
+}
+
+export const productionGetWasteReport = async (params?: ProductionGetWasteReportParams, options?: Parameters<typeof http>[1]): Promise<WasteReportView> => {
+
+  return http<WasteReportView>(getProductionGetWasteReportUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getProductionGetYieldSettingsUrl = () => {
+
+
+
+
+  return `/v1/production/yield-settings`
+}
+
+export const productionGetYieldSettings = async ( options?: Parameters<typeof http>[1]): Promise<YieldSettingsView> => {
+
+  return http<YieldSettingsView>(getProductionGetYieldSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getProductionUpdateYieldSettingsUrl = () => {
+
+
+
+
+  return `/v1/production/yield-settings`
+}
+
+export const productionUpdateYieldSettings = async (updateYieldSettingsRequest: UpdateYieldSettingsRequest, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getProductionUpdateYieldSettingsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateYieldSettingsRequest)
+  }
+);}
+
+
+
 export const getPlanningGetForecastsUrl = (params?: PlanningGetForecastsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -4203,6 +4281,27 @@ export const ipqcSetOutcomeEffectActive = async (id: number,
 
 
 
+export const getInventoryPrintDispensingLabelUrl = (id: number,) => {
+
+
+
+
+  return `/v1/inventory/allocations/${id}/dispensing-label/print`
+}
+
+export const inventoryPrintDispensingLabel = async (id: number, options?: Parameters<typeof http>[1]): Promise<ApiProblem> => {
+
+  return http<ApiProblem>(getInventoryPrintDispensingLabelUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getInventoryCreateDispenseRecordUrl = () => {
 
 
@@ -4269,6 +4368,113 @@ export const inventoryVerifyDispenseRecord = async (id: number,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(verifyDispenseRecordRequest)
+  }
+);}
+
+
+
+export const getInventoryRejectDispenseRecordUrl = (id: number,) => {
+
+
+
+
+  return `/v1/inventory/dispense-records/${id}/reject`
+}
+
+export const inventoryRejectDispenseRecord = async (id: number,
+    rejectDispenseRecordRequest: RejectDispenseRecordRequest, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getInventoryRejectDispenseRecordUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rejectDispenseRecordRequest)
+  }
+);}
+
+
+
+export const getInventoryReturnDispenseSurplusUrl = (id: number,) => {
+
+
+
+
+  return `/v1/inventory/dispense-records/${id}/surplus-return`
+}
+
+export const inventoryReturnDispenseSurplus = async (id: number,
+    returnDispenseSurplusRequest: ReturnDispenseSurplusRequest, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getInventoryReturnDispenseSurplusUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(returnDispenseSurplusRequest)
+  }
+);}
+
+
+
+export const getInventoryPrintReturnLabelUrl = (id: number,) => {
+
+
+
+
+  return `/v1/inventory/dispense-records/${id}/return-label`
+}
+
+export const inventoryPrintReturnLabel = async (id: number, options?: Parameters<typeof http>[1]): Promise<ApiProblem> => {
+
+  return http<ApiProblem>(getInventoryPrintReturnLabelUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getInventoryGetDispenseSettingsUrl = () => {
+
+
+
+
+  return `/v1/inventory/dispense-settings`
+}
+
+export const inventoryGetDispenseSettings = async ( options?: Parameters<typeof http>[1]): Promise<DispenseSettingsView> => {
+
+  return http<DispenseSettingsView>(getInventoryGetDispenseSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getInventoryUpdateDispenseSettingsUrl = () => {
+
+
+
+
+  return `/v1/inventory/dispense-settings`
+}
+
+export const inventoryUpdateDispenseSettings = async (updateDispenseSettingsRequest: UpdateDispenseSettingsRequest, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getInventoryUpdateDispenseSettingsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateDispenseSettingsRequest)
   }
 );}
 

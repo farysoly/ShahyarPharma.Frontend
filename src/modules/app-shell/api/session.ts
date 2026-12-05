@@ -8,8 +8,20 @@ import { getCsrfToken, http, setCsrfToken } from '@shahyar/api';
 const ME_KEY = ['identity-access', 'me'] as const;
 const PERMISSIONS_KEY = ['identity-access', 'me', 'permissions'] as const;
 
+export interface ShellUser {
+  readonly id: number;
+  readonly userName: string;
+  readonly displayName: string;
+  readonly mustChangePassword: boolean;
+  readonly lastLoginAtUtc: string | null;
+  readonly pinSet: boolean;
+  readonly pinMustChange: boolean;
+  readonly pinExpiresAtUtc: string | null;
+  readonly pinLockoutEndUtc: string | null;
+}
+
 interface ShellSession {
-  readonly user?: { readonly displayName: string };
+  readonly user?: ShellUser;
   readonly csrfToken?: string;
 }
 

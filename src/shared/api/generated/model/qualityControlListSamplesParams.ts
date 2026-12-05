@@ -9,6 +9,7 @@ export type QualityControlListSamplesParams = {
   lotId?: number;
   refType?: string;
   refId?: number;
+  stage?: string;
   page?: number;
   pageSize?: number;
   sort?: string;

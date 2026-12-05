@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Navigate, useNavigate, useSearch } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -8,6 +8,7 @@ import { problemMessage } from '@shahyar/api';
 import { Alert, Button, Input, Label } from '@shahyar/ui';
 
 import { useShellLogin } from '../api/session';
+import { useSetupStatus } from '../api/setup';
 import { BrandMark } from '../components/BrandMark';
 
 const schema = z.object({
@@ -28,18 +29,27 @@ export function LoginPage() {
   const reason = useReason();
   const navigate = useNavigate();
   const loginMutation = useShellLogin();
+  const setup = useSetupStatus();
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { userName: '', password: '' } });
   const { errors } = form.formState;
+  if (setup.data?.needsSetup === true) return <Navigate to="/setup" />;
   const submit = form.handleSubmit((values) => {
     loginMutation.mutate(values, {
-      onSuccess: () => void navigate({ to: '/' }),
+      onSuccess: (session) =>
+        void navigate({ to: session.user?.mustChangePassword === true ? '/change-password' : '/' }),
       onError: () => {
         form.resetField('password');
       },
     });
   });
   const notice =
-    reason === 'logged_out' ? t('auth.loggedOut') : reason === undefined ? null : t(`error:${reason}`);
+    reason === 'logged_out'
+      ? t('auth.loggedOut')
+      : reason === 'setup_done'
+        ? t('setup.done')
+        : reason === undefined
+          ? null
+          : t(`error:${reason}`);
   return (
     <div className="relative flex min-h-svh items-center justify-center bg-background p-4">
       <div className="sp-ambient pointer-events-none absolute inset-x-0 top-0 h-96" />

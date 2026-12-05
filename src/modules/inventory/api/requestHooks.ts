@@ -1,5 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { openHtmlPrint } from '../../../shared/api';
+import { getInventoryPrintIssueNoteUrl } from '../../../shared/api/generated/endpoints';
 import { inventoryIfMatch } from '../http-helpers';
 import {
   createMaterialRequestFromBatch,
@@ -66,6 +68,13 @@ export function useSaveAllocations() {
     mutationFn: (v: { id: number; rowVersion: string; body: SaveAllocationsRequest }) =>
       saveAllocations(v.id, v.body, inventoryIfMatch(v.rowVersion)),
     onSettled: invalidate,
+  });
+}
+
+/** @api-hook inventory_printIssueNote */
+export function usePrintIssueNote() {
+  return useMutation({
+    mutationFn: (id: number) => openHtmlPrint(getInventoryPrintIssueNoteUrl(id)),
   });
 }
 

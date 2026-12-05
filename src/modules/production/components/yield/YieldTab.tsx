@@ -1,6 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { formatDecimal } from '@shahyar/lib';
-import { Alert, Badge, Spinner } from '@shahyar/ui';
+import { Alert, Spinner } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useYield } from '../../api';
@@ -17,7 +18,12 @@ export function YieldTab({ batchId }: { readonly batchId: number }) {
       <h2 className="font-semibold">{t('production.yield.title')}</h2>
       {below && <Alert variant="warning">{t('production.yield.belowLimit')}</Alert>}
       {data.warningLimitPct === null && (
-        <Badge variant="warning">{t('production.yield.limitPlaceholder')}</Badge>
+        <Alert variant="warning">
+          {t('production.yield.limitPlaceholder')}{' '}
+          <Link to="/production/yield-settings" className="underline">
+            {t('production.yieldSettings.openPage')}
+          </Link>
+        </Alert>
       )}
       {data.warnings.map((w) => (
         <Alert key={w} variant="warning">

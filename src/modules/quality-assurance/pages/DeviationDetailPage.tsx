@@ -7,17 +7,29 @@ import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useAllowMinorRelease, useDeviation } from '../api';
+import { destinationStatus, TransitionActions } from '../../workflow';
+import {
+  useAllowMinorRelease,
+  useDeviation,
+  useDeviationAllowedTransitions,
+  useTransitionDeviation,
+  type SignaturePayload,
+} from '../api';
 import { CloseDeviationDialog } from '../components/deviations/CloseDeviationDialog';
+import { EditDeviationDialog } from '../components/deviations/EditDeviationDialog';
 import { integerFromUnknown } from '../formText';
 import { QUALITY_ASSURANCE_PERMISSIONS } from '../permissions';
+import { toSignatureRequest } from '../signature';
 
 export function DeviationDetailPage() {
   const { t } = useTranslation();
   const id = integerFromUnknown(useParams({ strict: false }), 'deviationId');
   const detail = useDeviation(id);
   const allowMinor = useAllowMinorRelease();
+  const allowed = useDeviationAllowedTransitions(id);
+  const transition = useTransitionDeviation();
   const [closing, setClosing] = useState(false);
+  const [editing, setEditing] = useState(false);
   if (id === null) return <p>{t('app.notFound')}</p>;
   const data = detail.data;
   const open = data !== undefined && data.statusCode !== 'CLOSED';
@@ -71,6 +83,43 @@ export function DeviationDetailPage() {
             </dl>
             {open && (
               <div className="flex flex-wrap gap-2">
+                <Can permission={QUALITY_ASSURANCE_PERMISSIONS.deviationManage}>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setEditing(true);
+                    }}
+                  >
+                    {t('app.edit')}
+                  </Button>
+                </Can>
+                <Can permission={QUALITY_ASSURANCE_PERMISSIONS.deviationManage}>
+                  <TransitionActions
+                    integrity={data.integrity}
+                    transitions={allowed.data ?? data.allowedTransitions ?? []}
+                    labelFor={(tr) => tr.code}
+                    pending={transition.isPending}
+                    onTransition={async (args: {
+                      code: string;
+                      reason: string;
+                      signature?: SignaturePayload;
+                    }) => {
+                      await transition.mutateAsync({
+                        id: data.id,
+                        rowVersion: data.versionNumber,
+                        body: {
+                          toStatusCode: destinationStatus(args.code),
+                          reason: args.reason === '' ? null : args.reason,
+                          signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
+                          closureSummary: null,
+                        },
+                      });
+                    }}
+                    onRecordChanged={() => {
+                      void detail.refetch();
+                    }}
+                  />
+                </Can>
                 <Can permission={QUALITY_ASSURANCE_PERMISSIONS.deviationClose}>
                   <Button
                     onClick={() => {
@@ -99,6 +148,7 @@ export function DeviationDetailPage() {
             )}
             {allowMinor.isError && <Alert variant="destructive">{problemMessage(allowMinor.error)}</Alert>}
             <CloseDeviationDialog open={closing} onOpenChange={setClosing} deviation={data} />
+            <EditDeviationDialog open={editing} onOpenChange={setEditing} deviation={data} />
           </>
         )}
       </div>

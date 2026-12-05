@@ -83,6 +83,16 @@ export function useGoodsReceiptLineGridColumns(t: (k: string) => string): ColDef
       },
       { field: 'damageNote', headerName: t('receiving.grn.damageNote') },
       {
+        field: 'inspectionOk',
+        headerName: t('receiving.grn.inspectionOk'),
+        valueFormatter: (p: { data?: GoodsReceiptLineView | undefined }) =>
+          p.data === undefined
+            ? ''
+            : p.data.inspectionOk
+              ? t('receiving.grn.inspectionOk')
+              : t('receiving.grn.inspectionNotOk'),
+      },
+      {
         field: 'lotNumber',
         headerName: t('receiving.grn.lotNumber'),
         cellRenderer: (p: { data?: GoodsReceiptLineView | undefined }) =>

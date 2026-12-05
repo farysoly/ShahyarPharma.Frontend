@@ -1,3 +1,5 @@
+import { http } from '@shahyar/api';
+
 import {
   productionCreateProcessDefinition,
   productionCreateProcessParameter,
@@ -7,6 +9,8 @@ import {
   productionGetBatch,
   productionGetPackaging,
   productionGetProcessDefinition,
+  productionGetProcessRecord,
+  productionGetWasteReport,
   productionGetYield,
   productionListBatches,
   productionListHolds,
@@ -47,6 +51,8 @@ export const getProductionBatch = productionGetBatch;
 export const startProductionBatch = productionStartBatch;
 /** @api-client production_transitionBatch */
 export const transitionProductionBatch = productionTransitionBatch;
+/** @api-client production_getProcessRecord */
+export const getProcessRecord = productionGetProcessRecord;
 /** @api-client production_listProcessRecords */
 export const listProcessRecords = productionListProcessRecords;
 /** @api-client production_createProcessRecord */
@@ -73,3 +79,34 @@ export const listHolds = productionListHolds;
 export const placeHold = productionPlaceHold;
 /** @api-client production_releaseHold */
 export const releaseHold = productionReleaseHold;
+/** @api-client production_getWasteReport */
+export const getWasteReport = productionGetWasteReport;
+
+export interface YieldSettingsView {
+  readonly id: number;
+  readonly warningLimitPct: string | null;
+  readonly isPlaceholder: boolean;
+  readonly rowVersion: string;
+}
+
+export interface UpdateYieldSettingsRequest {
+  readonly warningLimitPct: string;
+  readonly changeReason: string | null;
+}
+
+/** @api-client production_getYieldSettings */
+export const getYieldSettings = (init?: RequestInit) =>
+  http<YieldSettingsView>('/v1/production/yield-settings', init);
+
+/** @api-client production_updateYieldSettings */
+export const updateYieldSettings = (body: UpdateYieldSettingsRequest, init?: RequestInit) =>
+  http<unknown>('/v1/production/yield-settings', {
+    ...init,
+    method: 'PUT',
+    headers: (() => {
+      const headers = new Headers(init?.headers);
+      headers.set('Content-Type', 'application/json');
+      return headers;
+    })(),
+    body: JSON.stringify(body),
+  });

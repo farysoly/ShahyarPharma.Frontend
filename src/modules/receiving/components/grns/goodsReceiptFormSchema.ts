@@ -26,6 +26,11 @@ export const goodsReceiptLineSchema = z.object({
   unitId: z.string().trim().min(1, REQUIRED).regex(INTEGER_PATTERN, INVALID_FORMAT),
   qtyPerContainer: optionalDecimal,
   damageNote: z.string(),
+  inspectionOk: z.boolean(),
+  inspectionCoa: z.boolean(),
+  inspectionSeal: z.boolean(),
+  inspectionLabel: z.boolean(),
+  inspectionPackage: z.boolean(),
 });
 
 export const goodsReceiptFormSchema = z.object({
@@ -55,4 +60,9 @@ export const emptyGrnLine = (): GoodsReceiptLineForm => ({
   unitId: '',
   qtyPerContainer: '',
   damageNote: '',
+  inspectionOk: true,
+  inspectionCoa: false,
+  inspectionSeal: false,
+  inspectionLabel: false,
+  inspectionPackage: false,
 });

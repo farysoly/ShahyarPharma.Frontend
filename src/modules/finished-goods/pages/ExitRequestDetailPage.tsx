@@ -4,9 +4,11 @@ import { Can, StatusBadge } from '@shahyar/gmp';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCreateDeliveryNote, useDeliveryNotes, useExitRequest } from '../api';
+import { EditExitRequestDialog } from '../components/exit/EditExitRequestDialog';
 import { ExitRequestStatusActions } from '../components/exit/ExitRequestStatusActions';
 import { integerFromUnknown } from '../formText';
 import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
@@ -18,6 +20,7 @@ export function ExitRequestDetailPage() {
   const detail = useExitRequest(id);
   const notes = useDeliveryNotes(id === null ? {} : { exitRequestId: id, page: 1, pageSize: 50 });
   const createDn = useCreateDeliveryNote();
+  const [editing, setEditing] = useState(false);
   if (id === null) return <p>{t('app.notFound')}</p>;
   const data = detail.data;
   return (
@@ -37,7 +40,22 @@ export function ExitRequestDetailPage() {
                   {data.number}
                 </span>
               </h1>
-              <StatusBadge isActive label={data.statusCode} />
+              <div className="flex flex-wrap items-center gap-2">
+                {data.statusCode === 'DRAFT' && (
+                  <Can permission={FINISHED_GOODS_PERMISSIONS.exitManage}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(true);
+                      }}
+                    >
+                      {t('fg.exitRequests.edit')}
+                    </Button>
+                  </Can>
+                )}
+                <StatusBadge isActive label={data.statusCode} />
+              </div>
             </div>
             <p>
               {t('fg.exitRequests.customer')}: {data.customerName ?? ''}{' '}
@@ -69,12 +87,15 @@ export function ExitRequestDetailPage() {
                 </li>
               ))}
             </ul>
-            <ExitRequestStatusActions
-              request={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
+            <Can permission={FINISHED_GOODS_PERMISSIONS.exitApprove}>
+              <ExitRequestStatusActions
+                request={data}
+                onRecordChanged={() => {
+                  void detail.refetch();
+                }}
+              />
+            </Can>
+            <EditExitRequestDialog open={editing} onOpenChange={setEditing} request={data} />
             <section className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{t('fg.exitDetail.deliveryNotes')}</h2>

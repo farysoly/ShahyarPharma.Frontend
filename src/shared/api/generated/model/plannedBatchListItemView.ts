@@ -4,6 +4,7 @@
  * ShahyarPharma API
  * OpenAPI spec version: 1.0.0
  */
+import type { IntegrityView } from './integrityView';
 import type { TransitionTargetView } from './transitionTargetView';
 import type { TransitionView } from './transitionView';
 
@@ -24,4 +25,5 @@ export interface PlannedBatchListItemView {
   rowVersion: string;
   allowedTransitions?: TransitionView[];
   transitionTargets?: TransitionTargetView[];
+  integrity?: null | IntegrityView;
 }

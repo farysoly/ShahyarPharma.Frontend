@@ -1,4 +1,4 @@
-import { formatInteger } from '@shahyar/lib';
+import { formatInteger, formatJalaliDate } from '@shahyar/lib';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -37,6 +37,11 @@ export function RequestHeaderFields({ request }: { readonly request: MaterialReq
           {request.statusCode}
         </span>
       </Row>
+      {request.productionEndDate ? (
+        <Row label={t('inventory.allocation.productionEnd')}>
+          {formatJalaliDate(request.productionEndDate)}
+        </Row>
+      ) : null}
     </dl>
   );
 }
