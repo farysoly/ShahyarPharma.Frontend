@@ -16,5 +16,5 @@ export interface UpsertSalesHistoryCommand {
   /** @nullable */
   ifMatch: string | null;
   /** @nullable */
-  changeReason?: string | null;
+  changeReason: string | null;
 }

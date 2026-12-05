@@ -1,0 +1,96 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+
+import { problemMessage } from '@shahyar/api';
+import { Alert, Button, Input, Label } from '@shahyar/ui';
+
+import { useShellLogin } from '../api/session';
+import { BrandMark } from '../components/BrandMark';
+
+const schema = z.object({
+  userName: z.string().trim().min(1, 'error:validation.required'),
+  password: z.string().min(1, 'error:validation.required'),
+});
+
+function useReason(): string | undefined {
+  const search: unknown = useSearch({ strict: false });
+  if (typeof search !== 'object' || search === null || !('reason' in search)) return undefined;
+  const reason: unknown = Reflect.get(search, 'reason');
+  return typeof reason === 'string' ? reason : undefined;
+}
+
+/** Login chrome matching the design file: centered logo, title and form. Same session API as the platform page. */
+export function LoginPage() {
+  const { t } = useTranslation();
+  const reason = useReason();
+  const navigate = useNavigate();
+  const loginMutation = useShellLogin();
+  const form = useForm({ resolver: zodResolver(schema), defaultValues: { userName: '', password: '' } });
+  const { errors } = form.formState;
+  const submit = form.handleSubmit((values) => {
+    loginMutation.mutate(values, {
+      onSuccess: () => void navigate({ to: '/' }),
+      onError: () => {
+        form.resetField('password');
+      },
+    });
+  });
+  const notice =
+    reason === 'logged_out' ? t('auth.loggedOut') : reason === undefined ? null : t(`error:${reason}`);
+  return (
+    <div className="relative flex min-h-svh items-center justify-center bg-background p-4">
+      <div className="sp-ambient pointer-events-none absolute inset-x-0 top-0 h-96" />
+      <div className="relative z-[1] w-full max-w-[400px]">
+        <div className="mb-6 grid justify-items-center gap-2 text-center">
+          <BrandMark size={88} />
+          <h1 className="text-[22px] font-bold tracking-tight text-foreground">{t('app.title')}</h1>
+          <p className="text-[13px] text-muted-foreground">{t('app.subtitle')}</p>
+        </div>
+        <div className="sp-card rounded-xl p-5">
+          <p className="mb-4 text-center text-[13px] text-muted-foreground">{t('auth.login.title')}</p>
+          <form className="grid gap-4 text-start" noValidate onSubmit={(e) => void submit(e)}>
+            {notice !== null && <Alert variant="warning">{notice}</Alert>}
+            {loginMutation.isError && (
+              <Alert variant="destructive">{problemMessage(loginMutation.error)}</Alert>
+            )}
+            <div className="grid gap-1.5">
+              <Label htmlFor="userName">{t('auth.login.userName')}</Label>
+              <Input
+                id="userName"
+                autoComplete="username"
+                dir="ltr"
+                className="text-start"
+                aria-invalid={errors.userName !== undefined}
+                {...form.register('userName')}
+              />
+              {errors.userName?.message !== undefined && (
+                <p className="text-xs text-destructive">{t(errors.userName.message)}</p>
+              )}
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="password">{t('auth.login.password')}</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                dir="ltr"
+                className="text-start"
+                aria-invalid={errors.password !== undefined}
+                {...form.register('password')}
+              />
+              {errors.password?.message !== undefined && (
+                <p className="text-xs text-destructive">{t(errors.password.message)}</p>
+              )}
+            </div>
+            <Button type="submit" className="sp-btn-primary h-10 w-full" disabled={loginMutation.isPending}>
+              {t('auth.login.submit')}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

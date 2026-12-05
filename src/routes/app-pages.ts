@@ -1,7 +1,13 @@
 import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-router';
 
 import { loadUnitsPage, REFERENCE_PERMISSIONS } from '@shahyar/reference';
-import { loadFgLotsPage, FINISHED_GOODS_PERMISSIONS } from '../modules/finished-goods';
+import {
+  loadDeliveryNotePage,
+  loadExitRequestDetailPage,
+  loadExitRequestsPage,
+  loadFgLotsPage,
+  FINISHED_GOODS_PERMISSIONS,
+} from '../modules/finished-goods';
 import {
   INVENTORY_PERMISSIONS,
   loadDispensingPage,
@@ -43,11 +49,19 @@ import {
 } from '../modules/production';
 import { loadPurchaseOrdersPage, loadRequisitionsPage, PURCHASING_PERMISSIONS } from '../modules/purchasing';
 import {
+  loadBatchReleasePage,
+  loadDeviationDetailPage,
+  loadDeviationsPage,
+  QUALITY_ASSURANCE_PERMISSIONS,
+} from '../modules/quality-assurance';
+import {
+  loadOosDetailPage,
   loadOosListPage,
   loadQcLotWorkbenchPage,
   loadQcQueuePage,
   QUALITY_CONTROL_PERMISSIONS,
 } from '../modules/quality-control';
+import { loadTraceabilityPage, TRACEABILITY_PERMISSIONS } from '../modules/traceability';
 import { loadGoodsReceiptsPage, RECEIVING_PERMISSIONS } from '../modules/receiving';
 import { loadStatusSetsPage, WORKFLOW_PERMISSIONS } from '../modules/workflow';
 
@@ -104,11 +118,19 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/quality-control/queue', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcQueuePage, 'QcQueuePage'),
     appPage(parent, '/quality-control/lots/$lotId', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcLotWorkbenchPage, 'QcLotWorkbenchPage'),
     appPage(parent, '/quality-control/oos', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosListPage, 'OosListPage'),
+    appPage(parent, '/quality-control/oos/$oosId', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosDetailPage, 'OosDetailPage'),
     appPage(parent, '/production/process-definitions', PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage'),
     appPage(parent, '/production/batches', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchesPage, 'ProductionBatchesPage'),
     appPage(parent, '/production/batches/$batchId', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchFilePage, 'ProductionBatchFilePage'),
     appPage(parent, '/ipqc/queue', IPQC_PERMISSIONS.decisionView, loadIpqcQueuePage, 'IpqcQueuePage'),
     appPage(parent, '/ipqc/outcome-effects', IPQC_PERMISSIONS.decisionView, loadOutcomeEffectsPage, 'OutcomeEffectsPage'),
     appPage(parent, '/finished-goods/lots', FINISHED_GOODS_PERMISSIONS.lotView, loadFgLotsPage, 'FgLotsPage'),
+    appPage(parent, '/finished-goods/exit-requests', FINISHED_GOODS_PERMISSIONS.exitView, loadExitRequestsPage, 'ExitRequestsPage'),
+    appPage(parent, '/finished-goods/exit-requests/$exitRequestId', FINISHED_GOODS_PERMISSIONS.exitView, loadExitRequestDetailPage, 'ExitRequestDetailPage'),
+    appPage(parent, '/finished-goods/delivery-notes/$deliveryNoteId', FINISHED_GOODS_PERMISSIONS.exitView, loadDeliveryNotePage, 'DeliveryNotePage'),
+    appPage(parent, '/quality-assurance/deviations', QUALITY_ASSURANCE_PERMISSIONS.deviationView, loadDeviationsPage, 'DeviationsPage'),
+    appPage(parent, '/quality-assurance/deviations/$deviationId', QUALITY_ASSURANCE_PERMISSIONS.deviationView, loadDeviationDetailPage, 'DeviationDetailPage'),
+    appPage(parent, '/quality-assurance/release/$batchId', QUALITY_ASSURANCE_PERMISSIONS.batchRelease, loadBatchReleasePage, 'BatchReleasePage'),
+    appPage(parent, '/traceability', TRACEABILITY_PERMISSIONS.view, loadTraceabilityPage, 'TraceabilityPage'),
   ];
 }

@@ -1,0 +1,27 @@
+{
+  "package": "quality-assurance",
+  "clients": {
+    "quality_assurance_searchDeviations": "searchDeviations",
+    "quality_assurance_getDeviation": "getDeviation",
+    "quality_assurance_createDeviation": "createDeviation",
+    "quality_assurance_closeDeviation": "closeDeviation",
+    "quality_assurance_listPendingIpqc": "listPendingIpqc",
+    "quality_assurance_createDeviationFromIpqc": "createDeviationFromIpqc",
+    "quality_assurance_allowMinorRelease": "allowMinorRelease",
+    "quality_assurance_getBatchReleaseChecklist": "getBatchReleaseChecklist",
+    "quality_assurance_listReleaseDecisions": "listReleaseDecisions",
+    "quality_assurance_recordReleaseDecision": "recordReleaseDecision"
+  },
+  "hooks": {
+    "quality_assurance_searchDeviations": "useDeviations",
+    "quality_assurance_getDeviation": "useDeviation",
+    "quality_assurance_createDeviation": "useCreateDeviation",
+    "quality_assurance_closeDeviation": "useCloseDeviation",
+    "quality_assurance_listPendingIpqc": "usePendingIpqc",
+    "quality_assurance_createDeviationFromIpqc": "useCreateDeviationFromIpqc",
+    "quality_assurance_allowMinorRelease": "useAllowMinorRelease",
+    "quality_assurance_getBatchReleaseChecklist": "useBatchReleaseChecklist",
+    "quality_assurance_listReleaseDecisions": "useReleaseDecisions",
+    "quality_assurance_recordReleaseDecision": "useRecordReleaseDecision"
+  }
+}

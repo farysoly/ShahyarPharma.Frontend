@@ -71,7 +71,7 @@ function SalesHistoryCellInner({
           quantity,
           dataSourceCode: dataSourceCode === '' ? null : dataSourceCode,
           ifMatch: rowVersion ?? null,
-          ...(isEdit ? { changeReason: changeReason === '' ? null : changeReason } : {}),
+          changeReason: isEdit && changeReason !== '' ? changeReason : null,
         },
       },
       {

@@ -1,8 +1,18 @@
-// Re-exports for QualityAssurance API (MVP-1g). QA-specific models appear after openapi includes /v1/quality-assurance/* (api:sync + api:gen).
 export type {
-  AuditStampView,
+  AllowMinorReleaseRequest,
+  CloseDeviationRequest,
+  CreateDeviationRequest,
+  DeviationDetail,
+  DeviationListItem,
   IntegrityView,
-  SignatureReceiptView,
+  IpqcPendingDeviationItem,
+  PagedDataOfDeviationListItem,
+  QualityAssuranceListReleaseDecisionsParams,
+  QualityAssuranceSearchDeviationsParams,
+  RecordReleaseDecisionRequest,
+  ReleaseChecklistView,
+  ReleaseDecisionView,
+  ReleasePreconditionView,
   TransitionView,
 } from '../../../shared/api/generated/model';
 

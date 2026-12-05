@@ -8,7 +8,10 @@ import { createQueryClient } from './query-client';
 import { NotFound, Pending, RouteError } from './route-states';
 import { i18n } from '@shahyar/lib';
 
+import { dashboardMessages } from '../modules/dashboard';
 import { finishedGoodsMessages } from '../modules/finished-goods';
+import { qualityAssuranceMessages } from '../modules/quality-assurance';
+import { traceabilityMessages } from '../modules/traceability';
 import { inventoryI18nKeys } from '../modules/inventory';
 import { ipqcMessages } from '../modules/ipqc';
 import { masterDataI18nKeys } from '../modules/master-data';
@@ -22,6 +25,7 @@ import { messagesFa } from './messages.fa';
 
 // ShahyarPharma texts on top of the platform messages (@shahyar/lib, D-168).
 i18n.addResourceBundle('fa', 'translation', messagesFa, true, true);
+i18n.addResourceBundle('fa', 'translation', dashboardMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', masterDataI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', planningFaMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', mrpFaMessages, true, true);
@@ -31,7 +35,9 @@ i18n.addResourceBundle('fa', 'translation', inventoryI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', qualityControlI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', productionMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', ipqcMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', qualityAssuranceMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', finishedGoodsMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', traceabilityMessages, true, true);
 
 const router = createRouter({
   routeTree,

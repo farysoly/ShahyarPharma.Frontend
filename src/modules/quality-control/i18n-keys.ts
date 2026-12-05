@@ -1,6 +1,6 @@
 export const qualityControlI18nKeys = {
-  'nav.qcQueue': 'کنترل کیفیت › کارتابل QC',
-  'nav.qcOos': 'کنترل کیفیت › OOS',
+  'nav.qcQueue': 'کارتابل QC',
+  'nav.qcOos': 'OOS',
   'qc.queue.title': 'کارتابل کنترل کیفیت',
   'qc.queue.sampleCount': 'نمونه‌ها',
   'qc.queue.testResultCount': 'نتایج',
@@ -51,6 +51,7 @@ export const qualityControlI18nKeys = {
   'qc.oos.create': 'ثبت OOS',
   'qc.oos.number': 'شمارهٔ OOS',
   'qc.oos.lot': 'Lot',
+  'qc.oos.refBatch': 'Batch',
   'qc.oos.testResult': 'نتیجهٔ آزمون',
   'qc.oos.description': 'توضیح',
   'qc.oos.result': 'نتیجهٔ OOS',

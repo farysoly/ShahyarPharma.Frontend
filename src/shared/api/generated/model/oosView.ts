@@ -22,6 +22,8 @@ export interface OosView {
   result: string | null;
   audit: AuditStampView;
   rowVersion: string;
+  refType: string;
+  refId: number;
   integrity?: null | IntegrityView;
   signatures?: SignatureReceiptView[];
   allowedTransitions?: TransitionView[];

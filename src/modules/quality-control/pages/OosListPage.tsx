@@ -1,4 +1,4 @@
-import { problemMessage } from '@shahyar/api';
+﻿import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { IntegerField } from '@shahyar/form-fields';
@@ -7,6 +7,7 @@ import { Alert, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { PageHeader, SectionCard } from '../../../shared/ui';
 import { useOosList, type OosView } from '../api';
 import { OosDetailsSheet } from '../components/oos/OosDetailsSheet';
 import { useOosGridColumns } from '../components/oos/oosGridColumns';
@@ -32,49 +33,48 @@ export function OosListPage() {
   return (
     <ProvenanceProvider>
       <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('qc.oos.title')}</h1>
-          <ProvenanceToggle />
-        </div>
+        <PageHeader title={t('qc.oos.title')} actions={<ProvenanceToggle />} />
         {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
-        <DataGrid<OosView>
-          columns={columns}
-          rows={list.data?.items}
-          total={list.data?.total ?? 0}
-          query={query}
-          onQueryChange={setQuery}
-          rowId={(r) => String(r.id)}
-          loading={list.isFetching}
-          onRowClicked={(r) => {
-            setSelectedId(r.id);
-          }}
-          toolbar={
-            <>
-              <div className="w-40">
-                <IntegerField
-                  id="oos-lot-filter"
-                  label={t('qc.oos.lot')}
-                  value={lotId}
-                  onChange={(v) => {
-                    setLotId(v);
+        <SectionCard>
+          <DataGrid<OosView>
+            columns={columns}
+            rows={list.data?.items}
+            total={list.data?.total ?? 0}
+            query={query}
+            onQueryChange={setQuery}
+            rowId={(r) => String(r.id)}
+            loading={list.isFetching}
+            onRowClicked={(r) => {
+              setSelectedId(r.id);
+            }}
+            toolbar={
+              <>
+                <div className="w-40">
+                  <IntegerField
+                    id="oos-lot-filter"
+                    label={t('qc.oos.lot')}
+                    value={lotId}
+                    onChange={(v) => {
+                      setLotId(v);
+                      resetPage();
+                    }}
+                  />
+                </div>
+                <Input
+                  aria-label={t('qc.oos.status')}
+                  placeholder={t('qc.oos.status')}
+                  className="w-40 font-mono"
+                  dir="ltr"
+                  value={statusCode}
+                  onChange={(e) => {
+                    setStatusCode(e.target.value);
                     resetPage();
                   }}
                 />
-              </div>
-              <Input
-                aria-label={t('qc.oos.status')}
-                placeholder={t('qc.oos.status')}
-                className="w-40 font-mono"
-                dir="ltr"
-                value={statusCode}
-                onChange={(e) => {
-                  setStatusCode(e.target.value);
-                  resetPage();
-                }}
-              />
-            </>
-          }
-        />
+              </>
+            }
+          />
+        </SectionCard>
       </div>
       <OosDetailsSheet
         id={selectedId}

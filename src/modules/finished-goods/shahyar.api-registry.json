@@ -2,10 +2,33 @@
   "package": "finished-goods",
   "clients": {
     "finished_goods_listLots": "listFgLots",
-    "finished_goods_getLot": "getFgLot"
+    "finished_goods_getLot": "getFgLot",
+    "finished_goods_searchExitRequests": "listExitRequests",
+    "finished_goods_getExitRequest": "getExitRequest",
+    "finished_goods_createExitRequest": "createExitRequest",
+    "finished_goods_updateExitRequest": "updateExitRequest",
+    "finished_goods_transitionExitRequest": "transitionExitRequest",
+    "finished_goods_searchDeliveryNotes": "listDeliveryNotes",
+    "finished_goods_getDeliveryNote": "getDeliveryNote",
+    "finished_goods_createDeliveryNote": "createDeliveryNote",
+    "finished_goods_allocateDeliveryNote": "allocateDeliveryNote",
+    "finished_goods_saveDeliveryNoteLines": "saveDeliveryNoteLines",
+    "finished_goods_postDeliveryNote": "postDeliveryNote",
+    "finished_goods_printDeliveryNote": "printDeliveryNote"
   },
   "hooks": {
     "finished_goods_listLots": "useFgLots",
-    "finished_goods_getLot": "useFgLot"
+    "finished_goods_getLot": "useFgLot",
+    "finished_goods_searchExitRequests": "useExitRequests",
+    "finished_goods_getExitRequest": "useExitRequest",
+    "finished_goods_createExitRequest": "useCreateExitRequest",
+    "finished_goods_updateExitRequest": "useUpdateExitRequest",
+    "finished_goods_transitionExitRequest": "useTransitionExitRequest",
+    "finished_goods_searchDeliveryNotes": "useDeliveryNotes",
+    "finished_goods_getDeliveryNote": "useDeliveryNote",
+    "finished_goods_createDeliveryNote": "useCreateDeliveryNote",
+    "finished_goods_allocateDeliveryNote": "useAllocateDeliveryNote",
+    "finished_goods_saveDeliveryNoteLines": "useSaveDeliveryNoteLines",
+    "finished_goods_postDeliveryNote": "usePostDeliveryNote"
   }
 }

@@ -4,6 +4,8 @@
  * ShahyarPharma API
  * OpenAPI spec version: 1.0.0
  */
+import type { IntegrityView } from './integrityView';
+import type { TransitionView } from './transitionView';
 
 export interface DeviationDetail {
   id: number;
@@ -33,4 +35,6 @@ export interface DeviationDetail {
   minorReleaseAllowed: boolean;
   /** @nullable */
   minorReleaseAllowedReason: string | null;
+  integrity?: null | IntegrityView;
+  allowedTransitions?: TransitionView[];
 }

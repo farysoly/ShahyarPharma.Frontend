@@ -4,6 +4,7 @@ import { Alert, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
 import { useOos } from '../../api';
+import { OosRef } from './OosRef';
 import { OosStatusActions } from './OosStatusActions';
 
 export function OosDetailsSheet({
@@ -32,10 +33,7 @@ export function OosDetailsSheet({
         {data !== undefined && (
           <div className="grid gap-4 text-sm">
             <p>
-              {t('qc.oos.lot')}:{' '}
-              <span dir="ltr" className="font-mono">
-                {data.lotNumber ?? formatInteger(data.lotId)}
-              </span>
+              {t('qc.oos.lot')}: <OosRef oos={data} asLink />
             </p>
             <p>
               {t('qc.oos.testResult')}:{' '}

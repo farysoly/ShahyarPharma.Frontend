@@ -4,6 +4,7 @@
  * ShahyarPharma API
  * OpenAPI spec version: 1.0.0
  */
+import type { ReleaseChecklistViewSignatureIntegrity } from './releaseChecklistViewSignatureIntegrity';
 import type { ReleasePreconditionView } from './releasePreconditionView';
 
 export interface ReleaseChecklistView {
@@ -15,4 +16,6 @@ export interface ReleaseChecklistView {
   fgLotIds: number[];
   items: ReleasePreconditionView[];
   allPassed: boolean;
+  /** @nullable */
+  signatureIntegrity?: ReleaseChecklistViewSignatureIntegrity;
 }

@@ -1936,6 +1936,27 @@ export const productionUpdateProcessParameter = async (id: number,
 
 
 
+export const getProductionGetProcessRecordUrl = (recordId: number,) => {
+
+
+
+
+  return `/v1/production/process-records/${recordId}`
+}
+
+export const productionGetProcessRecord = async (recordId: number, options?: Parameters<typeof http>[1]): Promise<ProcessRecordView> => {
+
+  return http<ProcessRecordView>(getProductionGetProcessRecordUrl(recordId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getProductionVerifyProcessRecordUrl = (recordId: number,) => {
 
 

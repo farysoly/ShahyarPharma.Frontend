@@ -1,5 +1,5 @@
 export const mrpFaMessages: Readonly<Record<string, string>> = {
-  'nav.mrpRuns': 'برنامه‌ریزی › MRP',
+  'nav.mrpRuns': 'MRP',
   'mrp.runs.title': 'اجراهای MRP',
   'mrp.runs.execute': 'اجرای MRP',
   'mrp.runs.number': 'شماره',

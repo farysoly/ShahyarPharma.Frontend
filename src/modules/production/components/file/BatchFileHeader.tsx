@@ -1,6 +1,7 @@
 import { formatDecimal, formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { Can, StatusBadge } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import type { ProductionBatchView } from '../../api';
@@ -18,11 +19,22 @@ export function BatchFileHeader({
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">{t('production.file.title')}</h1>
-        {batch.isStarted ? null : (
-          <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
-            <Button onClick={onStart}>{t('production.batches.start')}</Button>
+        <div className="flex flex-wrap gap-2">
+          <Can permission="QualityAssurance.Batch.Release">
+            <Link
+              to="/quality-assurance/release/$batchId"
+              params={{ batchId: formatInteger(batch.plannedBatchId) }}
+              className="underline"
+            >
+              {t('production.file.release')}
+            </Link>
           </Can>
-        )}
+          {batch.isStarted ? null : (
+            <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
+              <Button onClick={onStart}>{t('production.batches.start')}</Button>
+            </Can>
+          )}
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span dir="ltr" className="font-mono">

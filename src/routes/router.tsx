@@ -1,8 +1,12 @@
-import { createRootRoute, createRoute, lazyRouteComponent, Outlet } from '@tanstack/react-router';
+﻿import { createRootRoute, createRoute, lazyRouteComponent, Outlet } from '@tanstack/react-router';
 
-import { AuthenticatedLayout, identityAccessNav, loadLoginPage, loadMePage } from '@shahyar/identity-access';
+import { identityAccessNav, loadMePage } from '@shahyar/identity-access';
+import { AppLayout, loadLoginPage } from '../modules/app-shell';
+import { loadDashboardPage } from '../modules/dashboard';
 import { referenceNav } from '@shahyar/reference';
 import { finishedGoodsNav } from '../modules/finished-goods';
+import { qualityAssuranceNav } from '../modules/quality-assurance';
+import { traceabilityNav } from '../modules/traceability';
 import { inventoryNav } from '../modules/inventory';
 import { ipqcNav } from '../modules/ipqc';
 import { masterDataNav } from '../modules/master-data';
@@ -38,21 +42,29 @@ const nav = [
   ...qualityControlNav,
   ...productionNav,
   ...ipqcNav,
+  ...qualityAssuranceNav,
   ...finishedGoodsNav,
+  ...traceabilityNav,
 ];
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'app',
-  component: () => <AuthenticatedLayout nav={nav} />,
+  component: () => <AppLayout nav={nav} />,
 });
 
 const homeRoute = createRoute({
   getParentRoute: () => appRoute,
   path: '/',
+  component: lazyRouteComponent(loadDashboardPage, 'DashboardPage'),
+});
+
+const profileRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: '/profile',
   component: lazyRouteComponent(loadMePage, 'MePage'),
 });
 
 export const routeTree = rootRoute.addChildren([
   loginRoute,
-  appRoute.addChildren([homeRoute, ...createAppPages(appRoute)]),
+  appRoute.addChildren([homeRoute, profileRoute, ...createAppPages(appRoute)]),
 ]);

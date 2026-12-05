@@ -2,7 +2,9 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { StatusChip } from '../../../../shared/ui';
 import type { OosView } from '../../api';
+import { OosRef } from './OosRef';
 
 export function useOosGridColumns(t: (k: string) => string): ColDef<OosView>[] {
   return useMemo(() => {
@@ -26,11 +28,7 @@ export function useOosGridColumns(t: (k: string) => string): ColDef<OosView>[] {
         colId: 'lot',
         headerName: t('qc.oos.lot'),
         cellRenderer: (p: { data?: OosView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.lotNumber ?? formatInteger(p.data.lotId)}
-            </span>
-          ),
+          p.data === undefined ? null : <OosRef oos={p.data} />,
       },
       {
         field: 'testResultId',
@@ -47,11 +45,7 @@ export function useOosGridColumns(t: (k: string) => string): ColDef<OosView>[] {
         field: 'statusCode',
         headerName: t('qc.oos.status'),
         cellRenderer: (p: { data?: OosView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.statusCode}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         field: 'result',

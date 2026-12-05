@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 260" fill="none">
+  <defs>
+    <linearGradient id="shFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5d0fe"/>
+      <stop offset="30%" stop-color="#d946ef"/>
+      <stop offset="70%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="shSideGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6b21a8"/>
+      <stop offset="50%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#2e1065"/>
+    </linearGradient>
+    <linearGradient id="shRimLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#f0abfc" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.9"/>
+    </linearGradient>
+    <path id="shahyarPureLogo" d="M28 190 L28 70 Q28 56 38 46 L58 26 Q68 16 78 26 L96 44 Q106 54 96 64 L46 114 Q36 124 46 134 L64 152 Q74 162 84 152 L210 26 Q220 16 230 26 L250 46 Q260 56 260 70 L260 190 Q260 204 250 214 L230 234 Q220 244 210 234 L192 216 Q182 206 192 196 L242 146 Q252 136 242 126 L224 108 Q214 98 204 108 L78 234 Q68 244 58 234 L38 214 Q28 204 28 190 Z"/>
+  </defs>
+  <use href="#shahyarPureLogo" fill="url(#shSideGrad)" transform="translate(5 6)"/>
+  <use href="#shahyarPureLogo" fill="url(#shFrontGrad)" stroke="url(#shRimLight)" stroke-width="4"/>
+</svg>

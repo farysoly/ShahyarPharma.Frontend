@@ -239,6 +239,7 @@ export * from './qualityControlListTestResultsParams';
 export * from './receivingListGoodsReceiptsParams';
 export * from './recordReleaseDecisionRequest';
 export * from './releaseChecklistView';
+export * from './releaseChecklistViewSignatureIntegrity';
 export * from './releaseDecisionView';
 export * from './releaseHoldRequest';
 export * from './releasePreconditionView';

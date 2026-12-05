@@ -1,5 +1,5 @@
 export const receivingI18nKeys = {
-  'nav.receivingGrns': 'ورود کالا › رسیدهای انبار',
+  'nav.receivingGrns': 'رسیدهای انبار',
   'receiving.grns.title': 'رسیدهای انبار (GRN)',
   'receiving.grns.create': 'رسید جدید',
   'receiving.grns.number': 'شماره',

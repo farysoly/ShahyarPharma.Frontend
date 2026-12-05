@@ -7,8 +7,17 @@
 import type { SignatureRequest } from './signatureRequest';
 
 export interface ExitRequestTransitionRequest {
-  toStatusCode: string;
+  /** @nullable */
+  toStatusCode: string | null;
   /** @nullable */
   reason: string | null;
   signature: null | SignatureRequest;
+  /** @nullable */
+  toStatus?: string | null;
+  /** @nullable */
+  changeReason?: string | null;
+  /** @nullable */
+  resolvedToStatus?: string | null;
+  /** @nullable */
+  resolvedReason?: string | null;
 }

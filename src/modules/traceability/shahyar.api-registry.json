@@ -1,0 +1,11 @@
+{
+  "package": "traceability",
+  "clients": {
+    "traceability_getBackwardTrace": "getBackwardTrace",
+    "traceability_getForwardTrace": "getForwardTrace"
+  },
+  "hooks": {
+    "traceability_getBackwardTrace": "useBackwardTrace",
+    "traceability_getForwardTrace": "useForwardTrace"
+  }
+}

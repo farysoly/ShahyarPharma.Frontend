@@ -84,6 +84,7 @@ function StartProductionBatchInner({
                   lineCode: emptyToNull(lineCode),
                   actualBatchSize: emptyToNull(actualBatchSize),
                   actualBatchSizeUnitId: parseIntegerText(unitId),
+                  changeReason: null,
                 },
               },
               {

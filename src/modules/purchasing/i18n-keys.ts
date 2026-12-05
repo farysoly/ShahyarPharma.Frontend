@@ -1,6 +1,6 @@
 export const purchasingFaMessages: Readonly<Record<string, string>> = {
-  'nav.purchasingRequisitions': 'خرید › درخواست‌های خرید',
-  'nav.purchasingOrders': 'خرید › سفارش‌های خرید',
+  'nav.purchasingRequisitions': 'درخواست‌های خرید',
+  'nav.purchasingOrders': 'سفارش‌های خرید',
   'purchasing.requisitions.title': 'درخواست‌های خرید',
   'purchasing.requisitions.create': 'درخواست خرید جدید',
   'purchasing.requisitions.number': 'شماره',

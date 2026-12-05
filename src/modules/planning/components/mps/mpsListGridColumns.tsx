@@ -1,9 +1,9 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { StatusBadge } from '@shahyar/gmp';
 import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 
+import { StatusChip } from '../../../../shared/ui';
 import type { MpsVersionListItemView } from '../../api';
 import { monthLabel } from '../../monthLabel';
 
@@ -38,7 +38,7 @@ export function useMpsListGridColumns(t: TFunction): ColDef<MpsVersionListItemVi
         cellRenderer: (p: { data?: MpsVersionListItemView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          return <StatusBadge isActive={!row.isReadOnly} label={row.statusName ?? row.statusCode} />;
+          return <StatusChip code={row.statusCode} label={row.statusName} />;
         },
       },
       {

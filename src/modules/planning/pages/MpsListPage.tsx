@@ -9,6 +9,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { PageHeader, SectionCard } from '../../../shared/ui';
 import { useMpsList, type MpsVersionListItemView } from '../api';
 import { CreateMpsDialog } from '../components/mps/CreateMpsDialog';
 import { useMpsListGridColumns } from '../components/mps/mpsListGridColumns';
@@ -33,60 +34,66 @@ export function MpsListPage() {
   return (
     <ProvenanceProvider>
       <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('planning.mps.title')}</h1>
-          <div className="flex gap-2">
-            <ProvenanceToggle />
-            <Can permission={PLANNING_PERMISSIONS.mpsManage}>
-              <Button
-                onClick={() => {
-                  setCreating(true);
-                }}
-              >
-                {t('planning.createMps')}
-              </Button>
-            </Can>
-          </div>
-        </div>
-        {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
-        {(list.data?.total ?? 0) === 0 && !list.isFetching && <p>{t('planning.noMps')}</p>}
-        <DataGrid<MpsVersionListItemView>
-          columns={columns}
-          rows={list.data?.items}
-          total={list.data?.total ?? 0}
-          query={query}
-          onQueryChange={setQuery}
-          rowId={(r) => String(r.id)}
-          loading={list.isFetching}
-          onRowClicked={(row) => {
-            void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: formatInteger(row.id) } });
-          }}
-          toolbar={
+        <PageHeader
+          title={t('planning.mps.title')}
+          description={t('planning.mps.subtitle')}
+          actions={
             <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('app.search')}
-                className="w-56"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setQuery((q) => ({ ...q, page: 1 }));
-                }}
-              />
-              <Input
-                aria-label={t('planning.filterStatus')}
-                placeholder={t('planning.filterStatus')}
-                className="w-40 font-mono"
-                dir="ltr"
-                value={statusCode}
-                onChange={(e) => {
-                  setStatusCode(e.target.value);
-                  setQuery((q) => ({ ...q, page: 1 }));
-                }}
-              />
+              <ProvenanceToggle />
+              <Can permission={PLANNING_PERMISSIONS.mpsManage}>
+                <Button
+                  className="sp-btn-primary"
+                  onClick={() => {
+                    setCreating(true);
+                  }}
+                >
+                  {t('planning.createMps')}
+                </Button>
+              </Can>
             </>
           }
         />
+        {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
+        {(list.data?.total ?? 0) === 0 && !list.isFetching && <p>{t('planning.noMps')}</p>}
+        <SectionCard>
+          <DataGrid<MpsVersionListItemView>
+            columns={columns}
+            rows={list.data?.items}
+            total={list.data?.total ?? 0}
+            query={query}
+            onQueryChange={setQuery}
+            rowId={(r) => String(r.id)}
+            loading={list.isFetching}
+            onRowClicked={(row) => {
+              void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: formatInteger(row.id) } });
+            }}
+            toolbar={
+              <>
+                <Input
+                  aria-label={t('app.search')}
+                  placeholder={t('app.search')}
+                  className="w-56"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setQuery((q) => ({ ...q, page: 1 }));
+                  }}
+                />
+                <Input
+                  aria-label={t('planning.filterStatus')}
+                  placeholder={t('planning.filterStatus')}
+                  className="w-40 font-mono"
+                  dir="ltr"
+                  value={statusCode}
+                  onChange={(e) => {
+                    setStatusCode(e.target.value);
+                    setQuery((q) => ({ ...q, page: 1 }));
+                  }}
+                />
+              </>
+            }
+          />
+        </SectionCard>
       </div>
       <CreateMpsDialog open={creating} onOpenChange={setCreating} />
     </ProvenanceProvider>

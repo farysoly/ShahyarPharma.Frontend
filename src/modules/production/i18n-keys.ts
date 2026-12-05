@@ -1,6 +1,6 @@
 export const productionMessages = {
-  'nav.productionBatches': 'تولید › Batchها',
-  'nav.productionDefinitions': 'تولید › تعریف مراحل',
+  'nav.productionBatches': 'Batchهای تولید',
+  'nav.productionDefinitions': 'تعریف مراحل',
   'production.definitions.title': 'تعریف مراحل فرایند',
   'production.definitions.product': 'محصول',
   'production.definitions.stepNo': 'شمارهٔ مرحله',
@@ -32,6 +32,7 @@ export const productionMessages = {
   'production.batches.line': 'خط',
   'production.batches.startedAt': 'زمان شروع',
   'production.file.title': 'پروندهٔ Batch',
+  'production.file.release': 'آزادسازی QA',
   'production.file.onHold': 'این Batch توقیف است',
   'production.file.tabSteps': 'مراحل',
   'production.file.tabReadings': 'خواندن پارامتر / IPC',

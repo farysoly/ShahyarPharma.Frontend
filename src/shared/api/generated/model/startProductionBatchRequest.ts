@@ -15,4 +15,6 @@ export interface StartProductionBatchRequest {
   actualBatchSize: string | null;
   /** @nullable */
   actualBatchSizeUnitId: number | null;
+  /** @nullable */
+  changeReason: string | null;
 }

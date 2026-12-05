@@ -22,3 +22,4 @@ export { qualityControlI18nKeys } from './i18n-keys';
 export const loadQcQueuePage = () => import('./pages/QcQueuePage');
 export const loadQcLotWorkbenchPage = () => import('./pages/QcLotWorkbenchPage');
 export const loadOosListPage = () => import('./pages/OosListPage');
+export const loadOosDetailPage = () => import('./pages/OosDetailPage');
