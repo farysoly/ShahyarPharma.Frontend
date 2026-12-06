@@ -2,6 +2,10 @@ export const mrpFaMessages: Readonly<Record<string, string>> = {
   'nav.mrpRuns': 'محاسبهٔ نیاز مواد',
   'mrp.runs.title': 'اجراهای MRP',
   'mrp.runs.execute': 'اجرای MRP',
+  'mrp.runs.empty.title': 'هنوز اجرای MRP ثبت نشده',
+  'mrp.runs.empty.text':
+    'اجرای MRP از روی MPS تأییدشده محاسبه می‌شود. ابتدا نسخهٔ MPS بسازید یا MRP را اجرا کنید.',
+  'mrp.runs.empty.cta': 'رفتن به برنامهٔ اصلی تولید',
   'mrp.runs.number': 'شماره',
   'mrp.runs.mpsVersion': 'نسخهٔ MPS',
   'mrp.runs.runAt': 'زمان اجرا',

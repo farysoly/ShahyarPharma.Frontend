@@ -1,4 +1,3 @@
-import { problemMessage } from '@shahyar/api';
 import { usePermissions } from '@shahyar/gmp';
 import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { Spinner } from '@shahyar/ui';
@@ -19,7 +18,7 @@ export function WasteReportPanel() {
   return (
     <PanelCard title={t('dash.waste.title')} hint={t('dash.waste.hint')}>
       {report.isPending && <Spinner label={t('app.loading')} />}
-      {report.isError && <p className="text-[12px] text-destructive">{problemMessage(report.error)}</p>}
+      {report.isError && <p className="text-[12px] text-muted-foreground">{t('dash.waste.unavailable')}</p>}
       {report.data?.causes.length === 0 && (
         <p className="text-[12px] text-muted-foreground">{t('dash.waste.empty')}</p>
       )}

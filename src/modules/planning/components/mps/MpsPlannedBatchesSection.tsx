@@ -4,6 +4,7 @@ import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useMpsPlannedBatches, type PlannedBatchListItemView } from '../../api';
 import { usePlannedBatchGridColumns } from '../batches/plannedBatchGridColumns';
 
@@ -22,15 +23,19 @@ export function MpsPlannedBatchesSection({ mpsId }: { readonly mpsId: number }) 
     <section className="grid gap-2">
       <h2 className="text-lg font-semibold">{t('planning.plannedBatches.title')}</h2>
       {batches.isError && <Alert variant="destructive">{problemMessage(batches.error)}</Alert>}
-      <DataGrid<PlannedBatchListItemView>
-        columns={columns}
-        rows={batches.data?.items}
-        total={batches.data?.total ?? 0}
-        query={query}
-        onQueryChange={setQuery}
-        rowId={(r) => String(r.id)}
-        loading={batches.isFetching}
-      />
+      {!batches.isFetching && (batches.data?.items.length ?? 0) === 0 ? (
+        <EmptyState compact icon="factory" text={t('planning.mps.plannedBatches.empty')} />
+      ) : (
+        <DataGrid<PlannedBatchListItemView>
+          columns={columns}
+          rows={batches.data?.items}
+          total={batches.data?.total ?? 0}
+          query={query}
+          onQueryChange={setQuery}
+          rowId={(r) => String(r.id)}
+          loading={batches.isFetching}
+        />
+      )}
     </section>
   );
 }

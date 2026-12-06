@@ -1,16 +1,15 @@
-import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
-import { Alert } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ListPage, useListQueryState } from '../../../../shared/list';
 import { useOpeningBalances, type OpeningBalanceView } from '../../api';
 
 export function OpeningBalanceList() {
   const { t } = useTranslation();
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-postedAtUtc' });
-  const list = useOpeningBalances({
+  const rows = useOpeningBalances({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
@@ -47,19 +46,32 @@ export function OpeningBalanceList() {
     ],
     [t],
   );
+  const list = useListQueryState(rows, false);
   return (
-    <section className="grid gap-2">
-      <h2 className="font-semibold">{t('inventory.opening.posted')}</h2>
-      {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
+    <ListPage
+      title={t('inventory.opening.posted')}
+      {...(rows.isError ? { error: rows.error } : {})}
+      isLoading={list.isLoading}
+      isEmpty={list.isEmpty}
+      isFilteredEmpty={list.isFilteredEmpty}
+      onClearFilters={() => {
+        setQuery((q) => ({ ...q, page: 1 }));
+      }}
+      empty={{
+        icon: 'box',
+        title: t('inventory.opening.empty.title'),
+        text: t('inventory.opening.empty.text'),
+      }}
+    >
       <DataGrid<OpeningBalanceView>
         columns={columns}
-        rows={list.data?.items}
-        total={list.data?.total ?? 0}
+        rows={rows.data?.items}
+        total={list.total}
         query={query}
         onQueryChange={setQuery}
         rowId={(r) => String(r.id)}
-        loading={list.isFetching}
+        loading={rows.isFetching}
       />
-    </section>
+    </ListPage>
   );
 }

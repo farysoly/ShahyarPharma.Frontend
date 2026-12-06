@@ -11,10 +11,14 @@ function useInvalidatePlanning() {
 }
 
 /** @api-hook planning_getSalesHistory */
-export function useSalesHistory(params: PlanningGetSalesHistoryParams) {
+export function useSalesHistory(
+  params: PlanningGetSalesHistoryParams,
+  options: { readonly enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: [...PLANNING_KEY, 'sales-history', params],
     queryFn: ({ signal }) => getSalesHistory(params, { signal }),
+    enabled: options.enabled ?? true,
   });
 }
 

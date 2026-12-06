@@ -1,11 +1,11 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Alert, Button } from '@shahyar/ui';
+import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ListPage, useListQueryState } from '../../../shared/list';
 import { usePlanningParameters, type PlanningParameterItemView } from '../api';
 import { PlanningParameterDialog } from '../components/parameters/PlanningParameterDialog';
 import { useParameterGridColumns } from '../components/parameters/parameterGridColumns';
@@ -31,12 +31,20 @@ export function PlanningParametersPage() {
     },
     canEdit,
   );
+  const list = useListQueryState(
+    {
+      isPending: parameters.isPending,
+      isError: parameters.isError,
+      ...(parameters.data === undefined ? {} : { data: { total: items.length } }),
+    },
+    false,
+  );
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('planning.parameters.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('planning.parameters.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={PLANNING_PERMISSIONS.parameterManage}>
               <Button
@@ -48,9 +56,28 @@ export function PlanningParametersPage() {
                 {t('planning.addParameter')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {parameters.isError && <Alert variant="destructive">{problemMessage(parameters.error)}</Alert>}
+          </>
+        }
+        {...(parameters.isError ? { error: parameters.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => undefined}
+        empty={{
+          icon: 'cog',
+          title: t('planning.parameters.empty.title'),
+          text: canEdit ? t('planning.parameters.empty.text') : t('list.empty.askAdmin'),
+          ...(canEdit
+            ? {
+                cta: t('planning.addParameter'),
+                onCta: () => {
+                  setSelected(null);
+                  setOpen(true);
+                },
+              }
+            : {}),
+        }}
+      >
         <DataGrid<PlanningParameterItemView>
           columns={columns}
           rows={pageItems}
@@ -60,7 +87,7 @@ export function PlanningParametersPage() {
           rowId={(r) => String(r.id)}
           loading={parameters.isFetching}
         />
-      </div>
+      </ListPage>
       <PlanningParameterDialog open={open} onOpenChange={setOpen} item={selected} />
     </ProvenanceProvider>
   );

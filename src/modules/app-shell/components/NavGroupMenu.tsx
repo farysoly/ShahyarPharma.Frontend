@@ -1,10 +1,10 @@
-import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatInteger } from '@shahyar/lib';
 
-import { iconForPath, NavIcon } from './icons';
+import { NavIcon } from './icons';
+import { NavMenuItems } from './NavMenuItems';
 import { isActivePath, type GroupedNav } from './nav-groups';
 
 interface NavGroupMenuProps {
@@ -83,34 +83,13 @@ export function NavGroupMenu({ group, pathname }: NavGroupMenuProps) {
                 </div>
               </div>
             </div>
-            <ul className="grid gap-0.5 p-1.5" role="menu">
-              {items.map((item) => {
-                const on = isActivePath(pathname, item.to);
-                return (
-                  <li key={item.to} role="none">
-                    <Link
-                      to={item.to}
-                      role="menuitem"
-                      onClick={() => {
-                        setOpen(false);
-                      }}
-                      className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[12.5px] ${
-                        on ? 'nav-item-active' : 'hover:bg-muted/70'
-                      }`}
-                    >
-                      <span className={`size-1.5 shrink-0 rounded-full nav-tone-dot-${def.tone}`} />
-                      <NavIcon
-                        name={iconForPath(item.to)}
-                        width={15}
-                        height={15}
-                        className="shrink-0 text-muted-foreground"
-                      />
-                      <span className="truncate">{t(item.labelKey)}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <NavMenuItems
+              items={items}
+              pathname={pathname}
+              onNavigate={() => {
+                setOpen(false);
+              }}
+            />
           </div>
         </div>
       ) : null}

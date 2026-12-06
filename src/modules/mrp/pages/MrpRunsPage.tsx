@@ -1,4 +1,4 @@
-import { problemMessage } from '@shahyar/api';
+import { formatInteger } from '@shahyar/lib';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can } from '@shahyar/gmp';
@@ -7,6 +7,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { useMrpRuns, type MrpRunSummaryView } from '../api';
 import { ExecuteMrpRunDialog } from '../components/runs/ExecuteMrpRunDialog';
 import { useMrpRunGridColumns } from '../components/runs/mrpRunGridColumns';
@@ -16,20 +17,26 @@ export function MrpRunsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-runAtUtc' });
+  const [statusCode, setStatusCode] = useState('');
   const [creating, setCreating] = useState(false);
   const runs = useMrpRuns({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useMrpRunGridColumns(t);
+  const bump = () => {
+    setQuery((q) => ({ ...q, page: 1 }));
+  };
+  const list = useListQueryState(runs, statusCode !== '');
   const inventoryUnavailable = (runs.data?.items ?? []).some((row) => !row.inventoryAvailable);
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('mrp.runs.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('mrp.runs.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={MRP_PERMISSIONS.runExecute}>
               <Button
@@ -40,23 +47,51 @@ export function MrpRunsPage() {
                 {t('mrp.runs.execute')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {runs.isError && <Alert variant="destructive">{problemMessage(runs.error)}</Alert>}
-        {inventoryUnavailable && <Alert variant="warning">{t('mrp.runs.inventoryUnavailable')}</Alert>}
+          </>
+        }
+        {...(runs.isError ? { error: runs.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'chart',
+          title: t('mrp.runs.empty.title'),
+          text: t('mrp.runs.empty.text'),
+          cta: t('mrp.runs.empty.cta'),
+          ctaTo: '/planning/mps',
+        }}
+        filters={
+          <FilterBar>
+            <StatusFilter
+              id="mrp-run-status"
+              entityType="Mrp.MrpRun"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
+        {inventoryUnavailable ? <Alert variant="warning">{t('mrp.runs.inventoryUnavailable')}</Alert> : null}
         <DataGrid<MrpRunSummaryView>
           columns={columns}
           rows={runs.data?.items}
-          total={runs.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
           loading={runs.isFetching}
           onRowClicked={(row) => {
-            void navigate({ to: '/mrp/runs/$runId', params: { runId: String(row.id) } } as never);
+            void navigate({ to: '/mrp/runs/$runId', params: { runId: formatInteger(row.id) } } as never);
           }}
         />
-      </div>
+      </ListPage>
       <ExecuteMrpRunDialog open={creating} onOpenChange={setCreating} />
     </ProvenanceProvider>
   );

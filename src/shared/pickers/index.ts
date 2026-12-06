@@ -7,6 +7,7 @@ export { LotPicker, ContainerPicker, LocationPicker } from './LotPickers';
 export { FgLotPicker } from './FgLotPicker';
 export { PlannedBatchPicker, MpsPicker } from './PlanningPickers';
 export { StatusSetCodeSelect, StatusCodeSelect, StatusCodeMultiSelect } from './WorkflowPickers';
+export { usePickerStatusSet, usePickerStatusSets } from './api/workflow';
 export { CurrencySelect } from './CurrencySelect';
 export { pickerI18nKeys } from './i18n-keys';
 export { usePickerUnits } from './api/units';

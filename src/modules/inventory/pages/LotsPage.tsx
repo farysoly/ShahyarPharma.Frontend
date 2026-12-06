@@ -1,14 +1,19 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { ItemPicker } from '../../../shared/pickers';
-import { useDebouncedValue } from '@shahyar/hooks';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Input } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  StatusFilter,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
+import { ItemPicker } from '../../../shared/pickers';
 import { useLots, type LotSummaryView } from '../api';
 import { useLotGridColumns } from '../components/lots/lotGridColumns';
 
@@ -16,80 +21,90 @@ export function LotsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'number' });
-  const [search, setSearch] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [itemId, setItemId] = useState('');
   const [statusCode, setStatusCode] = useState('');
-  const searchTerm = useDebouncedValue(search.trim());
   const itemFilter = parseIntegerText(itemId.trim());
-  const lots = useLots({
+  const rows = useLots({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
+    ...(search === '' ? {} : { search }),
     ...(itemFilter === null ? {} : { itemId: itemFilter }),
-    ...(statusCode.trim() === '' ? {} : { statusCode: statusCode.trim() }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useLotGridColumns(t);
-  const resetPage = () => {
+  const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
+  const list = useListQueryState(rows, searchOn || itemId !== '' || statusCode !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('inventory.lots.title')}</h1>
-          <ProvenanceToggle />
-        </div>
-        {lots.isError && <Alert variant="destructive">{problemMessage(lots.error)}</Alert>}
+      <ListPage
+        title={t('inventory.lots.title')}
+        actions={<ProvenanceToggle />}
+        {...(rows.isError ? { error: rows.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setItemId('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'cube',
+          title: t('inventory.lots.empty.title'),
+          text: t('inventory.lots.empty.text'),
+          cta: t('inventory.lots.empty.cta'),
+          ctaTo: '/receiving/grns',
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <div className="w-40">
+              <ItemPicker
+                id="lot-filter-item"
+                label={t('inventory.lots.item')}
+                value={itemId}
+                onChange={(value) => {
+                  setItemId(value);
+                  bump();
+                }}
+              />
+            </div>
+            <StatusFilter
+              id="lot-status"
+              entityType="Inventory.Lot"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<LotSummaryView>
           columns={columns}
-          rows={lots.data?.items}
-          total={lots.data?.total ?? 0}
+          rows={rows.data?.items}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={lots.isFetching}
+          loading={rows.isFetching}
           onRowClicked={(r) => {
             void navigate({ to: '/inventory/lots/$lotId', params: { lotId: String(r.id) } } as never);
           }}
-          toolbar={
-            <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('app.search')}
-                className="w-56"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  resetPage();
-                }}
-              />
-              <div className="w-40">
-                <ItemPicker
-                  id="lot-filter-item"
-                  label={t('inventory.lots.item')}
-                  value={itemId}
-                  onChange={(v) => {
-                    setItemId(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-              <Input
-                aria-label={t('inventory.lots.status')}
-                placeholder={t('inventory.lots.status')}
-                className="w-40 font-mono"
-                dir="ltr"
-                value={statusCode}
-                onChange={(e) => {
-                  setStatusCode(e.target.value);
-                  resetPage();
-                }}
-              />
-            </>
-          }
         />
-      </div>
+      </ListPage>
     </ProvenanceProvider>
   );
 }

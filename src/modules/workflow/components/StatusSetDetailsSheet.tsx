@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { GridQuery } from '@shahyar/data-grid';
-import { DataGrid } from '@shahyar/data-grid';
 import { problemMessage } from '@shahyar/api';
 import { Can, StatusBadge, type SignaturePayload } from '@shahyar/gmp';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
@@ -19,16 +17,12 @@ import {
 import { STATUS_SET_ENTITY, WORKFLOW_PERMISSIONS } from '../permissions';
 import { findAllowedSetTransition } from '../statusSetTransitions';
 import { statusColorToCss } from '../statusColorCss';
+import { StatusSetMemberGrids } from './StatusSetMemberGrids';
 import { useStatusDefinitionColumns, useTransitionDefinitionColumns } from './statusSetGridColumns';
 import { StatusFormDialog } from './forms/StatusFormDialog';
 import { StatusSetFormDialog } from './forms/StatusSetFormDialog';
 import { TransitionFormDialog } from './forms/TransitionFormDialog';
 import { TransitionActions } from './TransitionActions';
-
-const STATIC_GRID = (total: number): GridQuery => ({
-  page: 1,
-  pageSize: Math.max(total, 1),
-});
 
 export function StatusSetDetailsSheet({
   id,
@@ -133,62 +127,23 @@ export function StatusSetDetailsSheet({
                 <dd>{formatJalaliDateTime(data.audit.modifiedAtUtc)}</dd>
               </div>
             </dl>
-            <section className="grid gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold">{t('workflow.statuses')}</h3>
-                <Can permission={WORKFLOW_PERMISSIONS.statusSetManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setStatusForm(null);
-                    }}
-                  >
-                    {t('workflow.createStatus')}
-                  </Button>
-                </Can>
-              </div>
-              <DataGrid<StatusDefinitionView>
-                columns={statusCols}
-                rows={data.statuses}
-                total={data.statuses.length}
-                query={STATIC_GRID(data.statuses.length)}
-                onQueryChange={() => undefined}
-                rowId={(s) => String(s.id)}
-                loading={false}
-                onRowClicked={(s) => {
-                  setStatusForm(s);
-                }}
-              />
-            </section>
-            <section className="grid gap-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold">{t('workflow.transitions')}</h3>
-                <Can permission={WORKFLOW_PERMISSIONS.statusSetManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setTransitionForm(null);
-                    }}
-                  >
-                    {t('workflow.createTransition')}
-                  </Button>
-                </Can>
-              </div>
-              <DataGrid<TransitionDefinitionView>
-                columns={transitionCols}
-                rows={data.transitions}
-                total={data.transitions.length}
-                query={STATIC_GRID(data.transitions.length)}
-                onQueryChange={() => undefined}
-                rowId={(tr) => String(tr.id)}
-                loading={false}
-                onRowClicked={(tr) => {
-                  setTransitionForm(tr);
-                }}
-              />
-            </section>
+            <StatusSetMemberGrids
+              data={data}
+              statusCols={statusCols}
+              transitionCols={transitionCols}
+              onCreateStatus={() => {
+                setStatusForm(null);
+              }}
+              onCreateTransition={() => {
+                setTransitionForm(null);
+              }}
+              onStatusClicked={(s) => {
+                setStatusForm(s);
+              }}
+              onTransitionClicked={(tr) => {
+                setTransitionForm(tr);
+              }}
+            />
             <div className="flex flex-wrap gap-2">
               <Can permission={WORKFLOW_PERMISSIONS.statusSetManage}>
                 <Button

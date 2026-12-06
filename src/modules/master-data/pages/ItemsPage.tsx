@@ -1,14 +1,19 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { SelectField } from '@shahyar/form-fields';
-import { Can } from '@shahyar/gmp';
-import { useDebouncedValue } from '@shahyar/hooks';
+import { Can, useCan } from '@shahyar/gmp';
 import { LookupSelect } from '@shahyar/reference';
-import { Alert, Button, Input } from '@shahyar/ui';
+import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  ActiveFilter,
+  FilterBar,
+  ListPage,
+  SearchField,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
 import { useItems, type ItemSummaryView } from '../api';
 import { ItemDetailsSheet } from '../components/items/ItemDetailsSheet';
 import { ItemFormDialog } from '../components/items/ItemFormDialog';
@@ -17,31 +22,32 @@ import { MASTER_DATA_PERMISSIONS } from '../permissions';
 
 export function ItemsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(MASTER_DATA_PERMISSIONS.itemManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'code' });
-  const [search, setSearch] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [itemType, setItemType] = useState('');
   const [active, setActive] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
-  const searchTerm = useDebouncedValue(search.trim());
   const items = useItems({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
+    ...(search === '' ? {} : { search }),
     ...(itemType === '' ? {} : { itemTypeCode: itemType }),
     ...(active === '' ? {} : { isActive: active === 'true' }),
   });
   const columns = useItemGridColumns(t);
-  const resetPage = () => {
+  const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
+  const list = useListQueryState(items, searchOn || itemType !== '' || active !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('masterData.items.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('masterData.items.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.itemManage}>
               <Button
@@ -52,13 +58,67 @@ export function ItemsPage() {
                 {t('masterData.item.create')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {items.isError && <Alert variant="destructive">{problemMessage(items.error)}</Alert>}
+          </>
+        }
+        {...(items.isError ? { error: items.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setItemType('');
+          setActive('');
+          bump();
+        }}
+        empty={{
+          icon: 'tag',
+          title: t('masterData.items.empty.title'),
+          text: canCreate ? t('masterData.items.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('masterData.item.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <div className="w-40 shrink-0">
+              <LookupSelect
+                id="md-items-type"
+                label={t('masterData.item.type')}
+                typeCode="itemTypes"
+                value={itemType}
+                onChange={(value) => {
+                  setItemType(value);
+                  bump();
+                }}
+              />
+            </div>
+            <ActiveFilter
+              id="md-items-active"
+              value={active}
+              onChange={(value) => {
+                setActive(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<ItemSummaryView>
           columns={columns}
           rows={items.data?.items}
-          total={items.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
@@ -66,50 +126,8 @@ export function ItemsPage() {
           onRowClicked={(r) => {
             setSelected(r.id);
           }}
-          toolbar={
-            <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('app.search')}
-                className="w-56"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  resetPage();
-                }}
-              />
-              <div className="w-40">
-                <LookupSelect
-                  id="md-items-type"
-                  label={t('masterData.item.type')}
-                  typeCode="itemTypes"
-                  value={itemType}
-                  onChange={(v) => {
-                    setItemType(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-              <div className="w-40">
-                <SelectField
-                  id="md-items-active"
-                  label={t('masterData.status')}
-                  placeholder={t('app.all')}
-                  options={[
-                    { value: 'true', label: t('app.active') },
-                    { value: 'false', label: t('app.inactive') },
-                  ]}
-                  value={active}
-                  onChange={(v) => {
-                    setActive(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-            </>
-          }
         />
-      </div>
+      </ListPage>
       <ItemDetailsSheet
         id={selected}
         onClose={() => {

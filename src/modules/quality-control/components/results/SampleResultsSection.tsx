@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useTestResults, type SampleView, type TestResultView } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -14,6 +15,7 @@ import { useResultGridColumns } from './resultGridColumns';
 
 export function SampleResultsSection({ sample }: { readonly sample: SampleView | null }) {
   const { t } = useTranslation();
+  const canAdd = useCan(QUALITY_CONTROL_PERMISSIONS.resultEnter);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<TestResultView | null>(null);
   const [oosFor, setOosFor] = useState<TestResultView | null>(null);
@@ -41,18 +43,34 @@ export function SampleResultsSection({ sample }: { readonly sample: SampleView |
         </Can>
       </div>
       {results.isError && <Alert variant="destructive">{problemMessage(results.error)}</Alert>}
-      <DataGrid<TestResultView>
-        columns={columns}
-        rows={items}
-        total={results.data?.total ?? items.length}
-        query={staticGrid(results.data?.total ?? items.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={results.isFetching}
-        onRowClicked={(row) => {
-          if (!row.hasOos) setEditing(row);
-        }}
-      />
+      {!results.isFetching && items.length === 0 ? (
+        <EmptyState
+          compact
+          icon="flask"
+          text={t('qc.results.empty')}
+          {...(canAdd
+            ? {
+                cta: t('qc.results.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {})}
+        />
+      ) : (
+        <DataGrid<TestResultView>
+          columns={columns}
+          rows={items}
+          total={results.data?.total ?? items.length}
+          query={staticGrid(results.data?.total ?? items.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={results.isFetching}
+          onRowClicked={(row) => {
+            if (!row.hasOos) setEditing(row);
+          }}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         {items
           .filter((row) => row.isPass === false && !row.hasOos)

@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
-import { Can, SignatureDialog } from '@shahyar/gmp';
+import { Can, SignatureDialog, useCan } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import {
   useProcessRecords,
   useVerifyProcessRecord,
@@ -29,6 +30,7 @@ export function ProcessRecordsTab({
   readonly integrity: IntegrityView | null;
 }) {
   const { t } = useTranslation();
+  const canAdd = useCan(PRODUCTION_PERMISSIONS.batchExecute);
   const records = useProcessRecords(batchId);
   const verify = useVerifyProcessRecord();
   const columns = useProcessRecordGridColumns(t);
@@ -73,18 +75,34 @@ export function ProcessRecordsTab({
           </Button>
         </Can>
       </div>
-      <DataGrid<ProcessRecordView>
-        columns={columns}
-        rows={rows}
-        total={rows.length}
-        query={staticGrid(rows.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={records.isFetching}
-        onRowClicked={(row) => {
-          setDetailId(row.id);
-        }}
-      />
+      {!records.isFetching && rows.length === 0 ? (
+        <EmptyState
+          compact
+          icon="factory"
+          text={t('production.records.empty')}
+          {...(canAdd
+            ? {
+                cta: t('production.records.new'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {})}
+        />
+      ) : (
+        <DataGrid<ProcessRecordView>
+          columns={columns}
+          rows={rows}
+          total={rows.length}
+          query={staticGrid(rows.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={records.isFetching}
+          onRowClicked={(row) => {
+            setDetailId(row.id);
+          }}
+        />
+      )}
       <ProcessRecordDetailDialog
         open={detailId !== null}
         onOpenChange={(open) => {

@@ -1,9 +1,10 @@
 import { DataGrid } from '@shahyar/data-grid';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useBatchSizes, useDeactivateBatchSize, type AllowedBatchSizeView } from '../../api';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -19,6 +20,7 @@ export function BatchSizesSection({
   readonly productRowVersion: string;
 }) {
   const { t } = useTranslation();
+  const canAdd = useCan(MASTER_DATA_PERMISSIONS.productManage);
   const sizes = useBatchSizes(productId);
   const rows = sizes.data ?? [];
   const columns = useBatchSizeGridColumns(t);
@@ -55,18 +57,34 @@ export function BatchSizesSection({
           </div>
         </Can>
       </div>
-      <DataGrid<AllowedBatchSizeView>
-        columns={columns}
-        rows={rows}
-        total={rows.length}
-        query={staticGrid(rows.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={sizes.isFetching}
-        onRowClicked={(r) => {
-          setEditing(r);
-        }}
-      />
+      {!sizes.isFetching && rows.length === 0 ? (
+        <EmptyState
+          compact
+          icon="layers"
+          text={t('masterData.batchSize.empty')}
+          {...(canAdd
+            ? {
+                cta: t('masterData.batchSize.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {})}
+        />
+      ) : (
+        <DataGrid<AllowedBatchSizeView>
+          columns={columns}
+          rows={rows}
+          total={rows.length}
+          query={staticGrid(rows.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={sizes.isFetching}
+          onRowClicked={(r) => {
+            setEditing(r);
+          }}
+        />
+      )}
       <BatchSizeFormDialog
         open={creating}
         onOpenChange={setCreating}

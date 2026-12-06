@@ -99,7 +99,10 @@ function OutcomeEffectFormInner({
         label={t('ipqc.effects.point')}
         required
         disabled={editing}
-        options={IPQC_CONTROL_POINTS.map((p) => ({ value: p, label: p }))}
+        options={IPQC_CONTROL_POINTS.map((p) => ({
+          value: p,
+          label: t(`ipqc.queue.${p.toLowerCase()}`),
+        }))}
         value={controlPoint}
         onChange={setControlPoint}
       />

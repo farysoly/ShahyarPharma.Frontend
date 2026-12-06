@@ -1,11 +1,12 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
-import { Can, StatusBadge } from '@shahyar/gmp';
+import { Can, StatusBadge, useCan } from '@shahyar/gmp';
 import { formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useHolds, type HoldView, type IntegrityView } from '../../api';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -20,6 +21,7 @@ export function HoldsTab({
   readonly integrity: IntegrityView | null;
 }) {
   const { t } = useTranslation();
+  const canManage = useCan(PRODUCTION_PERMISSIONS.holdManage);
   const holds = useHolds(batchId);
   const [placing, setPlacing] = useState(false);
   const [release, setRelease] = useState<HoldView | null>(null);
@@ -82,15 +84,31 @@ export function HoldsTab({
           </Button>
         </Can>
       </div>
-      <DataGrid<HoldView>
-        columns={columns}
-        rows={rows}
-        total={rows.length}
-        query={staticGrid(rows.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={holds.isFetching}
-      />
+      {!holds.isFetching && rows.length === 0 ? (
+        <EmptyState
+          compact
+          icon="factory"
+          text={t('production.holds.empty')}
+          {...(canManage
+            ? {
+                cta: t('production.holds.place'),
+                onCta: () => {
+                  setPlacing(true);
+                },
+              }
+            : {})}
+        />
+      ) : (
+        <DataGrid<HoldView>
+          columns={columns}
+          rows={rows}
+          total={rows.length}
+          query={staticGrid(rows.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={holds.isFetching}
+        />
+      )}
       <PlaceHoldDialog open={placing} onOpenChange={setPlacing} batchId={batchId} integrity={integrity} />
       <ReleaseHoldDialog
         open={release !== null}

@@ -12,6 +12,7 @@ export const purchasingFaMessages: Readonly<Record<string, string>> = {
   'purchasing.requisitions.modifiedAt': 'آخرین تغییر',
   'purchasing.requisition.edit': 'ویرایش درخواست خرید',
   'purchasing.requisition.lines': 'ردیف‌ها',
+  'purchasing.requisition.lines.empty': 'ردیفی در این درخواست خرید نیست.',
   'purchasing.requisition.item': 'کالا',
   'purchasing.requisition.qty': 'مقدار',
   'purchasing.requisition.unit': 'واحد',
@@ -29,6 +30,7 @@ export const purchasingFaMessages: Readonly<Record<string, string>> = {
   'purchasing.orders.modifiedAt': 'آخرین تغییر',
   'purchasing.order.edit': 'ویرایش سفارش خرید',
   'purchasing.order.lines': 'ردیف‌های سفارش',
+  'purchasing.order.lines.empty': 'ردیفی در این سفارش خرید نیست.',
   'purchasing.order.item': 'کالا',
   'purchasing.order.qty': 'مقدار',
   'purchasing.order.unit': 'واحد',
@@ -42,4 +44,9 @@ export const purchasingFaMessages: Readonly<Record<string, string>> = {
   'purchasing.fromRequisition.selectLines': 'ردیف‌های درخواست',
   'purchasing.order.print': 'چاپ',
   'purchasing.history': 'تاریخچهٔ تغییر وضعیت',
+  'purchasing.requisitions.empty.title': 'هنوز درخواست خریدی ثبت نشده',
+  'purchasing.requisitions.empty.text':
+    'برای شروع، نخستین درخواست خرید را بسازید. بعد از ثبت، فهرست درخواست‌ها همین‌جا نمایش داده می‌شود.',
+  'purchasing.orders.empty.title': 'هنوز سفارش خریدی ثبت نشده',
+  'purchasing.orders.empty.text': 'سفارش خرید را از یک درخواست تأییدشده بسازید یا سفارش تازه‌ای ثبت کنید.',
 };

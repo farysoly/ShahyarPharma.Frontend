@@ -1,10 +1,10 @@
-import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { Can, StatusBadge } from '@shahyar/gmp';
-import { Alert, Button } from '@shahyar/ui';
+import { Can, StatusBadge, useCan } from '@shahyar/gmp';
+import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ListPage, useListQueryState } from '../../../shared/list';
 import {
   useActivateNumberSeries,
   useDeactivateNumberSeries,
@@ -17,18 +17,23 @@ import { REFERENCE_ADMIN_PERMISSIONS } from '../permissions';
 
 export function NumberSeriesPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(REFERENCE_ADMIN_PERMISSIONS.seriesManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 50, sort: 'code' });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<NumberSeriesView | null>(null);
   const [toggling, setToggling] = useState<NumberSeriesView | null>(null);
-  const list = useNumberSeries();
+  const listQuery = useNumberSeries();
   const activate = useActivateNumberSeries();
   const deactivate = useDeactivateNumberSeries();
-  const items = useMemo(() => list.data ?? [], [list.data]);
+  const items = useMemo(() => listQuery.data ?? [], [listQuery.data]);
   const pageItems = useMemo(() => {
     const start = (query.page - 1) * query.pageSize;
     return items.slice(start, start + query.pageSize);
   }, [items, query.page, query.pageSize]);
+  const list = useListQueryState(
+    { isPending: listQuery.isPending, isError: listQuery.isError, data: { total: items.length } },
+    false,
+  );
   const columns = useMemo(
     () => [
       {
@@ -54,47 +59,68 @@ export function NumberSeriesPage() {
     [t],
   );
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">{t('ref.series.title')}</h1>
-        <Can permission={REFERENCE_ADMIN_PERMISSIONS.seriesManage}>
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setCreating(true);
-            }}
-          >
-            {t('ref.series.create')}
-          </Button>
-        </Can>
-      </div>
-      {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
-      <DataGrid<NumberSeriesView>
-        columns={columns}
-        rows={pageItems}
-        total={items.length}
-        query={query}
-        onQueryChange={setQuery}
-        rowId={(r) => String(r.id)}
-        loading={list.isFetching}
-        onRowClicked={(r) => {
-          setCreating(false);
-          setEditing(r);
+    <>
+      <ListPage
+        title={t('ref.series.title')}
+        actions={
+          <Can permission={REFERENCE_ADMIN_PERMISSIONS.seriesManage}>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setCreating(true);
+              }}
+            >
+              {t('ref.series.create')}
+            </Button>
+          </Can>
+        }
+        {...(listQuery.isError ? { error: listQuery.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => undefined}
+        empty={{
+          icon: 'list',
+          title: t('ref.series.empty.title'),
+          text: canCreate ? t('ref.series.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('ref.series.create'),
+                onCta: () => {
+                  setEditing(null);
+                  setCreating(true);
+                },
+              }
+            : {}),
         }}
-      />
-      <Can permission={REFERENCE_ADMIN_PERMISSIONS.seriesManage}>
-        {editing !== null && (
-          <Button
-            variant="outline"
-            className="w-fit"
-            onClick={() => {
-              setToggling(editing);
-            }}
-          >
-            {editing.isActive ? t('ref.series.deactivate') : t('ref.series.activate')}
-          </Button>
-        )}
-      </Can>
+      >
+        <DataGrid<NumberSeriesView>
+          columns={columns}
+          rows={pageItems}
+          total={list.total}
+          query={query}
+          onQueryChange={setQuery}
+          rowId={(r) => String(r.id)}
+          loading={listQuery.isFetching}
+          onRowClicked={(r) => {
+            setCreating(false);
+            setEditing(r);
+          }}
+        />
+        <Can permission={REFERENCE_ADMIN_PERMISSIONS.seriesManage}>
+          {editing !== null && (
+            <Button
+              variant="outline"
+              className="w-fit"
+              onClick={() => {
+                setToggling(editing);
+              }}
+            >
+              {editing.isActive ? t('ref.series.deactivate') : t('ref.series.activate')}
+            </Button>
+          )}
+        </Can>
+      </ListPage>
       <SeriesFormDialog
         key={editing === null ? 'new' : String(editing.id)}
         open={creating || editing !== null}
@@ -128,6 +154,6 @@ export function NumberSeriesPage() {
           else activate.mutate(req, { onSuccess: done });
         }}
       />
-    </div>
+    </>
   );
 }

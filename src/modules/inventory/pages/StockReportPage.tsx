@@ -1,13 +1,13 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { ItemPicker, LocationPicker, LotPicker } from '../../../shared/pickers';
 import { Can } from '@shahyar/gmp';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { Alert, Button, Input } from '@shahyar/ui';
+import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { ItemPicker, LocationPicker, LotPicker } from '../../../shared/pickers';
 import { useStockReport, type StockReportRowView } from '../api';
 import { MoveContainerDialog } from '../components/stock/MoveContainerDialog';
 import { useStockGridColumns } from '../components/stock/stockGridColumns';
@@ -24,102 +24,122 @@ export function StockReportPage() {
   const itemFilter = parseIntegerText(itemId.trim());
   const lotFilter = parseIntegerText(lotId.trim());
   const locFilter = parseIntegerText(locationId.trim());
-  const stock = useStockReport({
+  const rows = useStockReport({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
     ...(itemFilter === null ? {} : { itemId: itemFilter }),
     ...(lotFilter === null ? {} : { lotId: lotFilter }),
     ...(locFilter === null ? {} : { locationId: locFilter }),
-    ...(statusCode.trim() === '' ? {} : { statusCode: statusCode.trim() }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useStockGridColumns(t);
-  const resetPage = () => {
+  const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
+  const list = useListQueryState(
+    rows,
+    itemId !== '' || lotId !== '' || locationId !== '' || statusCode !== '',
+  );
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('inventory.stock.title')}</h1>
-          <ProvenanceToggle />
-        </div>
-        {stock.isError && <Alert variant="destructive">{problemMessage(stock.error)}</Alert>}
-        <DataGrid<StockReportRowView>
-          columns={columns}
-          rows={stock.data?.items}
-          total={stock.data?.total ?? 0}
-          query={query}
-          onQueryChange={setQuery}
-          rowId={(r) =>
-            `${formatInteger(r.lotId)}-${formatInteger(r.containerId ?? 0)}-${formatInteger(r.locationId ?? 0)}`
-          }
-          loading={stock.isFetching}
-          onRowClicked={(r) => {
-            setMoving(r);
-          }}
-          toolbar={
-            <>
-              <div className="w-32">
-                <ItemPicker
-                  id="stock-item"
-                  label={t('inventory.stock.item')}
-                  value={itemId}
-                  onChange={(v) => {
-                    setItemId(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-              <div className="w-32">
-                <LotPicker
-                  id="stock-lot"
-                  label={t('inventory.stock.lot')}
-                  itemId={itemId}
-                  value={lotId}
-                  onChange={(v) => {
-                    setLotId(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-              <div className="w-32">
-                <LocationPicker
-                  id="stock-loc"
-                  label={t('inventory.stock.location')}
-                  value={locationId}
-                  onChange={(v) => {
-                    setLocationId(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-              <Input
-                aria-label={t('inventory.stock.status')}
-                placeholder={t('inventory.stock.status')}
-                className="w-40 font-mono"
-                dir="ltr"
-                value={statusCode}
-                onChange={(e) => {
-                  setStatusCode(e.target.value);
-                  resetPage();
+      <ListPage
+        title={t('inventory.stock.title')}
+        actions={<ProvenanceToggle />}
+        {...(rows.isError ? { error: rows.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setItemId('');
+          setLotId('');
+          setLocationId('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'archive',
+          title: t('inventory.stock.empty.title'),
+          text: t('inventory.stock.empty.text'),
+          cta: t('inventory.stock.empty.cta'),
+          ctaTo: '/receiving/grns',
+        }}
+        filters={
+          <FilterBar>
+            <div className="w-32">
+              <ItemPicker
+                id="stock-item"
+                label={t('inventory.stock.item')}
+                value={itemId}
+                onChange={(value) => {
+                  setItemId(value);
+                  bump();
                 }}
               />
-              <Can permission={INVENTORY_PERMISSIONS.stockMove}>
-                <Button
-                  variant="outline"
-                  disabled={moving === null}
-                  onClick={() => {
-                    setMoving(moving);
-                  }}
-                >
-                  {t('inventory.move.submit')}
-                </Button>
-              </Can>
-            </>
-          }
-        />
-      </div>
+            </div>
+            <div className="w-32">
+              <LotPicker
+                id="stock-lot"
+                label={t('inventory.stock.lot')}
+                itemId={itemId}
+                value={lotId}
+                onChange={(value) => {
+                  setLotId(value);
+                  bump();
+                }}
+              />
+            </div>
+            <div className="w-32">
+              <LocationPicker
+                id="stock-loc"
+                label={t('inventory.stock.location')}
+                value={locationId}
+                onChange={(value) => {
+                  setLocationId(value);
+                  bump();
+                }}
+              />
+            </div>
+            <StatusFilter
+              id="stock-status"
+              entityType="Inventory.Lot"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
+        <>
+          <DataGrid<StockReportRowView>
+            columns={columns}
+            rows={rows.data?.items}
+            total={list.total}
+            query={query}
+            onQueryChange={setQuery}
+            rowId={(r) =>
+              `${formatInteger(r.lotId)}-${formatInteger(r.containerId ?? 0)}-${formatInteger(r.locationId ?? 0)}`
+            }
+            loading={rows.isFetching}
+            onRowClicked={(r) => {
+              setMoving(r);
+            }}
+          />
+          <Can permission={INVENTORY_PERMISSIONS.stockMove}>
+            <Button
+              variant="outline"
+              disabled={moving === null}
+              onClick={() => {
+                setMoving(moving);
+              }}
+            >
+              {t('inventory.move.submit')}
+            </Button>
+          </Can>
+        </>
+      </ListPage>
       <Can permission={INVENTORY_PERMISSIONS.stockMove}>
         <MoveContainerDialog
           row={moving}

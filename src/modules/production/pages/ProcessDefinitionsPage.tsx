@@ -2,12 +2,13 @@ import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { ReasonField } from '@shahyar/form-fields';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FilterBar, ListPage, useListQueryState } from '../../../shared/list';
 import { ProductPicker } from '../../../shared/pickers';
 import {
   useProcessDefinition,
@@ -22,6 +23,7 @@ import { PRODUCTION_PERMISSIONS } from '../permissions';
 
 export function ProcessDefinitionsPage() {
   const { t } = useTranslation();
+  const canManage = useCan(PRODUCTION_PERMISSIONS.definitionManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'stepNo' });
   const [productText, setProductText] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -31,7 +33,7 @@ export function ProcessDefinitionsPage() {
   const [reason, setReason] = useState('');
   const setActive = useSetProcessDefinitionActive();
   const productId = parseIntegerText(productText.trim());
-  const list = useProcessDefinitions({
+  const rows = useProcessDefinitions({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
@@ -40,12 +42,16 @@ export function ProcessDefinitionsPage() {
   const detail = useProcessDefinition(selectedId);
   const columns = useDefinitionGridColumns(t);
   const selected = detail.data;
+  const bump = () => {
+    setQuery((q) => ({ ...q, page: 1 }));
+  };
+  const list = useListQueryState(rows, productText !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('production.definitions.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('production.definitions.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
               <Button
@@ -57,21 +63,31 @@ export function ProcessDefinitionsPage() {
                 {t('production.definitions.new')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
-        <DataGrid<ProcessStepDefinitionView>
-          columns={columns}
-          rows={list.data?.items}
-          total={list.data?.total ?? 0}
-          query={query}
-          onQueryChange={setQuery}
-          rowId={(r) => String(r.id)}
-          loading={list.isFetching}
-          onRowClicked={(r) => {
-            setSelectedId(r.id);
-          }}
-          toolbar={
+          </>
+        }
+        {...(rows.isError ? { error: rows.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setProductText('');
+          bump();
+        }}
+        empty={{
+          icon: 'list',
+          title: t('production.definitions.empty.title'),
+          text: canManage ? t('production.definitions.empty.text') : t('list.empty.askAdmin'),
+          ...(canManage
+            ? {
+                cta: t('production.definitions.new'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
             <div className="w-48">
               <ProductPicker
                 id="prd-def-product"
@@ -79,11 +95,24 @@ export function ProcessDefinitionsPage() {
                 value={productText}
                 onChange={(v) => {
                   setProductText(v);
-                  setQuery((q) => ({ ...q, page: 1 }));
+                  bump();
                 }}
               />
             </div>
-          }
+          </FilterBar>
+        }
+      >
+        <DataGrid<ProcessStepDefinitionView>
+          columns={columns}
+          rows={rows.data?.items}
+          total={list.total}
+          query={query}
+          onQueryChange={setQuery}
+          rowId={(r) => String(r.id)}
+          loading={rows.isFetching}
+          onRowClicked={(r) => {
+            setSelectedId(r.id);
+          }}
         />
         {selected !== undefined && (
           <div className="grid gap-3">
@@ -112,7 +141,7 @@ export function ProcessDefinitionsPage() {
             <ProcessParametersEditor step={selected} />
           </div>
         )}
-      </div>
+      </ListPage>
       <ProcessStepFormDialog open={creating} onOpenChange={setCreating} productId={productId} step={null} />
       <ProcessStepFormDialog
         open={editing}

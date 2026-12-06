@@ -131,6 +131,8 @@
   --font-sans: 'IRANYekanX', 'Segoe UI', Vazirmatn, Tahoma, sans-serif;
   --font-mono: Consolas, 'Cascadia Mono', ui-monospace, monospace;
   --color-info: var(--info);
+  --color-primary-50: var(--accent);
+  --color-primary-500: var(--primary);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-muted: var(--sidebar-muted);
@@ -278,9 +280,31 @@
     color: white;
   }
   .nav-item-active {
-    background: rgb(124 101 240 / 0.12);
+    background: color-mix(in srgb, var(--primary) 10%, var(--card));
     color: var(--foreground);
     font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  .nav-item-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .nav-item-active .nav-item-tile {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  .nav-section-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted-foreground);
+    padding: 0.45rem 0.5rem 0.1rem;
+    letter-spacing: 0.02em;
   }
   .nav-tone-info {
     background: var(--nav-tone-info);
@@ -358,5 +382,49 @@
     background:
       radial-gradient(ellipse 80% 80% at 100% 0%, rgb(167 139 250 / 0.45), transparent 55%),
       linear-gradient(135deg, #4c1d95 0%, #5b3fd6 45%, #0f766e 100%);
+  }
+
+  .ag-root-wrapper {
+    --ag-header-background-color: color-mix(in srgb, var(--primary) 8%, var(--card));
+    --ag-odd-row-background-color: color-mix(in srgb, var(--primary) 3%, var(--card));
+    --ag-row-hover-color: var(--accent);
+    --ag-row-border-color: var(--border);
+    --ag-header-foreground-color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .ag-header {
+    background: color-mix(in srgb, var(--primary) 8%, var(--card));
+    border-bottom: 2px solid color-mix(in srgb, var(--primary) 28%, var(--border));
+    font-weight: 600;
+  }
+  .ag-header-cell {
+    font-weight: 600;
+    font-size: 12.5px;
+    border-inline-end: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  }
+  .ag-header-cell:last-child {
+    border-inline-end: 0;
+  }
+  .ag-row {
+    border-bottom: 1px solid var(--border);
+  }
+  .ag-row-odd {
+    background: color-mix(in srgb, var(--primary) 3.5%, var(--card));
+  }
+  .ag-row-even {
+    background: var(--card);
+  }
+  .ag-row-hover {
+    background: var(--accent);
+  }
+  .ag-cell {
+    border-inline-end: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    line-height: 1.45;
+  }
+  .ag-cell:last-child {
+    border-inline-end: 0;
   }
 }

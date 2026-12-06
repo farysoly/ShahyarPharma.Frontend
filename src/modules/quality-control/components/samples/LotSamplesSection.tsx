@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useSamples, type SampleView } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -21,6 +22,7 @@ export function LotSamplesSection({
   readonly onSelectSample: (sample: SampleView) => void;
 }) {
   const { t } = useTranslation();
+  const canAdd = useCan(QUALITY_CONTROL_PERMISSIONS.sampleManage);
   const [creating, setCreating] = useState(false);
   const samples = useSamples({ lotId, page: 1, pageSize: 100 });
   const columns = useSampleGridColumns(t);
@@ -41,16 +43,32 @@ export function LotSamplesSection({
         </Can>
       </div>
       {samples.isError && <Alert variant="destructive">{problemMessage(samples.error)}</Alert>}
-      <DataGrid<SampleView>
-        columns={columns}
-        rows={items}
-        total={samples.data?.total ?? items.length}
-        query={staticGrid(samples.data?.total ?? items.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={samples.isFetching}
-        onRowClicked={onSelectSample}
-      />
+      {!samples.isFetching && items.length === 0 ? (
+        <EmptyState
+          compact
+          icon="flask"
+          text={t('qc.samples.empty')}
+          {...(canAdd
+            ? {
+                cta: t('qc.samples.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {})}
+        />
+      ) : (
+        <DataGrid<SampleView>
+          columns={columns}
+          rows={items}
+          total={samples.data?.total ?? items.length}
+          query={staticGrid(samples.data?.total ?? items.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={samples.isFetching}
+          onRowClicked={onSelectSample}
+        />
+      )}
       <SampleFormDialog open={creating} onOpenChange={setCreating} lotId={lotId} unitId={unitId} />
     </section>
   );

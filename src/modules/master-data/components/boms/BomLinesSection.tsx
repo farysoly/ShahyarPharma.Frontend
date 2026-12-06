@@ -1,9 +1,10 @@
 import { DataGrid } from '@shahyar/data-grid';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useDeactivateBomLine, type BomDetailView, type BomLineView } from '../../api';
 import { isMasked } from '../../masked';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
@@ -14,6 +15,7 @@ import { useBomLineGridColumns } from './bomLineGridColumns';
 
 export function BomLinesSection({ bom }: { readonly bom: BomDetailView }) {
   const { t } = useTranslation();
+  const canAdd = useCan(MASTER_DATA_PERMISSIONS.bomManage);
   const rows = bom.lines;
   const columns = useBomLineGridColumns(t);
   const [creating, setCreating] = useState(false);
@@ -53,18 +55,34 @@ export function BomLinesSection({ bom }: { readonly bom: BomDetailView }) {
         </Can>
       </div>
       {hasMasked && <Alert variant="warning">{t('masterData.bom.maskedNotice')}</Alert>}
-      <DataGrid<BomLineView>
-        columns={columns}
-        rows={rows}
-        total={rows.length}
-        query={staticGrid(rows.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={false}
-        onRowClicked={(r) => {
-          setEditing(r);
-        }}
-      />
+      {rows.length === 0 ? (
+        <EmptyState
+          compact
+          icon="grid"
+          text={t('masterData.bom.lines.empty')}
+          {...(canAdd && !bom.isLocked
+            ? {
+                cta: t('masterData.bomLine.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {})}
+        />
+      ) : (
+        <DataGrid<BomLineView>
+          columns={columns}
+          rows={rows}
+          total={rows.length}
+          query={staticGrid(rows.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={false}
+          onRowClicked={(r) => {
+            setEditing(r);
+          }}
+        />
+      )}
       <BomLineFormDialog open={creating} onOpenChange={setCreating} bom={bom} line={null} />
       {editing !== null && (
         <BomLineFormDialog

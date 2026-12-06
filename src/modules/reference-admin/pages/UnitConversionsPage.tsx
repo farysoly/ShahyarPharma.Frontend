@@ -1,10 +1,10 @@
-import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { Can, StatusBadge } from '@shahyar/gmp';
-import { Alert, Button } from '@shahyar/ui';
+import { Can, StatusBadge, useCan } from '@shahyar/gmp';
+import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ListPage, useListQueryState } from '../../../shared/list';
 import {
   useActivateUnitConversion,
   useDeactivateUnitConversion,
@@ -17,17 +17,19 @@ import { REFERENCE_ADMIN_PERMISSIONS } from '../permissions';
 
 export function UnitConversionsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(REFERENCE_ADMIN_PERMISSIONS.unitsManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'fromUnitCode' });
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<UnitConversionView | null>(null);
   const [toggling, setToggling] = useState<UnitConversionView | null>(null);
-  const list = useUnitConversions({
+  const rows = useUnitConversions({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
   });
   const activate = useActivateUnitConversion();
   const deactivate = useDeactivateUnitConversion();
+  const list = useListQueryState(rows, false);
   const columns = useMemo(
     () => [
       { field: 'fromUnitCode' as const, headerName: t('ref.conv.from'), cellClass: 'font-mono' },
@@ -43,50 +45,69 @@ export function UnitConversionsPage() {
     [t],
   );
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="grid gap-1">
-          <h1 className="text-xl font-bold">{t('ref.conv.title')}</h1>
-          <p className="max-w-3xl text-sm text-muted-foreground">{t('ref.conv.intro')}</p>
-        </div>
-        <Can permission={REFERENCE_ADMIN_PERMISSIONS.unitsManage}>
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setCreating(true);
-            }}
-          >
-            {t('ref.conv.create')}
-          </Button>
-        </Can>
-      </div>
-      {list.isError && <Alert variant="destructive">{problemMessage(list.error)}</Alert>}
-      <DataGrid<UnitConversionView>
-        columns={columns}
-        rows={list.data?.items}
-        total={list.data?.total ?? 0}
-        query={query}
-        onQueryChange={setQuery}
-        rowId={(r) => String(r.id)}
-        loading={list.isFetching}
-        onRowClicked={(r) => {
-          setCreating(false);
-          setEditing(r);
+    <>
+      <ListPage
+        title={t('ref.conv.title')}
+        actions={
+          <Can permission={REFERENCE_ADMIN_PERMISSIONS.unitsManage}>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setCreating(true);
+              }}
+            >
+              {t('ref.conv.create')}
+            </Button>
+          </Can>
+        }
+        {...(rows.isError ? { error: rows.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => undefined}
+        empty={{
+          icon: 'swap',
+          title: t('ref.conv.empty.title'),
+          text: canCreate ? t('ref.conv.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('ref.conv.create'),
+                onCta: () => {
+                  setEditing(null);
+                  setCreating(true);
+                },
+              }
+            : {}),
         }}
-      />
-      <Can permission={REFERENCE_ADMIN_PERMISSIONS.unitsManage}>
-        {editing !== null && (
-          <Button
-            variant="outline"
-            className="w-fit"
-            onClick={() => {
-              setToggling(editing);
-            }}
-          >
-            {editing.isActive ? t('ref.conv.deactivate') : t('ref.conv.activate')}
-          </Button>
-        )}
-      </Can>
+      >
+        <p className="max-w-3xl text-sm text-muted-foreground">{t('ref.conv.intro')}</p>
+        <DataGrid<UnitConversionView>
+          columns={columns}
+          rows={rows.data?.items}
+          total={list.total}
+          query={query}
+          onQueryChange={setQuery}
+          rowId={(r) => String(r.id)}
+          loading={rows.isFetching}
+          onRowClicked={(r) => {
+            setCreating(false);
+            setEditing(r);
+          }}
+        />
+        <Can permission={REFERENCE_ADMIN_PERMISSIONS.unitsManage}>
+          {editing !== null && (
+            <Button
+              variant="outline"
+              className="w-fit"
+              onClick={() => {
+                setToggling(editing);
+              }}
+            >
+              {editing.isActive ? t('ref.conv.deactivate') : t('ref.conv.activate')}
+            </Button>
+          )}
+        </Can>
+      </ListPage>
       <ConversionFormDialog
         key={editing === null ? 'new' : String(editing.id)}
         open={creating || editing !== null}
@@ -120,6 +141,6 @@ export function UnitConversionsPage() {
           else activate.mutate(req, { onSuccess: done });
         }}
       />
-    </div>
+    </>
   );
 }

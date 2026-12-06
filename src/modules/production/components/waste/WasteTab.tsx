@@ -8,6 +8,7 @@ import { Alert, Button, Input } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useCreateWaste, useProcessRecords, useWaste, type WasteRecordView } from '../../api';
 import { emptyToNull } from '../../formText';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
@@ -58,15 +59,19 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
     <section className="grid gap-4">
       {waste.isError && <Alert variant="destructive">{problemMessage(waste.error)}</Alert>}
       {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
-      <DataGrid<WasteRecordView>
-        columns={columns}
-        rows={rows}
-        total={rows.length}
-        query={staticGrid(rows.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={waste.isFetching}
-      />
+      {!waste.isFetching && rows.length === 0 ? (
+        <EmptyState compact icon="factory" text={t('production.waste.empty')} />
+      ) : (
+        <DataGrid<WasteRecordView>
+          columns={columns}
+          rows={rows}
+          total={rows.length}
+          query={staticGrid(rows.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={waste.isFetching}
+        />
+      )}
       <div className="grid gap-3">
         <h2 className="font-semibold">{t('production.waste.new')}</h2>
         <SelectField

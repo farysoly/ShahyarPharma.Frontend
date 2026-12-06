@@ -1,14 +1,20 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { PurchaseOrderPicker } from '../../../shared/pickers';
-import { Can } from '@shahyar/gmp';
-import { useDebouncedValue } from '@shahyar/hooks';
+import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Input } from '@shahyar/ui';
+import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  StatusFilter,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
+import { PurchaseOrderPicker } from '../../../shared/pickers';
 import { useGrns, type GoodsReceiptSummaryView } from '../api';
 import { GoodsReceiptDetailsSheet } from '../components/grns/GoodsReceiptDetailsSheet';
 import { GoodsReceiptFormDialog } from '../components/grns/GoodsReceiptFormDialog';
@@ -17,32 +23,33 @@ import { RECEIVING_PERMISSIONS } from '../permissions';
 
 export function GoodsReceiptsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(RECEIVING_PERMISSIONS.grnManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-receivedAtUtc' });
-  const [search, setSearch] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [poId, setPoId] = useState('');
   const [statusCode, setStatusCode] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
-  const searchTerm = useDebouncedValue(search.trim());
   const poFilter = parseIntegerText(poId.trim());
-  const grns = useGrns({
+  const rows = useGrns({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
+    ...(search === '' ? {} : { search }),
     ...(poFilter === null ? {} : { purchaseOrderId: poFilter }),
-    ...(statusCode.trim() === '' ? {} : { statusCode: statusCode.trim() }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useGoodsReceiptGridColumns(t);
-  const resetPage = () => {
+  const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
+  const list = useListQueryState(rows, searchOn || poId !== '' || statusCode !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('receiving.grns.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('receiving.grns.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={RECEIVING_PERMISSIONS.grnManage}>
               <Button
@@ -53,58 +60,76 @@ export function GoodsReceiptsPage() {
                 {t('receiving.grns.create')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {grns.isError && <Alert variant="destructive">{problemMessage(grns.error)}</Alert>}
+          </>
+        }
+        {...(rows.isError ? { error: rows.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setPoId('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'receipt',
+          title: t('receiving.grns.empty.title'),
+          text: canCreate ? t('receiving.grns.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('receiving.grns.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <div className="w-40">
+              <PurchaseOrderPicker
+                id="grn-filter-po"
+                label={t('receiving.grns.purchaseOrder')}
+                value={poId}
+                onChange={(value) => {
+                  setPoId(value);
+                  bump();
+                }}
+              />
+            </div>
+            <StatusFilter
+              id="grn-status"
+              entityType="Receiving.GoodsReceipt"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<GoodsReceiptSummaryView>
           columns={columns}
-          rows={grns.data?.items}
-          total={grns.data?.total ?? 0}
+          rows={rows.data?.items}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={grns.isFetching}
+          loading={rows.isFetching}
           onRowClicked={(r) => {
             setSelected(r.id);
           }}
-          toolbar={
-            <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('app.search')}
-                className="w-56"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  resetPage();
-                }}
-              />
-              <div className="w-40">
-                <PurchaseOrderPicker
-                  id="grn-filter-po"
-                  label={t('receiving.grns.purchaseOrder')}
-                  value={poId}
-                  onChange={(v) => {
-                    setPoId(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-              <Input
-                aria-label={t('receiving.grns.status')}
-                placeholder={t('receiving.grns.status')}
-                className="w-40 font-mono"
-                dir="ltr"
-                value={statusCode}
-                onChange={(e) => {
-                  setStatusCode(e.target.value);
-                  resetPage();
-                }}
-              />
-            </>
-          }
         />
-      </div>
+      </ListPage>
       <GoodsReceiptDetailsSheet
         id={selected}
         onClose={() => {

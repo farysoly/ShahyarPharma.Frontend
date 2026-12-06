@@ -1,11 +1,11 @@
-import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { SelectField } from '@shahyar/form-fields';
-import { Can, StatusBadge } from '@shahyar/gmp';
+import { Can, StatusBadge, useCan } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FilterBar, ListPage, useListQueryState } from '../../../shared/list';
 import {
   useActivateLookupItem,
   useDeactivateLookupItem,
@@ -19,6 +19,7 @@ import { REFERENCE_ADMIN_PERMISSIONS } from '../permissions';
 
 export function LookupsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(REFERENCE_ADMIN_PERMISSIONS.lookupsManage);
   const types = useLookupTypes();
   const [typeCode, setTypeCode] = useState('');
   const selected = types.data?.find((x) => x.code === typeCode) ?? types.data?.[0];
@@ -59,63 +60,101 @@ export function LookupsPage() {
   );
   const readOnly = selected?.isReadOnly ?? false;
   const toggleItem = editing === null || editing.isSystem || editing.id === null ? null : editing;
-  return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">{t('ref.lookups.title')}</h1>
-        <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
-          <Button
-            disabled={readOnly || effectiveType === ''}
-            onClick={() => {
-              setEditing(null);
-              setCreating(true);
-            }}
-          >
-            {t('ref.lookups.create')}
-          </Button>
-        </Can>
-      </div>
-      {types.isError && <Alert variant="destructive">{problemMessage(types.error)}</Alert>}
-      {lookup.isError && <Alert variant="destructive">{problemMessage(lookup.error)}</Alert>}
-      {readOnly && <Alert variant="warning">{t('ref.lookups.readOnly')}</Alert>}
+  const list = useListQueryState(
+    {
+      isPending: types.isPending || lookup.isPending,
+      isError: types.isError || lookup.isError,
+      data: { total: items.length },
+    },
+    false,
+  );
+  const onTypeChange = (value: string) => {
+    setTypeCode(value);
+    setQuery((q) => ({ ...q, page: 1 }));
+    setEditing(null);
+  };
+  const typeSelect = (
+    <div className="w-56 shrink-0">
       <SelectField
         id="ref-lu-type"
         label={t('ref.lookups.types')}
         value={effectiveType}
         options={typeOptions}
-        onChange={(v) => {
-          setTypeCode(v);
-          setQuery((q) => ({ ...q, page: 1 }));
-          setEditing(null);
-        }}
+        onChange={onTypeChange}
       />
-      <DataGrid<LookupEntryView>
-        columns={columns}
-        rows={pageItems}
-        total={items.length}
-        query={query}
-        onQueryChange={setQuery}
-        rowId={(r) => r.code}
-        loading={lookup.isFetching}
-        onRowClicked={(r) => {
-          if (readOnly || r.id === null) return;
-          setCreating(false);
-          setEditing(r);
+    </div>
+  );
+  const canAdd = canCreate && !readOnly && effectiveType !== '';
+  return (
+    <>
+      {readOnly ? <Alert variant="warning">{t('ref.lookups.readOnly')}</Alert> : null}
+      <ListPage
+        title={t('ref.lookups.title')}
+        actions={
+          <>
+            {list.isEmpty ? typeSelect : null}
+            <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
+              <Button
+                disabled={readOnly || effectiveType === ''}
+                onClick={() => {
+                  setEditing(null);
+                  setCreating(true);
+                }}
+              >
+                {t('ref.lookups.create')}
+              </Button>
+            </Can>
+          </>
+        }
+        {...(types.isError ? { error: types.error } : lookup.isError ? { error: lookup.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => undefined}
+        empty={{
+          icon: 'book',
+          title: t('ref.lookups.empty.title'),
+          text: canAdd ? t('ref.lookups.empty.text') : t('list.empty.askAdmin'),
+          ...(canAdd
+            ? {
+                cta: t('ref.lookups.create'),
+                onCta: () => {
+                  setEditing(null);
+                  setCreating(true);
+                },
+              }
+            : {}),
         }}
-      />
-      <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
-        {toggleItem !== null && (
-          <Button
-            variant="outline"
-            className="w-fit"
-            onClick={() => {
-              setToggling(toggleItem);
-            }}
-          >
-            {toggleItem.isActive ? t('ref.lookups.deactivate') : t('ref.lookups.activate')}
-          </Button>
-        )}
-      </Can>
+        filters={<FilterBar>{typeSelect}</FilterBar>}
+      >
+        <DataGrid<LookupEntryView>
+          columns={columns}
+          rows={pageItems}
+          total={list.total}
+          query={query}
+          onQueryChange={setQuery}
+          rowId={(r) => r.code}
+          loading={lookup.isFetching}
+          onRowClicked={(r) => {
+            if (readOnly || r.id === null) return;
+            setCreating(false);
+            setEditing(r);
+          }}
+        />
+        <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
+          {toggleItem !== null && (
+            <Button
+              variant="outline"
+              className="w-fit"
+              onClick={() => {
+                setToggling(toggleItem);
+              }}
+            >
+              {toggleItem.isActive ? t('ref.lookups.deactivate') : t('ref.lookups.activate')}
+            </Button>
+          )}
+        </Can>
+      </ListPage>
       <LookupItemFormDialog
         key={editing === null ? 'new' : editing.code}
         open={!readOnly && (creating || editing !== null)}
@@ -146,6 +185,6 @@ export function LookupsPage() {
           else activate.mutate(req, { onSuccess: done });
         }}
       />
-    </div>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import { useLotTransactions, type StockTransactionView } from '../../api';
 import { useLotTransactionGridColumns } from './lotTransactionGridColumns';
 
@@ -20,15 +21,19 @@ export function LotTransactionsSection({ lotId }: { readonly lotId: number }) {
     <section className="grid gap-2">
       <h3 className="font-semibold">{t('inventory.lot.transactions')}</h3>
       {tx.isError && <Alert variant="destructive">{problemMessage(tx.error)}</Alert>}
-      <DataGrid<StockTransactionView>
-        columns={columns}
-        rows={tx.data?.items}
-        total={tx.data?.total ?? 0}
-        query={query}
-        onQueryChange={setQuery}
-        rowId={(r) => String(r.id)}
-        loading={tx.isFetching}
-      />
+      {!tx.isFetching && (tx.data?.items.length ?? 0) === 0 ? (
+        <EmptyState compact icon="archive" text={t('inventory.lot.transactions.empty')} />
+      ) : (
+        <DataGrid<StockTransactionView>
+          columns={columns}
+          rows={tx.data?.items}
+          total={tx.data?.total ?? 0}
+          query={query}
+          onQueryChange={setQuery}
+          rowId={(r) => String(r.id)}
+          loading={tx.isFetching}
+        />
+      )}
     </section>
   );
 }

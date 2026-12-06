@@ -1,40 +1,91 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { useDebouncedValue } from '@shahyar/hooks';
-import { Alert, Input } from '@shahyar/ui';
+import { useCan } from '@shahyar/gmp';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  StatusFilter,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
+import { PRODUCTION_PERMISSIONS } from '../../production';
 import { useFgLots, type FgLotView } from '../api';
 import { FgLotDetailsSheet } from '../components/lots/FgLotDetailsSheet';
 import { useFgLotGridColumns } from '../components/lots/fgLotGridColumns';
 
 export function FgLotsPage() {
   const { t } = useTranslation();
+  const canViewBatches = useCan(PRODUCTION_PERMISSIONS.batchView);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'number' });
-  const [search, setSearch] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
+  const [statusCode, setStatusCode] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
-  const searchTerm = useDebouncedValue(search.trim());
   const lots = useFgLots({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
+    ...(search === '' ? {} : { search }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useFgLotGridColumns(t);
+  const bump = () => {
+    setQuery((q) => ({ ...q, page: 1 }));
+  };
+  const list = useListQueryState(lots, searchOn || statusCode !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('finishedGoods.lots.title')}</h1>
-          <ProvenanceToggle />
-        </div>
-        {lots.isError && <Alert variant="destructive">{problemMessage(lots.error)}</Alert>}
+      <ListPage
+        title={t('finishedGoods.lots.title')}
+        actions={<ProvenanceToggle />}
+        {...(lots.isError ? { error: lots.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'package',
+          title: t('finishedGoods.lots.empty.title'),
+          text: canViewBatches ? t('finishedGoods.lots.empty.text') : t('list.empty.askAdmin'),
+          ...(canViewBatches
+            ? {
+                cta: t('finishedGoods.lots.empty.cta'),
+                ctaTo: '/production/batches',
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <StatusFilter
+              id="fg-lot-status"
+              entityType="FinishedGoods.Lot"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<FgLotView>
           columns={columns}
           rows={lots.data?.items}
-          total={lots.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
@@ -42,20 +93,8 @@ export function FgLotsPage() {
           onRowClicked={(r) => {
             setSelected(r.id);
           }}
-          toolbar={
-            <Input
-              aria-label={t('app.search')}
-              placeholder={t('finishedGoods.lots.number')}
-              className="w-56"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setQuery((q) => ({ ...q, page: 1 }));
-              }}
-            />
-          }
         />
-      </div>
+      </ListPage>
       <FgLotDetailsSheet
         id={selected}
         onClose={() => {

@@ -1,14 +1,14 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { Alert, Button } from '@shahyar/ui';
+import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSpecs, type SpecSummaryView } from '../api';
+import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { ItemPicker } from '../../../shared/pickers';
+import { useSpecs, type SpecSummaryView } from '../api';
 import { SpecDetailsSheet } from '../components/specs/SpecDetailsSheet';
 import { SpecFormDialog } from '../components/specs/SpecFormDialog';
 import { useSpecGridColumns } from '../components/specs/specGridColumns';
@@ -16,8 +16,10 @@ import { MASTER_DATA_PERMISSIONS } from '../permissions';
 
 export function SpecsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(MASTER_DATA_PERMISSIONS.specManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'itemCode' });
   const [itemId, setItemId] = useState('');
+  const [statusCode, setStatusCode] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const itemIdNum = parseIntegerText(itemId);
@@ -26,14 +28,19 @@ export function SpecsPage() {
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
     ...(itemIdNum === null ? {} : { itemId: itemIdNum }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useSpecGridColumns(t);
+  const bump = () => {
+    setQuery((q) => ({ ...q, page: 1 }));
+  };
+  const list = useListQueryState(specs, itemId !== '' || statusCode !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('masterData.specs.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('masterData.specs.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.specManage}>
               <Button
@@ -44,13 +51,59 @@ export function SpecsPage() {
                 {t('masterData.spec.create')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {specs.isError && <Alert variant="destructive">{problemMessage(specs.error)}</Alert>}
+          </>
+        }
+        {...(specs.isError ? { error: specs.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setItemId('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'beaker',
+          title: t('masterData.specs.empty.title'),
+          text: canCreate ? t('masterData.specs.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('masterData.spec.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
+            <div className="w-72 shrink-0">
+              <ItemPicker
+                id="md-specs-filter-item"
+                label={t('masterData.spec.item')}
+                value={itemId}
+                onChange={(value) => {
+                  setItemId(value);
+                  bump();
+                }}
+              />
+            </div>
+            <StatusFilter
+              id="md-specs-status"
+              entityType="MasterData.Spec"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<SpecSummaryView>
           columns={columns}
           rows={specs.data?.items}
-          total={specs.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => formatInteger(r.id)}
@@ -58,21 +111,8 @@ export function SpecsPage() {
           onRowClicked={(r) => {
             setSelected(r.id);
           }}
-          toolbar={
-            <div className="w-72">
-              <ItemPicker
-                id="md-specs-filter-item"
-                label={t('masterData.spec.item')}
-                value={itemId}
-                onChange={(v) => {
-                  setItemId(v);
-                  setQuery((q) => ({ ...q, page: 1 }));
-                }}
-              />
-            </div>
-          }
         />
-      </div>
+      </ListPage>
       <SpecDetailsSheet
         id={selected}
         onClose={() => {

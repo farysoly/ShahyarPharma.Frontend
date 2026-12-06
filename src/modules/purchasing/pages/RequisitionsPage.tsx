@@ -1,14 +1,20 @@
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { Can } from '@shahyar/gmp';
-import { useDebouncedValue } from '@shahyar/hooks';
+import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Input } from '@shahyar/ui';
+import { Button } from '@shahyar/ui';
 import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  StatusFilter,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
 import { useRequisitions, type PurchaseRequisitionSummaryView } from '../api';
 import { RequisitionDetailsSheet } from '../components/requisitions/RequisitionDetailsSheet';
 import { RequisitionFormDialog } from '../components/requisitions/RequisitionFormDialog';
@@ -25,27 +31,31 @@ function integerSearch(source: unknown, key: string): number | null {
 
 export function RequisitionsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(PURCHASING_PERMISSIONS.requisitionManage);
   const searchId = integerSearch(useSearch({ strict: false }), 'id');
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-id' });
-  const [term, setTerm] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [statusCode, setStatusCode] = useState('');
   const [selected, setSelected] = useState<number | null>(searchId);
   const [creating, setCreating] = useState(false);
-  const searchTerm = useDebouncedValue(term.trim());
   const rows = useRequisitions({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
-    ...(statusCode.trim() === '' ? {} : { statusCode: statusCode.trim() }),
+    ...(search === '' ? {} : { search }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useRequisitionGridColumns(t);
+  const bump = () => {
+    setQuery((q) => ({ ...q, page: 1 }));
+  };
+  const list = useListQueryState(rows, searchOn || statusCode !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('purchasing.requisitions.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('purchasing.requisitions.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
               <Button
@@ -56,13 +66,55 @@ export function RequisitionsPage() {
                 {t('purchasing.requisitions.create')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {rows.isError && <Alert variant="destructive">{problemMessage(rows.error)}</Alert>}
+          </>
+        }
+        {...(rows.isError ? { error: rows.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'cart',
+          title: t('purchasing.requisitions.empty.title'),
+          text: canCreate ? t('purchasing.requisitions.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('purchasing.requisitions.create'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <StatusFilter
+              id="pr-status"
+              entityType="Purchasing.PurchaseRequisition"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<PurchaseRequisitionSummaryView>
           columns={columns}
           rows={rows.data?.items}
-          total={rows.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
@@ -70,33 +122,8 @@ export function RequisitionsPage() {
           onRowClicked={(r) => {
             setSelected(r.id);
           }}
-          toolbar={
-            <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('app.search')}
-                className="w-56"
-                value={term}
-                onChange={(e) => {
-                  setTerm(e.target.value);
-                  setQuery((q) => ({ ...q, page: 1 }));
-                }}
-              />
-              <Input
-                aria-label={t('purchasing.requisitions.status')}
-                placeholder={t('purchasing.requisitions.status')}
-                className="w-40 font-mono"
-                dir="ltr"
-                value={statusCode}
-                onChange={(e) => {
-                  setStatusCode(e.target.value);
-                  setQuery((q) => ({ ...q, page: 1 }));
-                }}
-              />
-            </>
-          }
         />
-      </div>
+      </ListPage>
       <RequisitionDetailsSheet
         id={selected}
         onClose={() => {

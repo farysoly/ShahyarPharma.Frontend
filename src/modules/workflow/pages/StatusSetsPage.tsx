@@ -1,16 +1,20 @@
+import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
+import type { ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
+import { DataGrid, type ColDef, type GridQuery } from '@shahyar/data-grid';
+import { Can, StatusBadge, useCan } from '@shahyar/gmp';
+import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { problemMessage } from '@shahyar/api';
-import type { ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
-import { DataGrid, type ColDef, type GridQuery } from '@shahyar/data-grid';
-import { SelectField } from '@shahyar/form-fields';
-import { Can, StatusBadge } from '@shahyar/gmp';
-import { useDebouncedValue } from '@shahyar/hooks';
-import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { Alert, Button, Input } from '@shahyar/ui';
-
+import {
+  ActiveFilter,
+  FilterBar,
+  ListPage,
+  SearchField,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
 import { useStatusSets, type StatusSetSummaryView } from '../api';
 import { StatusSetDetailsSheet } from '../components/StatusSetDetailsSheet';
 import { StatusSetFormDialog } from '../components/forms/StatusSetFormDialog';
@@ -19,21 +23,19 @@ import { WORKFLOW_PERMISSIONS } from '../permissions';
 /** Status set definitions (MVP 1.0): paged list + filters + create + details. */
 export function StatusSetsPage() {
   const { t } = useTranslation();
+  const canCreate = useCan(WORKFLOW_PERMISSIONS.statusSetManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'code' });
-  const [search, setSearch] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [active, setActive] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
-  const searchTerm = useDebouncedValue(search.trim());
-
   const sets = useStatusSets({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
+    ...(search === '' ? {} : { search }),
     ...(active === '' ? {} : { isActive: active === 'true' }),
   });
-
   const columns = useMemo<ColDef<StatusSetSummaryView>[]>(
     () => [
       { field: 'code', headerName: t('workflow.code'), sortable: true, cellClass: 'font-mono' },
@@ -65,17 +67,16 @@ export function StatusSetsPage() {
     ],
     [t],
   );
-
-  const resetPage = () => {
+  const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
-
+  const list = useListQueryState(sets, searchOn || active !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('workflow.title')}</h1>
-          <div className="flex gap-2">
+      <ListPage
+        title={t('workflow.title')}
+        actions={
+          <>
             <ProvenanceToggle />
             <Can permission={WORKFLOW_PERMISSIONS.statusSetManage}>
               <Button
@@ -86,13 +87,54 @@ export function StatusSetsPage() {
                 {t('workflow.createSet')}
               </Button>
             </Can>
-          </div>
-        </div>
-        {sets.isError && <Alert variant="destructive">{problemMessage(sets.error)}</Alert>}
+          </>
+        }
+        {...(sets.isError ? { error: sets.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setActive('');
+          bump();
+        }}
+        empty={{
+          icon: 'route',
+          title: t('workflow.empty.title'),
+          text: canCreate ? t('workflow.empty.text') : t('list.empty.askAdmin'),
+          ...(canCreate
+            ? {
+                cta: t('workflow.createSet'),
+                onCta: () => {
+                  setCreating(true);
+                },
+              }
+            : {}),
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <ActiveFilter
+              id="wf-active"
+              value={active}
+              onChange={(value) => {
+                setActive(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<StatusSetSummaryView>
           columns={columns}
           rows={sets.data?.items}
-          total={sets.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(s) => String(s.id)}
@@ -100,38 +142,8 @@ export function StatusSetsPage() {
           onRowClicked={(s) => {
             setSelected(s.id);
           }}
-          toolbar={
-            <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('app.search')}
-                className="w-56"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  resetPage();
-                }}
-              />
-              <div className="w-40">
-                <SelectField
-                  id="wf-active"
-                  label={t('workflow.statusCol')}
-                  placeholder={t('app.all')}
-                  options={[
-                    { value: 'true', label: t('app.active') },
-                    { value: 'false', label: t('app.inactive') },
-                  ]}
-                  value={active}
-                  onChange={(v) => {
-                    setActive(v);
-                    resetPage();
-                  }}
-                />
-              </div>
-            </>
-          }
         />
-      </div>
+      </ListPage>
       <StatusSetDetailsSheet
         id={selected}
         onClose={() => {

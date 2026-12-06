@@ -1,14 +1,18 @@
 import { formatInteger } from '@shahyar/lib';
-import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { FormField } from '@shahyar/form-fields';
-import { useDebouncedValue } from '@shahyar/hooks';
-import { Alert, Input } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  StatusFilter,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
 import { useProductionBatches, type ProductionBatchSummaryView } from '../api';
 import { useBatchGridColumns } from '../components/batches/batchGridColumns';
 
@@ -16,33 +20,66 @@ export function ProductionBatchesPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'batchNumber' });
-  const [search, setSearch] = useState('');
+  const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [statusCode, setStatusCode] = useState('');
-  const searchTerm = useDebouncedValue(search.trim());
-  const statusTerm = useDebouncedValue(statusCode.trim());
   const batches = useProductionBatches({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
-    ...(searchTerm === '' ? {} : { search: searchTerm }),
-    ...(statusTerm === '' ? {} : { statusCode: statusTerm }),
+    ...(search === '' ? {} : { search }),
+    ...(statusCode === '' ? {} : { statusCode }),
   });
   const columns = useBatchGridColumns(t);
-  const resetPage = () => {
+  const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
+  const list = useListQueryState(batches, searchOn || statusCode !== '');
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-bold">{t('production.batches.title')}</h1>
-          <ProvenanceToggle />
-        </div>
-        {batches.isError && <Alert variant="destructive">{problemMessage(batches.error)}</Alert>}
+      <ListPage
+        title={t('production.batches.title')}
+        actions={<ProvenanceToggle />}
+        {...(batches.isError ? { error: batches.error } : {})}
+        isLoading={list.isLoading}
+        isEmpty={list.isEmpty}
+        isFilteredEmpty={list.isFilteredEmpty}
+        onClearFilters={() => {
+          setTerm('');
+          setStatusCode('');
+          bump();
+        }}
+        empty={{
+          icon: 'factory',
+          title: t('production.batches.empty.title'),
+          text: t('production.batches.empty.text'),
+          cta: t('production.batches.empty.cta'),
+          ctaTo: '/planning/planned-batches',
+        }}
+        filters={
+          <FilterBar>
+            <SearchField
+              value={term}
+              onChange={(value) => {
+                setTerm(value);
+                bump();
+              }}
+            />
+            <StatusFilter
+              id="prd-batch-status"
+              entityType="Planning.PlannedBatch"
+              value={statusCode}
+              onChange={(value) => {
+                setStatusCode(value);
+                bump();
+              }}
+            />
+          </FilterBar>
+        }
+      >
         <DataGrid<ProductionBatchSummaryView>
           columns={columns}
           rows={batches.data?.items}
-          total={batches.data?.total ?? 0}
+          total={list.total}
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.plannedBatchId)}
@@ -53,35 +90,8 @@ export function ProductionBatchesPage() {
               params: { batchId: formatInteger(r.plannedBatchId) },
             });
           }}
-          toolbar={
-            <>
-              <Input
-                aria-label={t('app.search')}
-                placeholder={t('production.batches.number')}
-                className="w-56"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  resetPage();
-                }}
-              />
-              <div className="w-40">
-                <FormField id="prd-batch-status" label={t('production.batches.status')}>
-                  <Input
-                    className="font-mono"
-                    dir="ltr"
-                    value={statusCode}
-                    onChange={(e) => {
-                      setStatusCode(e.target.value);
-                      resetPage();
-                    }}
-                  />
-                </FormField>
-              </div>
-            </>
-          }
         />
-      </div>
+      </ListPage>
     </ProvenanceProvider>
   );
 }

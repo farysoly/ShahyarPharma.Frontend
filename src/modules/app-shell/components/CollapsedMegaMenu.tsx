@@ -1,8 +1,8 @@
-import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
-import { iconForPath, NavIcon } from './icons';
-import { isActivePath, type GroupedNav } from './nav-groups';
+import { NavIcon } from './icons';
+import { NavMenuItems } from './NavMenuItems';
+import { type GroupedNav } from './nav-groups';
 
 interface CollapsedMegaMenuProps {
   readonly groups: readonly GroupedNav[];
@@ -30,31 +30,7 @@ export function CollapsedMegaMenu({ groups, pathname, onNavigate }: CollapsedMeg
               </span>
               <span className="text-[11.5px] font-semibold">{t(g.group.labelKey)}</span>
             </div>
-            <ul className="grid gap-0.5">
-              {g.items.map((item) => {
-                const active = isActivePath(pathname, item.to);
-                return (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      onClick={onNavigate}
-                      className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] ${
-                        active ? 'nav-item-active' : 'hover:bg-muted/70'
-                      }`}
-                    >
-                      <span className={`size-1.5 shrink-0 rounded-full nav-tone-dot-${g.group.tone}`} />
-                      <NavIcon
-                        name={iconForPath(item.to)}
-                        width={14}
-                        height={14}
-                        className="text-muted-foreground"
-                      />
-                      {t(item.labelKey)}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <NavMenuItems items={g.items} pathname={pathname} onNavigate={onNavigate} />
           </section>
         ))}
       </div>

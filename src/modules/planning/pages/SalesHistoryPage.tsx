@@ -6,6 +6,7 @@ import { Alert, Spinner } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../shared/list';
 import {
   useSalesHistory,
   type PlanningGetSalesHistoryParams,
@@ -34,12 +35,15 @@ export function SalesHistoryPage() {
     const fm = parseIntegerText(fromMonth);
     const ty = parseIntegerText(toYear);
     const tm = parseIntegerText(toMonth);
-    return {
-      ...(fy !== null && fm !== null ? { fromYear: fy, fromMonth: fm } : {}),
-      ...(ty !== null && tm !== null ? { toYear: ty, toMonth: tm } : {}),
-    };
+    if (fy === null || fm === null || ty === null || tm === null) return {};
+    return { fromYear: fy, fromMonth: fm, toYear: ty, toMonth: tm };
   }, [fromMonth, fromYear, toMonth, toYear]);
-  const history = useSalesHistory(params);
+  const rangeReady =
+    params.fromYear !== undefined &&
+    params.fromMonth !== undefined &&
+    params.toYear !== undefined &&
+    params.toMonth !== undefined;
+  const history = useSalesHistory(params, { enabled: rangeReady });
   return (
     <ProvenanceProvider>
       <div className="grid gap-4">
@@ -67,9 +71,18 @@ export function SalesHistoryPage() {
             onMonthChange={setToMonth}
           />
         </div>
-        {history.isPending && <Spinner label={t('app.loading')} />}
-        {history.isError && <Alert variant="destructive">{problemMessage(history.error)}</Alert>}
-        {history.data !== undefined && (
+        {!rangeReady ? (
+          <EmptyState
+            icon="chart"
+            title={t('planning.salesHistory.empty.title')}
+            text={t('planning.salesHistory.empty.text')}
+          />
+        ) : null}
+        {rangeReady && history.isPending ? <Spinner label={t('app.loading')} /> : null}
+        {rangeReady && history.isError ? (
+          <Alert variant="destructive">{problemMessage(history.error)}</Alert>
+        ) : null}
+        {rangeReady && history.data !== undefined && (
           <SalesHistoryMatrix
             data={history.data}
             onEditCell={(p, m, c) => {

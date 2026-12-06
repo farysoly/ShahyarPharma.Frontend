@@ -2,6 +2,8 @@ export const qualityAssuranceMessages = {
   'nav.qaDeviations': 'انحراف‌ها',
   'qa.deviations.title': 'کارتابل انحراف',
   'qa.deviations.create': 'ثبت انحراف',
+  'qa.deviations.empty.title': 'هنوز انحرافی ثبت نشده',
+  'qa.deviations.empty.text': 'انحراف را از همین صفحه یا از IPQC منتظر انحراف بسازید.',
   'qa.deviations.edit': 'ویرایش انحراف',
   'qa.deviations.pendingTab': 'IPQC منتظر انحراف',
   'qa.deviations.listTab': 'انحراف‌ها',

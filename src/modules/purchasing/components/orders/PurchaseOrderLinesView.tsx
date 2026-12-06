@@ -1,6 +1,7 @@
 import { DataGrid } from '@shahyar/data-grid';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import type { PurchaseOrderDetailView } from '../../api';
 import { staticGrid } from '../../staticGrid';
 import { usePurchaseOrderLineGridColumns } from './purchaseOrderLineGridColumns';
@@ -12,15 +13,19 @@ export function PurchaseOrderLinesView({ order }: { readonly order: PurchaseOrde
   return (
     <section className="grid gap-2">
       <h3 className="font-semibold">{t('purchasing.order.lines')}</h3>
-      <DataGrid
-        columns={columns}
-        rows={rows}
-        total={rows.length}
-        query={staticGrid(rows.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={false}
-      />
+      {rows.length === 0 ? (
+        <EmptyState compact icon="document" text={t('purchasing.order.lines.empty')} />
+      ) : (
+        <DataGrid
+          columns={columns}
+          rows={rows}
+          total={rows.length}
+          query={staticGrid(rows.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={false}
+        />
+      )}
     </section>
   );
 }

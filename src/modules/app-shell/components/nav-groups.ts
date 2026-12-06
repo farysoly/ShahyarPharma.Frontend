@@ -66,6 +66,65 @@ export function isActivePath(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
+export function sectionForPath(path: string): string | undefined {
+  if (
+    path.startsWith('/planning/sales') ||
+    path.startsWith('/planning/forecast') ||
+    path.startsWith('/planning/parameters')
+  ) {
+    return 'nav.section.demand';
+  }
+  if (path.startsWith('/planning') || path.startsWith('/mrp')) {
+    return 'nav.section.plan';
+  }
+  if (path.startsWith('/purchasing')) {
+    return 'nav.section.buy';
+  }
+  if (path.startsWith('/receiving')) {
+    return 'nav.section.receiving';
+  }
+  if (
+    path.startsWith('/inventory/lots') ||
+    path.startsWith('/inventory/locations') ||
+    path.startsWith('/inventory/stock') ||
+    path.startsWith('/inventory/opening')
+  ) {
+    return 'nav.section.stock';
+  }
+  if (path.startsWith('/inventory')) {
+    return 'nav.section.dispense';
+  }
+  if (path.startsWith('/production')) {
+    return 'nav.section.prod';
+  }
+  if (path.startsWith('/ipqc')) {
+    return 'nav.section.ipqc';
+  }
+  if (path.startsWith('/finished-goods')) {
+    return 'nav.section.fg';
+  }
+  if (path.startsWith('/quality-assurance') || path.startsWith('/traceability')) {
+    return 'nav.section.qa';
+  }
+  if (path.startsWith('/master-data')) {
+    return 'nav.section.master';
+  }
+  if (path.startsWith('/settings/users') || path.startsWith('/settings/roles')) {
+    return 'nav.section.identity';
+  }
+  if (
+    path.startsWith('/settings/number') ||
+    path.startsWith('/settings/lookups') ||
+    path.startsWith('/settings/unit')
+  ) {
+    return 'nav.section.ref';
+  }
+  if (path.startsWith('/settings')) {
+    return 'nav.section.system';
+  }
+  return undefined;
+}
+
 function belongsTo(itemTo: string, group: NavGroupDef): boolean {
   return group.prefixes.some((p) => itemTo === p || itemTo.startsWith(`${p}/`));
 }

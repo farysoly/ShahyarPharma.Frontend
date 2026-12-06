@@ -4,7 +4,7 @@ import { INVENTORY_PERMISSIONS } from './permissions';
 
 export const inventoryModule: ModuleDescriptor = {
   key: 'inventory',
-  titleFa: 'موجودی و Lotها',
+  titleFa: 'موجودی و لات‌های مواد',
 };
 
 export const inventoryNav: readonly NavItem[] = [

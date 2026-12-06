@@ -3,6 +3,7 @@ import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../../shared/list';
 import type { ContainerView } from '../../api';
 import { staticGrid } from '../../staticGrid';
 
@@ -53,15 +54,19 @@ export function LotContainersSection({ containers }: { readonly containers: read
   return (
     <section className="grid gap-2">
       <h3 className="font-semibold">{t('inventory.lot.containers')}</h3>
-      <DataGrid<ContainerView>
-        columns={columns}
-        rows={[...containers]}
-        total={containers.length}
-        query={staticGrid(containers.length)}
-        onQueryChange={() => undefined}
-        rowId={(r) => String(r.id)}
-        loading={false}
-      />
+      {containers.length === 0 ? (
+        <EmptyState compact icon="cube" text={t('inventory.lot.containers.empty')} />
+      ) : (
+        <DataGrid<ContainerView>
+          columns={columns}
+          rows={[...containers]}
+          total={containers.length}
+          query={staticGrid(containers.length)}
+          onQueryChange={() => undefined}
+          rowId={(r) => String(r.id)}
+          loading={false}
+        />
+      )}
     </section>
   );
 }

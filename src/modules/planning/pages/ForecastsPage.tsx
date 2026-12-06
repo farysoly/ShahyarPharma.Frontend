@@ -1,4 +1,4 @@
-import { problemMessage } from '@shahyar/api';
+import { isApiError, problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { Can, useCan } from '@shahyar/gmp';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
@@ -6,6 +6,7 @@ import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyState } from '../../../shared/list';
 import { useForecasts, type ForecastMatrixCellView, type ForecastMatrixProductView } from '../api';
 import { AdjustForecastDialog } from '../components/forecasts/AdjustForecastDialog';
 import { ForecastMatrix } from '../components/forecasts/ForecastMatrix';
@@ -23,6 +24,11 @@ export function ForecastsPage() {
   const [product, setProduct] = useState<ForecastMatrixProductView | null>(null);
   const [cell, setCell] = useState<ForecastMatrixCellView | null>(null);
   const run = forecasts.data?.run;
+  const notFound =
+    forecasts.isError &&
+    isApiError(forecasts.error) &&
+    forecasts.error.code === 'planning.forecast.not_found';
+  const isEmpty = notFound || (forecasts.data === undefined && !forecasts.isPending && !forecasts.isError);
   return (
     <ProvenanceProvider>
       <div className="grid gap-4">
@@ -41,8 +47,25 @@ export function ForecastsPage() {
             </Can>
           </div>
         </div>
-        {forecasts.isPending && <Spinner label={t('app.loading')} />}
-        {forecasts.isError && <Alert variant="destructive">{problemMessage(forecasts.error)}</Alert>}
+        {forecasts.isPending ? <Spinner label={t('app.loading')} /> : null}
+        {forecasts.isError && !notFound ? (
+          <Alert variant="destructive">{problemMessage(forecasts.error)}</Alert>
+        ) : null}
+        {isEmpty ? (
+          <EmptyState
+            icon="sparkles"
+            title={t('planning.forecasts.empty.title')}
+            text={canRun ? t('planning.forecasts.empty.text') : t('list.empty.askAdmin')}
+            {...(canRun
+              ? {
+                  cta: t('planning.run'),
+                  onCta: () => {
+                    setRunOpen(true);
+                  },
+                }
+              : {})}
+          />
+        ) : null}
         {run !== undefined && (
           <dl className="grid gap-1 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
@@ -69,7 +92,6 @@ export function ForecastsPage() {
             </div>
           </dl>
         )}
-        {forecasts.data === undefined && !forecasts.isPending && <p>{t('planning.noForecastRun')}</p>}
         {forecasts.data !== undefined && (
           <ForecastMatrix
             data={forecasts.data}
