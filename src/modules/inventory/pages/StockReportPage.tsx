@@ -1,7 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField } from '@shahyar/form-fields';
+import { ItemPicker, LocationPicker, LotPicker } from '../../../shared/pickers';
 import { Can } from '@shahyar/gmp';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
 import { Alert, Button, Input } from '@shahyar/ui';
@@ -61,7 +61,7 @@ export function StockReportPage() {
           toolbar={
             <>
               <div className="w-32">
-                <IntegerField
+                <ItemPicker
                   id="stock-item"
                   label={t('inventory.stock.item')}
                   value={itemId}
@@ -72,9 +72,10 @@ export function StockReportPage() {
                 />
               </div>
               <div className="w-32">
-                <IntegerField
+                <LotPicker
                   id="stock-lot"
                   label={t('inventory.stock.lot')}
+                  itemId={itemId}
                   value={lotId}
                   onChange={(v) => {
                     setLotId(v);
@@ -83,7 +84,7 @@ export function StockReportPage() {
                 />
               </div>
               <div className="w-32">
-                <IntegerField
+                <LocationPicker
                   id="stock-loc"
                   label={t('inventory.stock.location')}
                   value={locationId}

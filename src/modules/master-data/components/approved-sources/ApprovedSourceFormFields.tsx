@@ -7,7 +7,7 @@ import type { UseFormReturn } from 'react-hook-form';
 
 import { useSuppliers } from '../../api';
 import { CheckboxField } from '../CheckboxField';
-import { ItemPicker } from '../ItemPicker';
+import { ItemPicker } from '../../../../shared/pickers';
 import type { ApprovedSourceForm } from './approvedSourceFormSchema';
 
 export function ApprovedSourceFormFields({

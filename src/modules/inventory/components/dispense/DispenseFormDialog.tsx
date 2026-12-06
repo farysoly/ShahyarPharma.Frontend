@@ -1,11 +1,13 @@
 import { isApiError, problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, IntegerField } from '@shahyar/form-fields';
+import { DecimalField, FormField } from '@shahyar/form-fields';
 import { SignatureDialog, type SignaturePayload } from '@shahyar/gmp';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ContainerPicker } from '../../../../shared/pickers';
 import { useCreateDispenseRecord } from '../../api';
+import { formatInteger } from '@shahyar/lib';
 import { emptyToNull, optionalInteger } from '../../formText';
 import { toSignatureRequest } from '../../signature';
 
@@ -13,11 +15,13 @@ export function DispenseFormDialog({
   open,
   onOpenChange,
   allocationId,
+  lotId,
   containerId,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly allocationId: number;
+  readonly lotId: number;
   readonly containerId: number | null;
 }) {
   const { t } = useTranslation();
@@ -51,9 +55,10 @@ export function DispenseFormDialog({
         {create.isError && !toleranceMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}
-        <IntegerField
+        <ContainerPicker
           id="dsp-ctr"
           label={t('inventory.dispense.container')}
+          lotId={formatInteger(lotId)}
           value={container}
           onChange={setContainer}
         />

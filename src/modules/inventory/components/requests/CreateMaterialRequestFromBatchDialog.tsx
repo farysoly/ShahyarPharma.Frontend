@@ -1,6 +1,6 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { Link } from '@tanstack/react-router';
-import { IntegerField } from '@shahyar/form-fields';
+import { PlannedBatchPicker } from '../../../../shared/pickers';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
@@ -36,7 +36,7 @@ export function CreateMaterialRequestFromBatchDialog({
         {create.isError && !seriesMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}
-        <IntegerField
+        <PlannedBatchPicker
           id="mreq-batch"
           label={t('inventory.requests.batchId')}
           required

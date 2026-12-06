@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isApiError, problemMessage } from '@shahyar/api';
-import { FormField, IntegerField, JalaliDateField, ReasonField } from '@shahyar/form-fields';
+import { JalaliDateField, ReasonField } from '@shahyar/form-fields';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { CurrencySelect, SupplierPicker } from '../../../../shared/pickers';
 import {
   useCreateOrder,
   useUpdateOrder,
@@ -43,7 +44,7 @@ export function PurchaseOrderFormDialog({
     values: {
       supplierId: order === null ? '' : formatInteger(order.supplierId),
       expectedDate: order?.expectedDate ?? '',
-      currencyCode: order?.currencyCode ?? '',
+      currencyCode: order?.currencyCode ?? 'IRR',
       lines: order === null ? [emptyPurchaseOrderLine()] : order.lines.map(fromView),
       changeReason: '',
     },
@@ -107,7 +108,7 @@ export function PurchaseOrderFormDialog({
             void onSubmit();
           }}
         >
-          <IntegerField
+          <SupplierPicker
             id="po-supplier"
             label={t('purchasing.orders.supplier')}
             required
@@ -126,22 +127,15 @@ export function PurchaseOrderFormDialog({
             }}
             error={fieldMessage('expectedDate')}
           />
-          <FormField
+          <CurrencySelect
             id="po-currency"
             label={t('purchasing.order.currency')}
+            value={currencyCode}
+            onChange={(v) => {
+              form.setValue('currencyCode', v, { shouldValidate: true });
+            }}
             error={fieldMessage('currencyCode')}
-          >
-            <Input
-              id="po-currency"
-              dir="ltr"
-              className="font-mono"
-              maxLength={3}
-              value={currencyCode}
-              onChange={(e) => {
-                form.setValue('currencyCode', e.target.value, { shouldValidate: true });
-              }}
-            />
-          </FormField>
+          />
           <PurchaseOrderLinesEditor
             lines={lines}
             onChange={(next) => {

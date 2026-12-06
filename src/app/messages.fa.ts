@@ -43,8 +43,9 @@ export const messagesFa: Readonly<Record<string, string>> = {
   'navGroup.settings': 'اطلاعات پایه و تنظیمات',
   'nav.workflowStatusSets': 'گردش وضعیت',
   'nav.auditTrail': 'ردپای ممیزی',
-  'workflow.audit.intro': 'نوع موجودیت و شناسه را وارد کنید تا تاریخچهٔ تغییرات را ببینید.',
-  'workflow.audit.entityId': 'شناسه',
+  'workflow.audit.intro':
+    'نوع موجودیت را انتخاب کنید و شناسه را از همان عددی که روی صفحهٔ همان سند دیده می‌شود وارد کنید.',
+  'workflow.audit.entityId': 'شناسه (همان عدد صفحهٔ سند)',
   'workflow.title': 'تعریف مجموعه‌های وضعیت',
   'workflow.code': 'کد',
   'workflow.name': 'نام',

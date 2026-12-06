@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { StatusCodeMultiSelect } from '../../../shared/pickers';
 import { useCreateLookupItem, useUpdateLookupItem, type LookupEntryView } from '../api';
 
 function attributesOf(typeCode: string, dueDays: string, allowed: string): Record<string, string> | null {
@@ -157,17 +158,22 @@ export function LookupItemFormDialog({
             </FormField>
           )}
           {typeCode === 'zones' && (
-            <FormField id="ref-lu-allowed" label={t('ref.lookups.allowed')}>
-              <Input
-                id="ref-lu-allowed"
-                dir="ltr"
-                className="font-mono"
-                value={allowed}
-                onChange={(e) => {
-                  setAllowed(e.target.value);
-                }}
-              />
-            </FormField>
+            <StatusCodeMultiSelect
+              id="ref-lu-allowed"
+              label={t('ref.lookups.allowed')}
+              entityType="Inventory.Lot"
+              values={
+                allowed === ''
+                  ? []
+                  : allowed
+                      .split(',')
+                      .map((part) => part.trim())
+                      .filter((part) => part !== '')
+              }
+              onChange={(codes) => {
+                setAllowed(codes.join(','));
+              }}
+            />
           )}
           {item !== null && (
             <ReasonField id="ref-lu-reason" value={changeReason} onChange={setChangeReason} required />

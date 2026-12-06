@@ -1,5 +1,6 @@
 import { formatInteger, toLatinDigits } from '@shahyar/lib';
 import { DecimalField, FormField, IntegerField, JalaliDateField, SelectField } from '@shahyar/form-fields';
+import { ItemPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { Button, Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +41,7 @@ export function OpeningBalanceLineFields({
         name={`${prefix}.itemId`}
         control={control}
         render={({ field }) => (
-          <IntegerField
+          <ItemPicker
             id={`ob-item-${formatInteger(index)}`}
             label={t('inventory.lots.item')}
             required
@@ -93,7 +94,7 @@ export function OpeningBalanceLineFields({
         name={`${prefix}.unitId`}
         control={control}
         render={({ field }) => (
-          <IntegerField
+          <UnitIdSelect
             id={`ob-unit-${formatInteger(index)}`}
             label={t('inventory.lots.unit')}
             required

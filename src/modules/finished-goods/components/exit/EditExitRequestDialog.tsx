@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, IntegerField, JalaliDateField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormField, JalaliDateField, ReasonField } from '@shahyar/form-fields';
 import { formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { CustomerPicker, ProductPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { useUpdateExitRequest, type ExitRequestDetail, type ExitRequestLineInput } from '../../api';
 import { emptyToNull, requiredInteger } from '../../formText';
 
@@ -47,7 +48,7 @@ export function EditExitRequestDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={t('fg.exitRequests.edit')} closeLabel={t('app.close')}>
         {update.isError && <Alert variant="destructive">{problemMessage(update.error)}</Alert>}
-        <IntegerField
+        <CustomerPicker
           id="er-edit-customer"
           label={t('fg.exitRequests.customer')}
           required
@@ -70,7 +71,7 @@ export function EditExitRequestDialog({
         </FormField>
         {lines.map((line, index) => (
           <div key={formatInteger(index)} className="grid gap-2 rounded border p-3">
-            <IntegerField
+            <ProductPicker
               id={`er-edit-product-${formatInteger(index)}`}
               label={t('fg.exitRequests.product')}
               required
@@ -89,9 +90,10 @@ export function EditExitRequestDialog({
                 setLines((rows) => rows.map((row, i) => (i === index ? { ...row, qty } : row)));
               }}
             />
-            <IntegerField
+            <UnitIdSelect
               id={`er-edit-unit-${formatInteger(index)}`}
               label={t('fg.exitRequests.unit')}
+              autoSelect={false}
               value={line.unitId}
               onChange={(unitId) => {
                 setLines((rows) => rows.map((row, i) => (i === index ? { ...row, unitId } : row)));

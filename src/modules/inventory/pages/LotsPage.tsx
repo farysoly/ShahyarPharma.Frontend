@@ -1,7 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField } from '@shahyar/form-fields';
+import { ItemPicker } from '../../../shared/pickers';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Input } from '@shahyar/ui';
@@ -65,7 +65,7 @@ export function LotsPage() {
                 }}
               />
               <div className="w-40">
-                <IntegerField
+                <ItemPicker
                   id="lot-filter-item"
                   label={t('inventory.lots.item')}
                   value={itemId}

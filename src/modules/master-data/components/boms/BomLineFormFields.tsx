@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 
 import { CheckboxField } from '../CheckboxField';
-import { ItemPicker } from '../ItemPicker';
-import { UnitIdSelect } from '../UnitIdSelect';
+import { ItemPicker, UnitIdSelect } from '../../../../shared/pickers';
 import type { BomLineForm } from './bomLineFormSchema';
 
 export function BomLineFormFields({

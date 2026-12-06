@@ -1,11 +1,12 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { Link } from '@tanstack/react-router';
-import { FormField, IntegerField, SelectField } from '@shahyar/form-fields';
+import { FormField, SelectField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FgLotPicker, LotPicker, PlannedBatchPicker } from '../../../../shared/pickers';
 import { useCreateDeviation } from '../../api';
 import { emptyToNull, requiredInteger } from '../../formText';
 
@@ -58,10 +59,26 @@ export function DeviationFormDialog({
           label={t('qa.deviations.refType')}
           options={REF_TYPES.map((r) => ({ value: r.value, label: t(r.labelKey) }))}
           value={refType}
-          onChange={setRefType}
+          onChange={(next) => {
+            setRefType(next);
+            setRefId('');
+          }}
           required
         />
-        <IntegerField id="qa-ref-id" label={t('qa.deviations.refId')} value={refId} onChange={setRefId} />
+        {refType === 'Planning.PlannedBatch' && (
+          <PlannedBatchPicker
+            id="qa-ref-id"
+            label={t('qa.deviations.refId')}
+            value={refId}
+            onChange={setRefId}
+          />
+        )}
+        {refType === 'Inventory.Lot' && (
+          <LotPicker id="qa-ref-id" label={t('qa.deviations.refId')} value={refId} onChange={setRefId} />
+        )}
+        {refType === 'FinishedGoods.Lot' && (
+          <FgLotPicker id="qa-ref-id" label={t('qa.deviations.refId')} value={refId} onChange={setRefId} />
+        )}
         <FormField id="qa-desc" label={t('qa.deviations.description')} required>
           <Textarea
             value={description}

@@ -1,20 +1,23 @@
 import { formatDecimal, formatInteger } from '@shahyar/lib';
-import { DecimalField, IntegerField } from '@shahyar/form-fields';
+import { DecimalField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { ContainerPicker, LotPicker } from '../../../../shared/pickers';
 import type { AllocationDraft } from './allocationDraft';
 
 export function AllocationLineFields({
   draft,
   index,
+  itemId,
   lotAssayPct,
   onChange,
   onRemove,
 }: {
   readonly draft: AllocationDraft;
   readonly index: number;
+  readonly itemId: string;
   readonly lotAssayPct: string | null;
   readonly onChange: (next: AllocationDraft) => void;
   readonly onRemove: () => void;
@@ -27,13 +30,14 @@ export function AllocationLineFields({
           {t('inventory.allocation.remove')}
         </Button>
       </div>
-      <IntegerField
+      <LotPicker
         id={`alloc-lot-${formatInteger(draft.materialRequestLineId)}-${formatInteger(index)}`}
         label={t('inventory.allocation.lotId')}
         required
+        itemId={itemId}
         value={draft.lotId}
         onChange={(lotId) => {
-          onChange({ ...draft, lotId });
+          onChange({ ...draft, lotId, containerId: '' });
         }}
       />
       {lotAssayPct !== null ? (
@@ -41,9 +45,10 @@ export function AllocationLineFields({
           {t('inventory.assay.lotPct')}: {formatDecimal(lotAssayPct)}
         </p>
       ) : null}
-      <IntegerField
+      <ContainerPicker
         id={`alloc-ctr-${formatInteger(draft.materialRequestLineId)}-${formatInteger(index)}`}
         label={t('inventory.allocation.container')}
+        lotId={draft.lotId}
         value={draft.containerId}
         onChange={(containerId) => {
           onChange({ ...draft, containerId });

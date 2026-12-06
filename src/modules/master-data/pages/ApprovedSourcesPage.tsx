@@ -12,7 +12,7 @@ import { useApprovedSources, useSuppliers, type ApprovedSourceView } from '../ap
 import { ApprovedSourceDetailsSheet } from '../components/approved-sources/ApprovedSourceDetailsSheet';
 import { ApprovedSourceFormDialog } from '../components/approved-sources/ApprovedSourceFormDialog';
 import { useApprovedSourceGridColumns } from '../components/approved-sources/approvedSourceGridColumns';
-import { ItemPicker } from '../components/ItemPicker';
+import { ItemPicker } from '../../../shared/pickers';
 import { MASTER_DATA_PERMISSIONS } from '../permissions';
 
 export function ApprovedSourcesPage() {

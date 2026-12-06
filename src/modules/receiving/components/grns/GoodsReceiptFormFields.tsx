@@ -1,8 +1,9 @@
-import { FormField, IntegerField, JalaliDateField } from '@shahyar/form-fields';
+import { FormField, JalaliDateField } from '@shahyar/form-fields';
 import { Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { PurchaseOrderPicker } from '../../../../shared/pickers';
 import { GoodsReceiptLinesEditor } from './GoodsReceiptLinesEditor';
 import type { GoodsReceiptForm } from './goodsReceiptFormSchema';
 
@@ -22,7 +23,7 @@ export function GoodsReceiptFormFields({
         name="purchaseOrderId"
         control={control}
         render={({ field }) => (
-          <IntegerField
+          <PurchaseOrderPicker
             id="grn-po"
             label={t('receiving.grns.purchaseOrder')}
             required

@@ -45,7 +45,10 @@ export function UnitConversionsPage() {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">{t('ref.conv.title')}</h1>
+        <div className="grid gap-1">
+          <h1 className="text-xl font-bold">{t('ref.conv.title')}</h1>
+          <p className="max-w-3xl text-sm text-muted-foreground">{t('ref.conv.intro')}</p>
+        </div>
         <Can permission={REFERENCE_ADMIN_PERMISSIONS.unitsManage}>
           <Button
             onClick={() => {

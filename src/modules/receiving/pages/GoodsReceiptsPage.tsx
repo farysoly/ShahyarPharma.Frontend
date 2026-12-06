@@ -1,7 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField } from '@shahyar/form-fields';
+import { PurchaseOrderPicker } from '../../../shared/pickers';
 import { Can } from '@shahyar/gmp';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { parseIntegerText } from '@shahyar/lib';
@@ -80,7 +80,7 @@ export function GoodsReceiptsPage() {
                 }}
               />
               <div className="w-40">
-                <IntegerField
+                <PurchaseOrderPicker
                   id="grn-filter-po"
                   label={t('receiving.grns.purchaseOrder')}
                   value={poId}

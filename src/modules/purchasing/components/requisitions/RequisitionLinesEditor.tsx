@@ -1,7 +1,8 @@
-import { DecimalField, IntegerField, JalaliDateField } from '@shahyar/form-fields';
+import { DecimalField, JalaliDateField } from '@shahyar/form-fields';
 import { Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { ItemPicker, SupplierPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { emptyRequisitionLine, type RequisitionLineForm } from './requisitionFormSchema';
 
 export function RequisitionLinesEditor({
@@ -34,7 +35,7 @@ export function RequisitionLinesEditor({
       </div>
       {lines.map((line, index) => (
         <div key={index} className="grid gap-2 rounded-md border p-3">
-          <IntegerField
+          <ItemPicker
             id={`pr-item-${String(index)}`}
             label={t('purchasing.requisition.item')}
             required
@@ -55,7 +56,7 @@ export function RequisitionLinesEditor({
             }}
             error={fieldMessage(index, 'qty')}
           />
-          <IntegerField
+          <UnitIdSelect
             id={`pr-unit-${String(index)}`}
             label={t('purchasing.requisition.unit')}
             required
@@ -75,7 +76,7 @@ export function RequisitionLinesEditor({
             }}
             error={fieldMessage(index, 'needByDate')}
           />
-          <IntegerField
+          <SupplierPicker
             id={`pr-supplier-${String(index)}`}
             label={t('purchasing.requisition.suggestedSupplier')}
             value={line.suggestedSupplierId}

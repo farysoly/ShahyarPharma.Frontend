@@ -91,6 +91,7 @@ export function DeliveryNoteLinesEditor({
                 key={`${formatInteger(line.id)}-${formatInteger(index)}`}
                 draft={draft}
                 index={index}
+                productId={formatInteger(line.productId)}
                 onChange={(next) => {
                   setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
                 }}

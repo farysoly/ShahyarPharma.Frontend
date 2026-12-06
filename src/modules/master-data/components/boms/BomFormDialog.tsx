@@ -11,8 +11,7 @@ import { useCreateBom, useUpdateBom, type BomDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
-import { ItemPicker } from '../ItemPicker';
-import { UnitIdSelect } from '../UnitIdSelect';
+import { ItemPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { bomEditFormSchema, bomFormSchema, type BomForm } from './bomFormSchema';
 
 export function BomFormDialog({

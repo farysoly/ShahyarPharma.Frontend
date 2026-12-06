@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useSpecs, type SpecSummaryView } from '../api';
-import { ItemPicker } from '../components/ItemPicker';
+import { ItemPicker } from '../../../shared/pickers';
 import { SpecDetailsSheet } from '../components/specs/SpecDetailsSheet';
 import { SpecFormDialog } from '../components/specs/SpecFormDialog';
 import { useSpecGridColumns } from '../components/specs/specGridColumns';

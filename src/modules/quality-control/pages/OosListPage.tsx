@@ -1,7 +1,7 @@
 ﻿import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField } from '@shahyar/form-fields';
+import { LotPicker } from '../../../shared/pickers';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Input } from '@shahyar/ui';
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export function OosListPage() {
             toolbar={
               <>
                 <div className="w-40">
-                  <IntegerField
+                  <LotPicker
                     id="oos-lot-filter"
                     label={t('qc.oos.lot')}
                     value={lotId}

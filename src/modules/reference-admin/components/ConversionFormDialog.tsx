@@ -1,10 +1,12 @@
 import { problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, ReasonField } from '@shahyar/form-fields';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { DecimalField, ReasonField } from '@shahyar/form-fields';
+import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { usePickerUnits } from '../../../shared/pickers';
 import { useCreateUnitConversion, useUpdateUnitConversion, type UnitConversionView } from '../api';
+import { UnitPairFields } from './UnitPairFields';
 
 export function ConversionFormDialog({
   open,
@@ -16,6 +18,7 @@ export function ConversionFormDialog({
   readonly conversion: UnitConversionView | null;
 }) {
   const { t } = useTranslation();
+  const units = usePickerUnits();
   const create = useCreateUnitConversion();
   const update = useUpdateUnitConversion();
   const mutation = conversion === null ? create : update;
@@ -23,6 +26,8 @@ export function ConversionFormDialog({
   const [toUnitCode, setToUnitCode] = useState(conversion?.toUnitCode ?? '');
   const [factor, setFactor] = useState(conversion?.factor ?? '');
   const [changeReason, setChangeReason] = useState('');
+  const fromName = units.data?.items.find((u) => u.code === fromUnitCode)?.nameFa ?? fromUnitCode;
+  const toName = units.data?.items.find((u) => u.code === toUnitCode)?.nameFa ?? toUnitCode;
   return (
     <Dialog
       open={open}
@@ -50,14 +55,7 @@ export function ConversionFormDialog({
               onOpenChange(false);
             };
             if (conversion === null) {
-              create.mutate(
-                {
-                  fromUnitCode: fromUnitCode.trim().toUpperCase(),
-                  toUnitCode: toUnitCode.trim().toUpperCase(),
-                  factor: factor.trim(),
-                },
-                { onSuccess: close },
-              );
+              create.mutate({ fromUnitCode, toUnitCode, factor: factor.trim() }, { onSuccess: close });
               return;
             }
             update.mutate(
@@ -70,30 +68,13 @@ export function ConversionFormDialog({
             );
           }}
         >
-          <FormField id="ref-conv-from" label={t('ref.conv.from')} required>
-            <Input
-              id="ref-conv-from"
-              dir="ltr"
-              className="font-mono"
-              disabled={conversion !== null}
-              value={fromUnitCode}
-              onChange={(e) => {
-                setFromUnitCode(e.target.value);
-              }}
-            />
-          </FormField>
-          <FormField id="ref-conv-to" label={t('ref.conv.to')} required>
-            <Input
-              id="ref-conv-to"
-              dir="ltr"
-              className="font-mono"
-              disabled={conversion !== null}
-              value={toUnitCode}
-              onChange={(e) => {
-                setToUnitCode(e.target.value);
-              }}
-            />
-          </FormField>
+          <UnitPairFields
+            fromUnitCode={fromUnitCode}
+            toUnitCode={toUnitCode}
+            onFromChange={setFromUnitCode}
+            onToChange={setToUnitCode}
+            disabled={conversion !== null}
+          />
           <DecimalField
             id="ref-conv-factor"
             label={t('ref.conv.factor')}
@@ -103,6 +84,11 @@ export function ConversionFormDialog({
             onChange={setFactor}
           />
           <p className="text-xs text-muted-foreground">{t('ref.conv.factorHint')}</p>
+          {fromUnitCode !== '' && toUnitCode !== '' && factor.trim() !== '' && (
+            <p className="text-sm">
+              {t('ref.conv.preview', { from: fromName, factor: factor.trim(), to: toName })}
+            </p>
+          )}
           {conversion !== null && (
             <ReasonField id="ref-conv-reason" value={changeReason} onChange={setChangeReason} required />
           )}

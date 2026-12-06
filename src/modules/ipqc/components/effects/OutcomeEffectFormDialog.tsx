@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { FormField, ReasonField, SelectField } from '@shahyar/form-fields';
+import { ReasonField, SelectField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { StatusCodeSelect, StatusSetCodeSelect } from '../../../../shared/pickers';
 import { useCreateOutcomeEffect, useUpdateOutcomeEffect, type IpqcOutcomeEffectView } from '../../api';
 import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
 import { IPQC_CONTROL_POINTS } from '../../i18n-keys';
@@ -111,26 +112,22 @@ function OutcomeEffectFormInner({
         required
         disabled={editing}
       />
-      <FormField id="ipqc-ef-set" label={t('ipqc.effects.targetSet')}>
-        <Input
-          className="font-mono"
-          dir="ltr"
-          value={targetStatusSetCode}
-          onChange={(e) => {
-            setTargetStatusSetCode(e.target.value);
-          }}
-        />
-      </FormField>
-      <FormField id="ipqc-ef-st" label={t('ipqc.effects.targetStatus')}>
-        <Input
-          className="font-mono"
-          dir="ltr"
-          value={targetStatusCode}
-          onChange={(e) => {
-            setTargetStatusCode(e.target.value);
-          }}
-        />
-      </FormField>
+      <StatusSetCodeSelect
+        id="ipqc-ef-set"
+        label={t('ipqc.effects.targetSet')}
+        value={targetStatusSetCode}
+        onChange={(code) => {
+          setTargetStatusSetCode(code);
+          setTargetStatusCode('');
+        }}
+      />
+      <StatusCodeSelect
+        id="ipqc-ef-st"
+        label={t('ipqc.effects.targetStatus')}
+        statusSetCode={targetStatusSetCode}
+        value={targetStatusCode}
+        onChange={setTargetStatusCode}
+      />
       <BoolField
         id="ipqc-ef-dev"
         label={t('ipqc.effects.createsDeviation')}

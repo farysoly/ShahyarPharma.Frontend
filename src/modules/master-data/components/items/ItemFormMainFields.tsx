@@ -5,7 +5,7 @@ import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { LookupMultiSelect } from '../LookupMultiSelect';
-import { UnitIdSelect } from '../UnitIdSelect';
+import { UnitIdSelect } from '../../../../shared/pickers';
 import type { ItemForm } from './itemFormSchema';
 
 export function ItemFormMainFields({

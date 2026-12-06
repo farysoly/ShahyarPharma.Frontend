@@ -1,8 +1,9 @@
-import { DecimalField, IntegerField } from '@shahyar/form-fields';
+import { DecimalField } from '@shahyar/form-fields';
 import { formatDecimal } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { ItemPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { emptyPurchaseOrderLine, type PurchaseOrderLineForm } from './purchaseOrderFormSchema';
 
 export function PurchaseOrderLinesEditor({
@@ -38,7 +39,7 @@ export function PurchaseOrderLinesEditor({
       {lines.map((line, index) => (
         <div key={index} className="grid gap-2 rounded-md border p-3">
           {lineError(index) !== undefined && <Alert variant="destructive">{lineError(index)}</Alert>}
-          <IntegerField
+          <ItemPicker
             id={`po-item-${String(index)}`}
             label={t('purchasing.order.item')}
             required
@@ -59,7 +60,7 @@ export function PurchaseOrderLinesEditor({
             }}
             error={fieldMessage(index, 'qty')}
           />
-          <IntegerField
+          <UnitIdSelect
             id={`po-unit-${String(index)}`}
             label={t('purchasing.order.unit')}
             required

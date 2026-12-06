@@ -1,7 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField } from '@shahyar/form-fields';
+import { PlannedBatchPicker } from '../../../shared/pickers';
 import { Can } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Input } from '@shahyar/ui';
@@ -69,7 +69,7 @@ export function MaterialRequestsPage() {
           toolbar={
             <>
               <div className="w-40">
-                <IntegerField
+                <PlannedBatchPicker
                   id="mreq-batch-filter"
                   label={t('inventory.requests.batch')}
                   value={batchId}

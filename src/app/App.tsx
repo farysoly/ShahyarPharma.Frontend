@@ -23,10 +23,12 @@ import { productionMessages } from '../modules/production';
 import { purchasingFaMessages } from '../modules/purchasing';
 import { qualityControlI18nKeys } from '../modules/quality-control';
 import { receivingI18nKeys } from '../modules/receiving';
+import { pickerI18nKeys } from '../shared/pickers';
 import { messagesFa } from './messages.fa';
 
 // ShahyarPharma texts on top of the platform messages (@shahyar/lib, D-168).
 i18n.addResourceBundle('fa', 'translation', messagesFa, true, true);
+i18n.addResourceBundle('fa', 'translation', pickerI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', dashboardMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', identityAdminI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', referenceAdminI18nKeys, true, true);

@@ -1,7 +1,8 @@
 import { problemMessage } from '@shahyar/api';
-import { FormField, IntegerField, JalaliDateField } from '@shahyar/form-fields';
+import { JalaliDateField } from '@shahyar/form-fields';
 import { formatDecimal, formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { CurrencySelect, SupplierPicker } from '../../../../shared/pickers';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +24,7 @@ export function CreateOrderFromRequisitionDialog({
   const create = useCreateOrderFromRequisition();
   const [supplierId, setSupplierId] = useState('');
   const [expectedDate, setExpectedDate] = useState('');
-  const [currencyCode, setCurrencyCode] = useState('');
+  const [currencyCode, setCurrencyCode] = useState('IRR');
   const [lineIds, setLineIds] = useState<number[]>([]);
   const supplier = parseIntegerText(supplierId);
   const toggle = (id: number) => {
@@ -36,7 +37,7 @@ export function CreateOrderFromRequisitionDialog({
         if (!next) {
           setSupplierId('');
           setExpectedDate('');
-          setCurrencyCode('');
+          setCurrencyCode('IRR');
           setLineIds([]);
         }
         onOpenChange(next);
@@ -69,7 +70,7 @@ export function CreateOrderFromRequisitionDialog({
             );
           }}
         >
-          <IntegerField
+          <SupplierPicker
             id="from-pr-supplier"
             label={t('purchasing.orders.supplier')}
             required
@@ -82,18 +83,12 @@ export function CreateOrderFromRequisitionDialog({
             value={expectedDate}
             onChange={setExpectedDate}
           />
-          <FormField id="from-pr-currency" label={t('purchasing.order.currency')}>
-            <Input
-              id="from-pr-currency"
-              dir="ltr"
-              className="font-mono"
-              maxLength={3}
-              value={currencyCode}
-              onChange={(e) => {
-                setCurrencyCode(e.target.value);
-              }}
-            />
-          </FormField>
+          <CurrencySelect
+            id="from-pr-currency"
+            label={t('purchasing.order.currency')}
+            value={currencyCode}
+            onChange={setCurrencyCode}
+          />
           <div className="grid gap-2">
             <p className="text-sm font-semibold">{t('purchasing.fromRequisition.selectLines')}</p>
             {requisition.lines.map((line) => (

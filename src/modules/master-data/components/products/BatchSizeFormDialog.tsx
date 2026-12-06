@@ -10,7 +10,7 @@ import { useCreateBatchSize, useUpdateBatchSize, type AllowedBatchSizeView } fro
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
-import { UnitIdSelect } from '../UnitIdSelect';
+import { UnitIdSelect } from '../../../../shared/pickers';
 import { batchSizeEditFormSchema, batchSizeFormSchema, type BatchSizeForm } from './batchSizeFormSchema';
 
 export function BatchSizeFormDialog({

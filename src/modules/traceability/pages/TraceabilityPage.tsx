@@ -1,6 +1,6 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { IntegerField } from '@shahyar/form-fields';
+import { FgLotPicker, LotPicker } from '../../../shared/pickers';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
@@ -30,6 +30,7 @@ export function TraceabilityPage() {
             variant={mode === 'backward' ? 'default' : 'outline'}
             onClick={() => {
               setMode('backward');
+              setEnabled(false);
             }}
           >
             {t('traceability.backward')}
@@ -38,18 +39,29 @@ export function TraceabilityPage() {
             variant={mode === 'forward' ? 'default' : 'outline'}
             onClick={() => {
               setMode('forward');
+              setEnabled(false);
             }}
           >
             {t('traceability.forward')}
           </Button>
         </div>
-        <IntegerField
-          id="trace-id"
-          label={t('traceability.id')}
-          required
-          value={idText}
-          onChange={setIdText}
-        />
+        {mode === 'backward' ? (
+          <FgLotPicker
+            id="trace-id"
+            label={t('traceability.id')}
+            required
+            value={idText}
+            onChange={setIdText}
+          />
+        ) : (
+          <LotPicker
+            id="trace-id"
+            label={t('traceability.id')}
+            required
+            value={idText}
+            onChange={setIdText}
+          />
+        )}
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"

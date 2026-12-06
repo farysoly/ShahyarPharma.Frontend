@@ -19,7 +19,11 @@ export function DispenseAllocationsPanel({
   readonly records: readonly DispenseRecordView[];
 }) {
   const { t } = useTranslation();
-  const [authorAlloc, setAuthorAlloc] = useState<{ id: number; containerId: number | null } | null>(null);
+  const [authorAlloc, setAuthorAlloc] = useState<{
+    id: number;
+    lotId: number;
+    containerId: number | null;
+  } | null>(null);
   const [verifyRecord, setVerifyRecord] = useState<DispenseRecordView | null>(null);
   const [surplusRecord, setSurplusRecord] = useState<DispenseRecordView | null>(null);
   const rows = request.lines.flatMap((line) =>
@@ -63,7 +67,7 @@ export function DispenseAllocationsPanel({
                 <Button
                   size="sm"
                   onClick={() => {
-                    setAuthorAlloc({ id: alloc.id, containerId: alloc.containerId });
+                    setAuthorAlloc({ id: alloc.id, lotId: alloc.lotId, containerId: alloc.containerId });
                   }}
                 >
                   {t('inventory.dispense.perform')}
@@ -106,6 +110,7 @@ export function DispenseAllocationsPanel({
             if (!open) setAuthorAlloc(null);
           }}
           allocationId={authorAlloc.id}
+          lotId={authorAlloc.lotId}
           containerId={authorAlloc.containerId}
         />
       )}

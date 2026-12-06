@@ -11,7 +11,7 @@ import { useCreateSpecTest, useUpdateSpecTest, type SpecDetailView, type SpecTes
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
-import { UnitIdSelect } from '../UnitIdSelect';
+import { UnitIdSelect } from '../../../../shared/pickers';
 import { specTestEditFormSchema, specTestFormSchema, type SpecTestForm } from './specTestFormSchema';
 
 export function SpecTestFormDialog({

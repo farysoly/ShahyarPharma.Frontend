@@ -1,9 +1,10 @@
 import { formatInteger, toLatinDigits } from '@shahyar/lib';
 import { DecimalField, FormField, IntegerField, JalaliDateField } from '@shahyar/form-fields';
 import { Button, Input } from '@shahyar/ui';
-import { Controller, type Control } from 'react-hook-form';
+import { Controller, useFormContext, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { PurchaseOrderLinePicker, UnitIdSelect } from '../../../../shared/pickers';
 import type { GoodsReceiptForm } from './goodsReceiptFormSchema';
 import { InspectionFields } from './InspectionFields';
 
@@ -22,6 +23,8 @@ export function GoodsReceiptLineFields({
 }) {
   const { t } = useTranslation();
   const prefix = `lines.${toLatinDigits(formatInteger(index))}` as `lines.${number}`;
+  const { setValue } = useFormContext<GoodsReceiptForm>();
+  const purchaseOrderId = useWatch({ control, name: 'purchaseOrderId' });
   return (
     <div className="grid gap-2 rounded-md border border-border p-3">
       <div className="flex justify-end">
@@ -33,12 +36,16 @@ export function GoodsReceiptLineFields({
         name={`${prefix}.poLineId`}
         control={control}
         render={({ field }) => (
-          <IntegerField
+          <PurchaseOrderLinePicker
             id={`grn-po-line-${formatInteger(index)}`}
             label={t('receiving.grn.poLine')}
             required
             value={field.value}
+            purchaseOrderId={purchaseOrderId}
             onChange={field.onChange}
+            onLineChosen={(line) => {
+              setValue(`${prefix}.unitId`, line.unitId, { shouldValidate: true });
+            }}
             error={fieldMessage(`${prefix}.poLineId`)}
           />
         )}
@@ -120,7 +127,7 @@ export function GoodsReceiptLineFields({
         name={`${prefix}.unitId`}
         control={control}
         render={({ field }) => (
-          <IntegerField
+          <UnitIdSelect
             id={`grn-unit-${formatInteger(index)}`}
             label={t('receiving.grn.unit')}
             required

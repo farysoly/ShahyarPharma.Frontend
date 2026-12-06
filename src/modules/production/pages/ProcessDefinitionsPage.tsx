@@ -1,13 +1,14 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField, ReasonField } from '@shahyar/form-fields';
+import { ReasonField } from '@shahyar/form-fields';
 import { Can } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ProductPicker } from '../../../shared/pickers';
 import {
   useProcessDefinition,
   useProcessDefinitions,
@@ -72,7 +73,7 @@ export function ProcessDefinitionsPage() {
           }}
           toolbar={
             <div className="w-48">
-              <IntegerField
+              <ProductPicker
                 id="prd-def-product"
                 label={t('production.definitions.product')}
                 value={productText}

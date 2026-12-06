@@ -10,7 +10,7 @@ import { useCreateSpec } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
-import { ItemPicker } from '../ItemPicker';
+import { ItemPicker } from '../../../../shared/pickers';
 import { specFormSchema, type SpecForm } from './specFormSchema';
 
 export function SpecFormDialog({

@@ -1,7 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { IntegerField } from '@shahyar/form-fields';
+import { MpsPicker } from '../../../shared/pickers';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Input } from '@shahyar/ui';
 import { useState } from 'react';
@@ -44,7 +44,7 @@ export function PlannedBatchesPage() {
           loading={batches.isFetching}
           toolbar={
             <>
-              <IntegerField
+              <MpsPicker
                 id="pln-pb-mps"
                 label={t('planning.filterMps')}
                 value={mpsIdText}

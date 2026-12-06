@@ -1,21 +1,24 @@
-import { DecimalField, IntegerField } from '@shahyar/form-fields';
+import { DecimalField } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
 import { formatInteger } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
 import { Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { FgLotPicker } from '../../../../shared/pickers';
 import { FINISHED_GOODS_PERMISSIONS } from '../../permissions';
 import type { DnLineDraft } from './dnLineDraft';
 
 export function DeliveryNoteLineFields({
   draft,
   index,
+  productId,
   onChange,
   onRemove,
 }: {
   readonly draft: DnLineDraft;
   readonly index: number;
+  readonly productId: string;
   readonly onChange: (next: DnLineDraft) => void;
   readonly onRemove: () => void;
 }) {
@@ -28,10 +31,11 @@ export function DeliveryNoteLineFields({
           {t('fg.delivery.removeLine')}
         </Button>
       </div>
-      <IntegerField
+      <FgLotPicker
         id={`dn-lot-${formatInteger(draft.exitRequestLineId)}-${formatInteger(index)}`}
         label={t('fg.delivery.fgLot')}
         required
+        productId={productId}
         value={draft.fgLotId}
         onChange={(fgLotId) => {
           onChange({ ...draft, fgLotId });

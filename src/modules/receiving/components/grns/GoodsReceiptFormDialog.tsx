@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { problemMessage } from '@shahyar/api';
 import { ReasonField } from '@shahyar/form-fields';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -144,44 +144,46 @@ export function GoodsReceiptFormDialog({
         closeLabel={t('app.close')}
       >
         {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
-        <form
-          className="grid gap-3"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onSubmit();
-          }}
-        >
-          <GoodsReceiptFormFields
-            control={form.control}
-            fieldMessage={fieldMessage}
-            purchaseOrderDisabled={grn !== null}
-          />
-          {grn !== null && (
-            <ReasonField
-              id="grn-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
+        <FormProvider {...form}>
+          <form
+            className="grid gap-3"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void onSubmit();
+            }}
+          >
+            <GoodsReceiptFormFields
+              control={form.control}
+              fieldMessage={fieldMessage}
+              purchaseOrderDisabled={grn !== null}
             />
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false);
-              }}
-            >
-              {t('app.cancel')}
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {t('app.save')}
-            </Button>
-          </div>
-        </form>
+            {grn !== null && (
+              <ReasonField
+                id="grn-reason"
+                value={changeReason}
+                onChange={(v) => {
+                  form.setValue('changeReason', v, { shouldValidate: true });
+                }}
+                error={fieldMessage('changeReason')}
+              />
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  onOpenChange(false);
+                }}
+              >
+                {t('app.cancel')}
+              </Button>
+              <Button type="submit" disabled={mutation.isPending}>
+                {t('app.save')}
+              </Button>
+            </div>
+          </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );

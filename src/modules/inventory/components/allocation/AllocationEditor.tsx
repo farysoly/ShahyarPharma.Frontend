@@ -121,6 +121,7 @@ export function AllocationEditor({
                 key={`${formatInteger(line.id)}-${formatInteger(index)}`}
                 draft={draft}
                 index={index}
+                itemId={formatInteger(line.itemId)}
                 lotAssayPct={
                   line.allocations.find((a) => formatInteger(a.lotId) === draft.lotId)?.lotAssayPct ?? null
                 }
