@@ -1,8 +1,7 @@
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormField, SelectField } from '@shahyar/form-fields';
-import { Input } from '@shahyar/ui';
+import { CodeField, SelectField } from '@shahyar/form-fields';
 
 import type { TransitionForm } from './transitionFormShared';
 
@@ -51,11 +50,7 @@ export function TransitionFormRouteFields({
       <Controller
         name="code"
         control={control}
-        render={({ field }) => (
-          <FormField id="wf-tr-code" label={t('workflow.code')} required error={fieldMessage('code')}>
-            <Input {...field} className="font-mono" dir="ltr" />
-          </FormField>
-        )}
+        render={({ field }) => <CodeField id="wf-tr-code" value={field.value} creating />}
       />
     </>
   );

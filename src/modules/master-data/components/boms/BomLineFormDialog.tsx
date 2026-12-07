@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
@@ -103,11 +102,11 @@ export function BomLineFormDialog({
         title={line === null ? t('masterData.bomLine.create') : t('masterData.bomLine.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         {blocked && <Alert variant="warning">{t('masterData.bomLine.maskedEditBlocked')}</Alert>}
         {masked && !blocked && <Alert variant="warning">{t('masterData.masked')}</Alert>}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

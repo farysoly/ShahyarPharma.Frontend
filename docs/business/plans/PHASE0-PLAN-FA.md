@@ -1,6 +1,6 @@
 # شهیار فارما — برنامهٔ اجرایی فاز ۰ (زیرساخت)
 
-**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0 تا B5 اجرا شد** (B5: نقش و مجوز، مدیریت کاربر، If-Match، رجیستری قابلیت‌ها «بدون کار تکراری»؛ D-120..D-125؛ پیش از E1 به دستور Farzad) (B4: احراز هویت کوکی با نشست سمت سرور، D-114..D-118، ✅ D-119) (B3: DbMigrator، تراکنش مشترک، `/api/health/ready` با SQL؛ D-105/D-106/D-110)؛ **S1 آماده و واگذارشده به Farzad در زمان MVP (D-108)**؛ دستیار روی ویندوز Farzad چیزی اجرا نمی‌کند (D-109) (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** پاسخ Farzad به پرسش‌های `docs/review/STEP-B5.md` ← B6 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
+**تاریخ:** 2026-12-02 (تهران) · **وضعیت:** C0 ۰٫۳ و اصلاحات بازبینی ۲ تأیید شد؛ **B0 تا B5 اجرا شد** (B5: نقش و مجوز، مدیریت کاربر، If-Match، رجیستری قابلیت‌ها «بدون کار تکراری»؛ D-120..D-125؛ پیش از E1 به دستور product owner) (B4: احراز هویت کوکی با نشست سمت سرور، D-114..D-118، ✅ D-119) (B3: DbMigrator، تراکنش مشترک، `/api/health/ready` با SQL؛ D-105/D-106/D-110)؛ **S1 آماده و واگذارشده به product owner در زمان MVP (D-108)**؛ دستیار روی ویندوز product owner چیزی اجرا نمی‌کند (D-109) (پیشرفت زنده: `docs/PLAN.md` هر ریپو) · **قدم بعدی:** پاسخ product owner به پرسش‌های `docs/review/STEP-B5.md` ← B6 · **نسخه:** پس از بازبینی ۳ (ساختار Onion)
 
 ## تغییرات پس از بازبینی ۳ (2026-12-02، D-77 تا D-86)
 1. **ساختار Onion مثل Planote** (D-77، جایگزین D-65/D-66): ۶ پروژه: `src/1.Core/ShahyarPharma.Core.{Domain, Contracts, ApplicationService}`، `src/2.Infra/Data/ShahyarPharma.Infra.Data.Sql.{Commands, Queries}`، `src/3.Endpoints/ShahyarPharma.Endpoints.API`؛ ناحیه‌ها (IdentityAccess، Reference، Compliance) پوشه/namespace داخل هر پروژه؛ هستهٔ مشترک = `Common/`؛ تحلیلگر در `tools/`؛ بدون `tests/`.
@@ -18,7 +18,7 @@
 4. **ترتیب جدید:** B6 Audit ← B7 امضا ← **B8 برش مرجع Units** (از روز اول با Audit و امضا؛ الگو فقط پس از بازبینی بیرونی B8 معتبر است) (D-69). دروازه‌های ★: B0، S1، B7، B8.
 5. **IIS/Windows:** حذف WebDAV، `N'...'`، UTF-8 با BOM برای `.sql`/`.ps1`، `.gitattributes`/`.gitignore` در B0، `maxAllowedContentLength` (D-70).
 6. **چک‌لیست ۲۲ بندی** (بند ۲۱: گزارش تغییر فایل‌های چفت‌وبست؛ بند ۲۲: قواعد دامنه با مثال عددی)؛ SP1002 و SP1003 در B0 (D-71).
-7. **C0 ۰٫۳:** قالب ثابت decimal برای هش امضا (D-72). **B8/B9** تفکیک شد (D-73). **برآورد فاز ۰: ۶ تا ۸ هفته** (D-74). پیش‌فرض‌های Q-N/O/P/Q/G/K/M پذیرفته شد (D-75). **SQL محلی ویندوز Farzad** پایگاه اصلی بررسی دستی است (D-76).
+7. **C0 ۰٫۳:** قالب ثابت decimal برای هش امضا (D-72). **B8/B9** تفکیک شد (D-73). **برآورد فاز ۰: ۶ تا ۸ هفته** (D-74). پیش‌فرض‌های Q-N/O/P/Q/G/K/M پذیرفته شد (D-75). **SQL محلی ویندوز product owner** پایگاه اصلی بررسی دستی است (D-76).
 
 ## تغییرات پس از بازبینی ۱ (2026-12-02)
 رد شد: هر تست خودکار تا فاز ۳ (D-45/D-61). پذیرفته شد (D-50 تا D-64):
@@ -36,11 +36,11 @@
 
 ## زمینه برای خوانندهٔ بیرونی (این سند بدون فایل دیگری قابل فهم است)
 
-- **شهیار فارما چیست:** نرم‌افزار برنامه‌ریزی و اجرای تولید برای یک کارخانهٔ داروسازی سافت‌ژل در ایران، تحت **GMP**. این یک ERP داخلی است و SEO ندارد. مالک و توسعه‌دهنده یک نفر است: Farzad. کد را با کمک ایجنت Cursor می‌نویسد و یک دستیار هوش مصنوعی نقش PM و طراح را دارد.
+- **شهیار فارما چیست:** نرم‌افزار برنامه‌ریزی و اجرای تولید برای یک کارخانهٔ داروسازی سافت‌ژل در ایران، تحت **GMP**. این یک ERP داخلی است و SEO ندارد. مالک و توسعه‌دهنده یک نفر است: product owner. کد را با کمک ایجنت Cursor می‌نویسد و یک دستیار هوش مصنوعی نقش PM و طراح را دارد.
 - **جریان اصلی** (فلوچارت v4، ۹۹ مرحلهٔ شماره‌دار): پیش‌بینی فروش ← MPS (برنامهٔ اصلی تولید) ← MRP (نیاز مواد) ← خرید ← رسید و قرنطینه ← QC و آزادسازی Lot ← انبار با FEFO و صدور و توزین ← تولید و بسته‌بندی ← آزادسازی QA ← انبار محصول و خروج ← ردیابی.
-- **محدودیت‌های فنی ثابت:** بک‌اند C#/.NET 10، فرانت React 19 + Vite + TypeScript (اپ تک‌صفحه‌ای، Next.js نه)، SQL Server (Farzad با T-SQL و SSMS کار می‌کند)، استقرار روی **IIS در Windows Server** به صورت On-Premise. توسعه روی ویندوز انجام می‌شود و Farzad با لینوکس کار نمی‌کند. رابط فارسی و RTL است، تاریخ جلالی دارد و آمادهٔ انگلیسی است.
+- **محدودیت‌های فنی ثابت:** بک‌اند C#/.NET 10، فرانت React 19 + Vite + TypeScript (اپ تک‌صفحه‌ای، Next.js نه)، SQL Server (product owner با T-SQL و SSMS کار می‌کند)، استقرار روی **IIS در Windows Server** به صورت On-Premise. توسعه روی ویندوز انجام می‌شود و product owner با لینوکس کار نمی‌کند. رابط فارسی و RTL است، تاریخ جلالی دارد و آمادهٔ انگلیسی است.
 - **نیازهای GMP:** Audit Trail با مقدار قبل و بعد، زمان سرور و دلیل؛ امضای الکترونیک (21 CFR Part 11)؛ دسترسی مجوزمحور؛ عدم حذف فیزیکی رکوردها؛ محرمانگی فرمول (BOM)؛ **«هیچ چیز هاردکد نیست»** (همهٔ لیست‌ها، وضعیت‌ها و واحدها قابل‌تعریف‌اند)؛ **منشأ داده** (برای هر عدد مشخص است که تعریف پایه است، ورود دستی با کدام نقش و منو، محاسبهٔ سیستم با کدام فرمول، یا یکپارچگی).
-- **تصمیم‌های Farzad (D-38 تا D-64، 2026-12-02):**
+- **تصمیم‌های product owner (D-38 تا D-64، 2026-12-02):**
   - D-38: Modular Monolith روی .NET 10 و SQL Server؛ هر ماژول یک پروژهٔ داخلی و یک پروژهٔ Contracts دارد (به‌روز D-66: ۴ پروژه؛ **جایگزین با D-77: Onion، ۶ پروژه، ناحیه = پوشه**)؛ schema جدا برای هر ماژول.
   - D-39: shadcn/ui + Tailwind 4 (RTL) + AG Grid Community + TanStack Router.
   - D-40: **بک‌اند و فرانت دو ریپو، دو Solution و دو استقرار کاملاً جدا** هستند. فقط از راه HTTP API به هم وصل‌اند و کد یا پوشهٔ مشترک ندارند. تایپ‌های فرانت با Orval از OpenAPI بک‌اند تولید می‌شوند.
@@ -49,7 +49,7 @@
   - D-43: MVP هر ۵ محصول واقعی را پوشش می‌دهد.
   - D-44: ارائه اول روی سرور شهیارکو و بعد روی سرور کارخانه.
   - D-45: **تا فاز ۳ هیچ تست خودکاری نوشته یا اجرا نمی‌شود.** معماری باید test-friendly بماند.
-  - D-46 تا D-49: نام ریپوها `ShahyarPharma.Backend` و `ShahyarPharma.Frontend` (خصوصی، زیر حساب GitHub خود Farzad) و پیشوند یکسان `ShahyarPharma.*` برای همهٔ پروژه‌ها؛ فاز ۰ را همین‌جا کد می‌زنیم و هر قدم به `main` می‌رود؛ مقصد استقرار یک VPS ویندوز با SQL Server 2022 و **یک زیردامنه که `/api` هم زیر همان است**؛ روی box لینوکسی ما SQL فقط در زمان بررسی در کانتینر جدا بالا می‌آید.
+  - D-46 تا D-49: نام ریپوها `ShahyarPharma.Backend` و `ShahyarPharma.Frontend` (خصوصی، زیر حساب GitHub خود product owner) و پیشوند یکسان `ShahyarPharma.*` برای همهٔ پروژه‌ها؛ فاز ۰ را همین‌جا کد می‌زنیم و هر قدم به `main` می‌رود؛ مقصد استقرار یک VPS ویندوز با SQL Server 2022 و **یک زیردامنه که `/api` هم زیر همان است**؛ روی box لینوکسی ما SQL فقط در زمان بررسی در کانتینر جدا بالا می‌آید.
   - **D-50 (احراز هویت):** فقط **Cookie Authentication سادهٔ ASP.NET Core** با sliding expiration (۲۰ دقیقه بی‌کاری، قابل‌تنظیم) و **ابطال نشست سمت سرور**. JWT و Refresh چرخشی حذف شد. **CSRF:** `SameSite=Strict` + توکن antiforgery در هدر برای متدهای تغییردهنده + بررسی `Origin` + بدون CORS باز.
   - **D-51 (IIS):** **یک سایت**؛ فرانت استاتیک در ریشه؛ `/api` یک **IIS Application جدا با App Pool خودش** (بدون ARR)؛ fallback اپ تک‌صفحه‌ای در `web.config` والد با `inheritInChildApplications="false"` محصور می‌شود. **یک استقرار دودی IIS درست بعد از قدم B2** انجام می‌شود. شواهد روی box لینوکسی نهایی نیست؛ **تأیید نهایی فقط روی ویندوز/IIS است.**
   - **D-52 (تراکنش مشترک):** برای هر درخواست **یک `DbConnection` و یک تراکنش** که همهٔ DbContextهای ماژول‌ها و Dapper شریک‌اند (طراحی صریح در B3). `ExecuteUpdate/ExecuteDelete` و نوشتن با Dapper روی موجودیت‌های GMP با BannedApiAnalyzers ممنوع است. تنها استثنا: نوشتن Audit در `aud` توسط Interceptor. FK بین schemaها مجاز است؛ JOIN منطقی بین ماژول‌ها در کد ممنوع است.
@@ -67,9 +67,9 @@
   - **D-64 (تعریف انجام‌شده):** هیچ قدمی بدون گذر از چک‌لیست بازبینی ارشد و ثبت در `docs/PLAN.md` «انجام‌شده» نیست؛ هر قدم یک commit و یک `docs/review/STEP-XX.md` دارد.
   - **D-66 تا D-76 (بازبینی ۲):** ساختار ۴ پروژه‌ای؛ رویداد امنیتی در تراکنش مستقل؛ Data Protection پایدار؛ برش مرجع بعد از Audit و امضا (B8)؛ بهداشت IIS/Windows؛ چک‌لیست ۲۲ بندی؛ C0 ۰٫۳؛ برآورد ۶ تا ۸ هفته؛ پیش‌فرض‌های Q-*؛ SQL محلی ویندوز برای بررسی دستی. جزئیات: بالای همین سند و decisions log.
   - پیش‌فرض‌های دیگر: کلید `bigint`، Collation `Persian_100_CI_AI`، Audit با EF Interceptor که در جدول append-only از نوع Ledger می‌نویسد (+ Temporal Table برای ردیف‌های حیاتی)، حساب‌های محلی (اتصال AD بعداً)، توزین ساده در MVP.
-- **الگوی کد:** اسکلت از پروژهٔ دیگر Farzad با نام «Mezon» گرفته شده است: .NET 10، `Directory.Packages.props`، `TreatWarningsAsErrors`، Dispatcher دست‌ساز بدون MediatR، نوشتن با EF Core و خواندن با Dapper، کوکی احراز هویت HttpOnly (بدون JWT، D-50). از پروژهٔ «Planote» هم دسترسی مجوزمحور داینامیک و Audit برداشته شده است.
+- **الگوی کد:** اسکلت از پروژهٔ دیگر product owner با نام «Mezon» گرفته شده است: .NET 10، `Directory.Packages.props`، `TreatWarningsAsErrors`، Dispatcher دست‌ساز بدون MediatR، نوشتن با EF Core و خواندن با Dapper، کوکی احراز هویت HttpOnly (بدون JWT، D-50). از پروژهٔ «Planote» هم دسترسی مجوزمحور داینامیک و Audit برداشته شده است.
 
-> **شناسه‌ها برای بازبین:** `D-xx` تصمیم ثبت‌شدهٔ Farzad است، `Q-xx` پرسش باز با کارفرما، `[FC] #n` شمارهٔ مرحله در فلوچارت ۹۹ مرحله‌ای، و `URS` گزارش شناخت نیازمندی‌ها. «دمو» نمونهٔ اولیهٔ استاتیک React است که با localStorage کار می‌کند و هر صفحهٔ فرایند را نمایشی نشان می‌دهد. یکی از اجزای دمو «رجیستری منشأ داده» است: فهرستی که برای هر ستون و هر عدد نوع منشأ، نقش واردکننده، منو و فرمولش را می‌گوید. نام فایل‌هایی که در متن آمده‌اند (مثل `PHASE0-PLAN-FA.md`) فقط برای تیم داخلی است و برای فهم این سند لازم نیست.
+> **شناسه‌ها برای بازبین:** `D-xx` تصمیم ثبت‌شدهٔ product owner است، `Q-xx` پرسش باز با کارفرما، `[FC] #n` شمارهٔ مرحله در فلوچارت ۹۹ مرحله‌ای، و `URS` گزارش شناخت نیازمندی‌ها. «دمو» نمونهٔ اولیهٔ استاتیک React است که با localStorage کار می‌کند و هر صفحهٔ فرایند را نمایشی نشان می‌دهد. یکی از اجزای دمو «رجیستری منشأ داده» است: فهرستی که برای هر ستون و هر عدد نوع منشأ، نقش واردکننده، منو و فرمولش را می‌گوید. نام فایل‌هایی که در متن آمده‌اند (مثل `PHASE0-PLAN-FA.md`) فقط برای تیم داخلی است و برای فهم این سند لازم نیست.
 
 ---
 
@@ -86,12 +86,12 @@
    - (هـ) **چک‌لیست بازبینی ارشد** (`ARCHITECTURE-GUARDRAILS-FA.md` بخش ۷، ۲۲ بند) پاس شده و در `docs/PLAN.md` ثبت شده
    - (و) `docs/review/STEP-XX.md` (بستهٔ بازبینی) ساخته شده
 5. **در فاز ۰ فقط سه ماژول پلتفرم** ساخته می‌شود: **IdentityAccess، Reference، Compliance**. MasterData و بقیه در فاز ۱. موتور وضعیت (Workflow) هم ابتدای فاز ۱ است.
-6. بدون اجازهٔ Farzad: پکیج تازه، migration روی دیتابیس واقعی، تغییر شکستنی API و ساختار پوشهٔ جدید ممنوع است.
+6. بدون اجازهٔ product owner: پکیج تازه، migration روی دیتابیس واقعی، تغییر شکستنی API و ساختار پوشهٔ جدید ممنوع است.
 7. **شواهد لینوکس نهایی نیست** (D-51): هر چه روی box ما (Linux) بررسی شود فقط شاهد مقدماتی است؛ **تأیید استقرار فقط با اجرا روی Windows/IIS** است.
 
 ### شیوهٔ کار و بازبینی (D-63، D-64)
-- **تا پایان MVP:** دستیار PM همهٔ کد را خودش می‌نویسد. بعد از هر قدم یک **بستهٔ بازبینی خودکفا** `docs/review/STEP-XX.md` (قالب: `ARCHITECTURE-GUARDRAILS-FA.md` بخش ۸) آماده می‌کند: خلاصهٔ diff، فایل‌ها، چک‌لیست چفت‌وبست، راه اجرا و پرسش‌های مشخص. Farzad آن را به یک ایجنت قوی بیرونی برای code review می‌دهد. یافته‌ها به PM برمی‌گردد؛ PM آن‌ها را triage و اصلاح می‌کند و در همان فایل ثبت می‌کند. قدم‌های دروازه‌ای (**B0، B6، B8، S1**) بازبینی بیرونی را الزامی دارند؛ بقیه به تشخیص Farzad.
-- **بعد از MVP:** PM پرامپت دقیق و خودکفای هر قدم را می‌نویسد (`docs/prompts/STEP-XX-PROMPT.md`)، Farzad به ایجنت‌های مختلف می‌دهد، PM خروجی را code review می‌کند، ایرادها را فهرست می‌دهد، حلقهٔ اصلاح تکرار می‌شود و بعد قدم بعدی.
+- **تا پایان MVP:** دستیار PM همهٔ کد را خودش می‌نویسد. بعد از هر قدم یک **بستهٔ بازبینی خودکفا** `docs/review/STEP-XX.md` (قالب: `ARCHITECTURE-GUARDRAILS-FA.md` بخش ۸) آماده می‌کند: خلاصهٔ diff، فایل‌ها، چک‌لیست چفت‌وبست، راه اجرا و پرسش‌های مشخص. product owner آن را به یک ایجنت قوی بیرونی برای code review می‌دهد. یافته‌ها به PM برمی‌گردد؛ PM آن‌ها را triage و اصلاح می‌کند و در همان فایل ثبت می‌کند. قدم‌های دروازه‌ای (**B0، B6، B8، S1**) بازبینی بیرونی را الزامی دارند؛ بقیه به تشخیص product owner.
+- **بعد از MVP:** PM پرامپت دقیق و خودکفای هر قدم را می‌نویسد (`docs/prompts/STEP-XX-PROMPT.md`)، product owner به ایجنت‌های مختلف می‌دهد، PM خروجی را code review می‌کند، ایرادها را فهرست می‌دهد، حلقهٔ اصلاح تکرار می‌شود و بعد قدم بعدی.
 - **git:** هر قدم یک commit (یا چند commit کوچک) روی `main`. **push به GitHub فعلاً عقب افتاده** (بخش ۹)؛ git محلی در `/workspace/shahyar-repos-staging/` است.
 
 ---
@@ -101,15 +101,15 @@
 ### ۲-۰ قدم مشترک
 | قدم | کار | معیار انجام |
 |---|---|---|
-| **C0** | قرارداد API (`C0-API-CONTRACT-FA.md` نسخهٔ ۰٫۳، D-72) | Farzad تأیید و تصمیم‌های بند ۱۴ را می‌دهد؛ بعد به `docs/API-CONTRACT.md` هر دو ریپو commit می‌شود. |
+| **C0** | قرارداد API (`C0-API-CONTRACT-FA.md` نسخهٔ ۰٫۳، D-72) | product owner تأیید و تصمیم‌های بند ۱۴ را می‌دهد؛ بعد به `docs/API-CONTRACT.md` هر دو ریپو commit می‌شود. |
 
 ### ۲-۱ مسیر بک‌اند (ریپوی `ShahyarPharma.Backend`)
 | قدم | کار | وابسته به | معیار انجام (شاهد) |
 |---|---|---|---|
-| **B0** | **اسکلت و چفت‌وبست:** `ShahyarPharma.slnx`، `global.json` (10.0.400، `latestFeature`)، `Directory.Build.props/targets`، `Directory.Packages.props` (مدیریت مرکزی)، `.editorconfig` (شدت error)، `.gitattributes`/`.gitignore`؛ **۶ پروژهٔ Onion** (`Core.Domain`، `Core.Contracts`، `Core.ApplicationService`، `Infra.Data.Sql.Commands`، `Infra.Data.Sql.Queries`، `Endpoints.API`) با پوشه‌های ناحیه (IdentityAccess، Reference، Compliance) و `Common/` (D-77)؛ **نقشهٔ مرکزی `build/ReferenceMap.txt` + `SpValidateProjectReferences`**، نقش پروژه از نام (`SP-ROLE`)، `build/banned/BannedSymbols.<نقش>.txt`، **تحلیلگر `tools/ShahyarPharma.Analyzers`** (SP1000 تا SP1011؛ حداقل SP1002 و SP1003)، **manifest چک‌سام چفت‌وبست** (`build/guardrails.sha256` + `SpVerifyGuardrails` + `scripts/guardrails.ps1/.sh`)؛ `AGENTS.md`، قواعد Cursor، `docs/PLAN.md`، `docs/review/STEP-B0.md`؛ **آزمایش قناری دستی** برای هر قاعده؛ کپی به ویندوز Farzad و build آنجا | C0 | build صفر هشدار (لینوکس + ویندوز)؛ متن خطای هر قناری در `PLAN.md`؛ **بازبینی بیرونی الزامی** |
+| **B0** | **اسکلت و چفت‌وبست:** `ShahyarPharma.slnx`، `global.json` (10.0.400، `latestFeature`)، `Directory.Build.props/targets`، `Directory.Packages.props` (مدیریت مرکزی)، `.editorconfig` (شدت error)، `.gitattributes`/`.gitignore`؛ **۶ پروژهٔ Onion** (`Core.Domain`، `Core.Contracts`، `Core.ApplicationService`، `Infra.Data.Sql.Commands`، `Infra.Data.Sql.Queries`، `Endpoints.API`) با پوشه‌های ناحیه (IdentityAccess، Reference، Compliance) و `Common/` (D-77)؛ **نقشهٔ مرکزی `build/ReferenceMap.txt` + `SpValidateProjectReferences`**، نقش پروژه از نام (`SP-ROLE`)، `build/banned/BannedSymbols.<نقش>.txt`، **تحلیلگر `tools/ShahyarPharma.Analyzers`** (SP1000 تا SP1011؛ حداقل SP1002 و SP1003)، **manifest چک‌سام چفت‌وبست** (`build/guardrails.sha256` + `SpVerifyGuardrails` + `scripts/guardrails.ps1/.sh`)؛ `AGENTS.md`، قواعد Cursor، `docs/PLAN.md`، `docs/review/STEP-B0.md`؛ **آزمایش قناری دستی** برای هر قاعده؛ کپی به ویندوز product owner و build آنجا | C0 | build صفر هشدار (لینوکس + ویندوز)؛ متن خطای هر قناری در `PLAN.md`؛ **بازبینی بیرونی الزامی** |
 | **B1** | **هستهٔ مشترک (پوشه‌های `Common/`؛ D-77):** Entity، AggregateRoot، ValueObject، Guard، `Result`/`Error` (نگاشت C0 بند ۶)، `ICommand/IQuery`، Dispatcher + Decoratorها (Validation، Logging، Performance، AuditContext، Transaction)، `IDomainEvent`، `IIdGenerator` (D-80)؛ نام‌ها دقیقاً طبق `build/Anchors.txt` (سبک Zamin، D-92؛ Decoratorهای Logging/Performance به تأیید پکیج Logging.Abstractions، Transaction به B3 و AuditContext به B4/B6 موکول شد، `docs/review/STEP-B1.md`) | B0 | build؛ `docs/messaging.md`؛ **`enforce=true` در Anchors.txt و اجرای دوبارهٔ قناری‌های SP1000–SP1007 با انواع واقعی (D-86)** |
 | **B2** | **Web و OpenAPI:** ProblemDetails، `BaseApiController.ToActionResult`، صفحه‌بندی، Scalar (Dev)، تولید `contracts/openapi.v1.json` با `info.version = 1.0.0+<commit>`، اسکریپت `oasdiff`، `/api/health` و `/api/health/ready`، Serilog، هدرهای امنیتی، Rate limit، `X-Correlation-Id`، `UsePathBase("/api")` در Dev | B1 | `curl /api/health`؛ فایل OpenAPI؛ اسکرین‌شات Scalar |
-| **S1** | **استقرار دودی IIS** — **✅ آماده؛ اجرا با خود Farzad روی سرور در زمان MVP (D-108)؛ راهنما `docs/deploy-iis.md` و `docs/review/STEP-S1.md`** (ویندوز Farzad یا VPS): یک سایت + `/api` Application جدا با App Pool جدا؛ `web.config` والد با fallback داخل `inheritInChildApplications="false"`؛ در `web.config` API **حذف `WebDAVModule` و handler آن** و `maxAllowedContentLength` (D-70)؛ صفحهٔ استاتیک ساده؛ بررسی PathBase، کوکی آزمایشی (`Secure; SameSite=Strict`)، مسیر عمیق `/x/y` به `index.html` برود ولی `/api/health` نه، Recycle | B2 | چک‌لیست `docs/deploy-iis.md` تیک‌خورده + اسکرین‌شات؛ **بازبینی بیرونی الزامی** |
+| **S1** | **استقرار دودی IIS** — **✅ آماده؛ اجرا با خود product owner روی سرور در زمان MVP (D-108)؛ راهنما `docs/deploy-iis.md` و `docs/review/STEP-S1.md`** (ویندوز product owner یا VPS): یک سایت + `/api` Application جدا با App Pool جدا؛ `web.config` والد با fallback داخل `inheritInChildApplications="false"`؛ در `web.config` API **حذف `WebDAVModule` و handler آن** و `maxAllowedContentLength` (D-70)؛ صفحهٔ استاتیک ساده؛ بررسی PathBase، کوکی آزمایشی (`Secure; SameSite=Strict`)، مسیر عمیق `/x/y` به `index.html` برود ولی `/api/health` نه، Recycle | B2 | چک‌لیست `docs/deploy-iis.md` تیک‌خورده + اسکرین‌شات؛ **بازبینی بیرونی الزامی** |
 | **B3** | **پایگاه داده و تراکنش:** `DbMigrator` (DbUp + journal `dbo.SchemaVersions`)، اسکریپت ساخت DB (Collation `Persian_100_CI_AI`، `READ_COMMITTED_SNAPSHOT`)، `RequestDbSession` (یک اتصال و یک تراکنش)، `ModuleDbContext` پایه (`UseTransaction`)، Decorator `Transaction`، Interceptorهای Timestamps و ی/ک و **نرمال‌سازی ارقام**، Dapper reader، **`ISecurityEventWriter`: اتصال و تراکنش کوتاه مستقل برای رویدادهای امنیتی (استثنای دوم D-52، D-67)**، تصمیم Collation/tempdb (`COLLATE DATABASE_DEFAULT` + ارزیابی Contained DB، D-75)، رشتهٔ فارسی seed فقط `N'...'` و فایل `.sql` با UTF-8+BOM (D-70)، اسناد `docs/database.md` و `docs/transactions.md` | B1 | اجرای DbMigrator دو بار (دومی بی‌اثر) روی SQL کانتینری؛ **اثبات دستی موقت** که دو DbContext + Dapper در یک تراکنش rollback می‌شوند (کد اثبات commit نمی‌شود) |
 | **B4** | **IdentityAccess (نشست):** کاربر، Cookie Auth، `ITicketStore` در `sec.Sessions`، `login/logout/me/csrf`، سیاست رمز، Lockout، antiforgery و Origin، سقف مطلق نشست ۱۲ ساعت (D-75)، **Data Protection پایدار** (مسیر ثابت + `SetApplicationName` + `LoadUserProfile` در App Pool، D-68)، شمارندهٔ ورود ناموفق از راه `ISecurityEventWriter` (D-67)، seed ادمین با رمز موقت | B3 | `curl` با بررسی پرچم‌های کوکی؛ ابطال نشست دستی |
 | **E1** | **برش عمودی زودهنگام** (با F3 و F4): صفحهٔ ورود ← صفحهٔ «من» (نام و مجوزها) ← خروج و انقضا | B4، F4 | اسکرین‌شات + ویدیوی کوتاه یا چک‌لیست دستی؛ پیش از هر کار سنگین Grid |
@@ -207,16 +207,16 @@ ShahyarPharma.Frontend/
 | .NET SDK | ✅ 10.0.404 (و 8.0.428) |
 | Node.js | ✅ v24.22.1 با npm |
 | Docker | ✅ با `sudo`. کانتینر SQL Server 2022 پروژهٔ دیگر (`nest-sql`) هست و **به آن دست نمی‌زنیم**. |
-| SQL برای شهیار | **پایگاه اصلی بررسی دستی = SQL Server محلی ویندوز Farzad (D-76).** روی box اختیاری: کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`، `127.0.0.1:14334`) که **فقط هنگام بررسی بالا می‌آید** (D-49). ⚠️ حافظهٔ آزاد box حدود ۲٫۴ گیگابایت است. |
+| SQL برای شهیار | **پایگاه اصلی بررسی دستی = SQL Server محلی ویندوز product owner (D-76).** روی box اختیاری: کانتینر جدا `shahyar-sql` (`mssql/server:2022-latest`، `127.0.0.1:14334`) که **فقط هنگام بررسی بالا می‌آید** (D-49). ⚠️ حافظهٔ آزاد box حدود ۲٫۴ گیگابایت است. |
 | مرورگر | Playwright برای اسکرین‌شات (ابزار عکس‌برداری است، تست نیست) |
 | IIS | ❌ لینوکس ندارد. فقط `publish` و `web.config` بررسی می‌شود؛ **تأیید با اجرا روی ویندوز است.** |
 
-### ۵-۲ روی ویندوز Farzad و IIS (**تأیید نهایی**)
-- **رایانهٔ Farzad (D-76):** .NET SDK 10.0.401، Node 24.19، git 2.46، SQL Server محلی `MSSQLSERVER` (پایگاه اصلی بررسی دستی). ریپوها در `C:\Projects\ShahyarPharma\ShahyarPharma.Backend` و `…\ShahyarPharma.Frontend`.
+### ۵-۲ روی ویندوز product owner و IIS (**تأیید نهایی**)
+- **رایانهٔ product owner (D-76):** .NET SDK 10.0.401، Node 24.19، git 2.46، SQL Server محلی `MSSQLSERVER` (پایگاه اصلی بررسی دستی). ریپوها در `C:\Projects\ShahyarPharma\ShahyarPharma.Backend` و `…\ShahyarPharma.Frontend`.
 - **Dev:** Visual Studio/Rider + .NET SDK 10 + Node 24 + SQL Server Developer + SSMS. بک‌اند: `git pull` ← DbMigrator ← `dotnet run`. فرانت: `npm ci && npm run dev` (Vite `/api` را به Kestrel پروکسی می‌کند).
 - **سرور (شهیارکو، بعد کارخانه):** ASP.NET Core Hosting Bundle 10 و IIS URL Rewrite (**بدون ARR**). **یک سایت**، فرانت استاتیک در ریشه، `/api` یک Application جدا با App Pool خودش. انتشار با `deploy.ps1`.
-- **استقرارهای دودی:** **S1 بعد از B2** (API خالی؛ آماده، اجرا با Farzad روی سرور در زمان MVP، D-108) و **S2 بعد از B13** (کامل).
-- **اجرا روی ویندوز Farzad (D-109):** دستیار روی ویندوز Farzad فقط کد کلون‌ها را با bundle به‌روز می‌کند و به `D:\Backups\ShahyarPharma` push می‌کند؛ build، DbMigrator، اجرای API و IIS را خود Farzad اجرا و تأیید می‌کند (`START-HERE-FA.md`).
+- **استقرارهای دودی:** **S1 بعد از B2** (API خالی؛ آماده، اجرا با product owner روی سرور در زمان MVP، D-108) و **S2 بعد از B13** (کامل).
+- **اجرا روی ویندوز product owner (D-109):** دستیار روی ویندوز product owner فقط کد کلون‌ها را با bundle به‌روز می‌کند و به `D:\Backups\ShahyarPharma` push می‌کند؛ build، DbMigrator، اجرای API و IIS را خود product owner اجرا و تأیید می‌کند (`START-HERE-FA.md`).
 
 ### ۵-۳ سناریوی دستی پایان فاز ۰ (X1)
 1. ورود با ادمین (تغییر اجباری رمز)
@@ -238,15 +238,15 @@ ShahyarPharma.Frontend/
 
 > وضعیت اولیه است؛ **پیشرفت زنده در `docs/PLAN.md` هر ریپو** نگهداری می‌شود.
 
-ستون‌ها: **بازبینی ارشد** (چک‌لیست ۲۲ بندی، PM) · **بستهٔ بازبینی** (`docs/review/STEP-XX.md`) · **بازبینی بیرونی** (فقط ★) · **تأیید Farzad**.
+ستون‌ها: **بازبینی ارشد** (چک‌لیست ۲۲ بندی، PM) · **بستهٔ بازبینی** (`docs/review/STEP-XX.md`) · **بازبینی بیرونی** (فقط ★) · **تأیید product owner**.
 
-| قدم | شرح | کد | بازبینی ارشد | بستهٔ بازبینی | بیرونی | Farzad |
+| قدم | شرح | کد | بازبینی ارشد | بستهٔ بازبینی | بیرونی | product owner |
 |---|---|---|---|---|---|---|
 | C0 | قرارداد API ۰٫۳ | ✅ نوشته شد | — | — | — | ✅ |
 | B0★ | اسکلت و چفت‌وبست | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
 | B1 | هستهٔ مشترک (Common) | ⏳ | ⏳ | ⏳ | — | ⏳ |
 | B2 | Web و OpenAPI | ⏳ | ⏳ | ⏳ | — | ⏳ |
-| S1★ | استقرار دودی IIS | ✅ آماده (اجرا: Farzad در MVP، D-108) | — | ✅ `STEP-S1.md` | ⏳ | ⏳ |
+| S1★ | استقرار دودی IIS | ✅ آماده (اجرا: product owner در MVP، D-108) | — | ✅ `STEP-S1.md` | ⏳ | ⏳ |
 | B3 | DB، DbUp و تراکنش | ⏳ | ⏳ | ⏳ | — | ⏳ |
 | B4 | IdentityAccess | ⏳ | ⏳ | ⏳ | — | ⏳ |
 | E1 | برش عمودی ورود | ⏳ | ⏳ | ⏳ | — | ⏳ |
@@ -265,7 +265,7 @@ ShahyarPharma.Frontend/
 
 ---
 
-## ۷. پاسخ‌های Farzad و وضعیت (2026-12-02)
+## ۷. پاسخ‌های product owner و وضعیت (2026-12-02)
 
 | موضوع | تصمیم | ثبت |
 |---|---|---|
@@ -290,19 +290,19 @@ ShahyarPharma.Frontend/
 | بازبینی ۳ | NU1900، Guid، float/double، بستن دور زدن، hook، CRLF، بکاپ D:، لنگرها | D-79 تا D-86 |
 | بازبینی ۲ | رویداد امنیتی مستقل، Data Protection، ترتیب B6–B8، IIS/Windows، چک‌لیست ۲۲ بندی، C0 ۰٫۳، B8/B9 | D-67 تا D-73 |
 | پیش‌فرض‌ها | Q-N/O/P/Q/G/K/M پذیرفته شد | D-75 |
-| SQL بررسی دستی | SQL محلی ویندوز Farzad (کانتینر box اختیاری) | D-76 |
+| SQL بررسی دستی | SQL محلی ویندوز product owner (کانتینر box اختیاری) | D-76 |
 | تست | هیچ تستی تا فاز ۳ | D-45، D-61 |
 | چفت‌وبست و شیوهٔ کار | بخش ۱ و سند چفت‌وبست | D-62 تا D-64 |
 
-**تصمیم‌های باز:** هیچ‌کدام در سطح فاز ۰ (Q-R با D-66 و سپس D-77 و Q-G/K/M/N/O/P/Q با D-75 بسته شد). بندهای ۱ تا ۳ در C0 §۱۴ با پیش‌فرض ★ اجرا می‌شوند تا Farzad خلافش را بگوید.
+**تصمیم‌های باز:** هیچ‌کدام در سطح فاز ۰ (Q-R با D-66 و سپس D-77 و Q-G/K/M/N/O/P/Q با D-75 بسته شد). بندهای ۱ تا ۳ در C0 §۱۴ با پیش‌فرض ★ اجرا می‌شوند تا product owner خلافش را بگوید.
 
 ## ۸. وضعیت C0
-`C0-API-CONTRACT-FA.md` **نسخهٔ ۰٫۳** (پس از بازبینی ۲، D-72) در `docs/API-CONTRACT.md` هر دو ریپو است. Farzad شروع B0 را تأیید کرد.
+`C0-API-CONTRACT-FA.md` **نسخهٔ ۰٫۳** (پس از بازبینی ۲، D-72) در `docs/API-CONTRACT.md` هر دو ریپو است. product owner شروع B0 را تأیید کرد.
 
 ## ۹. ریپوها و GitHub
-- **تصمیم Farzad (2026-12-02):** GitHub فعلاً مهم نیست. **push به GitHub عقب افتاده است.** `gh` روی box وارد نشده و ساخت ریپوی دور انجام نشد.
+- **تصمیم product owner (2026-12-02):** GitHub فعلاً مهم نیست. **push به GitHub عقب افتاده است.** `gh` روی box وارد نشده و ساخت ریپوی دور انجام نشد.
 - دو ریپوی **git محلی** با commit اولیه (README فارسی، `.gitignore`، `AGENTS.md`، `docs/`) در `/workspace/shahyar-repos-staging/ShahyarPharma.Backend` و `…/ShahyarPharma.Frontend` ساخته شده‌اند. هر قدم در همین ریپوها commit می‌شود.
-- هر زمان Farzad خواست: ساخت دو ریپوی خصوصی `farysoly/ShahyarPharma.Backend` و `…Frontend` و `git remote add origin … && git push -u origin main`.
+- هر زمان product owner خواست: ساخت دو ریپوی خصوصی `farysoly/ShahyarPharma.Backend` و `…Frontend` و `git remote add origin … && git push -u origin main`.
 - طبق ریسک تحریم، یک **mirror** دوم (Gitea یا remote پشتیبان) هم باید داشته باشیم (P2). **گام اول انجام شد (D-85):** bare repo روی دیسک فیزیکی دیگر ویندوز (`D:\Backups\ShahyarPharma\*.git`، remote `backup`).
 
 ---

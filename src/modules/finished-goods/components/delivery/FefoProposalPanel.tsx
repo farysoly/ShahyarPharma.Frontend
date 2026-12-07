@@ -7,7 +7,7 @@ import type { AllocateDeliveryNoteResult } from '../../api';
 export function FefoProposalPanel({ proposal }: { readonly proposal: AllocateDeliveryNoteResult }) {
   const { t } = useTranslation();
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <h3 className="font-semibold">{t('fg.delivery.propose')}</h3>
       {proposal.lines.map((line) => (
         <div key={line.exitRequestLineId} className="grid gap-2 rounded-md border border-border p-3 text-sm">

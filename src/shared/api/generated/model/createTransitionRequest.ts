@@ -9,7 +9,8 @@ import type { SignatureRequest } from './signatureRequest';
 export interface CreateTransitionRequest {
   fromStatusId: number;
   toStatusId: number;
-  code: string;
+  /** @nullable */
+  code: string | null;
   name: string;
   permissionCode: string;
   /** @nullable */

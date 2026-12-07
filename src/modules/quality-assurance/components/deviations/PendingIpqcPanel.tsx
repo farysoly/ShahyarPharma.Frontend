@@ -18,7 +18,7 @@ export function PendingIpqcPanel() {
     create.isError && isApiError(create.error) && create.error.code === 'reference.number_series.not_found';
   const rows = pending.data ?? [];
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {pending.isError && <Alert variant="destructive">{problemMessage(pending.error)}</Alert>}
       {seriesMissing && (
         <Alert variant="warning">

@@ -86,7 +86,7 @@ function SalesHistoryCellInner({
       <Can permission={PLANNING_PERMISSIONS.salesManage}>
         {upsert.isError && <Alert variant="destructive">{problemMessage(upsert.error)}</Alert>}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

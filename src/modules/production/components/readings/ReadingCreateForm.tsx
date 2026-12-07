@@ -38,7 +38,7 @@ export function ReadingCreateForm({
     label: `${p.code} — ${p.name}`,
   }));
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
       {result?.suggestedIpqcDecisionId !== null && result !== null && (
         <Alert variant="warning">

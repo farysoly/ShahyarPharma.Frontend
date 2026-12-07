@@ -72,7 +72,7 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
           loading={waste.isFetching}
         />
       )}
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
         <h2 className="font-semibold">{t('production.waste.new')}</h2>
         <SelectField
           id="prd-w-step"

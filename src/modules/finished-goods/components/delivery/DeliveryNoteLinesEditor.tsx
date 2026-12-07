@@ -60,7 +60,7 @@ export function DeliveryNoteLinesEditor({
     save.error.code === 'finished_goods.delivery.non_fefo_reason_required';
   const erLines = request?.lines ?? [];
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       {needsReason && <Alert variant="warning">{t('fg.delivery.nonFefoRequired')}</Alert>}
       {erLines.map((line) => (

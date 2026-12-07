@@ -1,10 +1,10 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
   F9: packages the frontend build for the IIS deploy. Checks dist\ (index.html, web.config, hashed assets, no CDN
   reference) and copies it to <ReleaseRoot>\<Version>\web. The site itself is updated by the backend script
   Deploy-ShahyarPharma.ps1 -WebPackage <that folder> (B13, D-156), which also backs up and rolls back the files.
-  Run on the build machine after `npm run build`. Nothing here touches IIS (D-108/D-109: Farzad runs the deploy).
+  Run on the build machine after `npm run build`. Nothing here touches IIS (D-108/D-109: product owner runs the deploy).
 
 .EXAMPLE
   .\deploy\deploy.ps1 -Version 1.0.0 -ReleaseRoot D:\Release

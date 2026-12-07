@@ -1,9 +1,9 @@
+import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { problemMessage } from '@shahyar/api';
-import { DecimalField, JalaliDateField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert, JalaliDateField, ReasonField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -27,17 +27,21 @@ export function BomFormDialog({
   const create = useCreateBom();
   const update = useUpdateBom();
   const mutation = bom === null ? create : update;
+  const defaults = {
+    itemId: bom === null ? '' : formatInteger(bom.itemId),
+    baseQuantity: bom?.baseQuantity ?? '',
+    unitId: bom?.unitId === null || bom?.unitId === undefined ? '' : formatInteger(bom.unitId),
+    effectiveFrom: bom?.effectiveFrom ?? '',
+    dataSourceCode: bom?.dataSourceCode ?? '',
+    isPlaceholder: bom?.isPlaceholder ?? false,
+    changeReason: '',
+  };
   const form = useForm<BomForm>({
     resolver: zodResolver(bom === null ? bomFormSchema : bomEditFormSchema),
-    values: {
-      itemId: bom === null ? '' : formatInteger(bom.itemId),
-      baseQuantity: bom?.baseQuantity ?? '',
-      unitId: bom?.unitId === null || bom?.unitId === undefined ? '' : formatInteger(bom.unitId),
-      effectiveFrom: bom?.effectiveFrom ?? '',
-      dataSourceCode: bom?.dataSourceCode ?? '',
-      isPlaceholder: bom?.isPlaceholder ?? false,
-      changeReason: '',
-    },
+    values: defaults,
+  });
+  useDialogFormReset(open, () => {
+    form.reset(defaults);
   });
   const itemId = useWatch({ control: form.control, name: 'itemId' });
   const baseQuantity = useWatch({ control: form.control, name: 'baseQuantity' });
@@ -98,9 +102,9 @@ export function BomFormDialog({
         title={bom === null ? t('masterData.bom.create') : t('masterData.bom.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

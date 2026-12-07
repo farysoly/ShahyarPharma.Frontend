@@ -16,7 +16,7 @@ export function BomStatusActions({
   const { t } = useTranslation();
   const transition = useTransitionBom();
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <div className="flex flex-wrap gap-2">
         <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
           <TransitionActions

@@ -1,13 +1,13 @@
 # شهیار فارما — چفت‌وبست معماری (Architecture Guardrails)
 
-**تاریخ:** 2026-12-02 · **وضعیت:** تصمیم Farzad (D-62 تا D-64، D-71، **D-77 ساختار Onion** که جایگزین D-65/D-66 شد، D-78 تا D-86 بازبینی ۳)؛ در B0 پیاده‌سازی و با قناری‌ها نشان داده شد (شواهد قناری در `docs/PLAN.md` ریپوی بک‌اند) · **ریپو:** این سند در هر دو ریپو در `docs/ARCHITECTURE-GUARDRAILS.md` هم هست.
+**تاریخ:** 2026-12-02 · **وضعیت:** تصمیم product owner (D-62 تا D-64، D-71، **D-77 ساختار Onion** که جایگزین D-65/D-66 شد، D-78 تا D-86 بازبینی ۳)؛ در B0 پیاده‌سازی و با قناری‌ها نشان داده شد (شواهد قناری در `docs/PLAN.md` ریپوی بک‌اند) · **ریپو:** این سند در هر دو ریپو در `docs/ARCHITECTURE-GUARDRAILS.md` هم هست.
 
 > **D-168 (پکیج‌سازی):** قواعد این سند بی‌تغییر است، اما پیاده‌سازی آن‌ها حالا در پکیج `Shahyar.Build` (ریپوی `Shahyar.Platform.Backend`: `tools/Shahyar.Analyzers`، `build/Shahyar.Build/`) و برای فرانت در `@shahyar/eslint-config` و `@shahyar/guard-scripts` است. هرجا نوشته شده `tools/ShahyarPharma.Analyzers`، `build/Anchors.txt` یا `build/banned/`، منظور همان فایل در ریپوی پلتفرم است؛ نقش پروژه = پسوند نام بعد از `$(SpProduct).`. کد `Common/` و ناحیه‌های فاز ۰ در پکیج‌های `Shahyar.*` هم‌لایه است.
 
 ## زمینهٔ کوتاه (سند بدون فایل دیگری قابل فهم است)
 شهیار فارما یک ERP برنامه‌ریزی و تولید داروسازی (GMP، 21 CFR Part 11) است: بک‌اند .NET 10 با ساختار Onion (Modular Monolith با ناحیه‌های کسب‌وکار به‌صورت پوشه/namespace) روی SQL Server 2022 و IIS، فرانت React 19 + Vite + TypeScript. دو ریپوی جدا: `ShahyarPharma.Backend` و `ShahyarPharma.Frontend`. توسعه با ایجنت‌های هوش مصنوعی انجام می‌شود.
 
-**دردی که این سند حل می‌کند (تجربهٔ Farzad):** ایجنت‌ها `DbContext` را داخل کنترلر تزریق کردند، منطق اشتباه را در Aggregate گذاشتند و قواعد CQRS/DDD را شکستند. **راه‌حل فقط «نوشتن در مستند» نیست.** قانون باید طوری ساخته شود که **تخطی کامپایل نشود** (خطای build یا lint)، بدون هیچ تست خودکار (D-45/D-61: تا فاز ۳ تست نداریم؛ بررسی build و lint و تحلیلگر کد تست نیستند).
+**دردی که این سند حل می‌کند (تجربهٔ product owner):** ایجنت‌ها `DbContext` را داخل کنترلر تزریق کردند، منطق اشتباه را در Aggregate گذاشتند و قواعد CQRS/DDD را شکستند. **راه‌حل فقط «نوشتن در مستند» نیست.** قانون باید طوری ساخته شود که **تخطی کامپایل نشود** (خطای build یا lint)، بدون هیچ تست خودکار (D-45/D-61: تا فاز ۳ تست نداریم؛ بررسی build و lint و تحلیلگر کد تست نیستند).
 
 **سه لایهٔ دفاع (هر لایه جدا از بقیه کار می‌کند):**
 1. **گراف ارجاع پروژه‌ها** (کامپایلر): آنچه نباید دیده شود، اصلاً در دسترس نیست.
@@ -18,7 +18,7 @@
 
 ## ۱. ساختار Onion و گراف ارجاع پروژه‌ها (بک‌اند) — D-77 (جایگزین D-65/D-66)
 
-ساختار کلاسیک Onion مثل پروژهٔ Planote (فرزاد): **۶ پروژه برای کل سیستم** (نه چند پروژه برای هر ماژول). «ماژول/ناحیهٔ کسب‌وکار» (Area) = **پوشه و namespace** داخل هر پروژه؛ فاز ۰: `IdentityAccess`، `Reference`، `Compliance`. هستهٔ مشترک (Shared Kernel) پروژهٔ جدا نیست؛ پوشهٔ `Common/` در هر پروژه است.
+ساختار کلاسیک Onion مثل پروژهٔ Planote (کاربر): **۶ پروژه برای کل سیستم** (نه چند پروژه برای هر ماژول). «ماژول/ناحیهٔ کسب‌وکار» (Area) = **پوشه و namespace** داخل هر پروژه؛ فاز ۰: `IdentityAccess`، `Reference`، `Compliance`. هستهٔ مشترک (Shared Kernel) پروژهٔ جدا نیست؛ پوشهٔ `Common/` در هر پروژه است.
 
 ```
                 ┌───────────────────────────────────────────────┐
@@ -113,7 +113,7 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 | | `HttpClient` (سازنده)، `WebClient` | `IHttpClientFactory` (فقط ناحیهٔ یکپارچگی) |
 | | `Thread.Sleep`، `Console` | `Task.Delay`، `ILogger<T>` |
 | | `Guid.NewGuid`، `Guid.CreateVersion7` | **D-80:** کلید کسب‌وکار `bigint` از DB؛ شناسهٔ فنی (Correlation، Idempotency) از `IIdGenerator` (B1) که `Guid.CreateVersion7(time)` با زمان `TimeProvider` می‌سازد |
-| | `float`/`double` (`T:System.Single`، `T:System.Double` + **SP1011** برای کلیدواژه، literal و `var`) | **D-81:** `decimal`؛ موتور آماری‌ای که واقعاً double بخواهد = پروژهٔ جدا با تأیید Farzad |
+| | `float`/`double` (`T:System.Single`، `T:System.Double` + **SP1011** برای کلیدواژه، literal و `var`) | **D-81:** `decimal`؛ موتور آماری‌ای که واقعاً double بخواهد = پروژهٔ جدا با تأیید product owner |
 | | `TransactionScope` | **D-52:** یک تراکنش برای هر درخواست، commit فقط با Decorator در `Sql.Commands/Common` |
 | | `Newtonsoft.Json`، `System.Data.SqlClient` | `System.Text.Json`، `Microsoft.Data.SqlClient` |
 | **Domain** | EF، Dapper، SqlClient، `DbConnection`، ASP.NET، Logging، DI، `System.Net.Http`، `System.IO`، `TimeProvider`، `Random`، `Environment` | زمان و داده را Handler به‌عنوان پارامتر می‌دهد |
@@ -157,7 +157,7 @@ SP1000 اگر نوعی با **همان نام ولی namespace دیگر** ساخ
 ### ۲-۶ بستن راه‌های دور زدن بی‌صدا (D-82، بازبینی ۳ #۱)
 - **SP-PROJ:** محتوای هر csproj با XPath فهرست سفید سنجیده می‌شود: فقط `ProjectReference`، `PackageReference`، `FrameworkReference` (هیچ `PropertyGroup`، `NoWarn`، `Analyzer`، `Import` یا Target).
 - **SP-SETTINGS:** مقادیر **ارزیابی‌شده** (نه متن فایل) سنجیده می‌شوند: `TreatWarningsAsErrors`، `RunAnalyzers`، `EnforceCodeStyleInBuild`… روشن؛ `NoWarn` فقط از فهرست مجاز؛ `WarningsNotAsErrors` فقط `NU1900;NU1801`؛ `@(Analyzer)` باید ShahyarPharma.Analyzers و BannedApiAnalyzers را داشته باشد؛ اگر `Directory.Build.targets` import نشود (`ImportDirectoryBuildTargets=false`) هدف سمت props می‌شکند.
-- **SP-PKG** (D-94): `PackageReference` هر csproj با `build/PackageMap.txt` (پروژه ← پکیج‌های مجاز) سنجیده می‌شود؛ نسخه فقط در `Directory.Packages.props`. پکیج تازه = تأیید Farzad + یک خط در PackageMap (فایل محافظت‌شده).
+- **SP-PKG** (D-94): `PackageReference` هر csproj با `build/PackageMap.txt` (پروژه ← پکیج‌های مجاز) سنجیده می‌شود؛ نسخه فقط در `Directory.Packages.props`. پکیج تازه = تأیید product owner + یک خط در PackageMap (فایل محافظت‌شده).
 - **SP-OPENAPI** (D-98، C0 §12): هر build `contracts/openapi.v1.json` را می‌سازد؛ `operationId` تکراری build را می‌شکند؛ hook با `scripts/openapi-check.*` فایل stage‌نشده یا تغییر شکستنی در برابر آخرین `api-release-*` (oasdiff) را رد می‌کند.
 - **SP-SQL** (B3، D-70): `DbMigrator --check-scripts` (در pre-commit و پیش از هر اجرا) اسکریپت بدون BOM، رشتهٔ غیر ASCII بدون `N'...'`، پوشهٔ بیرون از `DbMigrator:ScriptGroups` و نام نادرست را رد می‌کند (`ScriptCatalog.cs`/`SqlText.cs` محافظت‌شده).
 - **SP-BOM** (D-70): `guardrails.*` هر `.sql`/`.ps1` بدون UTF-8 BOM را رد می‌کند.
@@ -230,7 +230,7 @@ return Ok();
 | **اعداد** | `no-restricted-syntax` | `parseFloat`، `Number(...)` روی مقدار decimal در `modules/**`؛ استفاده فقط از کتابخانهٔ اعشاری در `shared/lib/decimal` |
 | **RTL** | `no-restricted-syntax` روی literal‌های className | `ml-`، `mr-`، `pl-`، `pr-`، `left-`، `right-`، `text-left`، `text-right` ← `ms-`، `me-`، `ps-`، `pe-`، `start-`، `end-` |
 | **تاریخ** | `no-restricted-syntax` | `new Date(string)` و `toLocaleDateString` در `modules/**` ← فقط `shared/lib/date` |
-| **کیفیت** | `@typescript-eslint` (`no-explicit-any`، `no-non-null-assertion`)، `max-lines` (250)، `react-hooks/exhaustive-deps` | `import/no-cycle` **انحراف ثبت‌شده**: پکیج جدید (`eslint-plugin-import-x` + resolver) لازم دارد ← F2 با تأیید Farzad |
+| **کیفیت** | `@typescript-eslint` (`no-explicit-any`، `no-non-null-assertion`)، `max-lines` (250)، `react-hooks/exhaustive-deps` | `import/no-cycle` **انحراف ثبت‌شده**: پکیج جدید (`eslint-plugin-import-x` + resolver) لازم دارد ← F2 با تأیید product owner |
 | **TypeScript** | `tsconfig` | `strict`، `noUncheckedIndexedAccess`، `exactOptionalPropertyTypes`، `verbatimModuleSyntax` |
 | **هیچ چیز هاردکد** | `no-restricted-syntax` روی آرایهٔ literal از نام وضعیت‌ها (الگوی ساده) + بازبینی | لیست ثابت وضعیت/واحد در کامپوننت |
 
@@ -261,9 +261,9 @@ db/reference/0001_units.sql                                            اسکر�
 
 ## ۶. شیوهٔ کار (Workflow) — چه کسی کد می‌نویسد؟
 
-**الف) تا پایان MVP:** دستیار PM (ایجنت اصلی) **همهٔ کد را خودش می‌نویسد**، هر قدم را جدا و کوچک. بعد از هر قدم **بستهٔ بازبینی خودکفا** (`docs/review/STEP-XX.md`، قالب بخش ۸) آماده می‌کند: خلاصهٔ diff، فایل‌های لمس‌شده، چک‌لیست چفت‌وبست، راه اجرا. Farzad این بسته را به **یک ایجنت قوی بیرونی** برای code review می‌دهد. یافته‌ها به PM برمی‌گردد؛ PM آن‌ها را **triage** می‌کند (پذیرش / رد با دلیل / به تعویق) و اصلاح می‌کند. قدم تا گذر از چک‌لیست و تأیید Farzad «انجام‌شده» نیست.
+**الف) تا پایان MVP:** دستیار PM (ایجنت اصلی) **همهٔ کد را خودش می‌نویسد**، هر قدم را جدا و کوچک. بعد از هر قدم **بستهٔ بازبینی خودکفا** (`docs/review/STEP-XX.md`، قالب بخش ۸) آماده می‌کند: خلاصهٔ diff، فایل‌های لمس‌شده، چک‌لیست چفت‌وبست، راه اجرا. product owner این بسته را به **یک ایجنت قوی بیرونی** برای code review می‌دهد. یافته‌ها به PM برمی‌گردد؛ PM آن‌ها را **triage** می‌کند (پذیرش / رد با دلیل / به تعویق) و اصلاح می‌کند. قدم تا گذر از چک‌لیست و تأیید product owner «انجام‌شده» نیست.
 
-**ب) بعد از MVP:** PM برای هر قدم **پرامپت دقیق و خودکفا** می‌نویسد (`docs/prompts/STEP-XX-PROMPT.md`: هدف، زمینه، فایل‌هایی که باید ساخته یا تغییر کنند، قواعد چفت‌وبست، معیار پذیرش، ممنوعات، قالب گزارش). Farzad آن را به ایجنت‌های کدنویس مختلف می‌دهد. PM خروجی را code review می‌کند، فهرست ایراد می‌دهد، حلقهٔ «اصلاح ← بازبینی» تکرار می‌شود و بعد قدم بعدی.
+**ب) بعد از MVP:** PM برای هر قدم **پرامپت دقیق و خودکفا** می‌نویسد (`docs/prompts/STEP-XX-PROMPT.md`: هدف، زمینه، فایل‌هایی که باید ساخته یا تغییر کنند، قواعد چفت‌وبست، معیار پذیرش، ممنوعات، قالب گزارش). product owner آن را به ایجنت‌های کدنویس مختلف می‌دهد. PM خروجی را code review می‌کند، فهرست ایراد می‌دهد، حلقهٔ «اصلاح ← بازبینی» تکرار می‌شود و بعد قدم بعدی.
 
 در هر دو حالت: قواعد این سند و چک‌لیست بخش ۷ یکسان است.
 
@@ -324,7 +324,7 @@ db/reference/0001_units.sql                                            اسکر�
 ## ۹. پرسش‌های مشخص از بازبین بیرونی
 ## ۱۰. یافته‌های بازبین (پر می‌شود)
 | # | شدت | فایل:خط | مشکل | triage PM (پذیرش/رد/تعویق + دلیل) | commit اصلاح |
-## ۱۱. نتیجهٔ نهایی: پاس ✅ / نیازمند اصلاح ❌ — تأیید Farzad: …
+## ۱۱. نتیجهٔ نهایی: پاس ✅ / نیازمند اصلاح ❌ — تأیید product owner: …
 ```
 **قالب پرامپت بعد از MVP (`docs/prompts/STEP-XX-PROMPT.md`):** عنوان و هدف · زمینهٔ خودکفا · فایل‌های دقیق برای ساخت/تغییر (از روی برش مرجع) · قواعد چفت‌وبست مرتبط (بخش ۲ تا ۴) · معیار پذیرش · ممنوعات (پکیج جدید، تست، تغییر قرارداد، پوشهٔ جدید) · نحوهٔ گزارش (قالب بستهٔ بازبینی).
 

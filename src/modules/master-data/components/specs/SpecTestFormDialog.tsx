@@ -1,9 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -82,9 +81,9 @@ export function SpecTestFormDialog({
         title={test === null ? t('masterData.specTest.create') : t('masterData.specTest.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

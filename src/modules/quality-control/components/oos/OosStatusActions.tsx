@@ -27,7 +27,7 @@ export function OosStatusActions({
     transition.error.code === 'quality_control.oos.result_required';
   const allowed = oos.allowedTransitions ?? [];
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {resultRequired && <Alert variant="warning">{t('qc.oos.result')}</Alert>}
       {transition.isError && !resultRequired && (
         <Alert variant="destructive">{problemMessage(transition.error)}</Alert>

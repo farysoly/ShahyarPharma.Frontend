@@ -12,7 +12,7 @@
 - **F6 جدول:** `src/shared/data-grid/DataGrid.tsx` (AG Grid Community، `enableRtl`، رنگ از توکن‌ها، صفحه‌بندی/مرتب‌سازی سمت سرور ← `page/pageSize/sort`، ارقام فارسی). Excel: D-163.
 - **F7 مؤلفه‌های GMP:** `src/shared/gmp/*` (`Can`/`useCan`/`PermissionsProvider`، `StatusBadge`، `SignatureDialog`: رمز + PIN، معنا، `integrity` بدون ساخت هش در کلاینت، خطاهای `signature.*`)؛ ماژول compliance: `AuditHistoryDrawer`، `ProvenanceProvider/Toggle/Hint`.
 - **F8 برش Units:** ماژول reference: `api/units.ts`، `api/lookups.ts`، `UnitsPage` (جدول + جست‌وجو + فیلتر وضعیت/بُعد + جدید)، `UnitDetailsSheet` (مقادیر + منشأ + امضاها + تاریخچه + گذارهای `allowedTransitions`)، `UnitFormDialog` (ساخت/ویرایش، `changeReason`، If-Match، خطای فیلدی سرور روی همان فیلد)، `UnitTransition` (دلیل ← در صورت `requiresSignature` دیالوگ امضا).
-- **F9 استقرار:** `public/web.config` و `deploy/deploy.ps1` (D-163). اجرا روی IIS با Farzad (D-108/D-109).
+- **F9 استقرار:** `public/web.config` و `deploy/deploy.ps1` (D-163). اجرا روی IIS با product owner (D-108/D-109).
 
 ## چفت‌وبست (بند ۲۱)
 - `vite.config.ts` (محافظت‌شده): فقط `tailwindcss()` افزوده شد. `package.json` (۱۹ پکیج + `api:sync`/`api:gen`) و `eslint.config.js` (`import-x/no-cycle` + resolver TS، D-87) پس از تأیید D-164. هر سه با `npm run guard:update`.
@@ -28,7 +28,7 @@
 
 ## پرسش‌ها
 1. فهرست پکیج‌ها (`STEP-F-PACKAGES.md`) و D-159..D-163.
-2. E1: اسکرین‌شات/چک‌لیست دستی پس از نصب پکیج‌ها و اجرای محلی Farzad.
+2. E1: اسکرین‌شات/چک‌لیست دستی پس از نصب پکیج‌ها و اجرای محلی product owner.
 
 ## build واقعی پس از نصب پکیج‌ها (D-164، 2026-12-02)
 `npm install` ← `npm run api:gen` (Orval 8.51.0، امضای تابع‌ها مطابق فرض D-160) ← `npm run check`. خطاهای واقعی و اصلاح:

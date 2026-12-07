@@ -1,11 +1,12 @@
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useMemo, useState } from 'react';
 import { useForm, useWatch, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isApiError, problemMessage } from '@shahyar/api';
+import { isApiError } from '@shahyar/api';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 
 import {
   useCreateTransition,
@@ -108,7 +109,7 @@ export function TransitionFormDialog({
             body: {
               fromStatusId,
               toStatusId,
-              code: v.code,
+              code: null,
               name: v.name,
               permissionCode: v.permissionCode,
               signatureMeaningCode,
@@ -150,9 +151,9 @@ export function TransitionFormDialog({
           title={transition === null ? t('workflow.createTransition') : t('workflow.editTransition')}
           closeLabel={t('app.close')}
         >
-          {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+          {mutation.isError && <FormErrorAlert error={mutation.error} />}
           <form
-            className="grid gap-3"
+            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
             noValidate
             onSubmit={(e) => {
               e.preventDefault();

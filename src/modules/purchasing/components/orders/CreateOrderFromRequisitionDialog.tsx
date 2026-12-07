@@ -1,5 +1,5 @@
-import { problemMessage } from '@shahyar/api';
 import { JalaliDateField } from '@shahyar/form-fields';
+import { problemMessage } from '@shahyar/api';
 import { formatDecimal, formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { CurrencySelect, SupplierPicker } from '../../../../shared/pickers';
@@ -46,7 +46,7 @@ export function CreateOrderFromRequisitionDialog({
       <DialogContent title={t('purchasing.fromRequisition.title')} closeLabel={t('app.close')}>
         {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { problemMessage } from '@shahyar/api';
-import { FormField, ReasonField } from '@shahyar/form-fields';
+import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -46,7 +45,7 @@ export function CustomerFormDialog({
   };
   const onSubmit = form.handleSubmit((v) => {
     const shared = {
-      code: emptyToNull(v.code),
+      code: customer === null ? null : emptyToNull(v.code),
       name: v.name.trim(),
       dataSourceCode: emptyToNull(v.dataSourceCode),
       isPlaceholder: v.isPlaceholder,
@@ -78,26 +77,16 @@ export function CustomerFormDialog({
         title={customer === null ? t('masterData.customer.create') : t('masterData.customer.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void onSubmit();
           }}
         >
-          <FormField id="md-cust-code" label={t('masterData.code')} error={fieldMessage('code')}>
-            <Input
-              className="font-mono"
-              dir="ltr"
-              disabled={customer !== null}
-              value={code}
-              onChange={(e) => {
-                form.setValue('code', e.target.value, { shouldValidate: true });
-              }}
-            />
-          </FormField>
+          <CodeField id="md-cust-code" value={code} creating={customer === null} />
           <FormField id="md-cust-name" label={t('masterData.name')} required error={fieldMessage('name')}>
             <Input
               value={name}

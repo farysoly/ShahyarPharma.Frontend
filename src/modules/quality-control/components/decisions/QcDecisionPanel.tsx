@@ -22,7 +22,7 @@ export function QcDecisionPanel({
   const history = useLotQcDecisions(lotId);
   const [kind, setKind] = useState<string | null>(null);
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <h2 className="font-semibold">{t('qc.decision.title')}</h2>
       {history.isError && <Alert variant="destructive">{problemMessage(history.error)}</Alert>}
       <div className="flex flex-wrap gap-2">

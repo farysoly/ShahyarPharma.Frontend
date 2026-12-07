@@ -14,7 +14,7 @@ export function YieldTab({ batchId }: { readonly batchId: number }) {
   const data = yieldQ.data;
   const below = data.isBelowWarningLimit || data.isBelowExpected;
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <h2 className="font-semibold">{t('production.yield.title')}</h2>
       {below && <Alert variant="warning">{t('production.yield.belowLimit')}</Alert>}
       {data.warningLimitPct === null && (

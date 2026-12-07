@@ -1,7 +1,7 @@
+import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -38,6 +38,9 @@ export function LocationFormDialog({
     resolver: zodResolver(location === null ? locationFormSchema : locationEditFormSchema),
     values: toForm(location),
   });
+  useDialogFormReset(open, () => {
+    form.reset(toForm(location));
+  });
   const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof LocationForm) => {
     const m = form.formState.errors[name]?.message;
@@ -55,7 +58,7 @@ export function LocationFormDialog({
     if (location === null) {
       create.mutate(
         {
-          code: v.code.trim(),
+          code: null,
           name: v.name.trim(),
           zoneCode: v.zoneCode.trim(),
           storageConditionCode: emptyToNull(v.storageConditionCode),
@@ -84,9 +87,9 @@ export function LocationFormDialog({
         title={location === null ? t('inventory.locations.create') : t('inventory.locations.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

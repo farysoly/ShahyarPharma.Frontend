@@ -115,7 +115,7 @@ export function ProcessDefinitionsPage() {
           }}
         />
         {selected !== undefined && (
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
             <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
               <div className="flex flex-wrap gap-2">
                 <Button

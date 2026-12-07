@@ -1,14 +1,14 @@
+import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { problemMessage } from '@shahyar/api';
-import { DecimalField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert, ReasonField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useCreateBatchSize, useUpdateBatchSize, type AllowedBatchSizeView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
-import { emptyToNull } from '../../formText';
+import { emptyToNull, formatPercent } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
 import { UnitIdSelect } from '../../../../shared/pickers';
 import { batchSizeEditFormSchema, batchSizeFormSchema, type BatchSizeForm } from './batchSizeFormSchema';
@@ -30,16 +30,20 @@ export function BatchSizeFormDialog({
   const create = useCreateBatchSize();
   const update = useUpdateBatchSize();
   const mutation = batchSize === null ? create : update;
+  const defaults = {
+    quantity: batchSize?.quantity ?? '',
+    unitId: batchSize?.unitId === null || batchSize?.unitId === undefined ? '' : String(batchSize.unitId),
+    expectedYieldPct: batchSize?.expectedYieldPct ?? '',
+    isDefault: batchSize?.isDefault ?? false,
+    isPlaceholder: batchSize?.isPlaceholder ?? false,
+    changeReason: '',
+  };
   const form = useForm<BatchSizeForm>({
     resolver: zodResolver(batchSize === null ? batchSizeFormSchema : batchSizeEditFormSchema),
-    values: {
-      quantity: batchSize?.quantity ?? '',
-      unitId: batchSize?.unitId === null || batchSize?.unitId === undefined ? '' : String(batchSize.unitId),
-      expectedYieldPct: batchSize?.expectedYieldPct ?? '',
-      isDefault: batchSize?.isDefault ?? false,
-      isPlaceholder: batchSize?.isPlaceholder ?? false,
-      changeReason: '',
-    },
+    values: defaults,
+  });
+  useDialogFormReset(open, () => {
+    form.reset(defaults);
   });
   const quantity = useWatch({ control: form.control, name: 'quantity' });
   const unitId = useWatch({ control: form.control, name: 'unitId' });
@@ -55,10 +59,10 @@ export function BatchSizeFormDialog({
     const body = {
       quantity: emptyToNull(v.quantity),
       unitId: parseIntegerText(v.unitId),
-      expectedYieldPct: emptyToNull(v.expectedYieldPct),
+      expectedYieldPct: formatPercent(v.expectedYieldPct),
       isDefault: v.isDefault,
       isPlaceholder: v.isPlaceholder,
-      changeReason: emptyToNull(v.changeReason),
+      changeReason: batchSize === null ? null : emptyToNull(v.changeReason),
     };
     const done = {
       onSuccess: () => {
@@ -80,9 +84,9 @@ export function BatchSizeFormDialog({
         title={batchSize === null ? t('masterData.batchSize.create') : t('masterData.batchSize.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

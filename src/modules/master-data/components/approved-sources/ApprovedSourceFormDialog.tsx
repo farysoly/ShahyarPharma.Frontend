@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -93,9 +92,9 @@ export function ApprovedSourceFormDialog({
         title={source === null ? t('masterData.asl.create') : t('masterData.asl.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

@@ -7,7 +7,8 @@
 import type { SignatureRequest } from './signatureRequest';
 
 export interface CreateStatusRequest {
-  code: string;
+  /** @nullable */
+  code: string | null;
   name: string;
   color: string;
   sortOrder: number;

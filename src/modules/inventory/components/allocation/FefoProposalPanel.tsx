@@ -7,7 +7,7 @@ import type { FefoProposalView } from '../../api';
 export function FefoProposalPanel({ proposal }: { readonly proposal: FefoProposalView }) {
   const { t } = useTranslation();
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <h3 className="font-semibold">{t('inventory.allocation.propose')}</h3>
       {proposal.lines.map((line) => (
         <div

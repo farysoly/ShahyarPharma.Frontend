@@ -78,7 +78,7 @@ export interface ResetUserPinRequest {
 }
 
 export interface CreateRoleCommand {
-  readonly key: string;
+  readonly key: string | null;
   readonly name: string;
   readonly permissions: readonly string[];
 }

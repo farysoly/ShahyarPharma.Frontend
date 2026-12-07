@@ -15906,7 +15906,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -15934,7 +15937,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "labelFa": {
             "type": "string"
@@ -15960,7 +15966,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Body of POST /v1/reference/lookups/{typeCode}/items."
+        "description": "Body of POST /v1/reference/lookups/{typeCode}/items. `Code` is assigned by the server (series LKI)."
       },
       "CreateMpsVersionCommand": {
         "required": [
@@ -16005,7 +16011,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "nameFa": {
             "type": "string"
@@ -16018,7 +16027,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "POST /v1/reference/number-series. Pattern rules: docs/numbering.md."
+        "description": "POST /v1/reference/number-series. Pattern rules: docs/numbering.md. `Code` is assigned by the server (series SER)."
       },
       "CreateOosRequest": {
         "required": [
@@ -16084,7 +16093,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -16403,7 +16415,10 @@
         "type": "object",
         "properties": {
           "key": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -16416,7 +16431,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "POST /v1/identity-access/roles."
+        "description": "POST /v1/identity-access/roles. `Key` is assigned by the server (series ROL); a client value is ignored."
       },
       "CreateSampleRequest": {
         "required": [
@@ -16517,7 +16532,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -16584,7 +16602,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -16705,7 +16726,10 @@
             "format": "int64"
           },
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "name": {
             "type": "string"
@@ -16755,7 +16779,10 @@
         "type": "object",
         "properties": {
           "code": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "nameFa": {
             "type": "string"
@@ -16772,7 +16799,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "POST /v1/reference/units — a new (non-system) unit; code and dimension are fixed after creation."
+        "description": "POST /v1/reference/units — a new (non-system) unit; dimension is fixed after creation.\r\n`Code` is assigned by the server (series UNT); a client value is ignored."
       },
       "CreateUnitConversionCommand": {
         "required": [

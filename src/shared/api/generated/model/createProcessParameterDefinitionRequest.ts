@@ -6,7 +6,8 @@
  */
 
 export interface CreateProcessParameterDefinitionRequest {
-  code: string;
+  /** @nullable */
+  code: string | null;
   name: string;
   /** @nullable */
   unitId: number | null;

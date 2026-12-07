@@ -154,6 +154,12 @@ export const messagesFa: Readonly<Record<string, string>> = {
   'error:workflow.transition.signature_cannot_be_removed': 'معنای امضا را نمی‌توان حذف کرد.',
   'error:workflow.history.entity_forbidden': 'مجوز مشاهدهٔ تاریخچهٔ این نوع موجودیت را ندارید.',
   'error:reference.number_series.not_found': 'سری شماره‌گذاری تعریف نشده است.',
+  'error:reference.number_series.exhausted': 'ساخت کد تازه ممکن نشد. دوباره تلاش کنید.',
+  'error:reference.number_series.inactive': 'سری شماره‌گذاری غیرفعال است.',
+  'error:audit.reason_required': 'دلیل تغییر الزامی است (حداقل ۵ نویسه).',
+  'error:validation.decimal_scale': 'تعداد رقم اعشار این مقدار مجاز نیست.',
+  'error:validation.unknown_field': 'فیلد ناشناخته در درخواست است.',
+  'error:http.400': 'مقدار یکی از فیلدها نامعتبر است. فیلد مشخص‌شده را اصلاح کنید.',
   'print.popup_blocked': 'پنجرهٔ چاپ باز نشد. مسدودسازی پنجرهٔ بازشو را برای این سایت خاموش کنید.',
   'error:print.popup_blocked': 'پنجرهٔ چاپ باز نشد. مسدودسازی پنجرهٔ بازشو را برای این سایت خاموش کنید.',
 };

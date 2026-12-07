@@ -90,7 +90,7 @@ export function DispensingPage() {
           {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
           {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
           {detail.data !== undefined && (
-            <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
               <Link
                 to="/inventory/material-requests/$requestId"
                 params={{ requestId: String(detail.data.id) }}

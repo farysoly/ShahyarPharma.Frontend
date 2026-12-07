@@ -81,7 +81,7 @@ export function ProductFormDialog({
       <DialogContent title={t('masterData.product.edit')} closeLabel={t('app.close')}>
         {update.isError && <Alert variant="destructive">{problemMessage(update.error)}</Alert>}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

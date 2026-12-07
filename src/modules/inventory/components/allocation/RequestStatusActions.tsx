@@ -16,7 +16,7 @@ export function RequestStatusActions({
   const transition = useTransitionMaterialRequest();
   const allowed = request.allowedTransitions;
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {allowed.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <TransitionActions

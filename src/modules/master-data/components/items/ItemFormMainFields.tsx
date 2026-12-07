@@ -1,4 +1,4 @@
-import { FormField } from '@shahyar/form-fields';
+import { CodeField, FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
@@ -26,11 +26,7 @@ export function ItemFormMainFields({
       <Controller
         name="code"
         control={control}
-        render={({ field }) => (
-          <FormField id="md-item-code" label={t('masterData.code')} required error={fieldMessage('code')}>
-            <Input {...field} disabled={codeDisabled || off} className="font-mono" dir="ltr" />
-          </FormField>
-        )}
+        render={({ field }) => <CodeField id="md-item-code" value={field.value} creating={!codeDisabled} />}
       />
       <Controller
         name="name"

@@ -19,7 +19,7 @@ const optionalInteger = z
   .refine((v) => v.trim() === '' || INTEGER_PATTERN.test(v.trim()), INVALID_FORMAT);
 
 export const itemFormSchema = z.object({
-  code: z.string().trim().min(1, REQUIRED).max(50, LENGTH_ERROR),
+  code: z.string(),
   name: z.string().trim().min(1, REQUIRED).max(200, LENGTH_ERROR),
   itemTypeCode: z.string().trim().min(1, REQUIRED),
   baseUnitId: z.string(),

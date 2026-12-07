@@ -32,7 +32,7 @@ export function IpqcQueuePanel({
   const columns = useQueueGridColumns(t);
   const candidate = selected !== null && selected.isCandidate && selected.decisionId === null;
   return (
-    <div className="grid gap-3" role="tabpanel">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2" role="tabpanel">
       {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
       <Can permission={IPQC_PERMISSIONS.decisionDecide}>
         <Button

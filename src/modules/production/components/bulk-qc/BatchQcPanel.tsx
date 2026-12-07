@@ -29,7 +29,7 @@ export function BatchQcPanel({
   const latest = decisions.data?.[decisions.data.length - 1];
   const canSample = unitId !== null && unitId > 0 && qty.trim() !== '';
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {samples.isPending || decisions.isPending ? <Spinner label={t('app.loading')} /> : null}
       {samples.isError ? <Alert variant="destructive">{problemMessage(samples.error)}</Alert> : null}
       {decisions.isError ? <Alert variant="destructive">{problemMessage(decisions.error)}</Alert> : null}

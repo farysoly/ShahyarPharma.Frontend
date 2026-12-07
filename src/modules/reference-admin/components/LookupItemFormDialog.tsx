@@ -1,7 +1,6 @@
-import { problemMessage } from '@shahyar/api';
-import { FormField, ReasonField } from '@shahyar/form-fields';
+import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -57,9 +56,9 @@ export function LookupItemFormDialog({
         title={item === null ? t('ref.lookups.create') : t('ref.lookups.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -74,7 +73,7 @@ export function LookupItemFormDialog({
                 {
                   typeCode,
                   body: {
-                    code: code.trim(),
+                    code: null,
                     labelFa: labelFa.trim(),
                     labelEn: labelEn.trim() === '' ? null : labelEn.trim(),
                     sortOrder: order,
@@ -102,18 +101,7 @@ export function LookupItemFormDialog({
             );
           }}
         >
-          <FormField id="ref-lu-code" label={t('ref.lookups.code')} required>
-            <Input
-              id="ref-lu-code"
-              dir="ltr"
-              className="font-mono"
-              disabled={item !== null}
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value);
-              }}
-            />
-          </FormField>
+          <CodeField id="ref-lu-code" value={code} creating={item === null} />
           <FormField id="ref-lu-fa" label={t('ref.lookups.labelFa')} required>
             <Input
               id="ref-lu-fa"

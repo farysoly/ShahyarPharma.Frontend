@@ -28,7 +28,7 @@ export function PrintedItemsEditor({
     );
   };
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <h3 className="font-semibold">{t('production.packaging.printed')}</h3>
       {hasPrintedMismatch && <Alert variant="warning">{t('production.packaging.mismatch')}</Alert>}
       {items.map((row, index) => (

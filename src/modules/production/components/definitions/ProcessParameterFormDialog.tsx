@@ -1,7 +1,6 @@
-import { problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, ReasonField } from '@shahyar/form-fields';
+import { CodeField, DecimalField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
 import { formatInteger, parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -54,7 +53,7 @@ function ProcessParameterFormInner({
   const { t } = useTranslation();
   const create = useCreateProcessParameter();
   const update = useUpdateProcessParameter();
-  const [code, setCode] = useState(parameter?.code ?? '');
+  const code = parameter?.code ?? '';
   const [name, setName] = useState(parameter?.name ?? '');
   const initialUnitId = parameter?.unitId;
   const [unitId, setUnitId] = useState(typeof initialUnitId === 'number' ? formatInteger(initialUnitId) : '');
@@ -67,12 +66,8 @@ function ProcessParameterFormInner({
   const pending = create.isPending || update.isPending;
   const error = create.error ?? update.error;
   const editing = parameter !== null;
-  const canSave =
-    code.trim() !== '' &&
-    name.trim() !== '' &&
-    (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
-  const body = () => ({
-    code: code.trim(),
+  const canSave = name.trim() !== '' && (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
+  const fields = () => ({
     name: name.trim(),
     unitId: parseIntegerText(unitId),
     minValue: emptyToNull(minValue),
@@ -89,7 +84,7 @@ function ProcessParameterFormInner({
           id: stepId,
           parameterId: parameter.id,
           rowVersion: parameter.rowVersion,
-          body: { ...body(), changeReason: emptyToNull(changeReason) },
+          body: { ...fields(), code: code.trim(), changeReason: emptyToNull(changeReason) },
         },
         {
           onSuccess: () => {
@@ -100,7 +95,7 @@ function ProcessParameterFormInner({
       return;
     }
     create.mutate(
-      { id: stepId, rowVersion: stepRowVersion, body: body() },
+      { id: stepId, rowVersion: stepRowVersion, body: { ...fields(), code: null } },
       {
         onSuccess: () => {
           onOpenChange(false);
@@ -113,81 +108,78 @@ function ProcessParameterFormInner({
       title={editing ? t('production.parameters.edit') : t('production.parameters.new')}
       closeLabel={t('app.close')}
     >
-      {error !== null && <Alert variant="destructive">{problemMessage(error)}</Alert>}
-      <FormField id="prd-par-code" label={t('production.parameters.code')} required>
-        <Input
-          className="font-mono"
-          dir="ltr"
-          value={code}
-          onChange={(e) => {
-            setCode(e.target.value);
-          }}
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+        {error !== null && (
+          <div className="md:col-span-2">
+            <FormErrorAlert error={error} />
+          </div>
+        )}
+        <CodeField id="prd-par-code" value={code} creating={!editing} />
+        <FormField id="prd-par-name" label={t('production.parameters.name')} required>
+          <Input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+            }}
+          />
+        </FormField>
+        <FormField id="prd-par-unit" label={t('production.parameters.unit')}>
+          <Input
+            className="font-mono"
+            dir="ltr"
+            value={unitId}
+            onChange={(e) => {
+              setUnitId(e.target.value);
+            }}
+          />
+        </FormField>
+        <DecimalField
+          id="prd-par-min"
+          label={t('production.parameters.min')}
+          kind="quantity"
+          value={minValue}
+          onChange={setMinValue}
         />
-      </FormField>
-      <FormField id="prd-par-name" label={t('production.parameters.name')} required>
-        <Input
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-          }}
+        <DecimalField
+          id="prd-par-max"
+          label={t('production.parameters.max')}
+          kind="quantity"
+          value={maxValue}
+          onChange={setMaxValue}
         />
-      </FormField>
-      <FormField id="prd-par-unit" label={t('production.parameters.unit')}>
-        <Input
-          className="font-mono"
-          dir="ltr"
-          value={unitId}
-          onChange={(e) => {
-            setUnitId(e.target.value);
-          }}
+        <BoolField
+          id="prd-par-ipc"
+          label={t('production.parameters.isIpc')}
+          checked={isIpc}
+          onChange={setIsIpc}
         />
-      </FormField>
-      <DecimalField
-        id="prd-par-min"
-        label={t('production.parameters.min')}
-        kind="quantity"
-        value={minValue}
-        onChange={setMinValue}
-      />
-      <DecimalField
-        id="prd-par-max"
-        label={t('production.parameters.max')}
-        kind="quantity"
-        value={maxValue}
-        onChange={setMaxValue}
-      />
-      <BoolField
-        id="prd-par-ipc"
-        label={t('production.parameters.isIpc')}
-        checked={isIpc}
-        onChange={setIsIpc}
-      />
-      <BoolField
-        id="prd-par-crit"
-        label={t('production.parameters.isCritical')}
-        checked={isCritical}
-        onChange={setIsCritical}
-      />
-      <BoolField
-        id="prd-par-ph"
-        label={t('production.placeholder')}
-        checked={isPlaceholder}
-        onChange={setIsPlaceholder}
-      />
-      {editing && <ReasonField id="prd-par-reason" value={changeReason} onChange={setChangeReason} />}
-      <div className="flex justify-end gap-2">
-        <Button
-          variant="outline"
-          onClick={() => {
-            onOpenChange(false);
-          }}
-          disabled={pending}
-        >
-          {t('app.cancel')}
-        </Button>
-        <Button onClick={onSave} disabled={pending || !canSave}>
-          {t('app.save')}
-        </Button>
+        <BoolField
+          id="prd-par-crit"
+          label={t('production.parameters.isCritical')}
+          checked={isCritical}
+          onChange={setIsCritical}
+        />
+        <BoolField
+          id="prd-par-ph"
+          label={t('production.placeholder')}
+          checked={isPlaceholder}
+          onChange={setIsPlaceholder}
+        />
+        {editing && <ReasonField id="prd-par-reason" value={changeReason} onChange={setChangeReason} />}
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false);
+            }}
+            disabled={pending}
+          >
+            {t('app.cancel')}
+          </Button>
+          <Button onClick={onSave} disabled={pending || !canSave}>
+            {t('app.save')}
+          </Button>
+        </div>
       </div>
     </DialogContent>
   );

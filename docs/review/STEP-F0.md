@@ -45,7 +45,7 @@
 | 16 | ✅ (چفت‌وبست) | قناری fetch/window.fetch/axios؛ `generated/` هنوز نیست |
 | 17 | ✅ | boundaries، max-lines، کلاس logical با قناری |
 | 18 | N/A | UI واقعی از F1/F2 |
-| 19 | ✅ | خروجی‌ها پایین؛ build روی ویندوز Farzad (§۸) |
+| 19 | ✅ | خروجی‌ها پایین؛ build روی ویندوز product owner (§۸) |
 | 20 | ✅ | هیچ `eslint-disable`؛ انحراف‌ها ثبت شد |
 | 21 | ✅ | بازبینی ۳: `eslint.config.js` (قواعد اعداد/تاریخ/لیست، عنصر `generated`)، `scripts/guardrails.mjs` (CRLF، محافظت از `.githooks/pre-commit`)، `.githooks/pre-commit` (جدید)، manifest با `npm run guard:update` (۱۳ فایل). قبلاً در F0 همهٔ فایل‌های محافظت‌شده **جدید** بودند: `eslint.config.js`, `tsconfig*.json`, `vite.config.ts`, `package.json`, `.prettierrc.json`, `.prettierignore`, `.editorconfig`, `.gitattributes`, `scripts/guardrails.mjs`, `scripts/docs-check.mjs`؛ manifest با `npm run guard:update` ساخته شد |
 | 22 | N/A | قاعدهٔ دامنه ندارد |
@@ -66,7 +66,7 @@ npm run dev      # http://localhost:5173
 **hook:** `git config core.hooksPath .githooks` (یک‌بار پس از clone)؛ `.githooks/pre-commit` → `npm run check`.
 
 ### شواهد ویندوز
-**2026-12-02، تهران — رایانهٔ ویندوزی Farzad (Node 24، Git for Windows):** clone با git bundle به‌روز شد؛ `git config core.hooksPath .githooks` تنظیم شد.
+**2026-12-02، تهران — رایانهٔ ویندوزی product owner (Node 24، Git for Windows):** clone با git bundle به‌روز شد؛ `git config core.hooksPath .githooks` تنظیم شد.
 - `npm ci` ← 190 پکیج · `npm run check` ← `OK: guardrail files match scripts/guardrails.sha256` · `OK: business docs match CHECKSUMS.sha256 (35 files)` · tsc/eslint/prettier سبز · `✓ built`.
 - hook: `bash .githooks/pre-commit` ← `[pre-commit] OK`.
 - قناری‌های کلیدی ویندوز — **۶ از ۶ پاس**: ۱۲ `parseFloat` (no-restricted-syntax) ✅ · ۱۴ `new Date('…')` ✅ · ۱۷ import خروجی Orval از فایل غیر api (boundaries/dependencies) ✅ · ۱۹ (مثبت) از `modules/reference/api` ✅ · ۲۱ (مثبت) `eslint.config.js` با CRLF ← `OK` ✅ · ۱۰ شل‌کردن `max-lines` بدون manifest ← `SP-GUARD` ✅.
@@ -103,21 +103,21 @@ npm run dev      # http://localhost:5173
 1. policyهای boundaries v7 (به‌ویژه قاعدهٔ «فقط index.ts» با `fileInternalPath: '!index.ts'`) راه دوری دارند؟
 2. ممنوعیت کلاس فیزیکی فقط رشتهٔ ثابت/template در `className` را می‌گیرد؛ برای `cn()`/`clsx()` در F1 قاعدهٔ اضافه لازم است؟
 
-## یافته‌های بازبینی ۳ برای F0 و نحوهٔ رفع (تأیید Farzad؛ D-83، D-84، D-87)
+## یافته‌های بازبینی ۳ برای F0 و نحوهٔ رفع (تأیید product owner؛ D-83، D-84، D-87)
 | # | یافته | رفع | شاهد |
 |---|---|---|---|
 | ۱ | قواعد ارزان «اعداد/تاریخ» سند §۴ در lint نبود | `no-restricted-syntax` در `modules/**` و `routes/**`: `parseFloat`، `Number()`، `Number.parseFloat/parseInt`، `new Date(value)`، `toLocaleDateString/TimeString/String` | قناری ۱۲–۱۵ |
 | ۲ | «هیچ چیز هاردکد» (D-25) در lint نبود | الگوی ساده: آرایهٔ literal در متغیری با نام `*statuses/*states/*units/statusList/unitList` | قناری ۱۶ |
-| ۳ | `import/no-cycle` | **انحراف ثبت‌شده:** پکیج جدید لازم دارد (`eslint-plugin-import-x` + resolver TS) ← F2 با تأیید Farzad. تا آن زمان boundaries + «فقط index.ts» چرخهٔ بین ماژول‌ها را محدود می‌کند | PLAN «انحراف‌ها» |
+| ۳ | `import/no-cycle` | **انحراف ثبت‌شده:** پکیج جدید لازم دارد (`eslint-plugin-import-x` + resolver TS) ← F2 با تأیید product owner. تا آن زمان boundaries + «فقط index.ts» چرخهٔ بین ماژول‌ها را محدود می‌کند | PLAN «انحراف‌ها» |
 | ۴ | خروجی Orval فقط با الگوی `no-restricted-imports` بسته بود (alias/مسیر نسبی آن را دور می‌زد) | `src/shared/api/generated` **عنصر جدای boundaries** (پیش از `shared`)؛ فقط `shared/api` و `modules/*/api/**` اجازه دارند؛ الگوی قبلی حذف شد | قناری ۱۷، ۱۸ (منفی) و ۱۹، ۲۲ (مثبت) |
 | ۵ | محدودیت قاعدهٔ RTL | **ثبت برای F1:** فقط className رشته/template در JSX دیده می‌شود، نه آرگومان `cva()`/`cn()` بیرون JSX و نه همهٔ utilityهای فیزیکی (مثل `space-x-*`)؛ در F1 با کد واقعی shadcn بررسی و در صورت نیاز selector اضافه می‌شود؛ بند ۱۸ چک‌لیست | توضیح در `eslint.config.js` |
 | ۶ | قناری مثبت boundaries | قناری مثبت داخل ماژول (۲۰) و Orval (۱۹، ۲۲) اضافه شد؛ **قناری مثبت import بین ماژول‌ها از `index.ts` در F2** با اولین ماژول واقعی تکرار می‌شود | قناری ۲۰ |
 | ۷ | hook پیش از commit | `.githooks/pre-commit` (`npm run check`) + `git config core.hooksPath .githooks` روی box و ویندوز (D-83)؛ بدون husky | بخش ۸ |
 | ۸ | CRLF ویندوز SP-GUARD اشتباه می‌دهد | `guardrails.mjs` متن را با CRLF→LF هش می‌کند؛ `.vscode/settings.json` با `files.eol: "\n"` (D-84) | قناری ۲۱ (مثبت) |
-| ۹ | شاهد ویندوز | `npm ci` + `npm run check` روی ویندوز Farzad | بخش ۸ |
+| ۹ | شاهد ویندوز | `npm ci` + `npm run check` روی ویندوز product owner | بخش ۸ |
 
 ## ۱۰. یافته‌های بازبین دور بعد (پر می‌شود)
 | # | شدت | فایل:خط | مشکل | triage PM | commit اصلاح |
 |---|---|---|---|---|---|
 
-## ۱۱. نتیجهٔ نهایی: … — تأیید Farzad: …
+## ۱۱. نتیجهٔ نهایی: … — تأیید product owner: …

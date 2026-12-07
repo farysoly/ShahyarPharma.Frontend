@@ -44,7 +44,7 @@ export function IpqcDecisionForm({ decisionId }: { readonly decisionId: number }
     return updated;
   };
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <h2 className="font-semibold">{t('ipqc.decision.title')}</h2>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span dir="ltr" className="font-mono">

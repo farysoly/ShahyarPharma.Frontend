@@ -3,10 +3,10 @@ import { useCallback, useState } from 'react';
 import { useForm, useWatch, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isApiError, problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
+import { isApiError } from '@shahyar/api';
+import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 
 import {
   useCreateStatus,
@@ -109,7 +109,7 @@ export function StatusFormDialog({
           {
             setId: set.id,
             rowVersion: setRowVersion,
-            body: { ...body, code: v.code },
+            body: { ...body, code: null },
           },
           done,
         );
@@ -127,9 +127,9 @@ export function StatusFormDialog({
           title={status === null ? t('workflow.createStatus') : t('workflow.editStatus')}
           closeLabel={t('app.close')}
         >
-          {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+          {mutation.isError && <FormErrorAlert error={mutation.error} />}
           <form
-            className="grid gap-3"
+            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
             noValidate
             onSubmit={(e) => {
               e.preventDefault();

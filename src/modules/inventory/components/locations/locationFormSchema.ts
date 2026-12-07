@@ -9,7 +9,7 @@ import {
 } from '../../formText';
 
 export const locationFormSchema = z.object({
-  code: z.string().trim().min(1, REQUIRED).max(50, LENGTH_ERROR),
+  code: z.string(),
   name: z.string().trim().min(1, REQUIRED).max(200, LENGTH_ERROR),
   zoneCode: z.string().trim().min(1, REQUIRED),
   storageConditionCode: z.string(),

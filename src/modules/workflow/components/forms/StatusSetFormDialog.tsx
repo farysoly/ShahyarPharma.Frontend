@@ -4,9 +4,9 @@ import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
-import { isApiError, problemMessage } from '@shahyar/api';
-import { FormField, ReasonField } from '@shahyar/form-fields';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { isApiError } from '@shahyar/api';
+import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 
 import {
   useCreateStatusSet,
@@ -21,12 +21,7 @@ import { WORKFLOW_LIMITS } from '../../limits';
 
 const REQUIRED = 'error:validation.required';
 const schema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(1, REQUIRED)
-    .max(WORKFLOW_LIMITS.codeMaxLength, 'error:validation.length')
-    .regex(WORKFLOW_LIMITS.codePattern, 'error:workflow.status_set.code_invalid'),
+  code: z.string(),
   name: z.string().trim().min(1, REQUIRED).max(WORKFLOW_LIMITS.nameMaxLength, 'error:validation.length'),
   entityType: z
     .string()
@@ -87,7 +82,7 @@ export function StatusSetFormDialog({
         },
       };
       if (set === null) {
-        create.mutate({ code: v.code, name: v.name, entityType: v.entityType }, done);
+        create.mutate({ code: null, name: v.name, entityType: v.entityType }, done);
         return;
       }
       update.mutate(
@@ -118,9 +113,9 @@ export function StatusSetFormDialog({
           title={set === null ? t('workflow.createSet') : t('workflow.editSet')}
           closeLabel={t('app.close')}
         >
-          {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+          {mutation.isError && <FormErrorAlert error={mutation.error} />}
           <form
-            className="grid gap-3"
+            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
@@ -131,9 +126,7 @@ export function StatusSetFormDialog({
               name="code"
               control={form.control}
               render={({ field }) => (
-                <FormField id="wf-set-code" label={t('workflow.code')} required error={fieldMessage('code')}>
-                  <Input {...field} disabled={set !== null} className="font-mono" dir="ltr" />
-                </FormField>
+                <CodeField id="wf-set-code" value={field.value} creating={set === null} />
               )}
             />
             <Controller

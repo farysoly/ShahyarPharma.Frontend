@@ -19,7 +19,7 @@ export function RequisitionLinesEditor({
     onChange(lines.map((line, i) => (i === index ? { ...line, [name]: value } : line)));
   };
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{t('purchasing.requisition.lines')}</h3>
         <Button

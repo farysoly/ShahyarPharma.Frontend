@@ -1,6 +1,5 @@
-import { problemMessage } from '@shahyar/api';
-import { FormField, ReasonField, SelectField } from '@shahyar/form-fields';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { CodeField, FormErrorAlert, FormField, ReasonField, SelectField } from '@shahyar/form-fields';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -48,9 +47,9 @@ export function SeriesFormDialog({
         title={series === null ? t('ref.series.create') : t('ref.series.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -59,7 +58,7 @@ export function SeriesFormDialog({
             };
             if (series === null) {
               create.mutate(
-                { code: code.trim(), nameFa: nameFa.trim(), pattern: pattern.trim(), resetPolicy },
+                { code: null, nameFa: nameFa.trim(), pattern: pattern.trim(), resetPolicy },
                 { onSuccess: close },
               );
               return;
@@ -74,18 +73,7 @@ export function SeriesFormDialog({
             );
           }}
         >
-          <FormField id="ref-series-code" label={t('ref.series.code')} required>
-            <Input
-              id="ref-series-code"
-              dir="ltr"
-              className="font-mono"
-              disabled={series !== null}
-              value={code}
-              onChange={(e) => {
-                setCode(e.target.value);
-              }}
-            />
-          </FormField>
+          <CodeField id="ref-series-code" value={code} creating={series === null} />
           <FormField id="ref-series-name" label={t('ref.series.name')} required>
             <Input
               id="ref-series-name"

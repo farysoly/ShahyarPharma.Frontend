@@ -77,7 +77,7 @@ export function AllocationEditor({
     setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
   };
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       {needsReason && <Alert variant="warning">{t('inventory.allocation.nonFefoRequired')}</Alert>}
       {request.lines.map((line) => (

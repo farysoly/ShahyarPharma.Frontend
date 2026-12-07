@@ -6,12 +6,7 @@ const REQUIRED = 'error:validation.required';
 const boolField = () => z.boolean();
 
 export const statusFormSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(1, REQUIRED)
-    .max(WORKFLOW_LIMITS.codeMaxLength, 'error:validation.length')
-    .regex(WORKFLOW_LIMITS.statusCodePattern, 'error:workflow.status.code_invalid'),
+  code: z.string(),
   name: z.string().trim().min(1, REQUIRED).max(WORKFLOW_LIMITS.nameMaxLength, 'error:validation.length'),
   color: z
     .string()

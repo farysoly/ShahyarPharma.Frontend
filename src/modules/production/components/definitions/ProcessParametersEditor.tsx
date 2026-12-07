@@ -19,7 +19,7 @@ export function ProcessParametersEditor({ step }: { readonly step: ProcessStepDe
   const columns = useParameterGridColumns(t);
   const rows = step.parameters;
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t('production.parameters.title')}</h2>
         <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>

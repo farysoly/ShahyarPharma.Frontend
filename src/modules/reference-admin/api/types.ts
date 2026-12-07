@@ -28,7 +28,7 @@ export interface NumberSeriesView {
 }
 
 export interface CreateNumberSeriesCommand {
-  readonly code: string;
+  readonly code: string | null;
   readonly nameFa: string;
   readonly pattern: string;
   readonly resetPolicy: string;
@@ -73,7 +73,7 @@ export interface LookupEntryView {
 }
 
 export interface CreateLookupItemRequest {
-  readonly code: string;
+  readonly code: string | null;
   readonly labelFa: string;
   readonly labelEn: string | null;
   readonly sortOrder: number;

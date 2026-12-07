@@ -6,7 +6,8 @@
  */
 
 export interface CreateLocationRequest {
-  code: string;
+  /** @nullable */
+  code: string | null;
   name: string;
   zoneCode: string;
   /** @nullable */

@@ -1,9 +1,9 @@
 # AGENTS.md — ShahyarPharma.Frontend
 
-> برای هر ایجنت کدنویسی (Cursor و غیره) که این ریپو را باز می‌کند. **فارسی** با Farzad صحبت کنید؛ اصطلاح فنی انگلیسی بماند.
+> برای هر ایجنت کدنویسی (Cursor و غیره) که این ریپو را باز می‌کند. **فارسی** با product owner صحبت کنید؛ اصطلاح فنی انگلیسی بماند.
 
 ## ۰) پروژه در ۵ خط
-شهیار فارما = ERP برنامه‌ریزی و اجرای تولید برای کارخانهٔ داروسازی سافت‌ژل (GMP، 21 CFR Part 11). جریان: پیش‌بینی فروش ← MPS ← MRP ← خرید ← رسید و قرنطینه ← QC ← انبار FEFO ← تولید و بسته‌بندی ← آزادسازی QA ← انبار محصول و خروج ← ردیابی (فلوچارت v4، ۹۹ مرحله). مالک و توسعه‌دهنده: Farzad Soltani. MVP = پایلوت با دادهٔ واقعی برای هر ۵ محصول، نه جایگزین eBMR کاغذی.
+شهیار فارما = ERP برنامه‌ریزی و اجرای تولید برای کارخانهٔ داروسازی سافت‌ژل (GMP، 21 CFR Part 11). جریان: پیش‌بینی فروش ← MPS ← MRP ← خرید ← رسید و قرنطینه ← QC ← انبار FEFO ← تولید و بسته‌بندی ← آزادسازی QA ← انبار محصول و خروج ← ردیابی (فلوچارت v4، ۹۹ مرحله). مالک و توسعه‌دهنده: product owner Soltani. MVP = پایلوت با دادهٔ واقعی برای هر ۵ محصول، نه جایگزین eBMR کاغذی.
 **این ریپو:** `ShahyarPharma.Frontend` — React 19 + Vite + TypeScript (SPA)، TanStack Router/Query، React Hook Form + Zod، shadcn/ui + Tailwind CSS 4 (RTL)، AG Grid Community، Orval. ریپوی `ShahyarPharma.Backend` کاملاً جداست و فقط از راه HTTP API و `api/openapi.snapshot.json` وصل می‌شود.
 **اسناد کسب‌وکار این ریپو کپی فقط‌خواندنی‌اند** (منبع حقیقت: ریپوی بک‌اند). `docs/business/**`، `docs/API-CONTRACT.md` و `docs/ARCHITECTURE-GUARDRAILS.md` را **اینجا ویرایش نکنید**؛ تغییر در بک‌اند و sync. بررسی drift: `npm run docs:check` (= `scripts/sync-business-docs.* --check`).
 
@@ -25,7 +25,7 @@
 ## ۱) مطالعهٔ اجباری پیش از هر کار
 **پیش از هر کاری، حتی کوچک،** این‌ها را بخوانید:
 1. `docs/business/README.md` ← فهرست و ترتیب خواندن همهٔ اسناد کسب‌وکار (فلوچارت v4، spec، decisions log، دمو، واژه‌نامه، برنامه‌ها).
-2. `docs/business/START-HERE-FA.md` ← وضعیت، قدم بعدی، ترجیح‌های Farzad.
+2. `docs/business/START-HERE-FA.md` ← وضعیت، قدم بعدی، ترجیح‌های product owner.
 3. `docs/business/spec/10-decisions-log.md` ← تصمیم‌ها (بر هر چیز مقدم).
 4. `docs/ARCHITECTURE-GUARDRAILS.md` ← چفت‌وبست معماری.
 5. `docs/API-CONTRACT.md` ← قرارداد API.
@@ -35,13 +35,13 @@
 ## قواعد سخت (خلاصه؛ جزئیات در `docs/ARCHITECTURE-GUARDRAILS.md`)
 1. **تست خودکار نه** (نه Unit، نه NetArchTest، نه E2E) **تا فاز ۳** (D-45/D-61). CI فقط build، lint، typecheck، `oasdiff`، snapshot check.
 2. **هیچ چیز هاردکد نیست** (D-25): لیست، وضعیت، واحد قابل‌تعریف؛ فقط «معنای سیستمی» وضعیت‌ها ثابت است.
-3. بدون اجازهٔ Farzad: پکیج جدید، پروژه یا پوشهٔ ساختاری جدید، migration روی دیتابیس واقعی، تغییر شکستنی API، push یا ساخت ریپوی دور.
+3. بدون اجازهٔ product owner: پکیج جدید، پروژه یا پوشهٔ ساختاری جدید، migration روی دیتابیس واقعی، تغییر شکستنی API، push یا ساخت ریپوی دور.
 4. **هر تصمیم** یک شناسهٔ `D-xx` در `docs/business/spec/10-decisions-log.md` (فقط در ریپوی بک‌اند ویرایش و sync شود).
-5. **فارسی** با Farzad؛ تصمیم‌ها چندگزینه‌ای با ★؛ پیش از کار بزرگ تأیید بگیرید؛ مبهم است؟ بپرسید.
+5. **فارسی** با product owner؛ تصمیم‌ها چندگزینه‌ای با ★؛ پیش از کار بزرگ تأیید بگیرید؛ مبهم است؟ بپرسید.
 6. فرمول BOM محرمانه است: مقدار واقعی در کد، لاگ، سند و نمونه نیاید.
 7. شواهد لینوکس نهایی نیست؛ **استقرار فقط روی Windows/IIS تأیید می‌شود** (D-51).
-8. **روی ویندوز Farzad هیچ چیز اجرا نکنید** (D-109): نه build/run، نه DbMigrator/ساخت دیتابیس، نه قناری، نه IIS. فقط به‌روزرسانی کد کلون‌ها با bundle، `git push backup` و حذف bundle. اجرا و تأیید روی ویندوز با خود Farzad است (`START-HERE-FA.md` §۴)؛ استقرار IIS را Farzad در زمان MVP انجام می‌دهد (D-108).
-9. **بدون کار تکراری در هیچ سطحی** (D-125): پیش از نوشتن هر تابع API client یا hook، `docs/CAPABILITIES.md` (کپی همگام از بک‌اند)، `node_modules/@shahyar/*/shahyar.api-registry.json`، `api/openapi.snapshot.json` و برچسب‌های موجود `@api-client`/`@api-hook` را جست‌وجو کنید (`rg "@api-client <operationId>"`) و **همان را استفاده یا گسترش دهید**. هر operationId حداکثر یک `@api-client` و یک `@api-hook` دارد؛ `npm run guard` تکرار، تابع بی‌برچسب در `api/`، operationId ناموجود و `http()` بیرون از `api/` را می‌شکند (SP-API-*). قابلیتی که در بک‌اند نیست را در فرانت شبیه‌سازی نکنید؛ درخواستش را به Farzad بدهید.
+8. **روی ویندوز product owner هیچ چیز اجرا نکنید** (D-109): نه build/run، نه DbMigrator/ساخت دیتابیس، نه قناری، نه IIS. فقط به‌روزرسانی کد کلون‌ها با bundle، `git push backup` و حذف bundle. اجرا و تأیید روی ویندوز با خود product owner است (`START-HERE-FA.md` §۴)؛ استقرار IIS را product owner در زمان MVP انجام می‌دهد (D-108).
+9. **بدون کار تکراری در هیچ سطحی** (D-125): پیش از نوشتن هر تابع API client یا hook، `docs/CAPABILITIES.md` (کپی همگام از بک‌اند)، `node_modules/@shahyar/*/shahyar.api-registry.json`، `api/openapi.snapshot.json` و برچسب‌های موجود `@api-client`/`@api-hook` را جست‌وجو کنید (`rg "@api-client <operationId>"`) و **همان را استفاده یا گسترش دهید**. هر operationId حداکثر یک `@api-client` و یک `@api-hook` دارد؛ `npm run guard` تکرار، تابع بی‌برچسب در `api/`، operationId ناموجود و `http()` بیرون از `api/` را می‌شکند (SP-API-*). قابلیتی که در بک‌اند نیست را در فرانت شبیه‌سازی نکنید؛ درخواستش را به product owner بدهید.
 
 ## شیوهٔ کار (D-63، D-64)
 - **تا پایان MVP:** PM کد می‌نویسد و بعد از هر قدم `docs/review/STEP-XX.md` (از `docs/review/TEMPLATE.md`) برای code review ایجنت بیرونی می‌سازد؛ یافته‌ها triage و اصلاح می‌شوند.

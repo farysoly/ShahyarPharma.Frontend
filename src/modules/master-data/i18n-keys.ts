@@ -41,7 +41,7 @@ export const masterDataI18nKeys = {
   'masterData.status': 'وضعیت',
   'masterData.version': 'نسخه',
   'masterData.modifiedAt': 'آخرین تغییر',
-  'masterData.placeholder': 'جای‌نگهدار — مقدار را فرزاد وارد کند',
+  'masterData.placeholder': 'جای‌نگهدار — مقدار را بعداً وارد کنید',
   'masterData.masked': 'پنهان',
   'masterData.dataSource': 'منبع داده',
   'masterData.details': 'جزئیات',

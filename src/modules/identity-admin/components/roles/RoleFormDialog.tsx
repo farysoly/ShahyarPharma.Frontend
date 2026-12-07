@@ -1,6 +1,5 @@
-import { problemMessage } from '@shahyar/api';
-import { FormField, ReasonField } from '@shahyar/form-fields';
-import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -67,15 +66,15 @@ export function RoleFormDialog({
         title={role === null ? t('identity.roles.create') : t('identity.roles.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             if (role === null) {
               create.mutate(
-                { key: key.trim(), name: name.trim(), permissions: selected },
+                { key: null, name: name.trim(), permissions: selected },
                 {
                   onSuccess: () => {
                     onOpenChange(false);
@@ -98,23 +97,7 @@ export function RoleFormDialog({
             );
           }}
         >
-          <FormField
-            id="id-role-key"
-            label={t('identity.roles.key')}
-            hint={t('identity.roles.keyHint')}
-            required
-          >
-            <Input
-              id="id-role-key"
-              dir="ltr"
-              className="font-mono"
-              disabled={role !== null}
-              value={key}
-              onChange={(e) => {
-                setKey(e.target.value);
-              }}
-            />
-          </FormField>
+          <CodeField id="id-role-key" value={key} creating={role === null} />
           <FormField id="id-role-name" label={t('identity.roles.name')} required>
             <Input
               id="id-role-name"
@@ -124,7 +107,7 @@ export function RoleFormDialog({
               }}
             />
           </FormField>
-          <fieldset className="grid max-h-80 gap-3 overflow-auto rounded-md border p-3">
+          <fieldset className="md:col-span-2 grid max-h-80 gap-3 overflow-auto rounded-md border p-3">
             <legend className="px-1 text-sm font-medium">{t('identity.roles.permissions')}</legend>
             {groups.map(([group, items]) => (
               <div key={group} className="grid gap-1">

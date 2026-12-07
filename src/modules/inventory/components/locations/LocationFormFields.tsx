@@ -1,4 +1,4 @@
-import { FormField } from '@shahyar/form-fields';
+import { CodeField, FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
@@ -21,16 +21,7 @@ export function LocationFormFields({
       <Controller
         name="code"
         control={control}
-        render={({ field }) => (
-          <FormField
-            id="loc-code"
-            label={t('inventory.locations.code')}
-            required
-            error={fieldMessage('code')}
-          >
-            <Input {...field} disabled={codeDisabled} className="font-mono" dir="ltr" />
-          </FormField>
-        )}
+        render={({ field }) => <CodeField id="loc-code" value={field.value} creating={!codeDisabled} />}
       />
       <Controller
         name="name"

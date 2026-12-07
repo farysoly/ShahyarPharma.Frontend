@@ -16,7 +16,7 @@ export function BatchFileHeader({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">{t('production.file.title')}</h1>
         <div className="flex flex-wrap gap-2">

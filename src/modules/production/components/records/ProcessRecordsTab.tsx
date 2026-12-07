@@ -49,7 +49,7 @@ export function ProcessRecordsTab({
     setVerifyRow(null);
   };
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       <p className="text-sm text-muted-foreground">{t('production.records.secondPersonHint')}</p>
       {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
       {verify.isError && <Alert variant="destructive">{problemMessage(verify.error)}</Alert>}

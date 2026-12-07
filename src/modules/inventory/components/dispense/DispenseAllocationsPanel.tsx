@@ -34,7 +34,7 @@ export function DispenseAllocationsPanel({
     })),
   );
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
       {rows.map(({ line, alloc, record }) => (
         <div key={alloc.id} className="grid gap-2 rounded-md border border-border p-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">

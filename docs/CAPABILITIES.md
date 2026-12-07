@@ -260,7 +260,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GetMrpResultsQuery | Query | GetMrpResultsQueryHandler | نتایج MRP با فیلتر کالا/سال/ماه |
 | TransitionMrpRunCommand | Command | TransitionMrpRunCommandHandler | گذار وضعیت اجرای MRP؛ جایگزینی خودکار اجرای تأییدشدهٔ قبلی |
 
-**Integration:** `IApprovedMpsReader` → `ApprovedMpsReader`؛ `IOperationalBomExplosion` → `BomExplosion` (انفجار عملیاتی بدون ماسک)؛ `IOpenPurchaseOrderReader` → `OpenPurchaseOrderReader` (B23)؛ `IItemPlanningDataReader` → `ItemPlanningDataReader` (MasterData)؛ `IPlanningProductCatalog` → `PlanningProductCatalog` (MasterData؛ اندازهٔ Batch در انفجار).
+**Integration:** `IApprovedMpsReader` → `ApprovedMpsReader`؛ `IOperationalBomExplosion` → `BomExplosion` (انفجار عملیاتی بدون ماسک)؛ `IOpenPurchaseOrderReader` → `OpenPurchaseOrderReader` (B23)؛ ⏳ `IItemPlanningDataReader` (بدون impl)؛ `IPlanningProductCatalog` → `PlanningProductCatalog` (MasterData؛ اندازهٔ Batch در انفجار).
 
 **نکتهٔ endpoint گذار:** action کنترلر `Mrp.Run.View` دارد؛ `Mrp.Run.Confirm` و امضا از `wf.Transitions` در موتور وضعیت بررسی می‌شود (بدون `[SignedTransition]`).
 
@@ -302,7 +302,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | TransitionPurchaseOrderCommand | Command | TransitionPurchaseOrderCommandHandler | گذار وضعیت سفارش (تأیید با ASL و امضای APPROVE از موتور) |
 | GetPurchaseOrderPrintQuery | Query | GetPurchaseOrderPrintQueryHandler | HTML سادهٔ چاپ سفارش خرید |
 
-**Integration:** `IMrpResultReader` → `MrpResultReader`؛ `IApprovedSourceChecker` → `ApprovedSourceChecker` (MasterData)؛ `IItemPlanningDataReader` → `ItemPlanningDataReader` (MasterData؛ برای واحد پایه در PR دستی).
+**Integration:** `IMrpResultReader` → `MrpResultReader`؛ `IApprovedSourceChecker` → `ApprovedSourceChecker`؛ `IItemPlanningDataReader` (Mrp/Integration، برای واحد پایه در PR دستی).
 
 **نکتهٔ endpoint گذار:** actionهای گذار PR/PO فقط `Requisition.View` / `Order.View` دارند؛ مجوز Manage/Approve/Send و امضا از `wf.Transitions` در موتور وضعیت بررسی می‌شود (بدون `[SignedTransition]`).
 
@@ -330,7 +330,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GetGoodsReceiptsQuery | Query | GetGoodsReceiptsQueryHandler | فهرست صفحه‌بندی‌شدهٔ GRN |
 | GetGoodsReceiptQuery | Query | GetGoodsReceiptQueryHandler | جزئیات GRN با یکپارچگی، امضا، گذارهای مجاز و مقادیر PO |
 
-**Integration:** `IPurchaseOrderForReceivingReader` → `PurchaseOrderForReceivingReader`؛ `ILotReceiptWriter` → `LotReceiptWriter`؛ `IPurchaseOrderReceiptWriter` → `PurchaseOrderReceiptWriter`؛ `IApprovedSourceChecker` → `ApprovedSourceChecker` (MasterData).
+**Integration:** `IPurchaseOrderForReceivingReader` → `PurchaseOrderForReceivingReader`؛ `ILotReceiptWriter` → `LotReceiptWriter`؛ `IPurchaseOrderReceiptWriter` → `PurchaseOrderReceiptWriter`؛ `IApprovedSourceChecker` → `ApprovedSourceChecker`.
 
 **نکتهٔ endpoint گذار:** action گذار GRN مجوز `Receiving.Grn.Manage` دارد؛ مجوز دقیق گذار از `wf.Transitions` در موتور وضعیت بررسی می‌شود. ثبت (`post`) فقط از `POST …/post` با `Grn.Post`.
 
@@ -345,7 +345,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GET | v1/inventory/lots/{id}/containers | inventory_listLotContainers | GetLotContainersQuery | Inventory.Lot.View | ظرف‌های یک Lot |
 | GET | v1/inventory/lots/{id}/transactions | inventory_listLotTransactions | GetLotTransactionsQuery | Inventory.Lot.View | تراکنش‌های موجودی یک Lot |
 | POST | v1/inventory/lots/{id}/transitions | inventory_transitionLot | TransitionLotCommand | Inventory.Lot.View | گذار وضعیت Lot (گذارهای خودکار فقط از QC) |
-| POST | v1/inventory/lots/{id}/move | inventory_moveContainer | MoveContainerCommand | Inventory.Stock.Move | انتقال ظرف بین مکان‌ها (تراکنش MOVE بدون تغییر مقدار) |
+| POST | v1/inventory/lots/{id}/move | inventory_moveContainer | MoveContainerCommand | Inventory.Stock.Move | انتقال ظرف بین مکان‌ها با If-Match و کنترل زون/شرایط نگهداری (تراکنش MOVE بدون تغییر مقدار) |
 | GET | v1/inventory/lots/{id}/label | inventory_getLotLabel | GetLotLabelQuery | Inventory.Lot.View | برچسب وضعیت قابل چاپ (HTML) |
 | GET | v1/inventory/stock | inventory_getStockReport | GetStockReportQuery | Inventory.Stock.View | موجودی بر اساس Lot، ظرف، مکان و وضعیت با ترتیب FEFO |
 | POST | v1/inventory/opening-balances | inventory_postOpeningBalance | PostOpeningBalanceCommand | Inventory.Opening.Post | ثبت موجودی افتتاحیه با امضای VERIFY (یک‌بار) |
@@ -359,7 +359,13 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GET | v1/inventory/issue-notes/{id}/print | inventory_printIssueNote | GetIssueNotePrintQuery | Inventory.Request.View | چاپ سادهٔ HTML حوالهٔ خروج مواد |
 | POST | v1/inventory/dispense-records | inventory_createDispenseRecord | CreateDispenseRecordCommand | Inventory.Dispense.Perform | ثبت توزین (Tare/Gross/Net) با امضای AUTHOR |
 | POST | v1/inventory/dispense-records/{id}/verify | inventory_verifyDispenseRecord | VerifyDispenseRecordCommand | Inventory.Dispense.Verify | تأیید توزین توسط نفر دوم با امضای VERIFY و ثبت تراکنش ISSUE |
+| POST | v1/inventory/dispense-records/{id}/reject | inventory_rejectDispenseRecord | RejectDispenseRecordCommand | Inventory.Dispense.Verify | رد توزین توسط نفر دوم با دلیل و انحراف؛ توزین دوباره مجاز است |
+| POST | v1/inventory/dispense-records/{id}/surplus-return | inventory_returnDispenseSurplus | ReturnDispenseSurplusCommand | Inventory.Dispense.Perform | برگشت مازاد به همان Lot با تراکنش RETURN |
+| GET | v1/inventory/dispense-records/{id}/return-label | inventory_printReturnLabel | GetDispenseReturnLabelQuery | Inventory.Request.View | چاپ برچسب برگشت مازاد (HTML) |
+| GET | v1/inventory/allocations/{id}/dispensing-label/print | inventory_printDispensingLabel | GetDispensingLabelQuery | Inventory.Request.View | چاپ برچسب توزین (کالا، Lot، Batch، مقدار) |
 | GET | v1/inventory/dispense-records | inventory_listDispenseRecords | GetDispenseRecordsQuery | Inventory.Request.View | فهرست توزین‌ها |
+| GET | v1/inventory/dispense-settings | inventory_getDispenseSettings | GetDispenseSettingsQuery | Inventory.Dispense.Manage | خواندن تنظیم تحمل وزن توزین |
+| PUT | v1/inventory/dispense-settings | inventory_updateDispenseSettings | UpdateDispenseSettingsCommand | Inventory.Dispense.Manage | به‌روزرسانی درصد تحمل توزین با If-Match و دلیل |
 | GET | v1/inventory/locations | inventory_listLocations | GetLocationsQuery | Inventory.Stock.View | فهرست مکان‌های انبار |
 | GET | v1/inventory/locations/{id} | inventory_getLocation | GetLocationQuery | Inventory.Stock.View | جزئیات مکان |
 | POST | v1/inventory/locations | inventory_createLocation | CreateLocationCommand | Inventory.Location.Manage | ایجاد مکان |
@@ -375,7 +381,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GetLotContainersQuery | Query | GetLotContainersQueryHandler | ظرف‌های یک Lot |
 | GetLotTransactionsQuery | Query | GetLotTransactionsQueryHandler | تراکنش‌های موجودی یک Lot (صفحه‌بندی) |
 | TransitionLotCommand | Command | TransitionLotCommandHandler | گذار دستی وضعیت Lot (گذارهای خودکار رد می‌شوند) |
-| MoveContainerCommand | Command | MoveContainerCommandHandler | انتقال ظرف؛ تراکنش MOVE با Qty=0 |
+| MoveContainerCommand | Command | MoveContainerCommandHandler | انتقال ظرف با If-Match؛ تراکنش MOVE با Qty=0 |
 | GetLotLabelQuery | Query | GetLotLabelQueryHandler | HTML برچسب وضعیت قابل چاپ |
 | GetStockReportQuery | Query | GetStockReportQueryHandler | گزارش موجودی؛ `FefoOrder` در handler با پرچم‌های موتور |
 | PostOpeningBalanceCommand | Command | PostOpeningBalanceCommandHandler | ثبت موجودی افتتاحیه (Lot، ظرف، OPENING، امضای VERIFY) |
@@ -389,7 +395,13 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GetIssueNotePrintQuery | Query | GetIssueNotePrintQueryHandler | HTML چاپ حواله با دادهٔ همان Batch (بدون PDF) |
 | CreateDispenseRecordCommand | Command | CreateDispenseRecordCommandHandler | توزین تخصیص؛ تحمل از تنظیمات؛ امضای AUTHOR؛ بدون تراکنش ISSUE (VERIFY در B33) |
 | VerifyDispenseRecordCommand | Command | VerifyDispenseRecordCommandHandler | امضای VERIFY؛ ISSUE منفی به‌ازای Net؛ گذار خودکار mreq وقتی همهٔ تخصیص‌ها تأیید شدند |
+| RejectDispenseRecordCommand | Command | RejectDispenseRecordCommandHandler | رد توزین قبل از VERIFY با دلیل؛ انحراف روی Lot؛ توزین مجدد همان تخصیص |
+| ReturnDispenseSurplusCommand | Command | ReturnDispenseSurplusCommandHandler | برگشت مازاد پس از VERIFY به همان Lot/ظرف |
+| GetDispensingLabelQuery | Query | GetDispensingLabelQueryHandler | HTML برچسب توزین برای تخصیص |
+| GetDispenseReturnLabelQuery | Query | GetDispenseReturnLabelQueryHandler | HTML برچسب برگشت مازاد |
 | GetDispenseRecordsQuery | Query | GetDispenseRecordsQueryHandler | فهرست توزین با TargetQty محاسبه‌شده، تحمل، integrity و امضا |
+| GetDispenseSettingsQuery | Query | GetDispenseSettingsQueryHandler | خواندن ردیف تنظیم تحمل توزین |
+| UpdateDispenseSettingsCommand | Command | UpdateDispenseSettingsCommandHandler | ثبت درصد مجاز اختلاف وزن توزین با If-Match و دلیل |
 | GetLocationsQuery | Query | GetLocationsQueryHandler | فهرست صفحه‌بندی‌شدهٔ مکان‌های انبار |
 | GetLocationQuery | Query | GetLocationQueryHandler | جزئیات یک مکان |
 | CreateLocationCommand | Command | CreateLocationCommandHandler | ایجاد مکان با کنترل Lookup و یکتایی Code |
@@ -442,7 +454,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 
 **Integration:** `IQcQueueReader` → `QcQueueReader` (Inventory)؛ `ILotForQcReader`؛ `ILotQcWriter`؛ `IApprovedSpecReader`؛ query/command repositoryهای `qc`.
 
-**نکتهٔ endpoint تصمیم:** actionهای `decisions` فقط `[Authorize]` دارند؛ مجوز RELEASE/REJECT یا مشاهده در handler (SP1014 / ⏳ Farzad).
+**نکتهٔ endpoint تصمیم:** actionهای `decisions` فقط `[Authorize]` دارند؛ مجوز RELEASE/REJECT یا مشاهده در handler (SP1014 / ⏳ product owner).
 
 **نکتهٔ endpoint گذار OOS:** action گذار `QualityControl.Oos.View` دارد؛ مجوز بستن و امضا از `wf.Transitions` در موتور وضعیت بررسی می‌شود.
 
@@ -463,6 +475,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GET | v1/production/batches/{id} | production_getBatch | GetProductionBatchQuery | Production.Batch.View | پروندهٔ Batch (وضعیت batch، اجرا، Hold فعال) |
 | POST | v1/production/batches/{id}/start | production_startBatch | StartProductionBatchCommand | Production.Batch.Execute | شروع اجرای Batch پس از حوالهٔ ISSUED (گذار خودکار FIRM → DISP) |
 | GET | v1/production/batches/{id}/process-records | production_listProcessRecords | GetProcessRecordsQuery | Production.Batch.View | ثبت‌های مرحلهٔ یک Batch |
+| GET | v1/production/process-records/{recordId} | production_getProcessRecord | GetProcessRecordQuery | Production.Batch.View | جزئیات ثبت مرحله با Integrity و ETag برای VERIFY |
 | POST | v1/production/batches/{id}/process-records | production_createProcessRecord | CreateProcessRecordCommand | Production.Batch.Execute | ثبت مرحله با امضای AUTHOR |
 | POST | v1/production/process-records/{recordId}/verify | production_verifyProcessRecord | VerifyProcessRecordCommand | Production.Batch.Verify | تأیید مرحلهٔ بحرانی توسط نفر دوم با امضای VERIFY |
 | GET | v1/production/batches/{id}/readings | production_listReadings | GetParameterReadingsQuery | Production.Batch.View | خواندن‌های پارامتر/IPC یک Batch |
@@ -475,7 +488,10 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | POST | v1/production/batches/{id}/holds | production_placeHold | PlaceHoldCommand | Production.Hold.Manage | توقیف Batch با امضای APPROVE و دلیل |
 | POST | v1/production/holds/{holdId}/release | production_releaseHold | ReleaseHoldCommand | Production.Hold.Manage | آزادسازی توقیف و بازگشت به وضعیت پیش از Hold با امضای APPROVE |
 | GET | v1/production/batches/{id}/yield | production_getYield | GetYieldQuery | Production.Batch.View | Yield یک Batch (Actual ÷ Theoretical) با هشدار حد |
+| GET | v1/production/yield-settings | production_getYieldSettings | GetYieldSettingsQuery | Production.Yield.Manage | خواندن حد هشدار بازده |
+| PUT | v1/production/yield-settings | production_updateYieldSettings | UpdateYieldSettingsCommand | Production.Yield.Manage | به‌روزرسانی حد هشدار بازده با If-Match و دلیل |
 | POST | v1/production/batches/{id}/transitions | production_transitionBatch | TransitionProductionBatchCommand | Production.Batch.View | گذار وضعیت Batch (DISP → WIP → PACK → QCQA) با قفل OOS |
+| GET | v1/production/waste-report | production_getWasteReport | GetWasteReportQuery | Production.Batch.View | گزارش اتلاف بر اساس علت و مجموع حواله‌های خروج ثبت‌شده |
 
 **Requests**
 
@@ -492,6 +508,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | GetProductionBatchQuery | Query | GetProductionBatchQueryHandler | پروندهٔ Batch با Hold فعال و Integrity اجرا |
 | StartProductionBatchCommand | Command | StartProductionBatchCommandHandler | شروع اجرا؛ کنترل ISSUED اختیاری؛ گذار خودکار batch |
 | GetProcessRecordsQuery | Query | GetProcessRecordsQueryHandler | ثبت‌های مرحله با readings و Integrity |
+| GetProcessRecordQuery | Query | GetProcessRecordQueryHandler | یک ثبت مرحله با Integrity و RowVersion |
 | CreateProcessRecordCommand | Command | CreateProcessRecordCommandHandler | ثبت AUTHOR؛ بدون Hold فعال |
 | VerifyProcessRecordCommand | Command | VerifyProcessRecordCommandHandler | VERIFY برای مرحلهٔ بحرانی با If-Match |
 | GetParameterReadingsQuery | Query | GetParameterReadingsQueryHandler | فهرست readings با متادیتای پارامتر |
@@ -504,7 +521,10 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | PlaceHoldCommand | Command | PlaceHoldCommandHandler | توقیف + گذار به SystemMeaning HOLD + امضای APPROVE |
 | ReleaseHoldCommand | Command | ReleaseHoldCommandHandler | آزادسازی با If-Match + گذار به PreviousBatchStatusCode |
 | GetYieldQuery | Query | GetYieldQueryHandler | Yield محاسباتی از Batch، اجرا، بسته‌بندی و ضرایب محصول |
+| GetYieldSettingsQuery | Query | GetYieldSettingsQueryHandler | خواندن حد هشدار بازده |
+| UpdateYieldSettingsCommand | Command | UpdateYieldSettingsCommandHandler | ذخیرهٔ حد هشدار بازده |
 | TransitionProductionBatchCommand | Command | TransitionProductionBatchCommandHandler | گذار دستی؛ بدون Hold/automatic؛ قفل OOS برای ورود به QCQA (در صورت تشخیص) |
+| GetWasteReportQuery | Query | GetWasteReportQueryHandler | گروه‌بندی اتلاف بر اساس علت و حواله‌های خروج ثبت‌شده برای دورهٔ بعد |
 
 ### Ipqc (MVP 1f)
 
@@ -528,7 +548,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | نام نوع | Command/Query | Handler | هدف |
 |---|---|---|---|
 | GetIpqcDecisionsQuery | Query | GetIpqcDecisionsQueryHandler | فهرست با `controlPoint?`، `statusCode?`، `refType?`، `refId?` |
-| GetIpqcQueueQuery | Query | GetIpqcQueueQueryHandler | کارتابل یک نقطه؛ `point` الزامی |
+| GetIpqcQueueQuery | Query | GetIpqcQueueQueryHandler | کارتابل یک نقطه؛ `point` الزامی؛ P15 شامل Lotهای ردشدهٔ بدون تصمیم به‌عنوان کاندید |
 | GetIpqcDecisionQuery | Query | GetIpqcDecisionQueryHandler | جزئیات با integrity، امضاها، گذارهای مجاز |
 | CreateIpqcDecisionCommand | Command | CreateIpqcDecisionCommandHandler | تصمیم باز؛ سری IPQC؛ جلوگیری از duplicate باز |
 | DecideIpqcDecisionCommand | Command | DecideIpqcDecisionCommandHandler | outcome، امضا، گذار خودکار OPEN→DECIDED، اثر outcome |
@@ -578,7 +598,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 |---|---|---|---|---|---|
 | POST | v1/quality-assurance/release-decisions | quality_assurance_recordReleaseDecision | RecordReleaseDecisionCommand | policy:SignedIn | ثبت تصمیم آزادسازی/رد/Rework با امضا و snapshot چک‌لیست |
 | GET | v1/quality-assurance/release-decisions | quality_assurance_listReleaseDecisions | ListReleaseDecisionsQuery | QualityAssurance.Batch.Release | فهرست تصمیم‌های آزادسازی |
-| GET | v1/quality-assurance/release-decisions/batches/{batchId}/release-checklist | quality_assurance_getBatchReleaseChecklist | GetBatchReleaseChecklistQuery | QualityAssurance.Batch.Release | چک‌لیست زندهٔ پیش‌شرط‌های آزادسازی Batch |
+| GET | v1/quality-assurance/release-decisions/batches/{batchId}/release-checklist | quality_assurance_getBatchReleaseChecklist | GetBatchReleaseChecklistQuery | QualityAssurance.Batch.Release | چک‌لیست زندهٔ پیش‌شرط‌های آزادسازی Batch؛ `signatureIntegrity` (کلید RELEASE/REJECT/REWORK) برای امضا |
 
 **Requests**
 
@@ -628,7 +648,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | VERB | route | operationId | Request | Permission | هدف |
 |---|---|---|---|---|---|
 | GET | v1/finished-goods/delivery-notes | finished_goods_searchDeliveryNotes | SearchDeliveryNotesQuery | FinishedGoods.Exit.View | فهرست حواله‌های خروج |
-| GET | v1/finished-goods/delivery-notes/{id} | finished_goods_getDeliveryNote | GetDeliveryNoteQuery | FinishedGoods.Exit.View | جزئیات حوالهٔ خروج |
+| GET | v1/finished-goods/delivery-notes/{id} | finished_goods_getDeliveryNote | GetDeliveryNoteQuery | FinishedGoods.Exit.View | جزئیات حوالهٔ خروج؛ `integrity` برای امضای VERIFY |
 | POST | v1/finished-goods/delivery-notes | finished_goods_createDeliveryNote | CreateDeliveryNoteCommand | FinishedGoods.Delivery.Manage | ساخت حوالهٔ خروج برای یک درخواست خروج |
 | POST | v1/finished-goods/delivery-notes/{id}/allocate | finished_goods_allocateDeliveryNote | AllocateDeliveryNoteCommand | FinishedGoods.Delivery.Manage | پیشنهاد FEFO با حداقل عمر (ذخیره نمی‌شود) |
 | PUT | v1/finished-goods/delivery-notes/{id}/lines | finished_goods_saveDeliveryNoteLines | SaveDeliveryNoteLinesCommand | FinishedGoods.Delivery.Manage | ذخیرهٔ ردیف‌های FG Lot حواله با قاعدهٔ غیر FEFO |
@@ -648,6 +668,22 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | Method | Path | operationId | Command / Query | Permission | توضیح |
 | GET | v1/traceability/backward/{fgLotId} | traceability_getBackwardTrace | GetBackwardTraceQuery | Traceability.View | ردیابی رو به عقب از FG Lot تا PO و تأمین‌کننده |
 | GET | v1/traceability/forward/{lotId} | traceability_getForwardTrace | GetForwardTraceQuery | Traceability.View | ردیابی رو به جلو از Lot ماده تا مشتری |
+
+## Setup (first-run)
+
+**Endpoints**
+
+| VERB | route | operationId | Request | Permission | هدف |
+|---|---|---|---|---|---|
+| GET | v1/setup/status | identity_access_getSetupStatus | GetSetupStatusQuery | anonymous | آیا هنوز کاربری در سیستم نیست و صفحهٔ راه‌اندازی باید باز شود |
+| POST | v1/setup/admin | identity_access_createFirstAdmin | CreateFirstAdminCommand | anonymous | ساخت نخستین مدیر با رمز موقت، فقط وقتی هیچ کاربری وجود ندارد |
+
+**Requests**
+
+| نام نوع | Command/Query | Handler | هدف |
+|---|---|---|---|
+| GetSetupStatusQuery | Query | GetSetupStatusQueryHandler | وضعیت راه‌اندازی (وجود یا نبود کاربر) |
+| CreateFirstAdminCommand | Command | CreateFirstAdminCommandHandler | ایجاد نخستین کاربر با نقش admin و MustChangePassword |
 
 ## Frontend — API client و hook (D-125، D-170)
 

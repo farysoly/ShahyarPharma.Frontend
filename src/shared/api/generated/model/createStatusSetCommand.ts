@@ -6,7 +6,8 @@
  */
 
 export interface CreateStatusSetCommand {
-  code: string;
+  /** @nullable */
+  code: string | null;
   name: string;
   entityType: string;
 }

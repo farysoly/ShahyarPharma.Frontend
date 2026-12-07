@@ -1,4 +1,4 @@
-import { FormField } from '@shahyar/form-fields';
+import { CodeField, FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Input } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
@@ -19,17 +19,7 @@ export function SupplierFormFields({
   const { t } = useTranslation();
   return (
     <>
-      <FormField id="md-sup-code" label={t('masterData.code')} error={fieldMessage('code')}>
-        <Input
-          className="font-mono"
-          dir="ltr"
-          disabled={codeDisabled}
-          value={form.watch('code')}
-          onChange={(e) => {
-            form.setValue('code', e.target.value, { shouldValidate: true });
-          }}
-        />
-      </FormField>
+      <CodeField id="md-sup-code" value={form.watch('code')} creating={!codeDisabled} />
       <FormField id="md-sup-name" label={t('masterData.name')} required error={fieldMessage('name')}>
         <Input
           value={form.watch('name')}

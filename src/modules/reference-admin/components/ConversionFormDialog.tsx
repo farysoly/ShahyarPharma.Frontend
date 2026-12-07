@@ -1,6 +1,5 @@
-import { problemMessage } from '@shahyar/api';
-import { DecimalField, ReasonField } from '@shahyar/form-fields';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { DecimalField, FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -45,9 +44,9 @@ export function ConversionFormDialog({
         title={conversion === null ? t('ref.conv.create') : t('ref.conv.edit')}
         closeLabel={t('app.close')}
       >
-        {mutation.isError && <Alert variant="destructive">{problemMessage(mutation.error)}</Alert>}
+        {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid gap-3"
+          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
