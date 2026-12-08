@@ -1,10 +1,11 @@
 import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateItem, useUpdateItem, type ItemDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, optionalInteger } from '../../formText';
@@ -33,7 +34,7 @@ function toForm(item: ItemDetailView | null): ItemForm {
     moq: item?.moq ?? '',
     dataSourceCode: item?.dataSourceCode ?? '',
     isPlaceholder: item?.isPlaceholder ?? false,
-    changeReason: '',
+    changeReason: SYSTEM_AUDIT_REASON,
   };
 }
 
@@ -57,7 +58,6 @@ export function ItemFormDialog({
   useDialogFormReset(open, () => {
     form.reset(toForm(item));
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof ItemForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -116,22 +116,8 @@ export function ItemFormDialog({
             void onSubmit();
           }}
         >
-          <ItemFormMainFields
-            control={form.control}
-            codeDisabled={item !== null}
-            fieldMessage={fieldMessage}
-          />
+          <ItemFormMainFields control={form.control} fieldMessage={fieldMessage} />
           <ItemFormNumberFields control={form.control} fieldMessage={fieldMessage} />
-          {item !== null && (
-            <ReasonField
-              id="md-item-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

@@ -25,4 +25,5 @@ export const loadStatusSetsPage = () => import('./pages/StatusSetsPage');
 export const loadAuditTrailPage = () => import('./pages/AuditTrailPage');
 export { TransitionActions } from './components/TransitionActions';
 export { StatusTimeline } from './components/StatusTimeline';
+export { WorkflowPanel } from './components/WorkflowPanel';
 export { destinationStatus } from './destinationStatus';

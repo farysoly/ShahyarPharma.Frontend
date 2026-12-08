@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -10,6 +10,7 @@ import {
   type GoodsReceiptDetailView,
   type GoodsReceiptLineInput,
 } from '../../api';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, requiredInteger, toUtcInstant } from '../../formText';
 import { GoodsReceiptFormFields } from './GoodsReceiptFormFields';
@@ -25,7 +26,7 @@ function toForm(grn: GoodsReceiptDetailView | null): GoodsReceiptForm {
     purchaseOrderId: grn === null ? '' : String(grn.purchaseOrderId),
     receivedAt: grn?.receivedAtUtc.slice(0, 10) ?? '',
     deliveryDocRef: grn?.deliveryDocRef ?? '',
-    changeReason: '',
+    changeReason: SYSTEM_AUDIT_REASON,
     lines:
       grn === null || grn.lines.length === 0
         ? [emptyGrnLine()]
@@ -86,7 +87,6 @@ export function GoodsReceiptFormDialog({
     resolver: zodResolver(grn === null ? goodsReceiptFormSchema : goodsReceiptEditFormSchema),
     values: toForm(grn),
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: string) => {
     const parts = name.split('.');
     let current: unknown = form.formState.errors;
@@ -157,16 +157,6 @@ export function GoodsReceiptFormDialog({
               fieldMessage={fieldMessage}
               purchaseOrderDisabled={grn !== null}
             />
-            {grn !== null && (
-              <ReasonField
-                id="grn-reason"
-                value={changeReason}
-                onChange={(v) => {
-                  form.setValue('changeReason', v, { shouldValidate: true });
-                }}
-                error={fieldMessage('changeReason')}
-              />
-            )}
             <div className="flex justify-end gap-2">
               <Button
                 type="button"

@@ -1,5 +1,6 @@
 import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { useLookupLabels } from '@shahyar/reference';
 import { useMemo } from 'react';
 
 import type { BomLineView } from '../../api';
@@ -7,7 +8,16 @@ import { isMasked } from '../../masked';
 import { MaskedQuantity } from '../MaskedQuantity';
 import { PlaceholderBadge } from '../PlaceholderBadge';
 
+function lookupText(code: string | null | undefined, labelOf: (code: string) => string): string {
+  if (code === null || code === undefined || code === '') return '—';
+  return labelOf(code);
+}
+
 export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineView>[] {
+  const basisLabel = useLookupLabels('qtyBasis');
+  const categoryLabel = useLookupLabels('bomCategories');
+  const roleLabel = useLookupLabels('lineRoles');
+  const packLabel = useLookupLabels('packLevels');
   return useMemo(
     () => [
       {
@@ -38,22 +48,26 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
       {
         field: 'qtyBasisCode',
         headerName: t('masterData.bomLine.basis'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: BomLineView | undefined }) =>
+          lookupText(p.data?.qtyBasisCode, basisLabel),
       },
       {
         field: 'categoryCode',
         headerName: t('masterData.bomLine.category'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: BomLineView | undefined }) =>
+          lookupText(p.data?.categoryCode, categoryLabel),
       },
       {
         field: 'lineRoleCode',
         headerName: t('masterData.bomLine.role'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: BomLineView | undefined }) =>
+          lookupText(p.data?.lineRoleCode, roleLabel),
       },
       {
         field: 'packLevelCode',
         headerName: t('masterData.bomLine.packLevel'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: BomLineView | undefined }) =>
+          lookupText(p.data?.packLevelCode, packLabel),
       },
       {
         colId: 'overagePct',
@@ -95,6 +109,6 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
           p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
       },
     ],
-    [t],
+    [t, basisLabel, categoryLabel, roleLabel, packLabel],
   );
 }

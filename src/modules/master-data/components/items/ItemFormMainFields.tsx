@@ -1,4 +1,4 @@
-import { CodeField, FormField } from '@shahyar/form-fields';
+import { FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
@@ -10,12 +10,10 @@ import type { ItemForm } from './itemFormSchema';
 
 export function ItemFormMainFields({
   control,
-  codeDisabled,
   fieldMessage,
   disabled,
 }: {
   readonly control: Control<ItemForm>;
-  readonly codeDisabled: boolean;
   readonly fieldMessage: (name: keyof ItemForm) => string | undefined;
   readonly disabled?: boolean;
 }) {
@@ -23,11 +21,6 @@ export function ItemFormMainFields({
   const off = disabled ?? false;
   return (
     <>
-      <Controller
-        name="code"
-        control={control}
-        render={({ field }) => <CodeField id="md-item-code" value={field.value} creating={!codeDisabled} />}
-      />
       <Controller
         name="name"
         control={control}

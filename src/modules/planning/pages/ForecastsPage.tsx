@@ -1,29 +1,57 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { Can, useCan } from '@shahyar/gmp';
-import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { formatInteger, formatJalaliDateTime, toLatinDigits } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
-import { useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '../../../shared/list';
-import { useForecasts, type ForecastMatrixCellView, type ForecastMatrixProductView } from '../api';
+import {
+  useForecasts,
+  useRunForecast,
+  useSetProductForecastMethod,
+  type ForecastMatrixCellView,
+  type ForecastMatrixProductView,
+} from '../api';
 import { AdjustForecastDialog } from '../components/forecasts/AdjustForecastDialog';
-import { ForecastMatrix } from '../components/forecasts/ForecastMatrix';
+import { ForecastMatrix, lastMonthWithActual } from '../components/forecasts/ForecastMatrix';
+import { ForecastMethodHelp } from '../components/forecasts/ForecastMethodHelp';
 import { RunForecastDialog } from '../components/forecasts/RunForecastDialog';
 import { monthLabel } from '../monthLabel';
 import { PLANNING_PERMISSIONS } from '../permissions';
 
 export function ForecastsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const canRun = useCan(PLANNING_PERMISSIONS.forecastRun);
   const canAdjust = useCan(PLANNING_PERMISSIONS.forecastAdjust);
   const forecasts = useForecasts({});
+  const setMethod = useSetProductForecastMethod();
+  const rerun = useRunForecast();
   const [runOpen, setRunOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [product, setProduct] = useState<ForecastMatrixProductView | null>(null);
   const [cell, setCell] = useState<ForecastMatrixCellView | null>(null);
   const run = forecasts.data?.run;
+  const methodBusy = setMethod.isPending || rerun.isPending;
+  const suggestedBase = useMemo(
+    () => (forecasts.data === undefined ? null : lastMonthWithActual(forecasts.data)),
+    [forecasts.data],
+  );
+  const defaultYear =
+    suggestedBase !== null
+      ? toLatinDigits(formatInteger(suggestedBase.year))
+      : run !== undefined
+        ? toLatinDigits(formatInteger(run.baseYear))
+        : undefined;
+  const defaultMonth =
+    suggestedBase !== null
+      ? toLatinDigits(formatInteger(suggestedBase.month))
+      : run !== undefined
+        ? toLatinDigits(formatInteger(run.baseMonth))
+        : undefined;
   const notFound =
     forecasts.isError &&
     isApiError(forecasts.error) &&
@@ -36,6 +64,14 @@ export function ForecastsPage() {
           <h1 className="text-xl font-bold">{t('planning.forecasts.title')}</h1>
           <div className="flex gap-2">
             <ProvenanceToggle />
+            <Button
+              variant="outline"
+              onClick={() => {
+                void navigate({ to: '/planning/forecasts/workbench' });
+              }}
+            >
+              {t('planning.workbench.open')}
+            </Button>
             <Can permission={PLANNING_PERMISSIONS.forecastRun}>
               <Button
                 onClick={() => {
@@ -51,6 +87,9 @@ export function ForecastsPage() {
         {forecasts.isError && !notFound ? (
           <Alert variant="destructive">{problemMessage(forecasts.error)}</Alert>
         ) : null}
+        {setMethod.isError ? <Alert variant="destructive">{problemMessage(setMethod.error)}</Alert> : null}
+        {rerun.isError ? <Alert variant="destructive">{problemMessage(rerun.error)}</Alert> : null}
+        {methodBusy ? <p className="text-sm text-muted-foreground">{t('planning.recalculating')}</p> : null}
         {isEmpty ? (
           <EmptyState
             icon="sparkles"
@@ -74,15 +113,11 @@ export function ForecastsPage() {
             </div>
             <div>
               <dt className="text-muted-foreground">{t('planning.horizon')}</dt>
-              <dd dir="ltr" className="font-mono">
-                {formatInteger(run.horizonMonths)}
-              </dd>
+              <dd className="num">{formatInteger(run.horizonMonths)}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t('planning.historyMonths')}</dt>
-              <dd dir="ltr" className="font-mono">
-                {formatInteger(run.historyMonths)}
-              </dd>
+              <dd className="num">{formatInteger(run.historyMonths)}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">{t('planning.runAt')}</dt>
@@ -92,11 +127,30 @@ export function ForecastsPage() {
             </div>
           </dl>
         )}
+        {forecasts.data !== undefined ? <ForecastMethodHelp /> : null}
         {forecasts.data !== undefined && (
           <ForecastMatrix
             data={forecasts.data}
             canRun={canRun}
             canAdjust={canAdjust}
+            methodBusy={methodBusy}
+            methodFailed={setMethod.isError || rerun.isError}
+            onMethodChange={(p, code) => {
+              setMethod.mutate(
+                { productId: p.productId, body: { methodCode: code } },
+                {
+                  onSuccess: () => {
+                    if (run === undefined) return;
+                    rerun.mutate({
+                      baseYear: run.baseYear,
+                      baseMonth: run.baseMonth,
+                      horizonMonths: run.horizonMonths,
+                      productIds: [p.productId],
+                    });
+                  },
+                },
+              );
+            }}
             onAdjust={(p, c) => {
               if (c.isHistory) return;
               setProduct(p);
@@ -106,7 +160,16 @@ export function ForecastsPage() {
           />
         )}
       </div>
-      <RunForecastDialog open={runOpen} onOpenChange={setRunOpen} />
+      <RunForecastDialog
+        open={runOpen}
+        onOpenChange={setRunOpen}
+        {...(defaultYear === undefined ? {} : { defaultYear })}
+        {...(defaultMonth === undefined ? {} : { defaultMonth })}
+        {...(run === undefined ? {} : { defaultHorizon: toLatinDigits(formatInteger(run.horizonMonths)) })}
+        {...(suggestedBase === null
+          ? {}
+          : { suggestedLabel: monthLabel(t, suggestedBase.year, suggestedBase.month) })}
+      />
       <AdjustForecastDialog open={adjustOpen} onOpenChange={setAdjustOpen} product={product} cell={cell} />
     </ProvenanceProvider>
   );

@@ -1,58 +1,65 @@
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
 import type { LotDetailView } from '../../api';
-
-function Row({ label, children }: { readonly label: string; readonly children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[8rem_1fr] gap-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
 
 export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
   const { t } = useTranslation();
-  const dash = '—';
+  const supplierEmpty = lot.supplierLotNo === null || lot.supplierLotNo === '';
   return (
-    <dl className="grid gap-2 text-sm">
-      <Row label={t('inventory.lots.number')}>
+    <DetailSection title={t('detail.identity')}>
+      <DetailProperty label={t('inventory.lots.number')}>
         <span dir="ltr" className="font-mono">
           {lot.number}
         </span>
-      </Row>
-      <Row label={t('inventory.lots.item')}>
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.item')}>
         <span dir="ltr" className="font-mono">
           {formatInteger(lot.itemId)}
         </span>
-      </Row>
-      <Row label={t('inventory.lots.supplierLotNo')}>
-        <span dir="ltr" className="font-mono">
-          {lot.supplierLotNo ?? dash}
-        </span>
-      </Row>
-      <Row label={t('inventory.lots.status')}>
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.supplierLotNo')} empty={supplierEmpty}>
+        {supplierEmpty ? (
+          <EmptyValue />
+        ) : (
+          <span dir="ltr" className="font-mono">
+            {lot.supplierLotNo}
+          </span>
+        )}
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.status')}>
         <span dir="ltr" className="font-mono">
           {lot.statusCode}
         </span>
-      </Row>
-      <Row label={t('inventory.lots.qtyOnHand')}>{formatDecimal(lot.qtyOnHand)}</Row>
-      <Row label={t('inventory.lots.unit')}>
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.qtyOnHand')}>{formatDecimal(lot.qtyOnHand)}</DetailProperty>
+      <DetailProperty label={t('inventory.lots.unit')}>
         <span dir="ltr" className="font-mono">
           {formatInteger(lot.unitId)}
         </span>
-      </Row>
-      <Row label={t('inventory.lot.mfgDate')}>{formatJalaliDate(lot.mfgDate)}</Row>
-      <Row label={t('inventory.lots.expiryDate')}>{formatJalaliDate(lot.expiryDate)}</Row>
-      <Row label={t('inventory.lots.retestDate')}>{formatJalaliDate(lot.retestDate)}</Row>
-      <Row label={t('inventory.lots.assay')}>{lot.assay === null ? dash : formatDecimal(lot.assay)}</Row>
-      <Row label={t('inventory.lot.grnLine')}>
-        <span dir="ltr" className="font-mono">
-          {lot.grnLineId === null ? dash : formatInteger(lot.grnLineId)}
-        </span>
-      </Row>
-    </dl>
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lot.mfgDate')} empty={lot.mfgDate === null}>
+        {lot.mfgDate === null ? <EmptyValue /> : formatJalaliDate(lot.mfgDate)}
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.expiryDate')}>
+        {formatJalaliDate(lot.expiryDate)}
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.retestDate')} empty={lot.retestDate === null}>
+        {lot.retestDate === null ? <EmptyValue /> : formatJalaliDate(lot.retestDate)}
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lots.assay')} empty={lot.assay === null}>
+        {lot.assay === null ? <EmptyValue /> : formatDecimal(lot.assay)}
+      </DetailProperty>
+      <DetailProperty label={t('inventory.lot.grnLine')} empty={lot.grnLineId === null}>
+        {lot.grnLineId === null ? (
+          <EmptyValue />
+        ) : (
+          <span dir="ltr" className="font-mono">
+            {formatInteger(lot.grnLineId)}
+          </span>
+        )}
+      </DetailProperty>
+    </DetailSection>
   );
 }

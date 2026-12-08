@@ -7,6 +7,7 @@ import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { AuditHistoryDrawer, ProvenanceHint, ProvenanceToggle } from '@shahyar/compliance';
 import { Alert, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 
+import { DetailProperty, DetailSection } from '../../../shared/detail';
 import {
   useActivateStatusSet,
   useDeactivateStatusSet,
@@ -117,16 +118,18 @@ export function StatusSetDetailsSheet({
               <ProvenanceToggle />
             </div>
             <ProvenanceHint entityType={STATUS_SET_ENTITY} field="*" />
-            <dl className="grid gap-2 text-sm">
-              <div className="grid grid-cols-[8rem_1fr] gap-2">
-                <dt className="text-muted-foreground">{t('workflow.version')}</dt>
-                <dd>{formatInteger(data.versionNumber)}</dd>
-              </div>
-              <div className="grid grid-cols-[8rem_1fr] gap-2">
-                <dt className="text-muted-foreground">{t('workflow.modifiedAt')}</dt>
-                <dd>{formatJalaliDateTime(data.audit.modifiedAtUtc)}</dd>
-              </div>
-            </dl>
+            <DetailSection title={t('detail.identity')}>
+              <DetailProperty
+                label={t('workflow.version')}
+                field="versionNumber"
+                entityType={STATUS_SET_ENTITY}
+              >
+                {formatInteger(data.versionNumber)}
+              </DetailProperty>
+              <DetailProperty label={t('workflow.modifiedAt')} field="audit" entityType={STATUS_SET_ENTITY}>
+                {formatJalaliDateTime(data.audit.modifiedAtUtc)}
+              </DetailProperty>
+            </DetailSection>
             <StatusSetMemberGrids
               data={data}
               statusCols={statusCols}

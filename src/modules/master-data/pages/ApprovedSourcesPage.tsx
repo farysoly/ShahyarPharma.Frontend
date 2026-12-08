@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
-import { ItemPicker } from '../../../shared/pickers';
+import { ItemPicker, MANUFACTURED_ITEM_TYPE_CODES } from '../../../shared/pickers';
 import { useApprovedSources, useSuppliers, type ApprovedSourceView } from '../api';
 import { ApprovedSourceDetailsSheet } from '../components/approved-sources/ApprovedSourceDetailsSheet';
 import { ApprovedSourceFormDialog } from '../components/approved-sources/ApprovedSourceFormDialog';
@@ -104,6 +104,7 @@ export function ApprovedSourcesPage() {
                 id="md-asl-filter-item"
                 label={t('masterData.asl.item')}
                 value={itemId}
+                excludeItemTypeCodes={MANUFACTURED_ITEM_TYPE_CODES}
                 onChange={(value) => {
                   setItemId(value);
                   bump();

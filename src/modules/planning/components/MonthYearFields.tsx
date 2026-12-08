@@ -1,7 +1,9 @@
-import { IntegerField, SelectField } from '@shahyar/form-fields';
+import { SelectField } from '@shahyar/form-fields';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { monthOptions } from '../monthOptions';
+import { yearOptions } from '../yearOptions';
 
 export function MonthYearFields({
   idPrefix,
@@ -31,11 +33,13 @@ export function MonthYearFields({
   const { t } = useTranslation();
   const off = disabled ?? false;
   const need = required ?? false;
+  const years = useMemo(() => yearOptions(), []);
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <IntegerField
+      <SelectField
         id={`${idPrefix}-year`}
         label={yearLabel}
+        options={years}
         value={year}
         onChange={onYearChange}
         error={yearError}

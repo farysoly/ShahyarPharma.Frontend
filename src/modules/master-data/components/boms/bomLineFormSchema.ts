@@ -5,7 +5,6 @@ import {
   CHANGE_REASON_MIN_ERROR,
   CHANGE_REASON_MIN_LENGTH,
   DECIMAL_PATTERN,
-  INTEGER_PATTERN,
   INVALID_FORMAT,
   LENGTH_ERROR,
   REQUIRED,
@@ -16,7 +15,6 @@ const optionalDecimal = z
   .refine((v) => v.trim() === '' || DECIMAL_PATTERN.test(v.trim()), INVALID_FORMAT);
 
 export const bomLineFormSchema = z.object({
-  lineNo: z.string().trim().min(1, REQUIRED).regex(INTEGER_PATTERN, INVALID_FORMAT),
   componentItemId: z.string().trim().min(1, REQUIRED),
   quantity: optionalDecimal,
   unitId: z.string(),

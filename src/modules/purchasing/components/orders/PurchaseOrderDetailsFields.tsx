@@ -1,50 +1,42 @@
 import { formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
+import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
 import type { PurchaseOrderDetailView } from '../../api';
 import { statusLabel } from '../../statusLabel';
 
 export function PurchaseOrderDetailsFields({ order }: { readonly order: PurchaseOrderDetailView }) {
   const { t } = useTranslation();
-  const dash = '—';
+  const currencyEmpty = order.currencyCode === null || order.currencyCode === '';
   return (
-    <dl className="grid gap-2 text-sm">
-      <div className="grid grid-cols-[8rem_1fr] gap-2">
-        <dt className="text-muted-foreground">{t('purchasing.orders.number')}</dt>
-        <dd>
+    <DetailSection title={t('detail.identity')}>
+      <DetailProperty label={t('purchasing.orders.number')}>
+        <span dir="ltr" className="font-mono">
+          {order.number}
+        </span>
+      </DetailProperty>
+      <DetailProperty label={t('purchasing.orders.supplier')}>
+        <span dir="ltr" className="font-mono">
+          {formatInteger(order.supplierId)}
+        </span>
+      </DetailProperty>
+      <DetailProperty label={t('purchasing.orders.expectedDate')} empty={order.expectedDate === null}>
+        {order.expectedDate === null ? <EmptyValue /> : formatJalaliDate(order.expectedDate)}
+      </DetailProperty>
+      <DetailProperty label={t('purchasing.order.currency')} empty={currencyEmpty}>
+        {currencyEmpty ? (
+          <EmptyValue />
+        ) : (
           <span dir="ltr" className="font-mono">
-            {order.number}
+            {order.currencyCode}
           </span>
-        </dd>
-      </div>
-      <div className="grid grid-cols-[8rem_1fr] gap-2">
-        <dt className="text-muted-foreground">{t('purchasing.orders.supplier')}</dt>
-        <dd>
-          <span dir="ltr" className="font-mono">
-            {formatInteger(order.supplierId)}
-          </span>
-        </dd>
-      </div>
-      <div className="grid grid-cols-[8rem_1fr] gap-2">
-        <dt className="text-muted-foreground">{t('purchasing.orders.expectedDate')}</dt>
-        <dd>{order.expectedDate === null ? dash : formatJalaliDate(order.expectedDate)}</dd>
-      </div>
-      <div className="grid grid-cols-[8rem_1fr] gap-2">
-        <dt className="text-muted-foreground">{t('purchasing.order.currency')}</dt>
-        <dd>
-          <span dir="ltr" className="font-mono">
-            {order.currencyCode ?? dash}
-          </span>
-        </dd>
-      </div>
-      <div className="grid grid-cols-[8rem_1fr] gap-2">
-        <dt className="text-muted-foreground">{t('purchasing.orders.status')}</dt>
-        <dd>
-          <span dir="ltr" className="font-mono">
-            {statusLabel(order.statusName, order.statusCode)}
-          </span>
-        </dd>
-      </div>
-    </dl>
+        )}
+      </DetailProperty>
+      <DetailProperty label={t('purchasing.orders.status')}>
+        <span dir="ltr" className="font-mono">
+          {statusLabel(order.statusName, order.statusCode)}
+        </span>
+      </DetailProperty>
+    </DetailSection>
   );
 }

@@ -33,6 +33,16 @@ export interface ForecastMatrixCellView {
      * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
      */
   effectiveQty: string | null;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  lowerQty: string | null;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  upperQty: string | null;
   /** @nullable */
   rowVersion: string | null;
 }

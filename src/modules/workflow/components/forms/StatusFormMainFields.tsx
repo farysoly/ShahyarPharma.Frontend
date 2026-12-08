@@ -1,29 +1,22 @@
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { CodeField, FormField, IntegerField, SelectField } from '@shahyar/form-fields';
+import { FormField, IntegerField, SelectField } from '@shahyar/form-fields';
 import { Input } from '@shahyar/ui';
 
 import { colorOptions, meaningOptions, type StatusForm } from './statusFormShared';
 
 export function StatusFormMainFields({
   control,
-  codeDisabled,
   fieldMessage,
 }: {
   readonly control: Control<StatusForm>;
-  readonly codeDisabled: boolean;
   readonly fieldMessage: (name: keyof StatusForm) => string | undefined;
 }) {
   const { t } = useTranslation();
 
   return (
     <>
-      <Controller
-        name="code"
-        control={control}
-        render={({ field }) => <CodeField id="wf-st-code" value={field.value} creating={!codeDisabled} />}
-      />
       <Controller
         name="name"
         control={control}

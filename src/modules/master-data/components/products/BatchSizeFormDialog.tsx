@@ -1,16 +1,17 @@
 import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DecimalField, FormErrorAlert, ReasonField } from '@shahyar/form-fields';
-import { parseIntegerText } from '@shahyar/lib';
+import { DecimalField, FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
+import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { useCreateBatchSize, useUpdateBatchSize, type AllowedBatchSizeView } from '../../api';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { usePickerUnits } from '../../../../shared/pickers';
+import { useCreateBatchSize, useItem, useUpdateBatchSize, type AllowedBatchSizeView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, formatPercent } from '../../formText';
 import { CheckboxField } from '../CheckboxField';
-import { UnitIdSelect } from '../../../../shared/pickers';
 import { batchSizeEditFormSchema, batchSizeFormSchema, type BatchSizeForm } from './batchSizeFormSchema';
 
 export function BatchSizeFormDialog({
@@ -27,30 +28,34 @@ export function BatchSizeFormDialog({
   readonly batchSize: AllowedBatchSizeView | null;
 }) {
   const { t } = useTranslation();
+  const item = useItem(productId);
+  const units = usePickerUnits();
+  const unit = useMemo(
+    () => units.data?.items.find((u) => u.id === item.data?.baseUnitId),
+    [item.data?.baseUnitId, units.data],
+  );
+  const unitLabel = unit === undefined ? null : `${unit.nameFa} (${unit.code})`;
   const create = useCreateBatchSize();
   const update = useUpdateBatchSize();
   const mutation = batchSize === null ? create : update;
   const defaults = {
     quantity: batchSize?.quantity ?? '',
-    unitId: batchSize?.unitId === null || batchSize?.unitId === undefined ? '' : String(batchSize.unitId),
     expectedYieldPct: batchSize?.expectedYieldPct ?? '',
-    isDefault: batchSize?.isDefault ?? false,
+    isDefault: batchSize?.isDefault ?? true,
     isPlaceholder: batchSize?.isPlaceholder ?? false,
-    changeReason: '',
+    changeReason: SYSTEM_AUDIT_REASON,
   };
   const form = useForm<BatchSizeForm>({
-    resolver: zodResolver(batchSize === null ? batchSizeFormSchema : batchSizeEditFormSchema),
+    resolver: zodResolver(batchSizeEditFormSchema),
     values: defaults,
   });
   useDialogFormReset(open, () => {
     form.reset(defaults);
   });
   const quantity = useWatch({ control: form.control, name: 'quantity' });
-  const unitId = useWatch({ control: form.control, name: 'unitId' });
   const expectedYieldPct = useWatch({ control: form.control, name: 'expectedYieldPct' });
   const isDefault = useWatch({ control: form.control, name: 'isDefault' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof BatchSizeForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -58,11 +63,11 @@ export function BatchSizeFormDialog({
   const onSubmit = form.handleSubmit((v) => {
     const body = {
       quantity: emptyToNull(v.quantity),
-      unitId: parseIntegerText(v.unitId),
+      unitId: item.data?.baseUnitId ?? null,
       expectedYieldPct: formatPercent(v.expectedYieldPct),
       isDefault: v.isDefault,
       isPlaceholder: v.isPlaceholder,
-      changeReason: batchSize === null ? null : emptyToNull(v.changeReason),
+      changeReason: emptyToNull(v.changeReason),
     };
     const done = {
       onSuccess: () => {
@@ -93,26 +98,24 @@ export function BatchSizeFormDialog({
             void onSubmit();
           }}
         >
-          <DecimalField
-            id="md-bs-qty"
-            label={t('masterData.batchSize.quantity')}
-            kind="quantity"
-            required
-            value={quantity}
-            onChange={(v) => {
-              form.setValue('quantity', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('quantity')}
-          />
-          <UnitIdSelect
-            id="md-bs-unit"
-            label={t('masterData.unit')}
-            value={unitId}
-            onChange={(v) => {
-              form.setValue('unitId', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('unitId')}
-          />
+          <div className="grid gap-1">
+            <DecimalField
+              id="md-bs-qty"
+              label={t('masterData.batchSize.quantity')}
+              kind="quantity"
+              required
+              value={quantity}
+              onChange={(v) => {
+                form.setValue('quantity', v, { shouldValidate: true });
+              }}
+              error={fieldMessage('quantity')}
+            />
+            <p className="text-xs text-muted-foreground">
+              {unitLabel === null
+                ? t('masterData.batchSize.quantityUnitUnknown')
+                : t('masterData.batchSize.quantityInUnit', { unit: unitLabel })}
+            </p>
+          </div>
           <DecimalField
             id="md-bs-yield"
             label={t('masterData.batchSize.expectedYieldPct')}
@@ -139,16 +142,6 @@ export function BatchSizeFormDialog({
               form.setValue('isPlaceholder', v);
             }}
           />
-          {batchSize !== null && (
-            <ReasonField
-              id="md-bs-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

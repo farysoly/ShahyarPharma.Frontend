@@ -1,8 +1,9 @@
-import { DecimalField, FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../shared/form';
 import { usePickerUnits } from '../../../shared/pickers';
 import { useCreateUnitConversion, useUpdateUnitConversion, type UnitConversionView } from '../api';
 import { UnitPairFields } from './UnitPairFields';
@@ -24,7 +25,6 @@ export function ConversionFormDialog({
   const [fromUnitCode, setFromUnitCode] = useState(conversion?.fromUnitCode ?? '');
   const [toUnitCode, setToUnitCode] = useState(conversion?.toUnitCode ?? '');
   const [factor, setFactor] = useState(conversion?.factor ?? '');
-  const [changeReason, setChangeReason] = useState('');
   const fromName = units.data?.items.find((u) => u.code === fromUnitCode)?.nameFa ?? fromUnitCode;
   const toName = units.data?.items.find((u) => u.code === toUnitCode)?.nameFa ?? toUnitCode;
   return (
@@ -35,7 +35,6 @@ export function ConversionFormDialog({
           setFromUnitCode(conversion?.fromUnitCode ?? '');
           setToUnitCode(conversion?.toUnitCode ?? '');
           setFactor(conversion?.factor ?? '');
-          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -61,7 +60,7 @@ export function ConversionFormDialog({
               {
                 id: conversion.id,
                 rowVersion: conversion.rowVersion,
-                body: { factor: factor.trim(), changeReason: changeReason.trim() },
+                body: { factor: factor.trim(), changeReason: SYSTEM_AUDIT_REASON },
               },
               { onSuccess: close },
             );
@@ -87,9 +86,6 @@ export function ConversionFormDialog({
             <p className="text-sm">
               {t('ref.conv.preview', { from: fromName, factor: factor.trim(), to: toName })}
             </p>
-          )}
-          {conversion !== null && (
-            <ReasonField id="ref-conv-reason" value={changeReason} onChange={setChangeReason} required />
           )}
           <div className="flex justify-end">
             <Button type="submit" disabled={mutation.isPending}>

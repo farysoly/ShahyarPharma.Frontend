@@ -1,17 +1,24 @@
 import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal } from '@shahyar/lib';
+import { useLookupLabels } from '@shahyar/reference';
 import { useMemo } from 'react';
 
 import type { SpecTestView } from '../../api';
 import { PlaceholderBadge } from '../PlaceholderBadge';
 
 export function useSpecTestGridColumns(t: (k: string) => string): ColDef<SpecTestView>[] {
+  const testLabel = useLookupLabels('tests');
   return useMemo(
     () => [
       {
-        field: 'testCode',
+        colId: 'test',
         headerName: t('masterData.specTest.test'),
-        cellClass: 'font-mono',
+        valueGetter: (p: { data?: SpecTestView | undefined }) => {
+          const code = p.data?.testCode;
+          if (code === undefined || code === '') return '—';
+          const label = testLabel(code);
+          return label === code ? code : `${code} — ${label}`;
+        },
       },
       {
         colId: 'minValue',
@@ -38,6 +45,6 @@ export function useSpecTestGridColumns(t: (k: string) => string): ColDef<SpecTes
           p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
       },
     ],
-    [t],
+    [t, testLabel],
   );
 }

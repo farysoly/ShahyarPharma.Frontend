@@ -1,6 +1,4 @@
-import { useTranslation } from 'react-i18next';
-
-import { destinationStatus, StatusTimeline, TransitionActions } from '../../../workflow';
+import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionOrder, type PurchaseOrderDetailView, type SignaturePayload } from '../../api';
 import { PURCHASE_ORDER_ENTITY } from '../../permissions';
 import { toSignatureRequest } from '../../signature';
@@ -12,11 +10,10 @@ export function PurchaseOrderStatusActions({
   readonly order: PurchaseOrderDetailView;
   readonly onRecordChanged: () => void;
 }) {
-  const { t } = useTranslation();
   const transition = useTransitionOrder();
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-      <div className="flex flex-wrap gap-2">
+    <WorkflowPanel
+      actions={
         <TransitionActions
           integrity={order.integrity}
           transitions={order.allowedTransitions ?? []}
@@ -35,11 +32,8 @@ export function PurchaseOrderStatusActions({
           }}
           onRecordChanged={onRecordChanged}
         />
-      </div>
-      <div className="grid gap-2">
-        <h3 className="font-semibold">{t('purchasing.history')}</h3>
-        <StatusTimeline entityType={PURCHASE_ORDER_ENTITY} entityId={order.id} />
-      </div>
-    </section>
+      }
+      timeline={<StatusTimeline entityType={PURCHASE_ORDER_ENTITY} entityId={order.id} />}
+    />
   );
 }

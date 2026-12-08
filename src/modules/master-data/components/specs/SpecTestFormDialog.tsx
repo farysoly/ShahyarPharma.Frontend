@@ -1,11 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DecimalField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateSpecTest, useUpdateSpecTest, type SpecDetailView, type SpecTestView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -18,11 +20,13 @@ export function SpecTestFormDialog({
   onOpenChange,
   spec,
   test,
+  onDeactivate,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly spec: SpecDetailView;
   readonly test: SpecTestView | null;
+  readonly onDeactivate?: () => void;
 }) {
   const { t } = useTranslation();
   const create = useCreateSpecTest();
@@ -37,7 +41,7 @@ export function SpecTestFormDialog({
       textLimit: test?.textLimit ?? '',
       unitId: test?.unitId === null || test?.unitId === undefined ? '' : String(test.unitId),
       isPlaceholder: test?.isPlaceholder ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
   const testCode = useWatch({ control: form.control, name: 'testCode' });
@@ -46,7 +50,6 @@ export function SpecTestFormDialog({
   const textLimit = useWatch({ control: form.control, name: 'textLimit' });
   const unitId = useWatch({ control: form.control, name: 'unitId' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof SpecTestForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -90,16 +93,25 @@ export function SpecTestFormDialog({
             void onSubmit();
           }}
         >
-          <LookupSelect
-            id="md-st-test"
-            label={t('masterData.specTest.test')}
-            typeCode="tests"
-            value={testCode}
-            onChange={(v) => {
-              form.setValue('testCode', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('testCode')}
-          />
+          <div className="grid gap-1 md:col-span-2">
+            <LookupSelect
+              id="md-st-test"
+              label={t('masterData.specTest.test')}
+              typeCode="tests"
+              required
+              value={testCode}
+              onChange={(v) => {
+                form.setValue('testCode', v, { shouldValidate: true });
+              }}
+              error={fieldMessage('testCode')}
+            />
+            <p className="text-xs text-muted-foreground">
+              {t('masterData.specTest.catalogHint')}{' '}
+              <Link to="/settings/lookups" className="underline">
+                {t('masterData.specTest.catalogLink')}
+              </Link>
+            </p>
+          </div>
           <DecimalField
             id="md-st-min"
             label={t('masterData.specTest.min')}
@@ -149,29 +161,26 @@ export function SpecTestFormDialog({
               form.setValue('isPlaceholder', v);
             }}
           />
-          {test !== null && (
-            <ReasonField
-              id="md-st-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false);
-              }}
-            >
-              {t('app.cancel')}
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {t('app.save')}
-            </Button>
+          <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+            {onDeactivate !== undefined && (
+              <Button type="button" variant="outline" onClick={onDeactivate}>
+                {t('masterData.specTest.deactivate')}
+              </Button>
+            )}
+            <div className="ms-auto flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  onOpenChange(false);
+                }}
+              >
+                {t('app.cancel')}
+              </Button>
+              <Button type="submit" disabled={mutation.isPending}>
+                {t('app.save')}
+              </Button>
+            </div>
           </div>
         </form>
       </DialogContent>

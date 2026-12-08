@@ -4,7 +4,7 @@ import { useForm, useWatch, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { isApiError } from '@shahyar/api';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 
@@ -15,6 +15,7 @@ import {
   type StatusSetDetailView,
   type UpdateStatusRequest,
 } from '../../api';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { CHANGE_REASON_MIN_ERROR } from '../../changeReason';
 import { isConfigurationSignatureRequired, toSignatureRequest } from '../../configurationSignature';
 import { WORKFLOW_LIMITS } from '../../limits';
@@ -62,7 +63,7 @@ export function StatusFormDialog({
       countsInStock: status?.countsInStock ?? true,
       isSystemLocked: status?.isSystemLocked ?? false,
       systemMeaning: status?.systemMeaning ?? '',
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
   const changeReason = useWatch({ control: form.control, name: 'changeReason' });
@@ -138,20 +139,8 @@ export function StatusFormDialog({
               })();
             }}
           >
-            <StatusFormMainFields
-              control={form.control}
-              codeDisabled={status !== null}
-              fieldMessage={fieldMessage}
-            />
+            <StatusFormMainFields control={form.control} fieldMessage={fieldMessage} />
             <StatusFormFlags control={form.control} />
-            <ReasonField
-              id="wf-st-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
             {status !== null && (
               <StatusFormLifecycle
                 set={set}

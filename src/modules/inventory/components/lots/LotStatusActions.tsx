@@ -1,9 +1,7 @@
-import { useTranslation } from 'react-i18next';
-
-import { destinationStatus, StatusTimeline, TransitionActions } from '../../../workflow';
+import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionLot, type LotDetailView } from '../../api';
-import { toSignatureRequest } from '../../signature';
 import { LOT_ENTITY } from '../../permissions';
+import { toSignatureRequest } from '../../signature';
 
 export function LotStatusActions({
   lot,
@@ -12,37 +10,35 @@ export function LotStatusActions({
   readonly lot: LotDetailView;
   readonly onRecordChanged: () => void;
 }) {
-  const { t } = useTranslation();
   const transition = useTransitionLot();
   const allowed = lot.allowedTransitions ?? [];
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-      {allowed.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <TransitionActions
-            integrity={lot.integrity}
-            transitions={allowed}
-            labelFor={(tr) => tr.code}
-            pending={transition.isPending}
-            onTransition={async (args) => {
-              await transition.mutateAsync({
-                id: lot.id,
-                rowVersion: lot.rowVersion,
-                body: {
-                  toStatus: destinationStatus(args.code),
-                  changeReason: args.reason === '' ? null : args.reason,
-                  signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
-                },
-              });
-            }}
-            onRecordChanged={onRecordChanged}
-          />
-        </div>
-      )}
-      <div className="grid gap-2">
-        <h3 className="font-semibold">{t('workflow.history')}</h3>
-        <StatusTimeline entityType={LOT_ENTITY} entityId={lot.id} />
-      </div>
-    </section>
+    <WorkflowPanel
+      {...(allowed.length > 0
+        ? {
+            actions: (
+              <TransitionActions
+                integrity={lot.integrity}
+                transitions={allowed}
+                labelFor={(tr) => tr.code}
+                pending={transition.isPending}
+                onTransition={async (args) => {
+                  await transition.mutateAsync({
+                    id: lot.id,
+                    rowVersion: lot.rowVersion,
+                    body: {
+                      toStatus: destinationStatus(args.code),
+                      changeReason: args.reason === '' ? null : args.reason,
+                      signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
+                    },
+                  });
+                }}
+                onRecordChanged={onRecordChanged}
+              />
+            ),
+          }
+        : {})}
+      timeline={<StatusTimeline entityType={LOT_ENTITY} entityId={lot.id} />}
+    />
   );
 }

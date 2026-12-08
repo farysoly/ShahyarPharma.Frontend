@@ -129,7 +129,7 @@
 
 @theme inline {
   --font-sans: 'IRANYekanX', 'Segoe UI', Vazirmatn, Tahoma, sans-serif;
-  --font-mono: Consolas, 'Cascadia Mono', ui-monospace, monospace;
+  --font-mono: 'IRANYekanX', Consolas, 'Cascadia Mono', ui-monospace, monospace;
   --color-info: var(--info);
   --color-primary-50: var(--accent);
   --color-primary-500: var(--primary);
@@ -152,6 +152,20 @@
   .font-mono,
   [dir='ltr'].font-mono {
     font-variant-numeric: tabular-nums;
+  }
+  .num {
+    font-family: 'IRANYekanX', var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    letter-spacing: 0.01em;
+    unicode-bidi: isolate;
+    direction: ltr;
+  }
+  input[inputmode='decimal'],
+  input[inputmode='numeric'] {
+    font-family: 'IRANYekanX', var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
   }
 }
 
@@ -423,6 +437,7 @@
   .ag-cell {
     border-inline-end: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
     line-height: 1.45;
+    font-variant-numeric: tabular-nums;
   }
   .ag-cell:last-child {
     border-inline-end: 0;

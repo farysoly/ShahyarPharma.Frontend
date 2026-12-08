@@ -1,34 +1,40 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateBomLine, useUpdateBomLine, type BomDetailView, type BomLineView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { isMasked } from '../../masked';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { BomLineFormFields } from './BomLineFormFields';
-import {
-  bomLineEditFormSchema,
-  bomLineFormSchema,
-  bomLineFormSchemaWithAssay,
-  type BomLineForm,
-} from './bomLineFormSchema';
+import { bomLineEditFormSchema, bomLineFormSchema, type BomLineForm } from './bomLineFormSchema';
+
+function nextBomLineNo(lines: readonly BomLineView[]): number {
+  let max = 0;
+  for (const row of lines) {
+    if (row.lineNo > max) max = row.lineNo;
+  }
+  return max + 1;
+}
 
 export function BomLineFormDialog({
   open,
   onOpenChange,
   bom,
   line,
+  onDeactivate,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly bom: BomDetailView;
   readonly line: BomLineView | null;
+  readonly onDeactivate?: () => void;
 }) {
   const { t } = useTranslation();
   const create = useCreateBomLine();
@@ -38,9 +44,8 @@ export function BomLineFormDialog({
   const masked = line !== null && isMasked(line);
   const blocked = masked && !canSeeFormula;
   const form = useForm<BomLineForm>({
-    resolver: zodResolver(line === null ? bomLineFormSchemaWithAssay : bomLineEditFormSchema),
+    resolver: zodResolver(bomLineEditFormSchema),
     values: {
-      lineNo: line === null ? '' : formatInteger(line.lineNo),
       componentItemId: line === null ? '' : formatInteger(line.componentItemId),
       quantity: masked ? '' : (line?.quantity ?? ''),
       unitId: line?.unitId === null || line?.unitId === undefined ? '' : formatInteger(line.unitId),
@@ -53,21 +58,19 @@ export function BomLineFormDialog({
       isAssayAdjusted: line?.isAssayAdjusted ?? false,
       referenceAssayPct: masked ? '' : (line?.referenceAssayPct ?? ''),
       isPlaceholder: line?.isPlaceholder ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof BomLineForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
   };
   const onSubmit = form.handleSubmit((v) => {
     if (blocked) return;
-    const lineNo = parseIntegerText(v.lineNo);
     const componentItemId = parseIntegerText(v.componentItemId);
-    if (lineNo === null || componentItemId === null) return;
+    if (componentItemId === null) return;
     const body = {
-      lineNo,
+      lineNo: line === null ? nextBomLineNo(bom.lines) : line.lineNo,
       componentItemId,
       quantity: masked ? line.quantity : emptyToNull(v.quantity),
       unitId: parseIntegerText(v.unitId),
@@ -113,30 +116,32 @@ export function BomLineFormDialog({
             void onSubmit();
           }}
         >
-          <BomLineFormFields form={form} fieldMessage={fieldMessage} quantityDisabled={masked} />
-          {line !== null && (
-            <ReasonField
-              id="md-bl-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false);
-              }}
-            >
-              {t('app.cancel')}
-            </Button>
-            <Button type="submit" disabled={mutation.isPending || blocked}>
-              {t('app.save')}
-            </Button>
+          <BomLineFormFields
+            form={form}
+            fieldMessage={fieldMessage}
+            quantityDisabled={masked}
+            ownerItemId={bom.itemId}
+          />
+          <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+            {onDeactivate !== undefined && (
+              <Button type="button" variant="outline" onClick={onDeactivate}>
+                {t('masterData.bomLine.deactivate')}
+              </Button>
+            )}
+            <div className="ms-auto flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  onOpenChange(false);
+                }}
+              >
+                {t('app.cancel')}
+              </Button>
+              <Button type="submit" disabled={mutation.isPending || blocked}>
+                {t('app.save')}
+              </Button>
+            </div>
           </div>
         </form>
       </DialogContent>

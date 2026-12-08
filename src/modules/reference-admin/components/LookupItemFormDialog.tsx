@@ -1,9 +1,10 @@
-import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../shared/form';
 import { StatusCodeMultiSelect } from '../../../shared/pickers';
 import { useCreateLookupItem, useUpdateLookupItem, type LookupEntryView } from '../api';
 
@@ -29,25 +30,21 @@ export function LookupItemFormDialog({
   const create = useCreateLookupItem();
   const update = useUpdateLookupItem();
   const mutation = item === null ? create : update;
-  const [code, setCode] = useState(item?.code ?? '');
   const [labelFa, setLabelFa] = useState(item?.labels.fa ?? '');
   const [labelEn, setLabelEn] = useState(item?.labels.en ?? '');
   const [sortOrder, setSortOrder] = useState(String(item?.sortOrder ?? 0));
   const [dueDays, setDueDays] = useState(item?.attributes['dueDays'] ?? '');
   const [allowed, setAllowed] = useState(item?.attributes['allowed'] ?? '');
-  const [changeReason, setChangeReason] = useState('');
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (next) {
-          setCode(item?.code ?? '');
           setLabelFa(item?.labels.fa ?? '');
           setLabelEn(item?.labels.en ?? '');
           setSortOrder(String(item?.sortOrder ?? 0));
           setDueDays(item?.attributes['dueDays'] ?? '');
           setAllowed(item?.attributes['allowed'] ?? '');
-          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -94,14 +91,13 @@ export function LookupItemFormDialog({
                   labelEn: labelEn.trim() === '' ? null : labelEn.trim(),
                   sortOrder: order,
                   attributes,
-                  changeReason: changeReason.trim(),
+                  changeReason: SYSTEM_AUDIT_REASON,
                 },
               },
               { onSuccess: close },
             );
           }}
         >
-          <CodeField id="ref-lu-code" value={code} creating={item === null} />
           <FormField id="ref-lu-fa" label={t('ref.lookups.labelFa')} required>
             <Input
               id="ref-lu-fa"
@@ -162,9 +158,6 @@ export function LookupItemFormDialog({
                 setAllowed(codes.join(','));
               }}
             />
-          )}
-          {item !== null && (
-            <ReasonField id="ref-lu-reason" value={changeReason} onChange={setChangeReason} required />
           )}
           <div className="flex justify-end">
             <Button type="submit" disabled={mutation.isPending}>

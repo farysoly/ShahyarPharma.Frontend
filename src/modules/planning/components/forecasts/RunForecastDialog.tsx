@@ -1,6 +1,6 @@
 import { problemMessage } from '@shahyar/api';
 import { IntegerField } from '@shahyar/form-fields';
-import { parseIntegerText } from '@shahyar/lib';
+import { formatInteger, parseIntegerText, toLatinDigits, todayJalali } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,18 +8,62 @@ import { useTranslation } from 'react-i18next';
 import { useRunForecast } from '../../api';
 import { MonthYearFields } from '../MonthYearFields';
 
+function previousJalaliMonth(): { year: string; month: string } {
+  const today = todayJalali();
+  const month = today.jm === 1 ? 12 : today.jm - 1;
+  const year = today.jm === 1 ? today.jy - 1 : today.jy;
+  return { year: toLatinDigits(formatInteger(year)), month: toLatinDigits(formatInteger(month)) };
+}
+
 export function RunForecastDialog({
   open,
   onOpenChange,
+  defaultYear,
+  defaultMonth,
+  defaultHorizon,
+  suggestedLabel,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  readonly defaultYear?: string;
+  readonly defaultMonth?: string;
+  readonly defaultHorizon?: string;
+  readonly suggestedLabel?: string;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open ? (
+        <RunForecastInner
+          onOpenChange={onOpenChange}
+          {...(defaultYear === undefined ? {} : { defaultYear })}
+          {...(defaultMonth === undefined ? {} : { defaultMonth })}
+          {...(defaultHorizon === undefined ? {} : { defaultHorizon })}
+          {...(suggestedLabel === undefined ? {} : { suggestedLabel })}
+        />
+      ) : null}
+    </Dialog>
+  );
+}
+
+function RunForecastInner({
+  onOpenChange,
+  defaultYear,
+  defaultMonth,
+  defaultHorizon,
+  suggestedLabel,
+}: {
+  readonly onOpenChange: (open: boolean) => void;
+  readonly defaultYear?: string;
+  readonly defaultMonth?: string;
+  readonly defaultHorizon?: string;
+  readonly suggestedLabel?: string;
 }) {
   const { t } = useTranslation();
   const run = useRunForecast();
-  const [year, setYear] = useState('');
-  const [month, setMonth] = useState('');
-  const [horizon, setHorizon] = useState('');
+  const fallback = previousJalaliMonth();
+  const [year, setYear] = useState(defaultYear ?? fallback.year);
+  const [month, setMonth] = useState(defaultMonth ?? fallback.month);
+  const [horizon, setHorizon] = useState(defaultHorizon ?? '');
   const submit = () => {
     const baseYear = parseIntegerText(year);
     const baseMonth = parseIntegerText(month);
@@ -35,58 +79,57 @@ export function RunForecastDialog({
       {
         onSuccess: () => {
           onOpenChange(false);
-          setYear('');
-          setMonth('');
-          setHorizon('');
         },
       },
     );
   };
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={t('planning.run')} closeLabel={t('app.close')}>
-        {run.isError && <Alert variant="destructive">{problemMessage(run.error)}</Alert>}
-        <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          <MonthYearFields
-            idPrefix="pln-run-base"
-            yearLabel={t('planning.year')}
-            monthFieldLabel={t('planning.baseMonth')}
-            year={year}
-            month={month}
-            onYearChange={setYear}
-            onMonthChange={setMonth}
-            required
-          />
-          <IntegerField
-            id="pln-run-horizon"
-            label={t('planning.horizon')}
-            value={horizon}
-            onChange={setHorizon}
-          />
-          <p className="text-xs text-muted-foreground">{t('planning.horizonOptional')}</p>
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                onOpenChange(false);
-              }}
-            >
-              {t('planning.cancel')}
-            </Button>
-            <Button type="submit" disabled={run.isPending}>
-              {t('planning.run')}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <DialogContent title={t('planning.run')} closeLabel={t('app.close')}>
+      {run.isError && <Alert variant="destructive">{problemMessage(run.error)}</Alert>}
+      <p className="text-sm text-muted-foreground">{t('planning.baseMonthHint')}</p>
+      {suggestedLabel !== undefined && suggestedLabel !== '' ? (
+        <p className="text-sm font-medium">{t('planning.baseMonthSuggested', { month: suggestedLabel })}</p>
+      ) : null}
+      <form
+        className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <MonthYearFields
+          idPrefix="pln-run-base"
+          yearLabel={t('planning.year')}
+          monthFieldLabel={t('planning.baseMonth')}
+          year={year}
+          month={month}
+          onYearChange={setYear}
+          onMonthChange={setMonth}
+          required
+        />
+        <IntegerField
+          id="pln-run-horizon"
+          label={t('planning.horizon')}
+          value={horizon}
+          onChange={setHorizon}
+        />
+        <p className="text-xs text-muted-foreground">{t('planning.horizonOptional')}</p>
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false);
+            }}
+          >
+            {t('planning.cancel')}
+          </Button>
+          <Button type="submit" disabled={run.isPending}>
+            {t('planning.run')}
+          </Button>
+        </div>
+      </form>
+    </DialogContent>
   );
 }

@@ -10,5 +10,11 @@ export interface SalesHistoryMatrixProductView {
   productId: number;
   productCode: string;
   productName: string;
+  /** @nullable */
+  categoryCode: string | null;
+  /** @nullable */
+  unitCode: string | null;
+  /** @nullable */
+  unitNameFa: string | null;
   cells: SalesHistoryMatrixCellView[];
 }

@@ -15,12 +15,12 @@ export function TopNav({ groups, pathname }: TopNavProps) {
   const home = pathname === '/';
   return (
     <nav
-      className="flex flex-wrap items-center gap-1 overflow-visible px-3 pb-2 pt-0.5 sm:px-5"
+      className="flex flex-wrap items-center gap-0.5 px-3 pb-2 pt-0.5 sm:gap-1 sm:px-5"
       aria-label={t('app.menu')}
     >
       <Link
         to="/"
-        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium ${
+        className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium ${
           home ? 'nav-group-trigger-active' : 'nav-group-trigger'
         }`}
       >

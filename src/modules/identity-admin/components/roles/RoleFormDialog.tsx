@@ -1,8 +1,9 @@
-import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateRole, useUpdateRole, type PermissionView, type RoleView } from '../../api';
 import { CheckboxField } from '../CheckboxField';
 
@@ -26,10 +27,8 @@ export function RoleFormDialog({
   const create = useCreateRole();
   const update = useUpdateRole();
   const mutation = role === null ? create : update;
-  const [key, setKey] = useState(role?.key ?? '');
   const [name, setName] = useState(role?.name ?? '');
   const [selected, setSelected] = useState<string[]>([...(role?.permissions ?? [])]);
-  const [changeReason, setChangeReason] = useState('');
   const groups = useMemo(() => {
     const map = new Map<string, PermissionView[]>();
     for (const item of catalog) {
@@ -48,16 +47,12 @@ export function RoleFormDialog({
       open={open}
       onOpenChange={(next) => {
         if (next && role !== null) {
-          setKey(role.key);
           setName(role.name);
           setSelected([...role.permissions]);
-          setChangeReason('');
         }
         if (next && role === null) {
-          setKey('');
           setName('');
           setSelected([]);
-          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -87,7 +82,7 @@ export function RoleFormDialog({
               {
                 id: role.id,
                 rowVersion: role.rowVersion,
-                body: { name: name.trim(), permissions: selected, changeReason },
+                body: { name: name.trim(), permissions: selected, changeReason: SYSTEM_AUDIT_REASON },
               },
               {
                 onSuccess: () => {
@@ -97,7 +92,6 @@ export function RoleFormDialog({
             );
           }}
         >
-          <CodeField id="id-role-key" value={key} creating={role === null} />
           <FormField id="id-role-name" label={t('identity.roles.name')} required>
             <Input
               id="id-role-name"
@@ -126,9 +120,6 @@ export function RoleFormDialog({
               </div>
             ))}
           </fieldset>
-          {role !== null && (
-            <ReasonField id="id-role-reason" value={changeReason} onChange={setChangeReason} required />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

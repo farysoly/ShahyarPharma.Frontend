@@ -9,6 +9,7 @@ import { useActivateCustomer, useCustomer, useDeactivateCustomer } from '../../a
 import { CUSTOMER_ENTITY, MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { ActivationDialog } from '../ActivationDialog';
 import { DataSourceBadge } from '../DataSourceBadge';
+import { DetailProperty, DetailSection } from '../DetailProperties';
 import { PlaceholderBadge } from '../PlaceholderBadge';
 import { CustomerFormDialog } from './CustomerFormDialog';
 
@@ -42,15 +43,22 @@ export function CustomerDetailsSheet({
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {data !== undefined && (
-          <div className="grid gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge isActive={data.isActive} />
-              <PlaceholderBadge isPlaceholder={data.isPlaceholder} />
-              <DataSourceBadge dataSourceCode={data.dataSourceCode} />
+          <div className="grid gap-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge isActive={data.isActive} />
+                <PlaceholderBadge isPlaceholder={data.isPlaceholder} />
+                <DataSourceBadge dataSourceCode={data.dataSourceCode} />
+              </div>
               <ProvenanceToggle />
             </div>
             <ProvenanceHint entityType={CUSTOMER_ENTITY} field="*" />
-            <div className="flex flex-wrap gap-2">
+            <DetailSection title={t('masterData.customer.section.identity')}>
+              <DetailProperty label={t('masterData.name')} field="name" entityType={CUSTOMER_ENTITY}>
+                {data.name}
+              </DetailProperty>
+            </DetailSection>
+            <div className="flex flex-wrap gap-2 border-t pt-4">
               <Can permission={MASTER_DATA_PERMISSIONS.customerManage}>
                 <Button
                   variant="outline"

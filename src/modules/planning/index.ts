@@ -23,6 +23,16 @@ export const planningNav: readonly NavItem[] = [
     labelKey: 'nav.planningForecasts',
     permission: PLANNING_PERMISSIONS.forecastView,
   },
+  {
+    to: '/planning/forecasts/workbench',
+    labelKey: 'nav.planningWorkbench',
+    permission: PLANNING_PERMISSIONS.forecastView,
+  },
+  {
+    to: '/planning/demand-signals',
+    labelKey: 'nav.planningDemandSignals',
+    permission: PLANNING_PERMISSIONS.forecastView,
+  },
   { to: '/planning/mps', labelKey: 'nav.planningMps', permission: PLANNING_PERMISSIONS.mpsView },
   {
     to: '/planning/planned-batches',
@@ -37,6 +47,8 @@ export { planningFaMessages } from './i18n-keys';
 export const loadSalesHistoryPage = () => import('./pages/SalesHistoryPage');
 export const loadPlanningParametersPage = () => import('./pages/PlanningParametersPage');
 export const loadForecastsPage = () => import('./pages/ForecastsPage');
+export const loadForecastWorkbenchPage = () => import('./pages/ForecastWorkbenchPage');
+export const loadDemandSignalsPage = () => import('./pages/DemandSignalsPage');
 export const loadMpsListPage = () => import('./pages/MpsListPage');
 export const loadMpsDetailPage = () => import('./pages/MpsDetailPage');
 export const loadPlannedBatchesPage = () => import('./pages/PlannedBatchesPage');

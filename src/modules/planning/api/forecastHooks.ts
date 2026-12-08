@@ -1,11 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { planningIfMatch } from '../http-helpers';
-import { adjustForecast, getForecasts, runForecast, setProductForecastMethod } from './clients';
+import {
+  adjustForecast,
+  getForecasts,
+  getForecastWorkbench,
+  getForecastWorkbenchProduct,
+  runForecast,
+  setProductForecastMethod,
+} from './clients';
 import { PLANNING_KEY } from '../queryKeys';
 import type {
   AdjustForecastRequest,
   PlanningGetForecastsParams,
+  PlanningGetWorkbenchParams,
   RunForecastRequest,
   SetProductForecastMethodRequest,
 } from './types';
@@ -49,5 +57,25 @@ export function useSetProductForecastMethod() {
     mutationFn: (v: { productId: number; body: SetProductForecastMethodRequest }) =>
       setProductForecastMethod(v.productId, v.body),
     onSettled: invalidate,
+  });
+}
+
+/** @api-hook planning_getWorkbench */
+export function useForecastWorkbench(params: PlanningGetWorkbenchParams = {}) {
+  return useQuery({
+    queryKey: [...PLANNING_KEY, 'workbench', params],
+    queryFn: ({ signal }) => getForecastWorkbench(params, { signal }),
+  });
+}
+
+/** @api-hook planning_getWorkbenchProduct */
+export function useForecastWorkbenchProduct(
+  productId: number | null,
+  options: { readonly enabled?: boolean } = {},
+) {
+  return useQuery({
+    queryKey: [...PLANNING_KEY, 'workbench-product', productId],
+    queryFn: ({ signal }) => getForecastWorkbenchProduct(productId ?? 0, {}, { signal }),
+    enabled: (options.enabled ?? true) && productId !== null && productId > 0,
   });
 }

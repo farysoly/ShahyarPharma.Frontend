@@ -1,7 +1,7 @@
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormField, ReasonField, SelectField } from '@shahyar/form-fields';
+import { FormField, SelectField } from '@shahyar/form-fields';
 import { Input } from '@shahyar/ui';
 
 import { BoolField } from '../BoolField';
@@ -16,13 +16,11 @@ interface Props {
   readonly meaningsPending: boolean;
   readonly requiresReason: boolean;
   readonly isAutomatic: boolean;
-  readonly changeReason: string;
   readonly onRequiresReason: (v: boolean) => void;
   readonly onAutomatic: (v: boolean) => void;
-  readonly onChangeReason: (v: string) => void;
 }
 
-/** Shared transition definition fields (name, permission, signature meaning, flags, reason). */
+/** Shared transition definition fields (name, permission, signature meaning, flags). */
 export function TransitionFormDefinitionFields({
   control,
   fieldMessage,
@@ -32,10 +30,8 @@ export function TransitionFormDefinitionFields({
   meaningsPending,
   requiresReason,
   isAutomatic,
-  changeReason,
   onRequiresReason,
   onAutomatic,
-  onChangeReason,
 }: Props) {
   const { t } = useTranslation();
 
@@ -92,12 +88,6 @@ export function TransitionFormDefinitionFields({
         label={t('workflow.isAutomatic')}
         checked={isAutomatic}
         onChange={onAutomatic}
-      />
-      <ReasonField
-        id="wf-tr-reason"
-        value={changeReason}
-        onChange={onChangeReason}
-        error={fieldMessage('changeReason')}
       />
     </>
   );

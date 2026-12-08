@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateApprovedSource, useUpdateApprovedSource, type ApprovedSourceView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -37,10 +38,9 @@ export function ApprovedSourceFormDialog({
       validUntil: source?.validUntil ?? '',
       dataSourceCode: source?.dataSourceCode ?? '',
       isPlaceholder: source?.isPlaceholder ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof ApprovedSourceForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -102,16 +102,6 @@ export function ApprovedSourceFormDialog({
           }}
         >
           <ApprovedSourceFormFields form={form} fieldMessage={fieldMessage} idsDisabled={source !== null} />
-          {source !== null && (
-            <ReasonField
-              id="md-asl-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

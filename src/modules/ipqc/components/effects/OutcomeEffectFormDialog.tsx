@@ -1,13 +1,14 @@
 import { problemMessage } from '@shahyar/api';
-import { ReasonField, SelectField } from '@shahyar/form-fields';
+import { SelectField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { StatusCodeSelect, StatusSetCodeSelect } from '../../../../shared/pickers';
 import { useCreateOutcomeEffect, useUpdateOutcomeEffect, type IpqcOutcomeEffectView } from '../../api';
-import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
+import { emptyToNull } from '../../formText';
 import { IPQC_CONTROL_POINTS } from '../../i18n-keys';
 import { BoolField } from '../BoolField';
 
@@ -43,12 +44,10 @@ function OutcomeEffectFormInner({
   const [targetStatusCode, setTargetStatusCode] = useState(effect?.targetStatusCode ?? '');
   const [createsDeviation, setCreatesDeviation] = useState(effect?.createsDeviation ?? false);
   const [isPlaceholder, setIsPlaceholder] = useState(effect?.isPlaceholder ?? false);
-  const [changeReason, setChangeReason] = useState('');
   const pending = create.isPending || update.isPending;
   const error = create.error ?? update.error;
   const editing = effect !== null;
-  const canSave =
-    outcomeCode.trim() !== '' && (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
+  const canSave = outcomeCode.trim() !== '';
   const onSave = () => {
     if (!canSave) return;
     if (editing) {
@@ -61,7 +60,7 @@ function OutcomeEffectFormInner({
             targetStatusCode: emptyToNull(targetStatusCode),
             createsDeviation,
             isPlaceholder,
-            changeReason: emptyToNull(changeReason),
+            changeReason: SYSTEM_AUDIT_REASON,
           },
         },
         {
@@ -143,7 +142,6 @@ function OutcomeEffectFormInner({
         checked={isPlaceholder}
         onChange={setIsPlaceholder}
       />
-      {editing && <ReasonField id="ipqc-ef-reason" value={changeReason} onChange={setChangeReason} />}
       <div className="flex justify-end gap-2">
         <Button
           variant="outline"

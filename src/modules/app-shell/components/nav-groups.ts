@@ -155,3 +155,24 @@ export function trailFor(
   }
   return {};
 }
+
+const TITLE_KEYS: Readonly<Record<string, string>> = {
+  '/': 'nav.home',
+  '/login': 'auth.login.title',
+  '/setup': 'setup.title',
+  '/profile': 'nav.profile',
+  '/change-password': 'identity.changePassword.title',
+};
+
+/** i18n key for the browser tab: current menu item, or a known chrome page. */
+export function titleKeyForPath(pathname: string, items: readonly NavItem[]): string | undefined {
+  const extra = TITLE_KEYS[pathname];
+  if (extra !== undefined) return extra;
+  let best: NavItem | undefined;
+  for (const item of items) {
+    if (item.to === '/') continue;
+    if (!isActivePath(pathname, item.to)) continue;
+    if (best === undefined || item.to.length > best.to.length) best = item;
+  }
+  return best?.labelKey;
+}

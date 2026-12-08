@@ -83,7 +83,7 @@ export function AppLayout({ nav }: { readonly nav: readonly NavItem[] }) {
     <PermissionsProvider permissions={granted}>
       <div className="flex min-h-svh flex-col bg-background text-[13.5px] leading-5">
         <header
-          className="sticky top-0 z-40 shrink-0 overflow-visible text-sidebar-foreground shadow-md"
+          className="sticky top-0 z-50 shrink-0 overflow-visible text-sidebar-foreground shadow-md"
           style={{
             background: 'linear-gradient(180deg, var(--sidebar-start) 0%, var(--sidebar-end) 100%)',
             borderBottom: '1px solid var(--sidebar-border)',

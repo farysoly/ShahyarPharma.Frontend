@@ -19,6 +19,8 @@ import type {
   BomExplosionView,
   BomLineRequest,
   BomLineView,
+  BulkUpsertSalesHistoryCommand,
+  BulkUpsertSalesHistoryResult,
   CloseDeviationRequest,
   ContainerView,
   CreateApprovedSourceCommand,
@@ -59,6 +61,7 @@ import type {
   DeactivateTransitionRequest,
   DecideIpqcDecisionRequest,
   DeliveryNoteDetail,
+  DemandSignalListView,
   DeviationDetail,
   DeviationTransitionRequest,
   DispenseSettingsView,
@@ -71,10 +74,13 @@ import type {
   FinishedGoodsSearchDeliveryNotesParams,
   FinishedGoodsSearchExitRequestsParams,
   ForecastMatrixView,
+  ForecastWorkbenchListView,
+  ForecastWorkbenchProductView,
   GoodsReceiptDetailView,
   GoodsReceiptPostResult,
   GoodsReceiptTransitionResult,
   HoldView,
+  ImportSalesHistoryCommand,
   InventoryGetLotLabelParams,
   InventoryGetStockReportParams,
   InventoryListDispenseRecordsParams,
@@ -149,10 +155,15 @@ import type {
   PermissionOptionView,
   PlaceHoldRequest,
   PlanningGetForecastsParams,
+  PlanningGetImportTemplateParams,
   PlanningGetSalesHistoryParams,
+  PlanningGetWorkbenchParams,
+  PlanningGetWorkbenchProductParams,
+  PlanningListDemandSignalsParams,
   PlanningListMpsParams,
   PlanningListMpsPlannedBatchesParams,
   PlanningListPlannedBatchesParams,
+  PlanningListStockoutsParams,
   PlanningParametersView,
   PostDeliveryNoteRequest,
   PostOpeningBalanceRequest,
@@ -185,6 +196,7 @@ import type {
   ReturnDispenseSurplusRequest,
   RunForecastRequest,
   RunForecastResult,
+  SalesHistoryImportTemplateView,
   SalesHistoryMatrixView,
   SampleSpecTestView,
   SampleView,
@@ -196,6 +208,7 @@ import type {
   SetPlanningParameterCommand,
   SetProcessStepDefinitionActiveRequest,
   SetProductForecastMethodRequest,
+  SetStockoutOverrideCommand,
   SignatureMeaningOptionView,
   SpecDetailView,
   SpecTestRequest,
@@ -203,6 +216,7 @@ import type {
   StatusSetDetailView,
   StatusSetStateView,
   StatusTransitionRequest,
+  StockoutMonthListView,
   SupplierView,
   TraceNode,
   TransitionGoodsReceiptRequest,
@@ -238,6 +252,7 @@ import type {
   UpdateTestResultRequest,
   UpdateTransitionRequest,
   UpdateYieldSettingsRequest,
+  UpsertDemandSignalCommand,
   UpsertSalesHistoryCommand,
   VerifyDispenseRecordRequest,
   VerifyProcessRecordRequest,
@@ -2386,6 +2401,76 @@ export const productionUpdateYieldSettings = async (updateYieldSettingsRequest: 
 
 
 
+export const getPlanningListDemandSignalsUrl = (params?: PlanningListDemandSignalsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/planning/demand-signals?${stringifiedParams}` : `/v1/planning/demand-signals`
+}
+
+export const planningListDemandSignals = async (params?: PlanningListDemandSignalsParams, options?: Parameters<typeof http>[1]): Promise<DemandSignalListView> => {
+
+  return http<DemandSignalListView>(getPlanningListDemandSignalsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getPlanningUpsertDemandSignalUrl = () => {
+
+
+
+
+  return `/v1/planning/demand-signals`
+}
+
+export const planningUpsertDemandSignal = async (upsertDemandSignalCommand: UpsertDemandSignalCommand, options?: Parameters<typeof http>[1]): Promise<number> => {
+
+  return http<number>(getPlanningUpsertDemandSignalUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(upsertDemandSignalCommand)
+  }
+);}
+
+
+
+export const getPlanningDeleteDemandSignalUrl = (id: number,) => {
+
+
+
+
+  return `/v1/planning/demand-signals/${id}`
+}
+
+export const planningDeleteDemandSignal = async (id: number, options?: Parameters<typeof http>[1]): Promise<number> => {
+
+  return http<number>(getPlanningDeleteDemandSignalUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
 export const getPlanningGetForecastsUrl = (params?: PlanningGetForecastsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -2412,6 +2497,64 @@ export const getPlanningGetForecastsUrl = (params?: PlanningGetForecastsParams,)
 export const planningGetForecasts = async (params?: PlanningGetForecastsParams, options?: Parameters<typeof http>[1]): Promise<ForecastMatrixView> => {
 
   return http<ForecastMatrixView>(getPlanningGetForecastsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getPlanningGetWorkbenchUrl = (params?: PlanningGetWorkbenchParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/planning/forecasts/workbench?${stringifiedParams}` : `/v1/planning/forecasts/workbench`
+}
+
+export const planningGetWorkbench = async (params?: PlanningGetWorkbenchParams, options?: Parameters<typeof http>[1]): Promise<ForecastWorkbenchListView> => {
+
+  return http<ForecastWorkbenchListView>(getPlanningGetWorkbenchUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getPlanningGetWorkbenchProductUrl = (productId: number,
+    params?: PlanningGetWorkbenchProductParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/planning/forecasts/workbench/${productId}?${stringifiedParams}` : `/v1/planning/forecasts/workbench/${productId}`
+}
+
+export const planningGetWorkbenchProduct = async (productId: number,
+    params?: PlanningGetWorkbenchProductParams, options?: Parameters<typeof http>[1]): Promise<ForecastWorkbenchProductView> => {
+
+  return http<ForecastWorkbenchProductView>(getPlanningGetWorkbenchProductUrl(productId,params),
   {
     ...options,
     method: 'GET'
@@ -2796,6 +2939,133 @@ export const planningUpsertSalesHistory = async (upsertSalesHistoryCommand: Upse
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
     body: JSON.stringify(upsertSalesHistoryCommand)
+  }
+);}
+
+
+
+export const getPlanningGetImportTemplateUrl = (params?: PlanningGetImportTemplateParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/planning/sales-history/import-template?${stringifiedParams}` : `/v1/planning/sales-history/import-template`
+}
+
+export const planningGetImportTemplate = async (params?: PlanningGetImportTemplateParams, options?: Parameters<typeof http>[1]): Promise<SalesHistoryImportTemplateView> => {
+
+  return http<SalesHistoryImportTemplateView>(getPlanningGetImportTemplateUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getPlanningBulkUpsertSalesHistoryUrl = () => {
+
+
+
+
+  return `/v1/planning/sales-history/bulk`
+}
+
+export const planningBulkUpsertSalesHistory = async (bulkUpsertSalesHistoryCommand: BulkUpsertSalesHistoryCommand, options?: Parameters<typeof http>[1]): Promise<BulkUpsertSalesHistoryResult> => {
+
+  return http<BulkUpsertSalesHistoryResult>(getPlanningBulkUpsertSalesHistoryUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkUpsertSalesHistoryCommand)
+  }
+);}
+
+
+
+export const getPlanningImportSalesHistoryUrl = () => {
+
+
+
+
+  return `/v1/planning/sales-history/import`
+}
+
+export const planningImportSalesHistory = async (importSalesHistoryCommand: ImportSalesHistoryCommand, options?: Parameters<typeof http>[1]): Promise<BulkUpsertSalesHistoryResult> => {
+
+  return http<BulkUpsertSalesHistoryResult>(getPlanningImportSalesHistoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(importSalesHistoryCommand)
+  }
+);}
+
+
+
+export const getPlanningListStockoutsUrl = (params?: PlanningListStockoutsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["productIds"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/planning/stockouts?${stringifiedParams}` : `/v1/planning/stockouts`
+}
+
+export const planningListStockouts = async (params?: PlanningListStockoutsParams, options?: Parameters<typeof http>[1]): Promise<StockoutMonthListView> => {
+
+  return http<StockoutMonthListView>(getPlanningListStockoutsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getPlanningSetStockoutOverrideUrl = () => {
+
+
+
+
+  return `/v1/planning/stockouts`
+}
+
+export const planningSetStockoutOverride = async (setStockoutOverrideCommand: SetStockoutOverrideCommand, options?: Parameters<typeof http>[1]): Promise<number> => {
+
+  return http<number>(getPlanningSetStockoutOverrideUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(setStockoutOverrideCommand)
   }
 );}
 

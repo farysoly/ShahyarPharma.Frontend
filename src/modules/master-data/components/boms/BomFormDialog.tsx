@@ -1,12 +1,13 @@
 import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { DecimalField, FormErrorAlert, JalaliDateField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert, JalaliDateField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateBom, useUpdateBom, type BomDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -34,7 +35,7 @@ export function BomFormDialog({
     effectiveFrom: bom?.effectiveFrom ?? '',
     dataSourceCode: bom?.dataSourceCode ?? '',
     isPlaceholder: bom?.isPlaceholder ?? false,
-    changeReason: '',
+    changeReason: SYSTEM_AUDIT_REASON,
   };
   const form = useForm<BomForm>({
     resolver: zodResolver(bom === null ? bomFormSchema : bomEditFormSchema),
@@ -49,7 +50,6 @@ export function BomFormDialog({
   const effectiveFrom = useWatch({ control: form.control, name: 'effectiveFrom' });
   const dataSourceCode = useWatch({ control: form.control, name: 'dataSourceCode' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof BomForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -168,16 +168,6 @@ export function BomFormDialog({
               form.setValue('isPlaceholder', v);
             }}
           />
-          {bom !== null && (
-            <ReasonField
-              id="md-bom-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

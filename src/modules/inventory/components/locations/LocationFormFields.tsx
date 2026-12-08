@@ -1,4 +1,4 @@
-import { CodeField, FormField } from '@shahyar/form-fields';
+import { FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
@@ -9,20 +9,13 @@ import type { LocationForm } from './locationFormSchema';
 export function LocationFormFields({
   control,
   fieldMessage,
-  codeDisabled,
 }: {
   readonly control: Control<LocationForm>;
   readonly fieldMessage: (name: keyof LocationForm) => string | undefined;
-  readonly codeDisabled: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <>
-      <Controller
-        name="code"
-        control={control}
-        render={({ field }) => <CodeField id="loc-code" value={field.value} creating={!codeDisabled} />}
-      />
       <Controller
         name="name"
         control={control}

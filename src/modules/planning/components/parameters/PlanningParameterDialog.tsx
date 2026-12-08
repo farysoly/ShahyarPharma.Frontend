@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { DecimalField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useSetPlanningParameter, type PlanningParameterItemView } from '../../api';
 
 export function PlanningParameterDialog({
@@ -35,7 +36,6 @@ function PlanningParameterInner({
   const isEdit = item !== null;
   const [parameterCode, setParameterCode] = useState(item?.parameterCode ?? '');
   const [value, setValue] = useState(item?.value ?? '');
-  const [changeReason, setChangeReason] = useState('');
   const submit = () => {
     const rowVersion = item?.rowVersion;
     save.mutate(
@@ -46,7 +46,7 @@ function PlanningParameterInner({
           productId: item?.productId ?? null,
           value,
           ifMatch: rowVersion ?? null,
-          changeReason: changeReason === '' ? null : changeReason,
+          changeReason: SYSTEM_AUDIT_REASON,
         },
       },
       {
@@ -63,7 +63,7 @@ function PlanningParameterInner({
     >
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       <form
-        className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+        className="grid gap-4"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -87,9 +87,6 @@ function PlanningParameterInner({
           onChange={setValue}
           required
         />
-        {isEdit && (
-          <ReasonField id="pln-param-reason" value={changeReason} onChange={setChangeReason} required />
-        )}
         <div className="flex justify-end gap-2">
           <Button
             type="button"

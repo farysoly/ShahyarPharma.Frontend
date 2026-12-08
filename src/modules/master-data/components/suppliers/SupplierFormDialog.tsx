@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateSupplier, useUpdateSupplier, type SupplierView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -33,10 +34,9 @@ export function SupplierFormDialog({
       email: supplier?.email ?? '',
       dataSourceCode: supplier?.dataSourceCode ?? '',
       isPlaceholder: supplier?.isPlaceholder ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof SupplierForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -87,17 +87,7 @@ export function SupplierFormDialog({
             void onSubmit();
           }}
         >
-          <SupplierFormFields form={form} fieldMessage={fieldMessage} codeDisabled={supplier !== null} />
-          {supplier !== null && (
-            <ReasonField
-              id="md-sup-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
+          <SupplierFormFields form={form} fieldMessage={fieldMessage} />
           <div className="flex justify-end gap-2">
             <Button
               type="button"

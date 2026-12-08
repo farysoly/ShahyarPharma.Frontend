@@ -5,7 +5,7 @@ import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { destinationStatus, StatusTimeline, TransitionActions } from '../../../workflow';
+import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionOos, type OosView } from '../../api';
 import { emptyToNull } from '../../formText';
 import { OOS_ENTITY, QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
@@ -27,50 +27,53 @@ export function OosStatusActions({
     transition.error.code === 'quality_control.oos.result_required';
   const allowed = oos.allowedTransitions ?? [];
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-      {resultRequired && <Alert variant="warning">{t('qc.oos.result')}</Alert>}
-      {transition.isError && !resultRequired && (
-        <Alert variant="destructive">{problemMessage(transition.error)}</Alert>
-      )}
-      <SelectField
-        id="oos-result"
-        label={t('qc.oos.result')}
-        options={[
-          { value: 'INVALID', label: t('qc.oos.resultInvalid') },
-          { value: 'CONFIRMED', label: t('qc.oos.resultConfirmed') },
-        ]}
-        value={result}
-        onChange={setResult}
-      />
-      {allowed.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          <Can permission={QUALITY_CONTROL_PERMISSIONS.oosClose}>
-            <TransitionActions
-              integrity={oos.integrity}
-              transitions={allowed}
-              labelFor={(tr) => tr.code}
-              pending={transition.isPending}
-              onTransition={async (args) => {
-                await transition.mutateAsync({
-                  id: oos.id,
-                  rowVersion: oos.rowVersion,
-                  body: {
-                    toStatus: destinationStatus(args.code),
-                    result: emptyToNull(result),
-                    changeReason: args.reason === '' ? null : args.reason,
-                    signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
-                  },
-                });
-              }}
-              onRecordChanged={onRecordChanged}
-            />
-          </Can>
-        </div>
-      )}
-      <div className="grid gap-2">
-        <h3 className="font-semibold">{t('workflow.history')}</h3>
-        <StatusTimeline entityType={OOS_ENTITY} entityId={oos.id} />
-      </div>
-    </section>
+    <WorkflowPanel
+      extras={
+        <>
+          {resultRequired && <Alert variant="warning">{t('qc.oos.result')}</Alert>}
+          {transition.isError && !resultRequired && (
+            <Alert variant="destructive">{problemMessage(transition.error)}</Alert>
+          )}
+          <SelectField
+            id="oos-result"
+            label={t('qc.oos.result')}
+            options={[
+              { value: 'INVALID', label: t('qc.oos.resultInvalid') },
+              { value: 'CONFIRMED', label: t('qc.oos.resultConfirmed') },
+            ]}
+            value={result}
+            onChange={setResult}
+          />
+        </>
+      }
+      {...(allowed.length > 0
+        ? {
+            actions: (
+              <Can permission={QUALITY_CONTROL_PERMISSIONS.oosClose}>
+                <TransitionActions
+                  integrity={oos.integrity}
+                  transitions={allowed}
+                  labelFor={(tr) => tr.code}
+                  pending={transition.isPending}
+                  onTransition={async (args) => {
+                    await transition.mutateAsync({
+                      id: oos.id,
+                      rowVersion: oos.rowVersion,
+                      body: {
+                        toStatus: destinationStatus(args.code),
+                        result: emptyToNull(result),
+                        changeReason: args.reason === '' ? null : args.reason,
+                        signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
+                      },
+                    });
+                  }}
+                  onRecordChanged={onRecordChanged}
+                />
+              </Can>
+            ),
+          }
+        : {})}
+      timeline={<StatusTimeline entityType={OOS_ENTITY} entityId={oos.id} />}
+    />
   );
 }

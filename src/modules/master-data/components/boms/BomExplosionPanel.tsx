@@ -20,7 +20,8 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
   const { t } = useTranslation();
   const [batchSize, setBatchSize] = useState('');
   const [submitted, setSubmitted] = useState('');
-  const enabled = submitted !== '';
+  const hasLines = bom.lines.length > 0;
+  const enabled = hasLines && submitted !== '';
   const explosion = useBomExplosion(bom.id, { batchSize: submitted }, enabled);
   const columns = useExplosionGridColumns(t);
   const rows = useMemo(
@@ -28,8 +29,13 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
     [explosion.data],
   );
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-      <h3 className="font-semibold">{t('masterData.bom.explosion')}</h3>
+    <section className="grid gap-3 rounded-xl border bg-card p-4">
+      <div className="grid gap-1">
+        <h3 className="text-xs font-semibold text-muted-foreground">{t('masterData.bom.explosion')}</h3>
+        <p className="text-xs text-muted-foreground">
+          {hasLines ? t('masterData.bom.explosion.hint') : t('masterData.bom.explosion.needLines')}
+        </p>
+      </div>
       <div className="flex flex-wrap items-end gap-2">
         <DecimalField
           id="md-explode-batch"
@@ -37,10 +43,11 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
           kind="quantity"
           value={batchSize}
           onChange={setBatchSize}
+          disabled={!hasLines}
         />
         <Button
           type="button"
-          disabled={batchSize.trim() === '' || explosion.isFetching}
+          disabled={!hasLines || batchSize.trim() === '' || explosion.isFetching}
           onClick={() => {
             setSubmitted(batchSize.trim());
           }}
@@ -48,37 +55,45 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
           {t('masterData.explosion.run')}
         </Button>
       </div>
-      {!enabled && <p className="text-sm text-muted-foreground">{t('masterData.explosion.empty')}</p>}
       {explosion.isError && <Alert variant="destructive">{problemMessage(explosion.error)}</Alert>}
       {enabled && (
-        <DataGrid<BomExplosionNodeView>
-          columns={columns}
-          rows={rows}
-          total={rows.length}
-          query={staticGrid(rows.length)}
-          onQueryChange={() => undefined}
-          rowId={(r) =>
-            `${formatInteger(r.level)}:${formatInteger(r.itemId)}:${typeof r.bomLineId === 'number' ? formatInteger(r.bomLineId) : 'root'}:${r.lineQuantity ?? ''}`
-          }
-          loading={explosion.isFetching}
-        />
+        <div className="overflow-hidden rounded-lg border">
+          <DataGrid<BomExplosionNodeView>
+            columns={columns}
+            rows={rows}
+            total={rows.length}
+            query={staticGrid(rows.length)}
+            onQueryChange={() => undefined}
+            rowId={(r) =>
+              `${formatInteger(r.level)}:${formatInteger(r.itemId)}:${typeof r.bomLineId === 'number' ? formatInteger(r.bomLineId) : 'root'}:${r.lineQuantity ?? ''}`
+            }
+            loading={explosion.isFetching}
+          />
+        </div>
       )}
       {explosion.data !== undefined && explosion.data.totals.length > 0 && (
-        <ul className="grid gap-1 text-sm">
-          {explosion.data.totals.map((total) => (
-            <li
-              key={`${formatInteger(total.itemId)}:${formatInteger(total.unitId)}`}
-              className="flex flex-wrap gap-2"
-            >
-              <span>
-                {total.itemCode === null || total.itemCode === ''
-                  ? total.itemName
-                  : `${total.itemCode} — ${total.itemName}`}
-              </span>
-              <MaskedQuantity quantity={total.quantity} unitCode={total.unitCode} masked={isMasked(total)} />
-            </li>
-          ))}
-        </ul>
+        <div className="grid gap-2">
+          <h4 className="text-xs font-semibold text-muted-foreground">{t('masterData.explosion.totals')}</h4>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {explosion.data.totals.map((total) => (
+              <li
+                key={`${formatInteger(total.itemId)}:${formatInteger(total.unitId)}`}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 px-4 py-3 text-sm"
+              >
+                <span>
+                  {total.itemCode === null || total.itemCode === ''
+                    ? total.itemName
+                    : `${total.itemCode} — ${total.itemName}`}
+                </span>
+                <MaskedQuantity
+                  quantity={total.quantity}
+                  unitCode={total.unitCode}
+                  masked={isMasked(total)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

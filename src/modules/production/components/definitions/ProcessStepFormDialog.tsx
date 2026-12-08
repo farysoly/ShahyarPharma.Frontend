@@ -1,5 +1,5 @@
 import { problemMessage } from '@shahyar/api';
-import { FormField, IntegerField, ReasonField } from '@shahyar/form-fields';
+import { FormField, IntegerField } from '@shahyar/form-fields';
 import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
@@ -11,7 +11,8 @@ import {
   useUpdateProcessDefinition,
   type ProcessStepDefinitionView,
 } from '../../api';
-import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { emptyToNull } from '../../formText';
 import { BoolField } from '../BoolField';
 
 export function ProcessStepFormDialog({
@@ -48,14 +49,10 @@ function ProcessStepFormInner({
   const [name, setName] = useState(step?.name ?? '');
   const [lineCode, setLineCode] = useState(step?.lineCode ?? '');
   const [isPlaceholder, setIsPlaceholder] = useState(step?.isPlaceholder ?? false);
-  const [changeReason, setChangeReason] = useState('');
   const pending = create.isPending || update.isPending;
   const error = create.error ?? update.error;
   const editing = step !== null;
-  const canSave =
-    name.trim() !== '' &&
-    parseIntegerText(stepNo) !== null &&
-    (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
+  const canSave = name.trim() !== '' && parseIntegerText(stepNo) !== null;
   const onSave = () => {
     const no = parseIntegerText(stepNo);
     if (no === null || !canSave) return;
@@ -69,7 +66,7 @@ function ProcessStepFormInner({
             name: name.trim(),
             lineCode: emptyToNull(lineCode),
             isPlaceholder,
-            changeReason: emptyToNull(changeReason),
+            changeReason: SYSTEM_AUDIT_REASON,
           },
         },
         {
@@ -130,7 +127,6 @@ function ProcessStepFormInner({
         checked={isPlaceholder}
         onChange={setIsPlaceholder}
       />
-      {editing && <ReasonField id="prd-step-reason" value={changeReason} onChange={setChangeReason} />}
       <div className="flex justify-end gap-2">
         <Button
           variant="outline"

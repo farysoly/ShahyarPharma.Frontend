@@ -31,7 +31,7 @@ export function BatchSizesSection({
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{t('masterData.batchSize.title')}</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground">{t('masterData.batchSize.title')}</h3>
         <Can permission={MASTER_DATA_PERMISSIONS.productManage}>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -57,34 +57,38 @@ export function BatchSizesSection({
           </div>
         </Can>
       </div>
-      {!sizes.isFetching && rows.length === 0 ? (
-        <EmptyState
-          compact
-          icon="layers"
-          text={t('masterData.batchSize.empty')}
-          {...(canAdd
-            ? {
-                cta: t('masterData.batchSize.create'),
-                onCta: () => {
-                  setCreating(true);
-                },
-              }
-            : {})}
-        />
-      ) : (
-        <DataGrid<AllowedBatchSizeView>
-          columns={columns}
-          rows={rows}
-          total={rows.length}
-          query={staticGrid(rows.length)}
-          onQueryChange={() => undefined}
-          rowId={(r) => String(r.id)}
-          loading={sizes.isFetching}
-          onRowClicked={(r) => {
-            setEditing(r);
-          }}
-        />
-      )}
+      <div className="overflow-hidden rounded-xl border bg-card">
+        {!sizes.isFetching && rows.length === 0 ? (
+          <div className="p-4">
+            <EmptyState
+              compact
+              icon="layers"
+              text={t('masterData.batchSize.empty')}
+              {...(canAdd
+                ? {
+                    cta: t('masterData.batchSize.create'),
+                    onCta: () => {
+                      setCreating(true);
+                    },
+                  }
+                : {})}
+            />
+          </div>
+        ) : (
+          <DataGrid<AllowedBatchSizeView>
+            columns={columns}
+            rows={rows}
+            total={rows.length}
+            query={staticGrid(rows.length)}
+            onQueryChange={() => undefined}
+            rowId={(r) => String(r.id)}
+            loading={sizes.isFetching}
+            onRowClicked={(r) => {
+              setEditing(r);
+            }}
+          />
+        )}
+      </div>
       <BatchSizeFormDialog
         open={creating}
         onOpenChange={setCreating}

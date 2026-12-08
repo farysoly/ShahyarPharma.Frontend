@@ -19,6 +19,7 @@ import {
 } from '../../api';
 import { CHANGE_REASON_MIN_ERROR } from '../../changeReason';
 import { isConfigurationSignatureRequired, toSignatureRequest } from '../../configurationSignature';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { WORKFLOW_LIMITS } from '../../limits';
 import { SetConfigurationSignatureDialog } from '../SetConfigurationSignatureDialog';
 import { transitionFormSchema, type TransitionForm } from './transitionFormShared';
@@ -69,7 +70,7 @@ export function TransitionFormDialog({
       signatureMeaningCode: transition?.signatureMeaningCode ?? '',
       requiresReason: transition?.requiresReason ?? false,
       isAutomatic: transition?.isAutomatic ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
   const changeReason = useWatch({ control: form.control, name: 'changeReason' });
@@ -178,15 +179,11 @@ export function TransitionFormDialog({
               meaningsPending={meanings.isPending}
               requiresReason={requiresReason}
               isAutomatic={isAutomatic}
-              changeReason={changeReason}
               onRequiresReason={(v) => {
                 form.setValue('requiresReason', v);
               }}
               onAutomatic={(v) => {
                 form.setValue('isAutomatic', v);
-              }}
-              onChangeReason={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
               }}
             />
             {transition !== null && (

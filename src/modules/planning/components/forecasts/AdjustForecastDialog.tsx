@@ -13,15 +13,24 @@ export function AdjustForecastDialog({
   onOpenChange,
   product,
   cell,
+  suggestedQty,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly product: ForecastMatrixProductView | null;
   readonly cell: ForecastMatrixCellView | null;
+  readonly suggestedQty?: string | null;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {open ? <AdjustForecastInner product={product} cell={cell} onOpenChange={onOpenChange} /> : null}
+      {open ? (
+        <AdjustForecastInner
+          product={product}
+          cell={cell}
+          suggestedQty={suggestedQty ?? null}
+          onOpenChange={onOpenChange}
+        />
+      ) : null}
     </Dialog>
   );
 }
@@ -29,15 +38,19 @@ export function AdjustForecastDialog({
 function AdjustForecastInner({
   product,
   cell,
+  suggestedQty,
   onOpenChange,
 }: {
   readonly product: ForecastMatrixProductView | null;
   readonly cell: ForecastMatrixCellView | null;
+  readonly suggestedQty: string | null;
   readonly onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
   const adjust = useAdjustForecast();
-  const [adjustedQty, setAdjustedQty] = useState(cell?.adjustedQty ?? cell?.effectiveQty ?? '');
+  const [adjustedQty, setAdjustedQty] = useState(
+    suggestedQty ?? cell?.adjustedQty ?? cell?.effectiveQty ?? '',
+  );
   const [adjustReason, setAdjustReason] = useState('');
   const blocked = cell === null || cell.isHistory || cell.id === null || cell.rowVersion === null;
   const submit = () => {
@@ -66,10 +79,7 @@ function AdjustForecastInner({
       {adjust.isError && <Alert variant="destructive">{problemMessage(adjust.error)}</Alert>}
       {cell !== null && (
         <p>
-          {t('planning.calculated')}:{' '}
-          <span dir="ltr" className="font-mono">
-            {qtyDisplay(cell.calculatedQty)}
-          </span>
+          {t('planning.calculated')}: <span className="num">{qtyDisplay(cell.calculatedQty)}</span>
         </p>
       )}
       <form

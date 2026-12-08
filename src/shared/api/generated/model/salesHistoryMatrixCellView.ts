@@ -19,4 +19,12 @@ export interface SalesHistoryMatrixCellView {
   dataSourceCode: string | null;
   /** @nullable */
   rowVersion: string | null;
+  isReadOnly: boolean;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  shipmentQty: string | null;
+  hasConflict: boolean;
+  isCensored: boolean;
 }

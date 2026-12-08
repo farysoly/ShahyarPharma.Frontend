@@ -1,11 +1,11 @@
 import { formatInteger } from '@shahyar/lib';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useUpdateProduct, type ProductDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, optionalInteger } from '../../formText';
@@ -39,10 +39,9 @@ export function ProductFormDialog({
       categoryCode: product?.categoryCode ?? '',
       dataSourceCode: product?.dataSourceCode ?? '',
       isPlaceholder: product?.isPlaceholder ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof ProductForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -89,14 +88,6 @@ export function ProductFormDialog({
           }}
         >
           <ProductPackagingFields control={form.control} fieldMessage={fieldMessage} />
-          <ReasonField
-            id="md-prod-reason"
-            value={changeReason}
-            onChange={(v) => {
-              form.setValue('changeReason', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('changeReason')}
-          />
           <div className="flex justify-end gap-2">
             <Button
               type="button"

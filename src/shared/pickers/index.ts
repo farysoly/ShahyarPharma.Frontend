@@ -1,4 +1,5 @@
 export { ItemPicker } from './ItemPicker';
+export { MANUFACTURED_ITEM_TYPE_CODES } from './itemTypes';
 export { UnitIdSelect } from './UnitIdSelect';
 export { SupplierPicker, CustomerPicker } from './PartnerPickers';
 export { ProductPicker } from './ProductPicker';

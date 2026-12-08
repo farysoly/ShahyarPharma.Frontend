@@ -13,7 +13,6 @@ import {
 
 export const batchSizeFormSchema = z.object({
   quantity: z.string().trim().min(1, REQUIRED).regex(DECIMAL_PATTERN, INVALID_FORMAT),
-  unitId: z.string(),
   expectedYieldPct: z
     .string()
     .refine((v) => v.trim() === '' || PERCENT_PATTERN.test(v.trim()), INVALID_FORMAT),

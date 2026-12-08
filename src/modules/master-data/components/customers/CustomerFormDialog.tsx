@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { useCreateCustomer, useUpdateCustomer, type CustomerView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -31,14 +32,12 @@ export function CustomerFormDialog({
       name: customer?.name ?? '',
       dataSourceCode: customer?.dataSourceCode ?? '',
       isPlaceholder: customer?.isPlaceholder ?? false,
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const code = useWatch({ control: form.control, name: 'code' });
   const name = useWatch({ control: form.control, name: 'name' });
   const dataSourceCode = useWatch({ control: form.control, name: 'dataSourceCode' });
   const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof CustomerForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -86,7 +85,6 @@ export function CustomerFormDialog({
             void onSubmit();
           }}
         >
-          <CodeField id="md-cust-code" value={code} creating={customer === null} />
           <FormField id="md-cust-name" label={t('masterData.name')} required error={fieldMessage('name')}>
             <Input
               value={name}
@@ -113,16 +111,6 @@ export function CustomerFormDialog({
               form.setValue('isPlaceholder', v);
             }}
           />
-          {customer !== null && (
-            <ReasonField
-              id="md-cust-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={fieldMessage('changeReason')}
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

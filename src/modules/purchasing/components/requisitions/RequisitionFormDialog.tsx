@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FormErrorAlert, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert } from '@shahyar/form-fields';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
@@ -11,6 +11,7 @@ import {
   type PurchaseRequisitionDetailView,
   type PurchaseRequisitionLineInput,
 } from '../../api';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, optionalInteger } from '../../formText';
 import { RequisitionLinesEditor } from './RequisitionLinesEditor';
@@ -39,10 +40,9 @@ export function RequisitionFormDialog({
     resolver: zodResolver(requisition === null ? requisitionFormSchema : requisitionEditFormSchema),
     values: {
       lines: requisition === null ? [emptyRequisitionLine()] : requisition.lines.map(fromView),
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const lines = useWatch({ control: form.control, name: 'lines' });
   const fieldMessage = (index: number, name: keyof RequisitionLineForm) => {
     const m = form.formState.errors.lines?.[index]?.[name]?.message;
@@ -94,20 +94,6 @@ export function RequisitionFormDialog({
             }}
             fieldMessage={fieldMessage}
           />
-          {requisition !== null && (
-            <ReasonField
-              id="pr-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={
-                form.formState.errors.changeReason?.message === undefined
-                  ? undefined
-                  : t(form.formState.errors.changeReason.message)
-              }
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

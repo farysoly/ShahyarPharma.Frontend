@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useState } from 'react';
-import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
+import { Controller, useForm, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { isApiError } from '@shahyar/api';
-import { CodeField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 
 import {
@@ -14,6 +14,7 @@ import {
   type StatusSetDetailView,
   type UpdateStatusSetRequest,
 } from '../../api';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { CHANGE_REASON_MIN_ERROR } from '../../changeReason';
 import { isConfigurationSignatureRequired, toSignatureRequest } from '../../configurationSignature';
 import { SetConfigurationSignatureDialog } from '../SetConfigurationSignatureDialog';
@@ -57,10 +58,9 @@ export function StatusSetFormDialog({
       code: set?.code ?? '',
       name: set?.name ?? '',
       entityType: set?.entityType ?? '',
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const fieldMessage = (name: keyof StatusSetForm) => {
     const m = form.formState.errors[name]?.message;
     return m === undefined ? undefined : t(m);
@@ -123,13 +123,6 @@ export function StatusSetFormDialog({
             }}
           >
             <Controller
-              name="code"
-              control={form.control}
-              render={({ field }) => (
-                <CodeField id="wf-set-code" value={field.value} creating={set === null} />
-              )}
-            />
-            <Controller
               name="name"
               control={form.control}
               render={({ field }) => (
@@ -152,16 +145,6 @@ export function StatusSetFormDialog({
                 </FormField>
               )}
             />
-            {set !== null && (
-              <ReasonField
-                id="wf-set-reason"
-                value={changeReason}
-                onChange={(v) => {
-                  form.setValue('changeReason', v, { shouldValidate: true });
-                }}
-                error={fieldMessage('changeReason')}
-              />
-            )}
             <div className="flex justify-end gap-2">
               <Button
                 type="button"

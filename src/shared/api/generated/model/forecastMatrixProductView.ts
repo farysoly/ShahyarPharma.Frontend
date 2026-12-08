@@ -11,10 +11,29 @@ export interface ForecastMatrixProductView {
   productCode: string;
   productName: string;
   methodCode: string;
+  /** @nullable */
+  appliedMethod: string | null;
+  /** @nullable */
+  dataTier: string | null;
+  /** @nullable */
+  abcClass: string | null;
+  /** @nullable */
+  xyzClass: string | null;
   /**
      * @nullable
      * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
      */
   accuracyPct: string | null;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  wape: string | null;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  bias: string | null;
+  insightCount: number;
   cells: ForecastMatrixCellView[];
 }

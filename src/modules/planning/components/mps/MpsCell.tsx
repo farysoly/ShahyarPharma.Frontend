@@ -18,9 +18,7 @@ function Line({
   return (
     <div className={highlight === true ? 'font-semibold' : ''} {...(title === undefined ? {} : { title })}>
       <span className="text-muted-foreground">{label}: </span>
-      <span dir="ltr" className="font-mono">
-        {value}
-      </span>
+      <span className="num">{value}</span>
     </div>
   );
 }

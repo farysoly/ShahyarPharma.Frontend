@@ -47,7 +47,9 @@ import {
 } from '../modules/master-data';
 import { loadMrpRunResultsPage, loadMrpRunsPage, MRP_PERMISSIONS } from '../modules/mrp';
 import {
+  loadDemandSignalsPage,
   loadForecastsPage,
+  loadForecastWorkbenchPage,
   loadMpsDetailPage,
   loadMpsListPage,
   loadPlannedBatchesPage,
@@ -119,7 +121,9 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/master-data/customers', MASTER_DATA_PERMISSIONS.customerView, loadCustomersPage, 'CustomersPage'),
     appPage(parent, '/planning/sales-history', PLANNING_PERMISSIONS.salesView, loadSalesHistoryPage, 'SalesHistoryPage'),
     appPage(parent, '/planning/parameters', PLANNING_PERMISSIONS.parameterManage, loadPlanningParametersPage, 'PlanningParametersPage'),
+    appPage(parent, '/planning/forecasts/workbench', PLANNING_PERMISSIONS.forecastView, loadForecastWorkbenchPage, 'ForecastWorkbenchPage'),
     appPage(parent, '/planning/forecasts', PLANNING_PERMISSIONS.forecastView, loadForecastsPage, 'ForecastsPage'),
+    appPage(parent, '/planning/demand-signals', PLANNING_PERMISSIONS.forecastView, loadDemandSignalsPage, 'DemandSignalsPage'),
     appPage(parent, '/planning/mps', PLANNING_PERMISSIONS.mpsView, loadMpsListPage, 'MpsListPage'),
     appPage(parent, '/planning/mps/$mpsId', PLANNING_PERMISSIONS.mpsView, loadMpsDetailPage, 'MpsDetailPage'),
     appPage(parent, '/planning/planned-batches', PLANNING_PERMISSIONS.batchView, loadPlannedBatchesPage, 'PlannedBatchesPage'),

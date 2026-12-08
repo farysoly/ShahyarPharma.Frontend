@@ -3,6 +3,7 @@ import { formatInteger } from '@shahyar/lib';
 import { Alert, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
 import { useOos } from '../../api';
 import { OosRef } from './OosRef';
 import { OosStatusActions } from './OosStatusActions';
@@ -31,23 +32,25 @@ export function OosDetailsSheet({
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {data !== undefined && (
-          <div className="grid gap-4 text-sm">
-            <p>
-              {t('qc.oos.lot')}: <OosRef oos={data} asLink />
-            </p>
-            <p>
-              {t('qc.oos.testResult')}:{' '}
-              <span dir="ltr" className="font-mono">
-                {formatInteger(data.testResultId)}
-              </span>
-            </p>
-            <p>{data.description}</p>
-            <p>
-              {t('qc.oos.status')}:{' '}
-              <span dir="ltr" className="font-mono">
-                {data.statusCode}
-              </span>
-            </p>
+          <div className="grid gap-5">
+            <DetailSection title={t('detail.identity')}>
+              <DetailProperty label={t('qc.oos.lot')}>
+                <OosRef oos={data} asLink />
+              </DetailProperty>
+              <DetailProperty label={t('qc.oos.testResult')}>
+                <span dir="ltr" className="font-mono">
+                  {formatInteger(data.testResultId)}
+                </span>
+              </DetailProperty>
+              <DetailProperty label={t('qc.oos.status')}>
+                <span dir="ltr" className="font-mono">
+                  {data.statusCode}
+                </span>
+              </DetailProperty>
+              <DetailProperty label={t('qc.oos.description')} empty={data.description === ''} wide>
+                {data.description === '' ? <EmptyValue /> : data.description}
+              </DetailProperty>
+            </DetailSection>
             <OosStatusActions
               oos={data}
               onRecordChanged={() => {

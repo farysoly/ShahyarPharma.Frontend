@@ -1,4 +1,5 @@
 import type { ColDef } from '@shahyar/data-grid';
+import { useLookupLabels } from '@shahyar/reference';
 import { Button } from '@shahyar/ui';
 import { useMemo } from 'react';
 
@@ -10,17 +11,17 @@ export function useParameterGridColumns(
   onEdit: (row: PlanningParameterItemView) => void,
   canEdit: boolean,
 ): ColDef<PlanningParameterItemView>[] {
+  const parameterLabel = useLookupLabels('planParams');
   return useMemo(
     () => [
       {
-        field: 'parameterCode',
+        colId: 'parameter',
         headerName: t('planning.parameter'),
-        cellRenderer: (p: { data?: PlanningParameterItemView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.parameterCode}
-            </span>
-          ),
+        valueGetter: (p: { data?: PlanningParameterItemView | undefined }) => {
+          const code = p.data?.parameterCode;
+          if (code === undefined || code === '') return '';
+          return parameterLabel(code);
+        },
       },
       {
         colId: 'scope',
@@ -37,11 +38,7 @@ export function useParameterGridColumns(
         colId: 'value',
         headerName: t('planning.value'),
         cellRenderer: (p: { data?: PlanningParameterItemView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {qtyDisplay(p.data.value)}
-            </span>
-          ),
+          p.data === undefined ? null : <span className="num">{qtyDisplay(p.data.value)}</span>,
       },
       {
         colId: 'actions',
@@ -64,6 +61,6 @@ export function useParameterGridColumns(
         },
       },
     ],
-    [canEdit, onEdit, t],
+    [canEdit, onEdit, parameterLabel, t],
   );
 }

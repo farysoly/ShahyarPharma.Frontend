@@ -7,6 +7,7 @@ export interface PickerItem {
   readonly id: number;
   readonly code: string | null;
   readonly name: string;
+  readonly itemTypeCode?: string | null;
   readonly baseUnitId: number | null;
   readonly isActive: boolean;
 }

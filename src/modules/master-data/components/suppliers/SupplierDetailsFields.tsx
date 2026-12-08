@@ -1,48 +1,52 @@
-import { ProvenanceHint } from '@shahyar/compliance';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { SupplierView } from '../../api';
 import { SUPPLIER_ENTITY } from '../../permissions';
-
-function Row({
-  label,
-  field,
-  children,
-}: {
-  readonly label: string;
-  readonly field: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-[8rem_1fr] gap-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="flex flex-wrap items-center gap-2">
-        {children}
-        <ProvenanceHint entityType={SUPPLIER_ENTITY} field={field} />
-      </dd>
-    </div>
-  );
-}
+import { DetailProperty, DetailSection, EmptyValue } from '../DetailProperties';
 
 export function SupplierDetailsFields({ supplier }: { readonly supplier: SupplierView }) {
   const { t } = useTranslation();
-  const dash = '—';
+  const contactEmpty = supplier.contactName === null || supplier.contactName === '';
+  const phoneEmpty = supplier.phone === null || supplier.phone === '';
+  const emailEmpty = supplier.email === null || supplier.email === '';
   return (
-    <dl className="grid gap-2 text-sm">
-      <Row label={t('masterData.supplier.contactName')} field="contactName">
-        {supplier.contactName ?? dash}
-      </Row>
-      <Row label={t('masterData.supplier.phone')} field="phone">
-        <span dir="ltr" className="font-mono">
-          {supplier.phone ?? dash}
-        </span>
-      </Row>
-      <Row label={t('masterData.supplier.email')} field="email">
-        <span dir="ltr" className="font-mono">
-          {supplier.email ?? dash}
-        </span>
-      </Row>
-    </dl>
+    <DetailSection title={t('masterData.supplier.section.identity')}>
+      <DetailProperty
+        label={t('masterData.supplier.contactName')}
+        field="contactName"
+        entityType={SUPPLIER_ENTITY}
+        empty={contactEmpty}
+      >
+        {contactEmpty ? <EmptyValue /> : supplier.contactName}
+      </DetailProperty>
+      <DetailProperty
+        label={t('masterData.supplier.phone')}
+        field="phone"
+        entityType={SUPPLIER_ENTITY}
+        empty={phoneEmpty}
+      >
+        {phoneEmpty ? (
+          <EmptyValue />
+        ) : (
+          <span dir="ltr" className="font-mono">
+            {supplier.phone}
+          </span>
+        )}
+      </DetailProperty>
+      <DetailProperty
+        label={t('masterData.supplier.email')}
+        field="email"
+        entityType={SUPPLIER_ENTITY}
+        empty={emailEmpty}
+      >
+        {emailEmpty ? (
+          <EmptyValue />
+        ) : (
+          <span dir="ltr" className="font-mono">
+            {supplier.email}
+          </span>
+        )}
+      </DetailProperty>
+    </DetailSection>
   );
 }

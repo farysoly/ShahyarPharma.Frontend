@@ -7,7 +7,7 @@ import type { UseFormReturn } from 'react-hook-form';
 
 import { useSuppliers } from '../../api';
 import { CheckboxField } from '../CheckboxField';
-import { ItemPicker } from '../../../../shared/pickers';
+import { ItemPicker, MANUFACTURED_ITEM_TYPE_CODES } from '../../../../shared/pickers';
 import type { ApprovedSourceForm } from './approvedSourceFormSchema';
 
 export function ApprovedSourceFormFields({
@@ -44,6 +44,7 @@ export function ApprovedSourceFormFields({
         label={t('masterData.asl.item')}
         required
         disabled={idsDisabled}
+        excludeItemTypeCodes={MANUFACTURED_ITEM_TYPE_CODES}
         value={form.watch('itemId')}
         onChange={(v) => {
           form.setValue('itemId', v, { shouldValidate: true });

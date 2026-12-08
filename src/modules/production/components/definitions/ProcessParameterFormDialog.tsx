@@ -1,4 +1,4 @@
-import { CodeField, DecimalField, FormErrorAlert, FormField, ReasonField } from '@shahyar/form-fields';
+import { DecimalField, FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
@@ -9,7 +9,8 @@ import {
   useUpdateProcessParameter,
   type ProcessParameterDefinitionView,
 } from '../../api';
-import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { emptyToNull } from '../../formText';
 import { BoolField } from '../BoolField';
 
 export function ProcessParameterFormDialog({
@@ -62,11 +63,10 @@ function ProcessParameterFormInner({
   const [isIpc, setIsIpc] = useState(parameter?.isIpc ?? false);
   const [isCritical, setIsCritical] = useState(parameter?.isCritical ?? false);
   const [isPlaceholder, setIsPlaceholder] = useState(parameter?.isPlaceholder ?? false);
-  const [changeReason, setChangeReason] = useState('');
   const pending = create.isPending || update.isPending;
   const error = create.error ?? update.error;
   const editing = parameter !== null;
-  const canSave = name.trim() !== '' && (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
+  const canSave = name.trim() !== '';
   const fields = () => ({
     name: name.trim(),
     unitId: parseIntegerText(unitId),
@@ -84,7 +84,7 @@ function ProcessParameterFormInner({
           id: stepId,
           parameterId: parameter.id,
           rowVersion: parameter.rowVersion,
-          body: { ...fields(), code: code.trim(), changeReason: emptyToNull(changeReason) },
+          body: { ...fields(), code: code.trim(), changeReason: SYSTEM_AUDIT_REASON },
         },
         {
           onSuccess: () => {
@@ -114,7 +114,6 @@ function ProcessParameterFormInner({
             <FormErrorAlert error={error} />
           </div>
         )}
-        <CodeField id="prd-par-code" value={code} creating={!editing} />
         <FormField id="prd-par-name" label={t('production.parameters.name')} required>
           <Input
             value={name}
@@ -165,7 +164,6 @@ function ProcessParameterFormInner({
           checked={isPlaceholder}
           onChange={setIsPlaceholder}
         />
-        {editing && <ReasonField id="prd-par-reason" value={changeReason} onChange={setChangeReason} />}
         <div className="flex justify-end gap-2">
           <Button
             variant="outline"

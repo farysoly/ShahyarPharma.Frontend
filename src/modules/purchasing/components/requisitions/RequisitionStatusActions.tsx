@@ -1,6 +1,4 @@
-import { useTranslation } from 'react-i18next';
-
-import { destinationStatus, StatusTimeline, TransitionActions } from '../../../workflow';
+import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import {
   useTransitionRequisition,
   type PurchaseRequisitionDetailView,
@@ -16,11 +14,10 @@ export function RequisitionStatusActions({
   readonly requisition: PurchaseRequisitionDetailView;
   readonly onRecordChanged: () => void;
 }) {
-  const { t } = useTranslation();
   const transition = useTransitionRequisition();
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-      <div className="flex flex-wrap gap-2">
+    <WorkflowPanel
+      actions={
         <TransitionActions
           integrity={requisition.integrity}
           transitions={requisition.allowedTransitions ?? []}
@@ -39,11 +36,8 @@ export function RequisitionStatusActions({
           }}
           onRecordChanged={onRecordChanged}
         />
-      </div>
-      <div className="grid gap-2">
-        <h3 className="font-semibold">{t('purchasing.history')}</h3>
-        <StatusTimeline entityType={PURCHASE_REQUISITION_ENTITY} entityId={requisition.id} />
-      </div>
-    </section>
+      }
+      timeline={<StatusTimeline entityType={PURCHASE_REQUISITION_ENTITY} entityId={requisition.id} />}
+    />
   );
 }

@@ -4890,6 +4890,139 @@
         "x-permission": "Production.Yield.Manage"
       }
     },
+    "/v1/planning/demand-signals": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_listDemandSignals",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemandSignalListView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.View"
+      },
+      "put": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_upsertDemandSignal",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertDemandSignalCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.Adjust"
+      }
+    },
+    "/v1/planning/demand-signals/{id}": {
+      "delete": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_deleteDemandSignal",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.Adjust"
+      }
+    },
     "/v1/planning/forecasts": {
       "get": {
         "tags": [
@@ -4924,6 +5057,97 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ForecastMatrixView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.View"
+      }
+    },
+    "/v1/planning/forecasts/workbench": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_getWorkbench",
+        "parameters": [
+          {
+            "name": "forecastRunId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastWorkbenchListView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.View"
+      }
+    },
+    "/v1/planning/forecasts/workbench/{productId}": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_getWorkbenchProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "forecastRunId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastWorkbenchProductView"
                 }
               }
             }
@@ -5828,6 +6052,269 @@
           }
         },
         "x-permission": "Planning.Sales.Manage"
+      }
+    },
+    "/v1/planning/sales-history/import-template": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_getImportTemplate",
+        "parameters": [
+          {
+            "name": "fromYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int16"
+            }
+          },
+          {
+            "name": "fromMonth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "uint8"
+            }
+          },
+          {
+            "name": "toYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int16"
+            }
+          },
+          {
+            "name": "toMonth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "uint8"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SalesHistoryImportTemplateView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Sales.View"
+      }
+    },
+    "/v1/planning/sales-history/bulk": {
+      "put": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_bulkUpsertSalesHistory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpsertSalesHistoryCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpsertSalesHistoryResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Sales.Manage"
+      }
+    },
+    "/v1/planning/sales-history/import": {
+      "post": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_importSalesHistory",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportSalesHistoryCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkUpsertSalesHistoryResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Sales.Manage"
+      }
+    },
+    "/v1/planning/stockouts": {
+      "get": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_listStockouts",
+        "parameters": [
+          {
+            "name": "productIds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "name": "fromYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int16"
+            }
+          },
+          {
+            "name": "fromMonth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "uint8"
+            }
+          },
+          {
+            "name": "toYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int16"
+            }
+          },
+          {
+            "name": "toMonth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "uint8"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockoutMonthListView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.View"
+      },
+      "put": {
+        "tags": [
+          "planning"
+        ],
+        "operationId": "planning_setStockoutOverride",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetStockoutOverrideCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Planning.Forecast.Adjust"
       }
     },
     "/v1/mrp/runs": {
@@ -15261,6 +15748,85 @@
         },
         "additionalProperties": false
       },
+      "BulkSalesHistoryRow": {
+        "required": [
+          "productId",
+          "year",
+          "month",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "month": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "quantity": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BulkUpsertSalesHistoryCommand": {
+        "required": [
+          "rows",
+          "dataSourceCode",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkSalesHistoryRow"
+            }
+          },
+          "dataSourceCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "BulkUpsertSalesHistoryResult": {
+        "required": [
+          "savedCount",
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "savedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ChangePasswordCommand": {
         "required": [
           "currentPassword",
@@ -17430,6 +17996,118 @@
         },
         "additionalProperties": false
       },
+      "DemandSignalListView": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DemandSignalView"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "DemandSignalView": {
+        "required": [
+          "id",
+          "signalTypeCode",
+          "productId",
+          "categoryCode",
+          "fromYear",
+          "fromMonth",
+          "toYear",
+          "toMonth",
+          "percentEffect",
+          "qtyEffect",
+          "confidencePct",
+          "note",
+          "audit",
+          "rowVersion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "signalTypeCode": {
+            "type": "string"
+          },
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "categoryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromYear": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "fromMonth": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "toYear": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "toMonth": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "percentEffect": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "qtyEffect": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "confidencePct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "audit": {
+            "$ref": "#/components/schemas/AuditStampView"
+          },
+          "rowVersion": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "DeviationDetail": {
         "required": [
           "id",
@@ -18559,6 +19237,98 @@
         "additionalProperties": false,
         "description": "`role`: who enters it (ManualEntry); `location`: menu (ManualEntry), settings screen (BaseDefinition) or external\r\n        system (Integration); `formula`: rule or engine (SystemCalculation); `note`: free text. Texts are Persian."
       },
+      "ForecastCandidateView": {
+        "required": [
+          "methodCode",
+          "wape",
+          "mase",
+          "bias"
+        ],
+        "type": "object",
+        "properties": {
+          "methodCode": {
+            "type": "string"
+          },
+          "wape": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "mase": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "bias": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastInsightView": {
+        "required": [
+          "code",
+          "severity",
+          "titleFa",
+          "detailFa",
+          "suggestedQty",
+          "year",
+          "month"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "titleFa": {
+            "type": "string"
+          },
+          "detailFa": {
+            "type": "string"
+          },
+          "suggestedQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "year": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int16"
+          },
+          "month": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint8"
+          }
+        },
+        "additionalProperties": false
+      },
       "ForecastMatrixCellView": {
         "required": [
           "id",
@@ -18570,6 +19340,8 @@
           "adjustReason",
           "actualQty",
           "effectiveQty",
+          "lowerQty",
+          "upperQty",
           "rowVersion"
         ],
         "type": "object",
@@ -18634,6 +19406,24 @@
             "format": "decimal",
             "x-decimal-kind": "quantity"
           },
+          "lowerQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "upperQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
           "rowVersion": {
             "type": [
               "null",
@@ -18671,7 +19461,14 @@
           "productCode",
           "productName",
           "methodCode",
+          "appliedMethod",
+          "dataTier",
+          "abcClass",
+          "xyzClass",
           "accuracyPct",
+          "wape",
+          "bias",
+          "insightCount",
           "cells"
         ],
         "type": "object",
@@ -18689,6 +19486,30 @@
           "methodCode": {
             "type": "string"
           },
+          "appliedMethod": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dataTier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "abcClass": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "xyzClass": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "accuracyPct": {
             "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
             "type": [
@@ -18697,6 +19518,28 @@
             ],
             "format": "decimal",
             "x-decimal-kind": "percent"
+          },
+          "wape": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "bias": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "insightCount": {
+            "type": "integer",
+            "format": "int32"
           },
           "cells": {
             "type": "array",
@@ -18766,6 +19609,234 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ForecastMatrixProductView"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastSeriesPointView": {
+        "required": [
+          "year",
+          "month",
+          "isHistory",
+          "actualQty",
+          "calculatedQty",
+          "adjustedQty",
+          "lowerQty",
+          "upperQty",
+          "isCensored"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "month": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "isHistory": {
+            "type": "boolean"
+          },
+          "actualQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "calculatedQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "adjustedQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "lowerQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "upperQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "isCensored": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastWorkbenchListView": {
+        "required": [
+          "products"
+        ],
+        "type": "object",
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastWorkbenchProductSummaryView"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastWorkbenchProductSummaryView": {
+        "required": [
+          "productId",
+          "productCode",
+          "productName",
+          "categoryCode",
+          "requestedMethod",
+          "appliedMethod",
+          "dataTier",
+          "abcClass",
+          "xyzClass",
+          "accuracyPct",
+          "wape",
+          "bias",
+          "fvaPct",
+          "topSeverity",
+          "insightCount"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "productCode": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "categoryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedMethod": {
+            "type": "string"
+          },
+          "appliedMethod": {
+            "type": "string"
+          },
+          "dataTier": {
+            "type": "string"
+          },
+          "abcClass": {
+            "type": "string"
+          },
+          "xyzClass": {
+            "type": "string"
+          },
+          "accuracyPct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "wape": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "bias": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "fvaPct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "topSeverity": {
+            "type": "string"
+          },
+          "insightCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForecastWorkbenchProductView": {
+        "required": [
+          "summary",
+          "insights",
+          "series",
+          "candidates",
+          "openOrders"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/ForecastWorkbenchProductSummaryView"
+          },
+          "insights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastInsightView"
+            }
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastSeriesPointView"
+            }
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ForecastCandidateView"
+            }
+          },
+          "openOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpenOrderMonthView"
             }
           }
         },
@@ -19350,6 +20421,25 @@
           },
           "rowVersion": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ImportSalesHistoryCommand": {
+        "required": [
+          "csvText",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "csvText": {
+            "type": "string"
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -21473,6 +22563,31 @@
                 "$ref": "#/components/schemas/SignatureReceiptView"
               }
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "OpenOrderMonthView": {
+        "required": [
+          "year",
+          "month",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "month": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "quantity": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": "string",
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
           }
         },
         "additionalProperties": false
@@ -25122,6 +26237,22 @@
         },
         "additionalProperties": false
       },
+      "SalesHistoryImportTemplateView": {
+        "required": [
+          "fileName",
+          "csvText"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "csvText": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "SalesHistoryMatrixCellView": {
         "required": [
           "year",
@@ -25129,7 +26260,11 @@
           "id",
           "quantity",
           "dataSourceCode",
-          "rowVersion"
+          "rowVersion",
+          "isReadOnly",
+          "shipmentQty",
+          "hasConflict",
+          "isCensored"
         ],
         "type": "object",
         "properties": {
@@ -25168,6 +26303,24 @@
               "null",
               "string"
             ]
+          },
+          "isReadOnly": {
+            "type": "boolean"
+          },
+          "shipmentQty": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "hasConflict": {
+            "type": "boolean"
+          },
+          "isCensored": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -25195,6 +26348,9 @@
           "productId",
           "productCode",
           "productName",
+          "categoryCode",
+          "unitCode",
+          "unitNameFa",
           "cells"
         ],
         "type": "object",
@@ -25208,6 +26364,24 @@
           },
           "productName": {
             "type": "string"
+          },
+          "categoryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitNameFa": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "cells": {
             "type": "array",
@@ -25617,6 +26791,47 @@
         "properties": {
           "methodCode": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SetStockoutOverrideCommand": {
+        "required": [
+          "productId",
+          "year",
+          "month",
+          "isStockout",
+          "note",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "month": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "isStockout": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -26408,6 +27623,56 @@
                 "$ref": "#/components/schemas/SignatureRequest"
               }
             ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "StockoutMonthListView": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockoutMonthView"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "StockoutMonthView": {
+        "required": [
+          "productId",
+          "year",
+          "month",
+          "isAutoDetected",
+          "isStockout",
+          "hasOverride"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "year": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "month": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "isAutoDetected": {
+            "type": "boolean"
+          },
+          "isStockout": {
+            "type": "boolean"
+          },
+          "hasOverride": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -28559,6 +29824,112 @@
             "type": "string",
             "format": "decimal",
             "x-decimal-kind": "percent"
+          },
+          "changeReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpsertDemandSignalCommand": {
+        "required": [
+          "id",
+          "signalTypeCode",
+          "productId",
+          "categoryCode",
+          "fromYear",
+          "fromMonth",
+          "toYear",
+          "toMonth",
+          "percentEffect",
+          "qtyEffect",
+          "confidencePct",
+          "note",
+          "ifMatch",
+          "changeReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "signalTypeCode": {
+            "type": "string"
+          },
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "categoryCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fromYear": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "fromMonth": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "toYear": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "toMonth": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "percentEffect": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "qtyEffect": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "confidencePct": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "percent"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ifMatch": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "changeReason": {
             "type": [

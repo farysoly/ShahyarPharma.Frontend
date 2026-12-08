@@ -26,7 +26,9 @@ export function FilledIcon({
 const ROUTE_ICONS: readonly [string, PageIconName][] = [
   ['/planning/sales-history', 'chart'],
   ['/planning/parameters', 'cog'],
+  ['/planning/forecasts/workbench', 'clipboard'],
   ['/planning/forecasts', 'sparkles'],
+  ['/planning/demand-signals', 'flag'],
   ['/planning/mps', 'calendar'],
   ['/planning/planned-batches', 'factory'],
   ['/mrp', 'chart'],

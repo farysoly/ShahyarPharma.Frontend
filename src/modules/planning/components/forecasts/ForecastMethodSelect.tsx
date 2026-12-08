@@ -1,36 +1,44 @@
 import { formatInteger } from '@shahyar/lib';
-import { LookupSelect } from '@shahyar/reference';
+import { LookupSelect, useLookupLabels } from '@shahyar/reference';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useSetProductForecastMethod, type ForecastMatrixProductView } from '../../api';
+import type { ForecastMatrixProductView } from '../../api';
 
 export function ForecastMethodSelect({
   product,
   disabled,
+  busy,
+  failed,
+  onChange,
 }: {
   readonly product: ForecastMatrixProductView;
   readonly disabled: boolean;
+  readonly busy: boolean;
+  readonly failed: boolean;
+  readonly onChange: (methodCode: string) => void;
 }) {
   const { t } = useTranslation();
-  const setMethod = useSetProductForecastMethod();
-  if (disabled) {
-    return (
-      <span dir="ltr" className="font-mono">
-        {product.methodCode}
-      </span>
-    );
+  const methodLabel = useLookupLabels('forecastMethods');
+  const [pendingCode, setPendingCode] = useState<string | null>(null);
+  const value = failed ? product.methodCode : (pendingCode ?? product.methodCode);
+  if (disabled && !busy) {
+    return <span className="text-sm">{methodLabel(value)}</span>;
   }
   return (
-    <LookupSelect
-      id={`pln-fc-method-${formatInteger(product.productId)}`}
-      label={t('planning.method')}
-      typeCode="forecastMethods"
-      value={product.methodCode}
-      onChange={(code) => {
-        if (code === '' || code === product.methodCode) return;
-        setMethod.mutate({ productId: product.productId, body: { methodCode: code } });
-      }}
-      disabled={setMethod.isPending}
-    />
+    <div className="[&_.grid]:gap-0 [&_label]:sr-only [&_select]:h-8 [&_select]:py-0 [&_select]:text-xs">
+      <LookupSelect
+        id={`pln-fc-method-${formatInteger(product.productId)}`}
+        label={t('planning.method')}
+        typeCode="forecastMethods"
+        value={value}
+        onChange={(code) => {
+          if (code === '' || code === value) return;
+          setPendingCode(code);
+          onChange(code);
+        }}
+        disabled={busy}
+      />
+    </div>
   );
 }

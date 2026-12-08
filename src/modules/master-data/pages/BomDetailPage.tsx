@@ -6,8 +6,8 @@ import {
   ProvenanceToggle,
 } from '@shahyar/compliance';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Spinner } from '@shahyar/ui';
+import { formatInteger, formatJalaliDateTime, parseIntegerText } from '@shahyar/lib';
+import { Alert, Badge, Button, Spinner } from '@shahyar/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -41,59 +41,70 @@ export function BomDetailPage() {
   const data = detail.data;
   return (
     <ProvenanceProvider>
-      <div className="grid gap-4">
+      <div className="grid gap-6">
         <Link to="/master-data/boms">{t('masterData.backToList')}</Link>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {data !== undefined && (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-xl font-bold">
-                {t('masterData.boms.title')} —{' '}
-                {data.itemCode === null || data.itemCode === ''
-                  ? data.itemName
-                  : `${data.itemCode} — ${data.itemName}`}{' '}
-                — {t('masterData.version')} {formatInteger(data.version)}
-              </h1>
-              <div className="flex flex-wrap items-center gap-2">
-                <span dir="ltr" className="font-mono">
-                  {data.statusCode}
-                </span>
-                <PlaceholderBadge isPlaceholder={data.isPlaceholder} />
-                <DataSourceBadge dataSourceCode={data.dataSourceCode} />
-                <ProvenanceToggle />
+            <header className="flex flex-wrap items-start justify-between gap-3">
+              <div className="grid gap-2">
+                <p className="text-xs font-semibold text-muted-foreground">{t('masterData.boms.title')}</p>
+                <h1 className="text-xl font-bold">{data.itemName}</h1>
+                <div className="flex flex-wrap items-center gap-2">
+                  {data.itemCode !== null && data.itemCode !== '' && (
+                    <Badge variant="outline">
+                      <span className="text-muted-foreground">{t('masterData.code')}</span>
+                      <span dir="ltr" className="ms-1.5 font-mono">
+                        {data.itemCode}
+                      </span>
+                    </Badge>
+                  )}
+                  <Badge variant="outline">
+                    {t('masterData.version')} {formatInteger(data.version)}
+                  </Badge>
+                  <Badge variant="outline">
+                    <span dir="ltr" className="font-mono">
+                      {data.statusCode}
+                    </span>
+                  </Badge>
+                  {data.isLocked && <Badge variant="secondary">{t('masterData.bom.lockedBadge')}</Badge>}
+                  <PlaceholderBadge isPlaceholder={data.isPlaceholder} />
+                  <DataSourceBadge dataSourceCode={data.dataSourceCode} />
+                  <ProvenanceToggle />
+                </div>
               </div>
-            </div>
+              <div className="flex flex-wrap gap-2">
+                <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(true);
+                    }}
+                  >
+                    {t('app.edit')}
+                  </Button>
+                </Can>
+                <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={nextVersion.isPending}
+                    onClick={() => {
+                      nextVersion.mutate(data.id);
+                    }}
+                  >
+                    {t('masterData.bom.nextVersion')}
+                  </Button>
+                </Can>
+                <Can permission={MASTER_DATA_PERMISSIONS.auditView}>
+                  <AuditHistoryDrawer entityType={BOM_ENTITY} entityId={data.id} />
+                </Can>
+              </div>
+            </header>
             <ProvenanceHint entityType={BOM_ENTITY} field="*" />
             <BomHeaderFields bom={data} />
-            <div className="flex flex-wrap gap-2">
-              <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(true);
-                  }}
-                >
-                  {t('app.edit')}
-                </Button>
-              </Can>
-              <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={nextVersion.isPending}
-                  onClick={() => {
-                    nextVersion.mutate(data.id);
-                  }}
-                >
-                  {t('masterData.bom.nextVersion')}
-                </Button>
-              </Can>
-              <Can permission={MASTER_DATA_PERMISSIONS.auditView}>
-                <AuditHistoryDrawer entityType={BOM_ENTITY} entityId={data.id} />
-              </Can>
-            </div>
             <BomLinesSection bom={data} />
             {nextVersion.isError && <Alert variant="destructive">{problemMessage(nextVersion.error)}</Alert>}
             <Can permission={MASTER_DATA_PERMISSIONS.bomApprove}>
@@ -105,6 +116,9 @@ export function BomDetailPage() {
               />
             </Can>
             <BomExplosionPanel bom={data} />
+            <p className="text-xs text-muted-foreground">
+              {t('masterData.modifiedAt')}: {formatJalaliDateTime(data.audit.modifiedAtUtc) || '—'}
+            </p>
             <BomFormDialog open={editing} onOpenChange={setEditing} bom={data} />
           </>
         )}

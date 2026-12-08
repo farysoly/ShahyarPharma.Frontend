@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isApiError, problemMessage } from '@shahyar/api';
-import { FormErrorAlert, JalaliDateField, ReasonField } from '@shahyar/form-fields';
+import { FormErrorAlert, JalaliDateField } from '@shahyar/form-fields';
 import { parseIntegerText, formatInteger } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { CurrencySelect, SupplierPicker } from '../../../../shared/pickers';
 import {
   useCreateOrder,
@@ -46,13 +47,12 @@ export function PurchaseOrderFormDialog({
       expectedDate: order?.expectedDate ?? '',
       currencyCode: order?.currencyCode ?? 'IRR',
       lines: order === null ? [emptyPurchaseOrderLine()] : order.lines.map(fromView),
-      changeReason: '',
+      changeReason: SYSTEM_AUDIT_REASON,
     },
   });
   const supplierId = useWatch({ control: form.control, name: 'supplierId' });
   const expectedDate = useWatch({ control: form.control, name: 'expectedDate' });
   const currencyCode = useWatch({ control: form.control, name: 'currencyCode' });
-  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const lines = useWatch({ control: form.control, name: 'lines' });
   const fieldMessage = (name: keyof PurchaseOrderForm) => {
     const m = form.formState.errors[name]?.message;
@@ -144,20 +144,6 @@ export function PurchaseOrderFormDialog({
             fieldMessage={lineMessage}
             lineError={(index) => aslError(mutation.error, lines[index])}
           />
-          {order !== null && (
-            <ReasonField
-              id="po-reason"
-              value={changeReason}
-              onChange={(v) => {
-                form.setValue('changeReason', v, { shouldValidate: true });
-              }}
-              error={
-                form.formState.errors.changeReason?.message === undefined
-                  ? undefined
-                  : t(form.formState.errors.changeReason.message)
-              }
-            />
-          )}
           <div className="flex justify-end gap-2">
             <Button
               type="button"

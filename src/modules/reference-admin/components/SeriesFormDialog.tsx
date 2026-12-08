@@ -1,8 +1,9 @@
-import { CodeField, FormErrorAlert, FormField, ReasonField, SelectField } from '@shahyar/form-fields';
+import { FormErrorAlert, FormField, SelectField } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SYSTEM_AUDIT_REASON } from '../../../shared/form';
 import { useCreateNumberSeries, useUpdateNumberSeries, type NumberSeriesView } from '../api';
 
 const POLICIES = ['Never', 'Yearly', 'Monthly'] as const;
@@ -20,11 +21,9 @@ export function SeriesFormDialog({
   const create = useCreateNumberSeries();
   const update = useUpdateNumberSeries();
   const mutation = series === null ? create : update;
-  const [code, setCode] = useState(series?.code ?? '');
   const [nameFa, setNameFa] = useState(series?.nameFa ?? '');
   const [pattern, setPattern] = useState(series?.pattern ?? '');
   const [resetPolicy, setResetPolicy] = useState(series?.resetPolicy ?? 'Never');
-  const [changeReason, setChangeReason] = useState('');
   const policyOptions = POLICIES.map((p) => ({
     value: p,
     label: t(`ref.series.reset${p}`),
@@ -34,11 +33,9 @@ export function SeriesFormDialog({
       open={open}
       onOpenChange={(next) => {
         if (next) {
-          setCode(series?.code ?? '');
           setNameFa(series?.nameFa ?? '');
           setPattern(series?.pattern ?? '');
           setResetPolicy(series?.resetPolicy ?? 'Never');
-          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -67,13 +64,12 @@ export function SeriesFormDialog({
               {
                 id: series.id,
                 rowVersion: series.rowVersion,
-                body: { nameFa: nameFa.trim(), pattern: pattern.trim(), changeReason: changeReason.trim() },
+                body: { nameFa: nameFa.trim(), pattern: pattern.trim(), changeReason: SYSTEM_AUDIT_REASON },
               },
               { onSuccess: close },
             );
           }}
         >
-          <CodeField id="ref-series-code" value={code} creating={series === null} />
           <FormField id="ref-series-name" label={t('ref.series.name')} required>
             <Input
               id="ref-series-name"
@@ -107,9 +103,6 @@ export function SeriesFormDialog({
               options={policyOptions}
               onChange={setResetPolicy}
             />
-          )}
-          {series !== null && (
-            <ReasonField id="ref-series-reason" value={changeReason} onChange={setChangeReason} required />
           )}
           <div className="flex justify-end">
             <Button type="submit" disabled={mutation.isPending}>

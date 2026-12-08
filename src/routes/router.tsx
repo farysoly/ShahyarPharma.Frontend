@@ -1,7 +1,7 @@
 ﻿import { createRootRoute, createRoute, lazyRouteComponent, Outlet } from '@tanstack/react-router';
 
 import { identityAccessNav } from '@shahyar/identity-access';
-import { AppLayout, loadLoginPage, loadSetupPage } from '../modules/app-shell';
+import { AppLayout, DocumentTitle, loadLoginPage, loadSetupPage } from '../modules/app-shell';
 import { identityAdminNav, loadChangePasswordPage, loadProfilePage } from '../modules/identity-admin';
 import { loadDashboardPage } from '../modules/dashboard';
 import { referenceNav } from '@shahyar/reference';
@@ -20,22 +20,6 @@ import { qualityControlNav } from '../modules/quality-control';
 import { receivingNav } from '../modules/receiving';
 import { workflowNav } from '../modules/workflow';
 import { createAppPages } from './app-pages';
-
-const rootRoute = createRootRoute({ component: Outlet });
-
-const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/login',
-  validateSearch: (search: Record<string, unknown>): { reason?: string } =>
-    typeof search['reason'] === 'string' ? { reason: search['reason'] } : {},
-  component: lazyRouteComponent(loadLoginPage, 'LoginPage'),
-});
-
-const setupRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/setup',
-  component: lazyRouteComponent(loadSetupPage, 'SetupPage'),
-});
 
 const nav = [
   ...identityAccessNav,
@@ -56,6 +40,32 @@ const nav = [
   ...finishedGoodsNav,
   ...traceabilityNav,
 ];
+
+function RootLayout() {
+  return (
+    <>
+      <DocumentTitle nav={nav} />
+      <Outlet />
+    </>
+  );
+}
+
+const rootRoute = createRootRoute({ component: RootLayout });
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  validateSearch: (search: Record<string, unknown>): { reason?: string } =>
+    typeof search['reason'] === 'string' ? { reason: search['reason'] } : {},
+  component: lazyRouteComponent(loadLoginPage, 'LoginPage'),
+});
+
+const setupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/setup',
+  component: lazyRouteComponent(loadSetupPage, 'SetupPage'),
+});
+
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'app',

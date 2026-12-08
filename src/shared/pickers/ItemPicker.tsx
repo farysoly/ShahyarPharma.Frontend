@@ -12,6 +12,8 @@ export function ItemPicker({
   value,
   onChange,
   itemTypeCodes,
+  excludeItemIds,
+  excludeItemTypeCodes,
   required,
   error,
   disabled,
@@ -21,6 +23,8 @@ export function ItemPicker({
   readonly value: string;
   readonly onChange: (itemId: string) => void;
   readonly itemTypeCodes?: readonly string[];
+  readonly excludeItemIds?: readonly number[];
+  readonly excludeItemTypeCodes?: readonly string[];
   readonly required?: boolean;
   readonly error?: string | undefined;
   readonly disabled?: boolean;
@@ -32,13 +36,21 @@ export function ItemPicker({
     ...(searchTerm === '' ? {} : { search: searchTerm }),
     ...(typeCode === undefined || typeCode === '' ? {} : { itemTypeCode: typeCode }),
   });
+  const excluded = useMemo(() => new Set(excludeItemIds ?? []), [excludeItemIds]);
+  const excludedTypes = useMemo(() => new Set(excludeItemTypeCodes ?? []), [excludeItemTypeCodes]);
   const options = useMemo(
     () =>
-      (items.data?.items ?? []).map((item) => ({
-        value: formatInteger(item.id),
-        label: codeName(item.code, item.name),
-      })),
-    [items.data?.items],
+      (items.data?.items ?? [])
+        .filter((item) => !excluded.has(item.id))
+        .filter((item) => {
+          const type = item.itemTypeCode;
+          return type === null || type === undefined || type === '' || !excludedTypes.has(type);
+        })
+        .map((item) => ({
+          value: formatInteger(item.id),
+          label: codeName(item.code, item.name),
+        })),
+    [excluded, excludedTypes, items.data?.items],
   );
   return (
     <SearchSelect

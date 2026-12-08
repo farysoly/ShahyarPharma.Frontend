@@ -1,4 +1,4 @@
-import { CodeField, FormField } from '@shahyar/form-fields';
+import { FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Input } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
@@ -10,16 +10,13 @@ import type { SupplierForm } from './supplierFormSchema';
 export function SupplierFormFields({
   form,
   fieldMessage,
-  codeDisabled,
 }: {
   readonly form: UseFormReturn<SupplierForm>;
   readonly fieldMessage: (name: keyof SupplierForm) => string | undefined;
-  readonly codeDisabled: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <>
-      <CodeField id="md-sup-code" value={form.watch('code')} creating={!codeDisabled} />
       <FormField id="md-sup-name" label={t('masterData.name')} required error={fieldMessage('name')}>
         <Input
           value={form.watch('name')}

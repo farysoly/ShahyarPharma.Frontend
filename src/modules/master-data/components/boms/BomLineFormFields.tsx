@@ -1,5 +1,6 @@
-import { DecimalField, IntegerField } from '@shahyar/form-fields';
+import { DecimalField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { UseFormReturn } from 'react-hook-form';
 
@@ -11,34 +12,30 @@ export function BomLineFormFields({
   form,
   fieldMessage,
   quantityDisabled,
+  ownerItemId,
 }: {
   readonly form: UseFormReturn<BomLineForm>;
   readonly fieldMessage: (name: keyof BomLineForm) => string | undefined;
   readonly quantityDisabled: boolean;
+  readonly ownerItemId: number;
 }) {
   const { t } = useTranslation();
+  const excludeItemIds = useMemo(() => [ownerItemId], [ownerItemId]);
   return (
     <>
-      <IntegerField
-        id="md-bl-no"
-        label={t('masterData.bomLine.lineNo')}
-        required
-        value={form.watch('lineNo')}
-        onChange={(v) => {
-          form.setValue('lineNo', v, { shouldValidate: true });
-        }}
-        error={fieldMessage('lineNo')}
-      />
-      <ItemPicker
-        id="md-bl-component"
-        label={t('masterData.bomLine.component')}
-        value={form.watch('componentItemId')}
-        onChange={(v) => {
-          form.setValue('componentItemId', v, { shouldValidate: true });
-        }}
-        required
-        error={fieldMessage('componentItemId')}
-      />
+      <div className="md:col-span-2">
+        <ItemPicker
+          id="md-bl-component"
+          label={t('masterData.bomLine.component')}
+          value={form.watch('componentItemId')}
+          onChange={(v) => {
+            form.setValue('componentItemId', v, { shouldValidate: true });
+          }}
+          excludeItemIds={excludeItemIds}
+          required
+          error={fieldMessage('componentItemId')}
+        />
+      </div>
       <DecimalField
         id="md-bl-qty"
         label={t('masterData.bomLine.quantity')}
@@ -129,20 +126,6 @@ export function BomLineFormFields({
           form.setValue('isAssayAdjusted', v);
         }}
       />
-      {form.watch('isAssayAdjusted') ? (
-        <DecimalField
-          id="md-bl-ref-assay"
-          label={t('masterData.bomLine.referenceAssayPct')}
-          kind="percent"
-          required
-          value={form.watch('referenceAssayPct')}
-          onChange={(v) => {
-            form.setValue('referenceAssayPct', v, { shouldValidate: true });
-          }}
-          error={fieldMessage('referenceAssayPct')}
-          disabled={quantityDisabled}
-        />
-      ) : null}
       <CheckboxField
         id="md-bl-placeholder"
         label={t('masterData.placeholder')}
@@ -151,6 +134,22 @@ export function BomLineFormFields({
           form.setValue('isPlaceholder', v);
         }}
       />
+      {form.watch('isAssayAdjusted') ? (
+        <div className="md:col-span-2">
+          <DecimalField
+            id="md-bl-ref-assay"
+            label={t('masterData.bomLine.referenceAssayPct')}
+            kind="percent"
+            required
+            value={form.watch('referenceAssayPct')}
+            onChange={(v) => {
+              form.setValue('referenceAssayPct', v, { shouldValidate: true });
+            }}
+            error={fieldMessage('referenceAssayPct')}
+            disabled={quantityDisabled}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

@@ -1,68 +1,103 @@
-import { ProvenanceHint } from '@shahyar/compliance';
 import { formatInteger } from '@shahyar/lib';
-import type { ReactNode } from 'react';
+import { useLookupLabels } from '@shahyar/reference';
 import { useTranslation } from 'react-i18next';
 
 import type { ProductDetailView } from '../../api';
 import { PRODUCT_ENTITY } from '../../permissions';
+import { DetailProperty, DetailSection, EmptyValue } from '../DetailProperties';
 
-function Row({
-  label,
-  field,
-  children,
-}: {
-  readonly label: string;
-  readonly field: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <div className="grid grid-cols-[10rem_1fr] gap-2">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="flex flex-wrap items-center gap-2">
-        {children}
-        <ProvenanceHint entityType={PRODUCT_ENTITY} field={field} />
-      </dd>
-    </div>
-  );
+function lookupText(
+  code: string | null,
+  labelOf: (code: string) => string,
+): { empty: boolean; text: string } {
+  if (code === null || code.trim() === '') return { empty: true, text: '' };
+  return { empty: false, text: labelOf(code) };
 }
 
 export function ProductDetailsFields({ product }: { readonly product: ProductDetailView }) {
   const { t } = useTranslation();
-  const dash = '—';
+  const packagingLabel = useLookupLabels('packagingTypes');
+  const categoryLabel = useLookupLabels('productCategories');
+  const packaging = lookupText(product.packagingTypeCode, packagingLabel);
+  const category = lookupText(product.categoryCode, categoryLabel);
+  const perPrimary = product.perPrimary === null ? null : formatInteger(product.perPrimary);
+  const primaryPerCarton = product.primaryPerCarton === null ? null : formatInteger(product.primaryPerCarton);
+  const cartonPerMaster = product.cartonPerMaster === null ? null : formatInteger(product.cartonPerMaster);
+  const minShelf =
+    product.minShelfLifeForDispatchMonths === null
+      ? null
+      : formatInteger(product.minShelfLifeForDispatchMonths);
+  const token =
+    product.batchCodeToken === null || product.batchCodeToken.trim() === '' ? null : product.batchCodeToken;
   return (
-    <dl className="grid gap-2 text-sm">
-      <Row label={t('masterData.product.packagingType')} field="packagingTypeCode">
-        <span dir="ltr" className="font-mono">
-          {product.packagingTypeCode ?? dash}
-        </span>
-      </Row>
-      <Row label={t('masterData.product.perPrimary')} field="perPrimary">
-        {product.perPrimary === null ? dash : formatInteger(product.perPrimary)}
-      </Row>
-      <Row label={t('masterData.product.primaryPerCarton')} field="primaryPerCarton">
-        {product.primaryPerCarton === null ? dash : formatInteger(product.primaryPerCarton)}
-      </Row>
-      <Row label={t('masterData.product.cartonPerMaster')} field="cartonPerMaster">
-        {product.cartonPerMaster === null ? dash : formatInteger(product.cartonPerMaster)}
-      </Row>
-      <Row
-        label={t('masterData.product.minShelfLifeForDispatchMonths')}
-        field="minShelfLifeForDispatchMonths"
-      >
-        {product.minShelfLifeForDispatchMonths === null
-          ? dash
-          : formatInteger(product.minShelfLifeForDispatchMonths)}
-      </Row>
-      <Row label={t('masterData.product.batchCodeToken')} field="batchCodeToken">
-        <span dir="ltr" className="font-mono">
-          {product.batchCodeToken ?? dash}
-        </span>
-      </Row>
-      <Row label={t('masterData.product.category')} field="categoryCode">
-        <span dir="ltr" className="font-mono">
-          {product.categoryCode ?? dash}
-        </span>
-      </Row>
-    </dl>
+    <div className="grid gap-5">
+      <DetailSection title={t('masterData.product.packaging')}>
+        <DetailProperty
+          label={t('masterData.product.packagingType')}
+          field="packagingTypeCode"
+          entityType={PRODUCT_ENTITY}
+          empty={packaging.empty}
+        >
+          {packaging.empty ? <EmptyValue /> : packaging.text}
+        </DetailProperty>
+        <DetailProperty
+          label={t('masterData.product.perPrimary')}
+          field="perPrimary"
+          entityType={PRODUCT_ENTITY}
+          empty={perPrimary === null}
+        >
+          {perPrimary ?? <EmptyValue />}
+        </DetailProperty>
+        <DetailProperty
+          label={t('masterData.product.primaryPerCarton')}
+          field="primaryPerCarton"
+          entityType={PRODUCT_ENTITY}
+          empty={primaryPerCarton === null}
+        >
+          {primaryPerCarton ?? <EmptyValue />}
+        </DetailProperty>
+        <DetailProperty
+          label={t('masterData.product.cartonPerMaster')}
+          field="cartonPerMaster"
+          entityType={PRODUCT_ENTITY}
+          empty={cartonPerMaster === null}
+        >
+          {cartonPerMaster ?? <EmptyValue />}
+        </DetailProperty>
+      </DetailSection>
+      <DetailSection title={t('masterData.product.section.identity')}>
+        <DetailProperty
+          label={t('masterData.product.category')}
+          field="categoryCode"
+          entityType={PRODUCT_ENTITY}
+          empty={category.empty}
+        >
+          {category.empty ? <EmptyValue /> : category.text}
+        </DetailProperty>
+        <DetailProperty
+          label={t('masterData.product.minShelfLifeForDispatchMonths')}
+          field="minShelfLifeForDispatchMonths"
+          entityType={PRODUCT_ENTITY}
+          empty={minShelf === null}
+        >
+          {minShelf ?? <EmptyValue />}
+        </DetailProperty>
+        <DetailProperty
+          label={t('masterData.product.batchCodeToken')}
+          field="batchCodeToken"
+          entityType={PRODUCT_ENTITY}
+          empty={token === null}
+          wide
+        >
+          {token === null ? (
+            <EmptyValue />
+          ) : (
+            <span dir="ltr" className="font-mono">
+              {token}
+            </span>
+          )}
+        </DetailProperty>
+      </DetailSection>
+    </div>
   );
 }
