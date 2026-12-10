@@ -68,6 +68,9 @@ export function ProcessRecordsTab({
           {t('production.records.defineSteps')}
         </Link>
       ) : null}
+      {isStarted && pending !== null ? (
+        <Alert variant="warning">{t('production.records.secondPersonHint')}</Alert>
+      ) : null}
       {isStarted ? (
         <div className="flex flex-wrap gap-2">
           {stepsEmpty ? null : (
@@ -147,7 +150,6 @@ export function ProcessRecordsTab({
           }}
           meaningCode="VERIFY"
           meaningTitle={label('signMeaning', 'VERIFY')}
-          notice={t('production.records.secondPersonHint')}
           integrity={verifyRow.integrity}
           onSign={runVerify}
           onRecordChanged={() => undefined}

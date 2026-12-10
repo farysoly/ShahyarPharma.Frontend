@@ -1386,3 +1386,17 @@ seed `batch`: `PLANNED` آغازین است؛ شمارهٔ خالی همان `pl
 
 - `RequisitionsPage` / `RequisitionDetailsSheet`: از قبل دیالوگ را با `requisition={null}` / `data` صدا می‌زدند — از قبل درست بود.
 
+## FIX-MRP-EXPLOSION
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### الف-۱ — کد خطای جدا برای هر شاخهٔ انفجار
+
+**وضعیت:** بک‌اند (ریپوی ShahyarPharma.Backend).
+
+### الف-۲ — پیام‌های فارسی در فرانت
+
+**وضعیت:** اصلاح شد.
+
+شش کلید `error:mrp.run.*` کنار `explosion_unavailable` در `src/modules/mrp/i18n-keys.ts` آمد؛ کدها با بک‌اند یکی‌اند (`product_not_in_catalog`، `batch_size_unresolved`، `formula_explosion_failed`، `formula_masked`، `leaf_base_unit_missing`، `item_planning_missing`). `errorText` پارامترهای problem را به `{{productCode}}` / `{{itemCode}}` / `{{explosionCode}}` می‌دهد. کلید قدیمی ماند.
+

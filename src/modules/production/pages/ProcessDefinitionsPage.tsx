@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ChangeReasonField } from '../../../shared/form';
 import { toIdValue } from '../../../shared/ids';
-import { FilterBar, ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { ProductPicker, usePickerProducts } from '../../../shared/pickers';
 import {
@@ -59,6 +59,17 @@ export function ProcessDefinitionsPage() {
         title={t('production.definitions.title')}
         actions={
           <>
+            <div className="w-48">
+              <ProductPicker
+                id="prd-def-product"
+                label={t('production.definitions.product')}
+                value={productText}
+                onChange={(v) => {
+                  setProductText(v);
+                  bump();
+                }}
+              />
+            </div>
             <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
               <div className="flex flex-wrap items-center gap-2">
                 <CreateButton
@@ -97,27 +108,15 @@ export function ProcessDefinitionsPage() {
                     ? t('production.definitions.selectProductFirst')
                     : t('production.definitions.new'),
                 onCta: () => {
-                  if (productId === null) return;
+                  if (productId === null) {
+                    document.getElementById('prd-def-product')?.focus();
+                    return;
+                  }
                   setCreating(true);
                 },
               }
             : {}),
         }}
-        filters={
-          <FilterBar>
-            <div className="w-48">
-              <ProductPicker
-                id="prd-def-product"
-                label={t('production.definitions.product')}
-                value={productText}
-                onChange={(v) => {
-                  setProductText(v);
-                  bump();
-                }}
-              />
-            </div>
-          </FilterBar>
-        }
       >
         <DataGrid<ProcessStepDefinitionView>
           columns={columns}
