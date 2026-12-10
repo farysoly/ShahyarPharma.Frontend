@@ -1,19 +1,34 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  resolveChangeReason,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import { useCreateBomLine, useUpdateBomLine, type BomDetailView, type BomLineView } from '../../api';
+import { DRAFT_BOM_STATUS_CODE } from '../../draftBomStatusCode';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
 import { isMasked } from '../../masked';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { BomLineFormFields } from './BomLineFormFields';
-import { bomLineEditFormSchema, bomLineFormSchema, type BomLineForm } from './bomLineFormSchema';
+import {
+  bomLineEditFormSchema,
+  bomLineFormSchema,
+  bomLineFormSchemaWithAssay,
+  type BomLineForm,
+} from './bomLineFormSchema';
 
 function nextBomLineNo(lines: readonly BomLineView[]): number {
   let max = 0;
@@ -43,12 +58,13 @@ export function BomLineFormDialog({
   const canSeeFormula = useCan(MASTER_DATA_PERMISSIONS.formulaView);
   const masked = line !== null && isMasked(line);
   const blocked = masked && !canSeeFormula;
+  const isDraft = bom.statusCode === DRAFT_BOM_STATUS_CODE;
   const form = useForm<BomLineForm>({
-    resolver: zodResolver(bomLineEditFormSchema),
+    resolver: zodResolver(isDraft ? bomLineFormSchemaWithAssay : bomLineEditFormSchema),
     values: {
-      componentItemId: line === null ? '' : formatInteger(line.componentItemId),
+      componentItemId: line === null ? '' : toIdValue(line.componentItemId),
       quantity: masked ? '' : (line?.quantity ?? ''),
-      unitId: line?.unitId === null || line?.unitId === undefined ? '' : formatInteger(line.unitId),
+      unitId: line?.unitId === null || line?.unitId === undefined ? '' : toIdValue(line.unitId),
       qtyBasisCode: line?.qtyBasisCode ?? '',
       categoryCode: line?.categoryCode ?? '',
       lineRoleCode: line?.lineRoleCode ?? '',
@@ -57,14 +73,12 @@ export function BomLineFormDialog({
       wastePct: masked ? '' : (line?.wastePct ?? ''),
       isAssayAdjusted: line?.isAssayAdjusted ?? false,
       referenceAssayPct: masked ? '' : (line?.referenceAssayPct ?? ''),
-      isPlaceholder: line?.isPlaceholder ?? false,
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const fieldMessage = (name: keyof BomLineForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof BomLineForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     if (blocked) return;
     const componentItemId = parseIntegerText(v.componentItemId);
@@ -82,8 +96,8 @@ export function BomLineFormDialog({
       wastePct: masked ? line.wastePct : emptyToNull(v.wastePct),
       isAssayAdjusted: v.isAssayAdjusted,
       referenceAssayPct: v.isAssayAdjusted ? emptyToNull(v.referenceAssayPct) : null,
-      isPlaceholder: v.isPlaceholder,
-      changeReason: emptyToNull(v.changeReason),
+      isPlaceholder: false,
+      changeReason: isDraft ? resolveChangeReason(v.changeReason) : emptyToNull(v.changeReason),
     };
     const done = {
       onSuccess: () => {
@@ -109,7 +123,7 @@ export function BomLineFormDialog({
         {blocked && <Alert variant="warning">{t('masterData.bomLine.maskedEditBlocked')}</Alert>}
         {masked && !blocked && <Alert variant="warning">{t('masterData.masked')}</Alert>}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -122,7 +136,18 @@ export function BomLineFormDialog({
             quantityDisabled={masked}
             ownerItemId={bom.itemId}
           />
-          <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+          {isDraft ? null : (
+            <ChangeReasonField
+              id="md-bl-reason"
+              value={changeReason}
+              required
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={`${formFooterClass} flex-wrap items-center`}>
             {onDeactivate !== undefined && (
               <Button type="button" variant="outline" onClick={onDeactivate}>
                 {t('masterData.bomLine.deactivate')}

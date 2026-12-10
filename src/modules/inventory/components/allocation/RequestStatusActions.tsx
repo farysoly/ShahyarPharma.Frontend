@@ -1,3 +1,4 @@
+import { useCodeLabel } from '../../../../shared/labels';
 import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionMaterialRequest, type MaterialRequestView } from '../../api';
 import { MATERIAL_REQUEST_ENTITY } from '../../permissions';
@@ -10,6 +11,7 @@ export function RequestStatusActions({
   readonly request: MaterialRequestView;
   readonly onRecordChanged: () => void;
 }) {
+  const { label } = useCodeLabel();
   const transition = useTransitionMaterialRequest();
   const allowed = request.allowedTransitions;
   return (
@@ -20,7 +22,7 @@ export function RequestStatusActions({
               <TransitionActions
                 integrity={request.integrity}
                 transitions={allowed}
-                labelFor={(tr) => tr.code}
+                labelFor={(tr) => label('transition', tr.code)}
                 pending={transition.isPending}
                 onTransition={async (args) => {
                   await transition.mutateAsync({

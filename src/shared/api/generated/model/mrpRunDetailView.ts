@@ -20,6 +20,8 @@ export interface MrpRunDetailView {
   versionNumber: number;
   audit: AuditStampView;
   rowVersion: string;
+  /** @nullable */
+  mpsNumber?: string | null;
   integrity?: null | IntegrityView;
   signatures?: SignatureReceiptView[];
   allowedTransitions?: TransitionView[];

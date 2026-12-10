@@ -1,0 +1,1 @@
+export const CHANGE_REASON_MIN_LENGTH = 5;

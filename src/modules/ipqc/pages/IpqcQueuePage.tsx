@@ -1,6 +1,5 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import type { GridQuery } from '@shahyar/data-grid';
-import { Button, Dialog, SheetContent } from '@shahyar/ui';
+import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -27,12 +26,11 @@ export function IpqcQueuePage() {
     P72: t('ipqc.queue.p72'),
   };
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('ipqc.queue.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <div role="tablist" className="flex flex-wrap gap-2">
               {IPQC_CONTROL_POINTS.map((code) => (
                 <Button
@@ -74,16 +72,14 @@ export function IpqcQueuePage() {
           loading={queue.isFetching}
         />
       </ListPage>
-      <Dialog
-        open={decisionId !== null}
-        onOpenChange={(open) => {
-          if (!open) setDecisionId(null);
-        }}
-      >
-        <SheetContent title={t('ipqc.decision.title')} closeLabel={t('app.close')}>
-          {decisionId !== null && <IpqcDecisionForm decisionId={decisionId} />}
-        </SheetContent>
-      </Dialog>
-    </ProvenanceProvider>
+      {decisionId !== null && (
+        <IpqcDecisionForm
+          decisionId={decisionId}
+          onClose={() => {
+            setDecisionId(null);
+          }}
+        />
+      )}
+    </>
   );
 }

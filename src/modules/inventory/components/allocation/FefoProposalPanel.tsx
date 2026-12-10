@@ -2,12 +2,15 @@ import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { Badge } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { useEntityLabels } from '../../../../shared/pickers';
 import type { FefoProposalView } from '../../api';
 
 export function FefoProposalPanel({ proposal }: { readonly proposal: FefoProposalView }) {
   const { t } = useTranslation();
+  const { itemLabel } = useEntityLabels({ itemIds: proposal.lines.map((line) => line.itemId) });
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       <h3 className="font-semibold">{t('inventory.allocation.propose')}</h3>
       {proposal.lines.map((line) => (
         <div
@@ -15,9 +18,7 @@ export function FefoProposalPanel({ proposal }: { readonly proposal: FefoProposa
           className="grid gap-2 rounded-md border border-border p-3 text-sm"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <span dir="ltr" className="font-mono">
-              {formatInteger(line.itemId)}
-            </span>
+            <span>{itemLabel(line.itemId)}</span>
             <span>
               {t('inventory.allocation.requiredQty')}: {formatDecimal(line.requiredQty)}
             </span>
@@ -31,7 +32,7 @@ export function FefoProposalPanel({ proposal }: { readonly proposal: FefoProposa
           <ul className="grid gap-1">
             {line.proposals.map((item) => (
               <li
-                key={`${formatInteger(item.lotId)}-${formatInteger(item.containerId ?? 0)}-${formatInteger(item.fefoOrder)}`}
+                key={`${toIdValue(item.lotId)}-${toIdValue(item.containerId ?? 0)}-${toIdValue(item.fefoOrder)}`}
                 className="flex flex-wrap gap-2"
               >
                 <span dir="ltr" className="font-mono">

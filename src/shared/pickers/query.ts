@@ -3,6 +3,9 @@ export interface Paged<T> {
   readonly total: number;
 }
 
+/** Reference pickers (units, items, products, counterparties): five minutes. */
+export const PICKER_STALE_MS = 5 * 60_000;
+
 export function withQuery(
   path: string,
   params: Readonly<Record<string, string | number | boolean | undefined>>,
@@ -18,4 +21,12 @@ export function withQuery(
 
 export function codeName(code: string | null | undefined, name: string): string {
   return code === null || code === undefined || code === '' ? name : `${code} — ${name}`;
+}
+
+/** TanStack Query v5: disabled queries stay `isPending`; loading is only in-flight fetch. */
+export function queryIsLoading(query: {
+  readonly isPending: boolean;
+  readonly isFetching: boolean;
+}): boolean {
+  return query.isPending && query.isFetching;
 }

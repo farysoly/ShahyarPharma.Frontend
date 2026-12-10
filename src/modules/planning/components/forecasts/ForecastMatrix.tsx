@@ -3,6 +3,8 @@ import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import type {
   ForecastMatrixCellView,
   ForecastMatrixMonthView,
@@ -100,7 +102,7 @@ export function ForecastMatrix({
             <tr>
               {months.map((month) => (
                 <th
-                  key={`${formatInteger(month.year)}-${formatInteger(month.month)}`}
+                  key={`${toIdValue(month.year)}-${toIdValue(month.month)}`}
                   className={`min-w-[4.75rem] border-b border-s border-border px-1 py-1.5 text-center ${
                     month.isHistory ? 'bg-muted' : 'bg-primary/10'
                   }`}
@@ -119,10 +121,7 @@ export function ForecastMatrix({
             {data.products.map((product) => (
               <tr key={product.productId}>
                 <th className="sticky start-0 z-10 border-b border-e border-border bg-card px-3 py-2 text-start align-top font-medium">
-                  <div>{product.productName}</div>
-                  <div dir="ltr" className="font-mono text-[11px] font-normal text-muted-foreground">
-                    {product.productCode}
-                  </div>
+                  <div>{entityLabel(product.productName, product.productCode)}</div>
                   <div className="mt-2">
                     <ForecastMethodSelect
                       product={product}
@@ -150,7 +149,7 @@ export function ForecastMatrix({
                   const cell = cellOf(product, month);
                   return (
                     <td
-                      key={`${formatInteger(product.productId)}-${formatInteger(month.year)}-${formatInteger(month.month)}`}
+                      key={`${toIdValue(product.productId)}-${toIdValue(month.year)}-${toIdValue(month.month)}`}
                       className={`border-b border-s border-border p-0 ${
                         month.isHistory ? 'bg-muted/25' : 'bg-primary/[0.04]'
                       }`}

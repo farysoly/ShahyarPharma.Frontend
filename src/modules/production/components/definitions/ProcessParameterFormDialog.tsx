@@ -1,16 +1,22 @@
 import { DecimalField, FormErrorAlert, FormField } from '@shahyar/form-fields';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  systemAuditReason,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
+import {
   useCreateProcessParameter,
   useUpdateProcessParameter,
   type ProcessParameterDefinitionView,
 } from '../../api';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
-import { emptyToNull } from '../../formText';
+import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
 import { BoolField } from '../BoolField';
 
 export function ProcessParameterFormDialog({
@@ -57,16 +63,16 @@ function ProcessParameterFormInner({
   const code = parameter?.code ?? '';
   const [name, setName] = useState(parameter?.name ?? '');
   const initialUnitId = parameter?.unitId;
-  const [unitId, setUnitId] = useState(typeof initialUnitId === 'number' ? formatInteger(initialUnitId) : '');
+  const [unitId, setUnitId] = useState(typeof initialUnitId === 'number' ? toIdValue(initialUnitId) : '');
   const [minValue, setMinValue] = useState(parameter?.minValue ?? '');
   const [maxValue, setMaxValue] = useState(parameter?.maxValue ?? '');
   const [isIpc, setIsIpc] = useState(parameter?.isIpc ?? false);
   const [isCritical, setIsCritical] = useState(parameter?.isCritical ?? false);
-  const [isPlaceholder, setIsPlaceholder] = useState(parameter?.isPlaceholder ?? false);
+  const [changeReason, setChangeReason] = useState('');
   const pending = create.isPending || update.isPending;
   const error = create.error ?? update.error;
   const editing = parameter !== null;
-  const canSave = name.trim() !== '';
+  const canSave = name.trim() !== '' && (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
   const fields = () => ({
     name: name.trim(),
     unitId: parseIntegerText(unitId),
@@ -74,7 +80,7 @@ function ProcessParameterFormInner({
     maxValue: emptyToNull(maxValue),
     isIpc,
     isCritical,
-    isPlaceholder,
+    isPlaceholder: false,
   });
   const onSave = () => {
     if (!canSave) return;
@@ -84,7 +90,7 @@ function ProcessParameterFormInner({
           id: stepId,
           parameterId: parameter.id,
           rowVersion: parameter.rowVersion,
-          body: { ...fields(), code: code.trim(), changeReason: SYSTEM_AUDIT_REASON },
+          body: { ...fields(), code: code.trim(), changeReason: systemAuditReason(changeReason) },
         },
         {
           onSuccess: () => {
@@ -108,7 +114,7 @@ function ProcessParameterFormInner({
       title={editing ? t('production.parameters.edit') : t('production.parameters.new')}
       closeLabel={t('app.close')}
     >
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+      <div className={formGridClass}>
         {error !== null && (
           <div className="md:col-span-2">
             <FormErrorAlert error={error} />
@@ -158,14 +164,12 @@ function ProcessParameterFormInner({
           checked={isCritical}
           onChange={setIsCritical}
         />
-        <BoolField
-          id="prd-par-ph"
-          label={t('production.placeholder')}
-          checked={isPlaceholder}
-          onChange={setIsPlaceholder}
-        />
-        <div className="flex justify-end gap-2">
+        {editing && (
+          <ChangeReasonField id="prd-par-reason" value={changeReason} onChange={setChangeReason} required />
+        )}
+        <div className={formFooterClass}>
           <Button
+            type="button"
             variant="outline"
             onClick={() => {
               onOpenChange(false);
@@ -174,7 +178,7 @@ function ProcessParameterFormInner({
           >
             {t('app.cancel')}
           </Button>
-          <Button onClick={onSave} disabled={pending || !canSave}>
+          <Button type="button" onClick={onSave} disabled={pending || !canSave}>
             {t('app.save')}
           </Button>
         </div>

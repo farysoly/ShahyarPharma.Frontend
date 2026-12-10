@@ -32,7 +32,7 @@ export function KpiGrid() {
   const oos = useDashOosCount(oosOk);
   const queue = useDashQcQueueCount(qcOk);
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+    <div className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr))]">
       {mpsOk && <CountCard label={t('dash.kpi.mps')} query={mps} to="/planning/mps" tone="info" />}
       {batchOk && (
         <CountCard label={t('dash.kpi.batches')} query={batches} to="/production/batches" tone="success" />

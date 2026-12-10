@@ -2,11 +2,14 @@ import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
 import { Can, SignatureDialog, useCan } from '@shahyar/gmp';
 import { Alert, Button } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { EmptyState } from '../../../../shared/list';
 import {
+  useProcessDefinitions,
   useProcessRecords,
   useVerifyProcessRecord,
   type IntegrityView,
@@ -24,14 +27,19 @@ export function ProcessRecordsTab({
   batchId,
   productId,
   integrity,
+  isStarted,
 }: {
   readonly batchId: number;
   readonly productId: number;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const canAdd = useCan(PRODUCTION_PERMISSIONS.batchExecute);
   const records = useProcessRecords(batchId);
+  const defs = useProcessDefinitions({ productId, isActive: true, page: 1, pageSize: 1 });
+  const stepsEmpty = defs.data?.total === 0;
   const verify = useVerifyProcessRecord();
   const columns = useProcessRecordGridColumns(t);
   const [creating, setCreating] = useState(false);
@@ -49,38 +57,51 @@ export function ProcessRecordsTab({
     setVerifyRow(null);
   };
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
-      <p className="text-sm text-muted-foreground">{t('production.records.secondPersonHint')}</p>
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
       {verify.isError && <Alert variant="destructive">{problemMessage(verify.error)}</Alert>}
-      <div className="flex flex-wrap gap-2">
-        <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
-          <Button
-            onClick={() => {
-              setCreating(true);
-            }}
-          >
-            {t('production.records.new')}
-          </Button>
-        </Can>
-        <Can permission={PRODUCTION_PERMISSIONS.batchVerify}>
-          <Button
-            variant="outline"
-            disabled={pending === null}
-            onClick={() => {
-              setVerifyRow(pending);
-            }}
-          >
-            {t('production.records.verify')}
-          </Button>
-        </Can>
-      </div>
+      {!isStarted ? (
+        <p className="text-sm text-muted-foreground">{t('production.records.startRequired')}</p>
+      ) : null}
+      {isStarted && stepsEmpty ? (
+        <Link to="/production/process-definitions" className="underline">
+          {t('production.records.defineSteps')}
+        </Link>
+      ) : null}
+      {isStarted ? (
+        <div className="flex flex-wrap gap-2">
+          {stepsEmpty ? null : (
+            <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
+              <Button
+                type="button"
+                onClick={() => {
+                  setCreating(true);
+                }}
+              >
+                {t('production.records.new')}
+              </Button>
+            </Can>
+          )}
+          <Can permission={PRODUCTION_PERMISSIONS.batchVerify}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending === null}
+              onClick={() => {
+                setVerifyRow(pending);
+              }}
+            >
+              {t('production.records.verify')}
+            </Button>
+          </Can>
+        </div>
+      ) : null}
       {!records.isFetching && rows.length === 0 ? (
         <EmptyState
           compact
           icon="factory"
           text={t('production.records.empty')}
-          {...(canAdd
+          {...(canAdd && isStarted && !stepsEmpty
             ? {
                 cta: t('production.records.new'),
                 onCta: () => {
@@ -116,6 +137,7 @@ export function ProcessRecordsTab({
         batchId={batchId}
         productId={productId}
         integrity={integrity}
+        isStarted={isStarted}
       />
       {verifyRow?.integrity !== null && verifyRow !== null && (
         <SignatureDialog
@@ -124,6 +146,8 @@ export function ProcessRecordsTab({
             if (!open) setVerifyRow(null);
           }}
           meaningCode="VERIFY"
+          meaningTitle={label('signMeaning', 'VERIFY')}
+          notice={t('production.records.secondPersonHint')}
           integrity={verifyRow.integrity}
           onSign={runVerify}
           onRecordChanged={() => undefined}

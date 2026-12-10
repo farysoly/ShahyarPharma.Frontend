@@ -1,10 +1,12 @@
 import { isApiError, problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import {
   useSaveDeliveryNoteLines,
   type AllocateDeliveryNoteResult,
@@ -60,15 +62,13 @@ export function DeliveryNoteLinesEditor({
     save.error.code === 'finished_goods.delivery.non_fefo_reason_required';
   const erLines = request?.lines ?? [];
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       {needsReason && <Alert variant="warning">{t('fg.delivery.nonFefoRequired')}</Alert>}
       {erLines.map((line) => (
         <div key={line.id} className="grid gap-2 rounded-md border border-border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span dir="ltr" className="font-mono">
-              {line.productName ?? formatInteger(line.productId)}
-            </span>
+            <span>{entityLabel(line.productName)}</span>
             <span>
               {t('fg.delivery.requiredQty')}: {formatDecimal(line.qty)}
             </span>
@@ -88,10 +88,10 @@ export function DeliveryNoteLinesEditor({
             .filter(({ draft }) => draft.exitRequestLineId === line.id)
             .map(({ draft, index }) => (
               <DeliveryNoteLineFields
-                key={`${formatInteger(line.id)}-${formatInteger(index)}`}
+                key={`${toIdValue(line.id)}-${toIdValue(index)}`}
                 draft={draft}
                 index={index}
-                productId={formatInteger(line.productId)}
+                productId={toIdValue(line.productId)}
                 onChange={(next) => {
                   setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
                 }}
@@ -102,7 +102,7 @@ export function DeliveryNoteLinesEditor({
             ))}
         </div>
       ))}
-      <ReasonField
+      <ChangeReasonField
         id="dn-reason"
         label={t('fg.delivery.changeReason')}
         value={changeReason}

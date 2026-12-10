@@ -1,8 +1,9 @@
-import { StatusBadge } from '@shahyar/gmp';
 import { formatInteger } from '@shahyar/lib';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { StatusChip } from '../../../../shared/ui';
 import type { TraceNode } from '../../api';
 import { isHiddenAttribute, TRACE_NODE_LABEL } from '../../constants';
 
@@ -34,9 +35,7 @@ export function TraceTreeNode({ node }: { readonly node: TraceNode }) {
           {node.number ?? formatInteger(node.id)}
         </span>
         {node.label !== null && node.label !== '' && <span>{node.label}</span>}
-        {node.statusCode !== null && node.statusCode !== '' && (
-          <StatusBadge isActive label={node.statusCode} />
-        )}
+        {node.statusCode !== null && node.statusCode !== '' && <StatusChip code={node.statusCode} />}
         {unavailable && <span className="text-amber-700">{t('traceability.unavailable')}</span>}
       </div>
       {attrEntries.length > 0 && (
@@ -57,7 +56,7 @@ export function TraceTreeNode({ node }: { readonly node: TraceNode }) {
         <ul className="grid gap-2 border-e pe-4">
           {node.children.map((child, index) => (
             <TraceTreeNode
-              key={`${child.nodeType}-${formatInteger(child.id)}-${formatInteger(index)}`}
+              key={`${child.nodeType}-${toIdValue(child.id)}-${toIdValue(index)}`}
               node={child}
             />
           ))}

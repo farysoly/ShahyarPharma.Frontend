@@ -3,11 +3,13 @@ import { formatDecimal } from '@shahyar/lib';
 import { useLookupLabels } from '@shahyar/reference';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
 import type { SpecTestView } from '../../api';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
 export function useSpecTestGridColumns(t: (k: string) => string): ColDef<SpecTestView>[] {
   const testLabel = useLookupLabels('tests');
+  const { nameByCode } = useUnitName();
   return useMemo(
     () => [
       {
@@ -23,28 +25,37 @@ export function useSpecTestGridColumns(t: (k: string) => string): ColDef<SpecTes
       {
         colId: 'minValue',
         headerName: t('masterData.specTest.min'),
+        cellClass: numericCellClass,
         valueGetter: (p: { data?: SpecTestView | undefined }) =>
-          p.data?.minValue === null || p.data?.minValue === undefined ? '—' : formatDecimal(p.data.minValue),
+          emptyCell(
+            p.data?.minValue === null || p.data?.minValue === undefined
+              ? null
+              : formatDecimal(p.data.minValue),
+          ),
       },
       {
         colId: 'maxValue',
         headerName: t('masterData.specTest.max'),
+        cellClass: numericCellClass,
         valueGetter: (p: { data?: SpecTestView | undefined }) =>
-          p.data?.maxValue === null || p.data?.maxValue === undefined ? '—' : formatDecimal(p.data.maxValue),
+          emptyCell(
+            p.data?.maxValue === null || p.data?.maxValue === undefined
+              ? null
+              : formatDecimal(p.data.maxValue),
+          ),
       },
-      { field: 'textLimit', headerName: t('masterData.specTest.textLimit') },
+      {
+        field: 'textLimit',
+        headerName: t('masterData.specTest.textLimit'),
+        valueFormatter: (p: { data?: SpecTestView | undefined }) => emptyCell(p.data?.textLimit),
+      },
       {
         field: 'unitCode',
         headerName: t('masterData.specTest.unit'),
-        cellClass: 'font-mono',
-      },
-      {
-        colId: 'placeholder',
-        headerName: t('masterData.placeholder'),
-        cellRenderer: (p: { data?: SpecTestView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
+        valueFormatter: (p: { data?: SpecTestView | undefined }) =>
+          emptyCell(nameByCode(p.data?.unitCode) || p.data?.unitCode),
       },
     ],
-    [t, testLabel],
+    [nameByCode, t, testLabel],
   );
 }

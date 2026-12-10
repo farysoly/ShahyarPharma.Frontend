@@ -2,11 +2,17 @@ import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
 import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
+import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { LotDetailView } from '../../api';
 
 export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
   const { t } = useTranslation();
+  const { nameById } = useUnitName();
+  const { itemLabel } = useEntityLabels({ itemIds: [lot.itemId] });
+  const item = itemLabel(lot.itemId);
   const supplierEmpty = lot.supplierLotNo === null || lot.supplierLotNo === '';
+  const unitName = nameById(lot.unitId);
   return (
     <DetailSection title={t('detail.identity')}>
       <DetailProperty label={t('inventory.lots.number')}>
@@ -14,10 +20,8 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
           {lot.number}
         </span>
       </DetailProperty>
-      <DetailProperty label={t('inventory.lots.item')}>
-        <span dir="ltr" className="font-mono">
-          {formatInteger(lot.itemId)}
-        </span>
+      <DetailProperty label={t('inventory.lots.item')} empty={item === '—'}>
+        {item === '—' ? <EmptyValue /> : item}
       </DetailProperty>
       <DetailProperty label={t('inventory.lots.supplierLotNo')} empty={supplierEmpty}>
         {supplierEmpty ? (
@@ -29,15 +33,11 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
         )}
       </DetailProperty>
       <DetailProperty label={t('inventory.lots.status')}>
-        <span dir="ltr" className="font-mono">
-          {lot.statusCode}
-        </span>
+        <StatusChip code={lot.statusCode} />
       </DetailProperty>
       <DetailProperty label={t('inventory.lots.qtyOnHand')}>{formatDecimal(lot.qtyOnHand)}</DetailProperty>
-      <DetailProperty label={t('inventory.lots.unit')}>
-        <span dir="ltr" className="font-mono">
-          {formatInteger(lot.unitId)}
-        </span>
+      <DetailProperty label={t('inventory.lots.unit')} empty={unitName === ''}>
+        {unitName === '' ? <EmptyValue /> : unitName}
       </DetailProperty>
       <DetailProperty label={t('inventory.lot.mfgDate')} empty={lot.mfgDate === null}>
         {lot.mfgDate === null ? <EmptyValue /> : formatJalaliDate(lot.mfgDate)}
@@ -52,13 +52,7 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
         {lot.assay === null ? <EmptyValue /> : formatDecimal(lot.assay)}
       </DetailProperty>
       <DetailProperty label={t('inventory.lot.grnLine')} empty={lot.grnLineId === null}>
-        {lot.grnLineId === null ? (
-          <EmptyValue />
-        ) : (
-          <span dir="ltr" className="font-mono">
-            {formatInteger(lot.grnLineId)}
-          </span>
-        )}
+        {lot.grnLineId === null ? <EmptyValue /> : formatInteger(lot.grnLineId)}
       </DetailProperty>
     </DetailSection>
   );

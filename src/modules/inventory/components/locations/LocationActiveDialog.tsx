@@ -1,9 +1,9 @@
 import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
 import { useSetLocationActive, type LocationView } from '../../api';
 
 export function LocationActiveDialog({
@@ -30,7 +30,7 @@ export function LocationActiveDialog({
         closeLabel={t('app.close')}
       >
         {mutate.isError && <Alert variant="destructive">{problemMessage(mutate.error)}</Alert>}
-        <ReasonField id="loc-active-reason" value={reason} onChange={setReason} />
+        <ChangeReasonField id="loc-active-reason" value={reason} onChange={setReason} />
         <div className="flex justify-end gap-2">
           <Button
             type="button"

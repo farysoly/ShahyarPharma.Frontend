@@ -6,6 +6,7 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useUnitName } from '../../../../shared/pickers';
 import { useLotContainers } from '../../../inventory';
 import { useCreateSample } from '../../api';
 
@@ -21,6 +22,7 @@ export function SampleFormDialog({
   readonly unitId: number;
 }) {
   const { t } = useTranslation();
+  const { nameById } = useUnitName();
   const create = useCreateSample();
   const containers = useLotContainers(lotId);
   const [qty, setQty] = useState('');
@@ -50,10 +52,7 @@ export function SampleFormDialog({
           onChange={setQty}
         />
         <p className="text-sm">
-          {t('qc.samples.unit')}:{' '}
-          <span dir="ltr" className="font-mono">
-            {formatInteger(unitId)}
-          </span>
+          {t('qc.samples.unit')}: {nameById(unitId)}
         </p>
         <fieldset className="grid gap-1">
           <legend className="text-sm">{t('qc.samples.containers')}</legend>

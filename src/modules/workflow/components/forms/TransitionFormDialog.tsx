@@ -17,9 +17,15 @@ import {
   type TransitionDefinitionView,
   type UpdateTransitionRequest,
 } from '../../api';
+import {
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
 import { CHANGE_REASON_MIN_ERROR } from '../../changeReason';
 import { isConfigurationSignatureRequired, toSignatureRequest } from '../../configurationSignature';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { WORKFLOW_LIMITS } from '../../limits';
 import { SetConfigurationSignatureDialog } from '../SetConfigurationSignatureDialog';
 import { transitionFormSchema, type TransitionForm } from './transitionFormShared';
@@ -76,10 +82,8 @@ export function TransitionFormDialog({
   const changeReason = useWatch({ control: form.control, name: 'changeReason' });
   const requiresReason = useWatch({ control: form.control, name: 'requiresReason' });
   const isAutomatic = useWatch({ control: form.control, name: 'isAutomatic' });
-  const fieldMessage = (name: keyof TransitionForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const fieldMessage = (name: keyof TransitionForm, fieldLabel: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, fieldLabel, t, kind);
 
   const runSubmit = useCallback(
     (signature: UpdateTransitionRequest['signature']) => {
@@ -154,7 +158,7 @@ export function TransitionFormDialog({
         >
           {mutation.isError && <FormErrorAlert error={mutation.error} />}
           <form
-            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+            className={formGridClass}
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
@@ -185,6 +189,10 @@ export function TransitionFormDialog({
               onAutomatic={(v) => {
                 form.setValue('isAutomatic', v);
               }}
+              changeReason={changeReason}
+              onChangeReason={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
             />
             {transition !== null && (
               <TransitionFormLifecycle
@@ -200,7 +208,7 @@ export function TransitionFormDialog({
                 }}
               />
             )}
-            <div className="flex justify-end gap-2">
+            <div className={formFooterClass}>
               <Button
                 type="button"
                 variant="outline"

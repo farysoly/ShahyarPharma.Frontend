@@ -12,6 +12,10 @@ export interface ProductionBatchSummaryView {
   batchNumber: string | null;
   productId: number;
   /** @nullable */
+  productCode: string | null;
+  /** @nullable */
+  productName: string | null;
+  /** @nullable */
   batchSizeId: number | null;
   /**
      * @nullable

@@ -3,10 +3,10 @@ import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { useLookupLabels } from '@shahyar/reference';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
 import type { BomLineView } from '../../api';
 import { isMasked } from '../../masked';
 import { MaskedQuantity } from '../MaskedQuantity';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
 function lookupText(code: string | null | undefined, labelOf: (code: string) => string): string {
   if (code === null || code === undefined || code === '') return '—';
@@ -23,8 +23,9 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
       {
         field: 'lineNo',
         headerName: t('masterData.bomLine.lineNo'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: BomLineView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.lineNo),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.lineNo),
       },
       {
         colId: 'component',
@@ -40,6 +41,7 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
       {
         colId: 'quantity',
         headerName: t('masterData.bomLine.quantity'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: BomLineView | undefined }) =>
           p.data === undefined ? null : (
             <MaskedQuantity quantity={p.data.quantity} unitCode={p.data.unitCode} masked={isMasked(p.data)} />
@@ -72,19 +74,21 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
       {
         colId: 'overagePct',
         headerName: t('masterData.bomLine.overagePct'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: BomLineView | undefined }) => {
           if (p.data === undefined) return null;
           if (isMasked(p.data)) return t('masterData.masked');
-          return p.data.overagePct === null ? '—' : formatDecimal(p.data.overagePct);
+          return emptyCell(p.data.overagePct === null ? null : formatDecimal(p.data.overagePct));
         },
       },
       {
         colId: 'wastePct',
         headerName: t('masterData.bomLine.wastePct'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: BomLineView | undefined }) => {
           if (p.data === undefined) return null;
           if (isMasked(p.data)) return t('masterData.masked');
-          return p.data.wastePct === null ? '—' : formatDecimal(p.data.wastePct);
+          return emptyCell(p.data.wastePct === null ? null : formatDecimal(p.data.wastePct));
         },
       },
       {
@@ -96,17 +100,14 @@ export function useBomLineGridColumns(t: (k: string) => string): ColDef<BomLineV
       {
         field: 'referenceAssayPct',
         headerName: t('masterData.bomLine.referenceAssayPct'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: BomLineView | undefined }) => {
           if (p.data === undefined) return null;
           if (isMasked(p.data)) return t('masterData.masked');
-          return p.data.referenceAssayPct === null ? '—' : formatDecimal(p.data.referenceAssayPct);
+          return emptyCell(
+            p.data.referenceAssayPct === null ? null : formatDecimal(p.data.referenceAssayPct),
+          );
         },
-      },
-      {
-        colId: 'placeholder',
-        headerName: t('masterData.placeholder'),
-        cellRenderer: (p: { data?: BomLineView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
       },
     ],
     [t, basisLabel, categoryLabel, roleLabel, packLabel],

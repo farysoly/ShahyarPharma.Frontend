@@ -27,6 +27,11 @@ export function NavGroupMenu({ group, pathname }: NavGroupMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef(0);
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) {
+    setShownPath(pathname);
+    setOpen(false);
+  }
 
   const openMenu = () => {
     window.clearTimeout(closeTimer.current);

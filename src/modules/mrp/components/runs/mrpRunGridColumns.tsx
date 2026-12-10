@@ -3,6 +3,8 @@ import { Badge } from '@shahyar/ui';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { StatusChip } from '../../../../shared/ui';
 import type { MrpRunSummaryView } from '../../api';
 
 export function useMrpRunGridColumns(t: (k: string) => string): ColDef<MrpRunSummaryView>[] {
@@ -38,18 +40,15 @@ export function useMrpRunGridColumns(t: (k: string) => string): ColDef<MrpRunSum
       {
         field: 'horizonMonths',
         headerName: t('mrp.runs.horizon'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: MrpRunSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.horizonMonths),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.horizonMonths),
       },
       {
         field: 'statusCode',
         headerName: t('mrp.runs.status'),
         cellRenderer: (p: { data?: MrpRunSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.statusCode}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         colId: 'inventoryAvailable',

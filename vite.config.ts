@@ -16,5 +16,17 @@ export default defineConfig({
   build: {
     sourcemap: true,
     target: 'es2022',
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'ag-grid', test: /[\\/]node_modules[\\/](ag-grid-community|ag-grid-react)[\\/]/ },
+            { name: 'tanstack', test: /[\\/]node_modules[\\/]@tanstack[\\/]/ },
+            { name: 'i18n', test: /[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/ },
+            { name: 'react', test: /[\\/]node_modules[\\/](react-dom|react|scheduler)[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

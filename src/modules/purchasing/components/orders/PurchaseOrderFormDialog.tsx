@@ -1,12 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isApiError, problemMessage } from '@shahyar/api';
 import { FormErrorAlert, JalaliDateField } from '@shahyar/form-fields';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import { CurrencySelect, SupplierPicker } from '../../../../shared/pickers';
 import {
   useCreateOrder,
@@ -43,7 +51,7 @@ export function PurchaseOrderFormDialog({
   const form = useForm<PurchaseOrderForm>({
     resolver: zodResolver(order === null ? purchaseOrderFormSchema : purchaseOrderEditFormSchema),
     values: {
-      supplierId: order === null ? '' : formatInteger(order.supplierId),
+      supplierId: order === null ? '' : toIdValue(order.supplierId),
       expectedDate: order?.expectedDate ?? '',
       currencyCode: order?.currencyCode ?? 'IRR',
       lines: order === null ? [emptyPurchaseOrderLine()] : order.lines.map(fromView),
@@ -54,14 +62,15 @@ export function PurchaseOrderFormDialog({
   const expectedDate = useWatch({ control: form.control, name: 'expectedDate' });
   const currencyCode = useWatch({ control: form.control, name: 'currencyCode' });
   const lines = useWatch({ control: form.control, name: 'lines' });
-  const fieldMessage = (name: keyof PurchaseOrderForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
-  const lineMessage = (index: number, name: keyof PurchaseOrderLineForm) => {
-    const m = form.formState.errors.lines?.[index]?.[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof PurchaseOrderForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
+  const lineMessage = (
+    index: number,
+    name: keyof PurchaseOrderLineForm,
+    label: string,
+    kind: 'enter' | 'select' = 'enter',
+  ) => labelledFieldError(form.formState, `lines.${String(index)}.${name}`, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const supplierId = parseIntegerText(v.supplierId);
     const bodyLines = toInputs(v.lines);
@@ -98,10 +107,11 @@ export function PurchaseOrderFormDialog({
       <DialogContent
         title={order === null ? t('purchasing.orders.create') : t('purchasing.order.edit')}
         closeLabel={t('app.close')}
+        className="max-w-4xl"
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -114,37 +124,47 @@ export function PurchaseOrderFormDialog({
             required
             value={supplierId}
             onChange={(v) => {
-              form.setValue('supplierId', v, { shouldValidate: true });
+              form.setValue('supplierId', v, setValueValidateOpts(form.formState, 'supplierId'));
             }}
-            error={fieldMessage('supplierId')}
+            error={fieldMessage('supplierId', t('purchasing.orders.supplier'), 'select')}
           />
           <JalaliDateField
             id="po-expected"
             label={t('purchasing.orders.expectedDate')}
             value={expectedDate}
             onChange={(v) => {
-              form.setValue('expectedDate', v, { shouldValidate: true });
+              form.setValue('expectedDate', v, setValueValidateOpts(form.formState, 'expectedDate'));
             }}
-            error={fieldMessage('expectedDate')}
+            error={fieldMessage('expectedDate', t('purchasing.orders.expectedDate'), 'select')}
           />
           <CurrencySelect
             id="po-currency"
             label={t('purchasing.order.currency')}
             value={currencyCode}
             onChange={(v) => {
-              form.setValue('currencyCode', v, { shouldValidate: true });
+              form.setValue('currencyCode', v, setValueValidateOpts(form.formState, 'currencyCode'));
             }}
-            error={fieldMessage('currencyCode')}
+            error={fieldMessage('currencyCode', t('purchasing.order.currency'), 'select')}
           />
           <PurchaseOrderLinesEditor
             lines={lines}
             onChange={(next) => {
-              form.setValue('lines', next, { shouldValidate: true });
+              form.setValue('lines', next, setValueValidateOpts(form.formState, 'lines'));
             }}
             fieldMessage={lineMessage}
             lineError={(index) => aslError(mutation.error, lines[index])}
           />
-          <div className="flex justify-end gap-2">
+          {order !== null && (
+            <ChangeReasonField
+              id="po-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"
@@ -166,9 +186,9 @@ export function PurchaseOrderFormDialog({
 
 function fromView(line: PurchaseOrderDetailView['lines'][number]): PurchaseOrderLineForm {
   return {
-    itemId: formatInteger(line.itemId),
+    itemId: toIdValue(line.itemId),
     qty: line.qty,
-    unitId: formatInteger(line.unitId),
+    unitId: toIdValue(line.unitId),
     unitPrice: line.unitPrice ?? '',
     receivedQty: line.receivedQty,
   };

@@ -1,10 +1,12 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { formatRefKind, useCodeLabel } from '../../../../shared/labels';
+import { StatusChip } from '../../../../shared/ui';
 import type { IpqcDecisionView } from '../../api';
 
 export function useDecisionGridColumns(t: (k: string) => string): ColDef<IpqcDecisionView>[] {
+  const { label } = useCodeLabel();
   return useMemo(
     () => [
       {
@@ -22,15 +24,18 @@ export function useDecisionGridColumns(t: (k: string) => string): ColDef<IpqcDec
         colId: 'ref',
         headerName: t('ipqc.queue.ref'),
         cellRenderer: (p: { data?: IpqcDecisionView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.refType} #{formatInteger(p.data.refId)}
-            </span>
-          ),
+          p.data === undefined
+            ? null
+            : formatRefKind(label('refKind', p.data.refType), p.data.refId, p.data.refNumber),
       },
       { field: 'outcomeCode', headerName: t('ipqc.decision.outcome') },
-      { field: 'statusCode', headerName: t('ipqc.decision.status') },
+      {
+        field: 'statusCode',
+        headerName: t('ipqc.decision.status'),
+        cellRenderer: (p: { data?: IpqcDecisionView | undefined }) =>
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
+      },
     ],
-    [t],
+    [label, t],
   );
 }

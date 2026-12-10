@@ -4,6 +4,7 @@ import { Alert, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useTransitionOverlay } from '../../../workflow';
 import { useRequisition } from '../../api';
 import { PURCHASING_PERMISSIONS } from '../../permissions';
 import { CreateOrderFromRequisitionDialog } from '../orders/CreateOrderFromRequisitionDialog';
@@ -23,59 +24,78 @@ export function RequisitionDetailsSheet({
   const detail = useRequisition(id);
   const [editing, setEditing] = useState(false);
   const [toOrder, setToOrder] = useState(false);
+  const overlay = useTransitionOverlay();
   const data = detail.data;
+  const blocking = editing || toOrder || overlay.blocking;
+  const refetch = () => {
+    void detail.refetch();
+  };
   return (
-    <Dialog
-      open={id !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <SheetContent
-        title={data === undefined ? t('purchasing.requisitions.title') : data.number}
-        closeLabel={t('app.close')}
+    <>
+      <Dialog
+        open={id !== null && !blocking}
+        onOpenChange={(open) => {
+          if (!open && !blocking) onClose();
+        }}
       >
-        {detail.isPending && <Spinner label={t('app.loading')} />}
-        {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
-        {data !== undefined && (
-          <div className="grid gap-4">
-            <RequisitionDetailsFields requisition={data} />
-            <div className="flex flex-wrap gap-2">
-              <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(true);
-                  }}
-                >
-                  {t('app.edit')}
-                </Button>
-              </Can>
-              <Can permission={PURCHASING_PERMISSIONS.orderManage}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setToOrder(true);
-                  }}
-                >
-                  {t('purchasing.requisition.toOrder')}
-                </Button>
-              </Can>
+        <SheetContent
+          title={data === undefined ? t('purchasing.requisitions.title') : data.number}
+          closeLabel={t('app.close')}
+        >
+          {detail.isPending && <Spinner label={t('app.loading')} />}
+          {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
+          {data !== undefined && (
+            <div className="grid gap-4">
+              <RequisitionDetailsFields requisition={data} />
+              <div className="flex flex-wrap gap-2">
+                <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(true);
+                    }}
+                  >
+                    {t('app.edit')}
+                  </Button>
+                </Can>
+                <Can permission={PURCHASING_PERMISSIONS.orderManage}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setToOrder(true);
+                    }}
+                  >
+                    {t('purchasing.requisition.toOrder')}
+                  </Button>
+                </Can>
+              </div>
+              <RequisitionLinesView requisition={data} />
+              <RequisitionStatusActions
+                requisition={data}
+                overlay={overlay}
+                parts="buttons"
+                onRecordChanged={refetch}
+              />
             </div>
-            <RequisitionLinesView requisition={data} />
-            <RequisitionStatusActions
-              requisition={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
-            <RequisitionFormDialog open={editing} onOpenChange={setEditing} requisition={data} />
-            <CreateOrderFromRequisitionDialog open={toOrder} onOpenChange={setToOrder} requisition={data} />
-          </div>
-        )}
-      </SheetContent>
-    </Dialog>
+          )}
+        </SheetContent>
+      </Dialog>
+      {data !== undefined && (
+        <RequisitionFormDialog open={editing} onOpenChange={setEditing} requisition={data} />
+      )}
+      {data !== undefined && (
+        <CreateOrderFromRequisitionDialog open={toOrder} onOpenChange={setToOrder} requisition={data} />
+      )}
+      {data !== undefined && (
+        <RequisitionStatusActions
+          requisition={data}
+          overlay={overlay}
+          parts="dialogs"
+          onRecordChanged={refetch}
+        />
+      )}
+    </>
   );
 }

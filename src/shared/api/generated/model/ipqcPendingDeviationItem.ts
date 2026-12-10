@@ -12,4 +12,6 @@ export interface IpqcPendingDeviationItem {
   refType: string;
   refId: number;
   finding: string;
+  /** @nullable */
+  refNumber?: string | null;
 }

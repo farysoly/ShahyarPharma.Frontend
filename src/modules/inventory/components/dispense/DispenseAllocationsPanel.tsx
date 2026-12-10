@@ -4,6 +4,7 @@ import { Badge, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useEntityLabels } from '../../../../shared/pickers';
 import type { DispenseRecordView, MaterialRequestView } from '../../api';
 import { INVENTORY_PERMISSIONS } from '../../permissions';
 import { DispenseFormDialog } from './DispenseFormDialog';
@@ -19,6 +20,7 @@ export function DispenseAllocationsPanel({
   readonly records: readonly DispenseRecordView[];
 }) {
   const { t } = useTranslation();
+  const { itemLabel } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
   const [authorAlloc, setAuthorAlloc] = useState<{
     id: number;
     lotId: number;
@@ -34,13 +36,11 @@ export function DispenseAllocationsPanel({
     })),
   );
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {rows.map(({ line, alloc, record }) => (
         <div key={alloc.id} className="grid gap-2 rounded-md border border-border p-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
-            <span dir="ltr" className="font-mono">
-              {formatInteger(line.itemId)}
-            </span>
+            <span>{itemLabel(line.itemId)}</span>
             <span>
               {t('inventory.allocation.lot')}:{' '}
               <span dir="ltr" className="font-mono">

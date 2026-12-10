@@ -16,11 +16,12 @@ function useInvalidatePlanning() {
 }
 
 /** @api-hook planning_listMps */
-export function useMpsList(params: PlanningListMpsParams) {
+export function useMpsList(params: PlanningListMpsParams, options: { readonly enabled?: boolean } = {}) {
   return useQuery({
     queryKey: [...PLANNING_KEY, 'mps', 'list', params],
     queryFn: ({ signal }) => listMps(params, { signal }),
     placeholderData: keepPreviousData,
+    enabled: options.enabled ?? true,
   });
 }
 

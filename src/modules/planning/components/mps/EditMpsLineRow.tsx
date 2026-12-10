@@ -1,10 +1,13 @@
-import { DecimalField, IntegerField, ReasonField } from '@shahyar/form-fields';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { DecimalField, IntegerField } from '@shahyar/form-fields';
+import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import type { MpsLineView, MpsProductView } from '../../api';
 import { monthLabel } from '../../monthLabel';
-import { qtyDisplay } from '../../qtyDisplay';
+import { wholeQtyDisplay } from '../../qtyDisplay';
 
 export function EditMpsLineRow({
   product,
@@ -35,27 +38,21 @@ export function EditMpsLineRow({
   return (
     <div className="grid gap-3 border border-border p-3">
       <p className="font-medium">
-        <span dir="ltr" className="font-mono">
-          {product.productCode}
-        </span>
-        <span className="ms-2">{product.productName}</span>
+        {entityLabel(product.productName, product.productCode)}
         <span className="ms-2 text-muted-foreground">{monthLabel(t, cell.year, cell.month)}</span>
       </p>
       <p className="text-xs text-muted-foreground">
-        {t('planning.plannedBatches')}:{' '}
-        <span dir="ltr" className="font-mono">
-          {cell.plannedBatches}
-        </span>
+        {t('planning.plannedBatches')}: <span className="num">{formatInteger(cell.plannedBatches)}</span>
       </p>
       <IntegerField
-        id={`pln-mps-firm-${cell.lineId === null ? '' : formatInteger(cell.lineId)}`}
+        id={`pln-mps-firm-${cell.lineId === null ? '' : toIdValue(cell.lineId)}`}
         label={t('planning.firmBatches')}
         value={firmBatches}
         onChange={onFirmBatches}
         required
       />
-      <ReasonField
-        id={`pln-mps-firm-reason-${cell.lineId === null ? '' : formatInteger(cell.lineId)}`}
+      <ChangeReasonField
+        id={`pln-mps-firm-reason-${cell.lineId === null ? '' : toIdValue(cell.lineId)}`}
         label={t('planning.firmChangeReason')}
         value={firmChangeReason}
         onChange={onFirmChangeReason}
@@ -64,7 +61,7 @@ export function EditMpsLineRow({
       />
       {isOpeningMonth ? (
         <DecimalField
-          id={`pln-mps-open-${cell.lineId === null ? '' : formatInteger(cell.lineId)}`}
+          id={`pln-mps-open-${cell.lineId === null ? '' : toIdValue(cell.lineId)}`}
           label={t('planning.openingStock')}
           kind="quantity"
           value={openingStock}
@@ -72,10 +69,7 @@ export function EditMpsLineRow({
         />
       ) : (
         <p className="text-xs">
-          {t('planning.openingStock')}:{' '}
-          <span dir="ltr" className="font-mono">
-            {qtyDisplay(cell.openingStock)}
-          </span>
+          {t('planning.openingStock')}: <span className="num">{wholeQtyDisplay(cell.openingStock)}</span>
         </p>
       )}
     </div>

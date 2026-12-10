@@ -1,15 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert, FormField } from '@shahyar/form-fields';
-import { LookupSelect } from '@shahyar/reference';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
 import { useCreateCustomer, useUpdateCustomer, type CustomerView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
-import { CheckboxField } from '../CheckboxField';
 import { customerEditFormSchema, customerFormSchema, type CustomerForm } from './customerFormSchema';
 
 export function CustomerFormDialog({
@@ -30,24 +36,19 @@ export function CustomerFormDialog({
     values: {
       code: customer?.code ?? '',
       name: customer?.name ?? '',
-      dataSourceCode: customer?.dataSourceCode ?? '',
-      isPlaceholder: customer?.isPlaceholder ?? false,
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
   const name = useWatch({ control: form.control, name: 'name' });
-  const dataSourceCode = useWatch({ control: form.control, name: 'dataSourceCode' });
-  const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const fieldMessage = (name: keyof CustomerForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof CustomerForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const shared = {
       code: customer === null ? null : emptyToNull(v.code),
       name: v.name.trim(),
-      dataSourceCode: emptyToNull(v.dataSourceCode),
-      isPlaceholder: v.isPlaceholder,
+      dataSourceCode: DataSourceCode.Manual,
+      isPlaceholder: false,
     };
     const done = {
       onSuccess: () => {
@@ -78,40 +79,37 @@ export function CustomerFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void onSubmit();
           }}
         >
-          <FormField id="md-cust-name" label={t('masterData.name')} required error={fieldMessage('name')}>
+          <FormField
+            id="md-cust-name"
+            label={t('masterData.name')}
+            required
+            error={fieldMessage('name', t('masterData.name'))}
+          >
             <Input
               value={name}
               onChange={(e) => {
-                form.setValue('name', e.target.value, { shouldValidate: true });
+                form.setValue('name', e.target.value, setValueValidateOpts(form.formState, 'name'));
               }}
             />
           </FormField>
-          <LookupSelect
-            id="md-cust-source"
-            label={t('masterData.dataSource')}
-            typeCode="dataSources"
-            value={dataSourceCode}
-            onChange={(v) => {
-              form.setValue('dataSourceCode', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('dataSourceCode')}
-          />
-          <CheckboxField
-            id="md-cust-placeholder"
-            label={t('masterData.placeholder')}
-            checked={isPlaceholder}
-            onChange={(v) => {
-              form.setValue('isPlaceholder', v);
-            }}
-          />
-          <div className="flex justify-end gap-2">
+          {customer !== null && (
+            <ChangeReasonField
+              id="md-cust-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

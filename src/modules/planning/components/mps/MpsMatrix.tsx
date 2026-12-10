@@ -1,6 +1,7 @@
-import { formatInteger } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import type { MpsLineView, MpsProductView, MpsVersionDetailView, PlanningMonthView } from '../../api';
 import { monthLabel } from '../../monthLabel';
 import { qtyDisplay } from '../../qtyDisplay';
@@ -16,56 +17,56 @@ export function MpsMatrix({ mps }: { readonly mps: MpsVersionDetailView }) {
     return <p>{t('planning.noData')}</p>;
   }
   return (
-    <div className="overflow-auto">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr>
-            <th className="sticky start-0 border border-border bg-muted px-2 py-1 text-start">
-              {t('planning.product')}
-            </th>
-            {mps.months.map((month) => (
-              <th
-                key={`${formatInteger(month.year)}-${formatInteger(month.month)}`}
-                className="border border-border bg-muted px-2 py-1 text-start"
-              >
-                {monthLabel(t, month.year, month.month)}
+    <div className="grid gap-2">
+      <p className="text-xs text-muted-foreground">{t('planning.mps.formula')}</p>
+      <div className="overflow-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th className="sticky start-0 border border-border bg-muted px-2 py-1 text-start">
+                {t('planning.product')}
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {mps.products.map((product) => (
-            <tr key={product.productId}>
-              <th className="sticky start-0 border border-border bg-background px-2 py-1 text-start font-medium">
-                <span dir="ltr" className="font-mono">
-                  {product.productCode}
-                </span>
-                <span className="ms-2">{product.productName}</span>
-                {!product.hasApprovedBom && (
-                  <p className="mt-1 text-xs font-normal text-destructive">
-                    {t('planning.incompleteMasterData')}
-                  </p>
-                )}
-              </th>
-              {mps.months.map((month) => {
-                const cell = cellOf(product, month);
-                return (
-                  <td
-                    key={`${formatInteger(product.productId)}-${formatInteger(month.year)}-${formatInteger(month.month)}`}
-                    className="border border-border p-0"
-                  >
-                    {cell === null ? (
-                      <span className="px-2 py-1">{qtyDisplay(null)}</span>
-                    ) : (
-                      <MpsCell cell={cell} />
-                    )}
-                  </td>
-                );
-              })}
+              {mps.months.map((month) => (
+                <th
+                  key={`${toIdValue(month.year)}-${toIdValue(month.month)}`}
+                  className="border border-border bg-muted px-2 py-1 text-start"
+                >
+                  {monthLabel(t, month.year, month.month)}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {mps.products.map((product) => (
+              <tr key={product.productId}>
+                <th className="sticky start-0 border border-border bg-background px-2 py-1 text-start font-medium">
+                  {entityLabel(product.productName, product.productCode)}
+                  {!product.hasApprovedBom && (
+                    <p className="mt-1 text-xs font-normal text-destructive">
+                      {t('planning.incompleteMasterData')}
+                    </p>
+                  )}
+                </th>
+                {mps.months.map((month) => {
+                  const cell = cellOf(product, month);
+                  return (
+                    <td
+                      key={`${toIdValue(product.productId)}-${toIdValue(month.year)}-${toIdValue(month.month)}`}
+                      className="border border-border p-0"
+                    >
+                      {cell === null ? (
+                        <span className="px-2 py-1">{qtyDisplay(null)}</span>
+                      ) : (
+                        <MpsCell cell={cell} />
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

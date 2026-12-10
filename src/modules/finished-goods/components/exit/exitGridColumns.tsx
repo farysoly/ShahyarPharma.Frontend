@@ -1,8 +1,10 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { StatusBadge } from '@shahyar/gmp';
-import { formatInteger, formatJalaliDate } from '@shahyar/lib';
+import { formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { entityLabel } from '../../../../shared/labels';
+
+import { StatusChip } from '../../../../shared/ui';
 import type { ExitRequestListItem } from '../../api';
 
 export function useExitRequestGridColumns(t: (k: string) => string): ColDef<ExitRequestListItem>[] {
@@ -22,14 +24,7 @@ export function useExitRequestGridColumns(t: (k: string) => string): ColDef<Exit
         colId: 'customer',
         headerName: t('fg.exitRequests.customer'),
         cellRenderer: (p: { data?: ExitRequestListItem | undefined }) =>
-          p.data === undefined ? null : (
-            <span>
-              {p.data.customerName ?? ''}{' '}
-              <span dir="ltr" className="font-mono">
-                #{formatInteger(p.data.customerId)}
-              </span>
-            </span>
-          ),
+          p.data === undefined ? null : entityLabel(p.data.customerName),
       },
       {
         field: 'requestedDate',
@@ -41,7 +36,7 @@ export function useExitRequestGridColumns(t: (k: string) => string): ColDef<Exit
         field: 'statusCode',
         headerName: t('fg.exitRequests.status'),
         cellRenderer: (p: { data?: ExitRequestListItem | undefined }) =>
-          p.data === undefined ? null : <StatusBadge isActive label={p.data.statusCode} />,
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
     ],
     [t],

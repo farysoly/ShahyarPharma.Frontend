@@ -1,15 +1,20 @@
-import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { formatJalaliDateTime } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
 import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
+import { useEntityLabels } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { GoodsReceiptDetailView } from '../../api';
 
 export function GoodsReceiptDetailsFields({ grn }: { readonly grn: GoodsReceiptDetailView }) {
   const { t } = useTranslation();
-  const po =
-    grn.purchaseOrderNumber === null || grn.purchaseOrderNumber === ''
-      ? formatInteger(grn.purchaseOrderId)
-      : grn.purchaseOrderNumber;
+  const { supplierLabel, purchaseOrderLabel } = useEntityLabels({
+    supplierIds: [grn.supplierId],
+    purchaseOrderIds: [grn.purchaseOrderId],
+  });
+  const number = grn.purchaseOrderNumber?.trim();
+  const po = number !== undefined && number !== '' ? number : purchaseOrderLabel(grn.purchaseOrderId);
+  const supplier = supplierLabel(grn.supplierId);
   const deliveryEmpty = grn.deliveryDocRef === null || grn.deliveryDocRef === '';
   return (
     <DetailSection title={t('detail.identity')}>
@@ -18,15 +23,17 @@ export function GoodsReceiptDetailsFields({ grn }: { readonly grn: GoodsReceiptD
           {grn.number}
         </span>
       </DetailProperty>
-      <DetailProperty label={t('receiving.grns.purchaseOrder')}>
-        <span dir="ltr" className="font-mono">
-          {po}
-        </span>
+      <DetailProperty label={t('receiving.grns.purchaseOrder')} empty={po === '—'}>
+        {po === '—' ? (
+          <EmptyValue />
+        ) : (
+          <span dir="ltr" className="font-mono">
+            {po}
+          </span>
+        )}
       </DetailProperty>
-      <DetailProperty label={t('receiving.grns.supplier')}>
-        <span dir="ltr" className="font-mono">
-          {formatInteger(grn.supplierId)}
-        </span>
+      <DetailProperty label={t('receiving.grns.supplier')} empty={supplier === '—'}>
+        {supplier === '—' ? <EmptyValue /> : supplier}
       </DetailProperty>
       <DetailProperty label={t('receiving.grns.receivedAt')}>
         {formatJalaliDateTime(grn.receivedAtUtc)}
@@ -41,9 +48,7 @@ export function GoodsReceiptDetailsFields({ grn }: { readonly grn: GoodsReceiptD
         )}
       </DetailProperty>
       <DetailProperty label={t('receiving.grns.status')}>
-        <span dir="ltr" className="font-mono">
-          {grn.statusCode}
-        </span>
+        <StatusChip code={grn.statusCode} />
       </DetailProperty>
     </DetailSection>
   );

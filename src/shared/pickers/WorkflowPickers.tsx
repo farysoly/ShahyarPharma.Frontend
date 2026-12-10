@@ -3,11 +3,14 @@ import { Badge, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../labels';
 import { usePickerStatusSet, usePickerStatusSets } from './api/workflow';
+import { queryIsLoading } from './query';
+import { useEntityStatusSet } from './useEntityStatusSet';
 
 export function StatusSetCodeSelect({
   id,
-  label,
+  label: fieldLabel,
   value,
   onChange,
   required = false,
@@ -23,33 +26,35 @@ export function StatusSetCodeSelect({
   readonly disabled?: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const sets = usePickerStatusSets();
+  const loading = queryIsLoading(sets);
   const options = useMemo(
     () =>
-      (sets.data?.items ?? []).map((row) => ({
-        value: row.code,
-        label: `${row.name} (${row.code})`,
-      })),
-    [sets.data?.items],
+      (sets.data?.items ?? []).map((row) => {
+        const named = label('statusSet', row.code);
+        return { value: row.code, label: named === row.code ? row.name : named };
+      }),
+    [label, sets.data?.items],
   );
   return (
     <SelectField
       id={id}
-      label={label}
+      label={fieldLabel}
       required={required}
       error={error}
-      disabled={disabled || sets.isPending}
+      disabled={disabled || loading}
       options={options}
       value={value}
       onChange={onChange}
-      {...(sets.isPending ? { placeholder: t('picker.loading') } : {})}
+      {...(loading || options.length > 0 ? {} : { placeholder: t('picker.empty') })}
     />
   );
 }
 
 export function StatusCodeSelect({
   id,
-  label,
+  label: fieldLabel,
   value,
   onChange,
   statusSetCode,
@@ -67,34 +72,44 @@ export function StatusCodeSelect({
   readonly disabled?: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const sets = usePickerStatusSets();
   const setId = (sets.data?.items ?? []).find((row) => row.code === statusSetCode)?.id ?? null;
   const detail = usePickerStatusSet(setId);
+  const waiting = statusSetCode === '';
+  const loading = queryIsLoading(sets) || queryIsLoading(detail);
   const options = useMemo(
     () =>
       (detail.data?.statuses ?? [])
         .filter((row) => row.isActive)
-        .map((row) => ({ value: row.code, label: `${row.name} (${row.code})` })),
-    [detail.data?.statuses],
+        .map((row) => ({ value: row.code, label: label('status', row.code) })),
+    [detail.data?.statuses, label],
   );
+  const placeholder = waiting
+    ? t('picker.waitStatusSet')
+    : loading
+      ? t('picker.loading')
+      : options.length === 0
+        ? t('picker.empty')
+        : undefined;
   return (
     <SelectField
       id={id}
-      label={label}
+      label={fieldLabel}
       required={required}
       error={error}
-      disabled={disabled || statusSetCode === '' || detail.isPending}
+      disabled={disabled || waiting || loading}
       options={options}
       value={value}
       onChange={onChange}
-      {...(detail.isPending ? { placeholder: t('picker.loading') } : {})}
+      {...(placeholder === undefined ? {} : { placeholder })}
     />
   );
 }
 
 export function StatusCodeMultiSelect({
   id,
-  label,
+  label: fieldLabel,
   values,
   onChange,
   entityType,
@@ -108,34 +123,33 @@ export function StatusCodeMultiSelect({
   readonly disabled?: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const [pending, setPending] = useState('');
-  const sets = usePickerStatusSets();
-  const setId = (sets.data?.items ?? []).find((row) => row.entityType === entityType)?.id ?? null;
-  const detail = usePickerStatusSet(setId);
-  const options = (detail.data?.statuses ?? [])
+  const { statuses, isPending: loading } = useEntityStatusSet(entityType);
+  const options = statuses
     .filter((row) => row.isActive)
-    .map((row) => ({ value: row.code, label: `${row.name} (${row.code})` }));
+    .map((row) => ({ value: row.code, label: label('status', row.code) }));
+  const remaining = options.filter((row) => !values.includes(row.value));
+  const placeholder = loading ? t('picker.loading') : remaining.length === 0 ? t('picker.empty') : undefined;
   return (
     <div className="grid gap-2">
       <SelectField
         id={id}
-        label={label}
-        disabled={disabled || detail.isPending}
-        options={options.filter((row) => !values.includes(row.value))}
+        label={fieldLabel}
+        disabled={disabled || loading}
+        options={remaining}
         value={pending}
         onChange={(code) => {
           if (code === '' || values.includes(code)) return;
           onChange([...values, code]);
           setPending('');
         }}
-        {...(detail.isPending ? { placeholder: t('picker.loading') } : {})}
+        {...(placeholder === undefined ? {} : { placeholder })}
       />
       <div className="flex flex-wrap gap-2">
         {values.map((code) => (
           <Badge key={code} variant="outline" className="flex items-center gap-1">
-            <span dir="ltr" className="font-mono">
-              {code}
-            </span>
+            <span>{label('status', code)}</span>
             <Button
               type="button"
               variant="ghost"

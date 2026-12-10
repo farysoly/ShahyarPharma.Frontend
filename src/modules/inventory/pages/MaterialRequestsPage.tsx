@@ -1,14 +1,13 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { PlannedBatchPicker } from '../../../shared/pickers';
+import { CreateButton } from '../../../shared/ui';
 import { useMaterialRequests, type MaterialRequestSummaryView } from '../api';
 import { CreateMaterialRequestFromBatchDialog } from '../components/requests/CreateMaterialRequestFromBatchDialog';
 import { useRequestGridColumns } from '../components/requests/requestGridColumns';
@@ -30,26 +29,25 @@ export function MaterialRequestsPage() {
     ...(batchFilter === null ? {} : { plannedBatchId: batchFilter }),
     ...(statusCode === '' ? {} : { statusCode }),
   });
-  const columns = useRequestGridColumns(t);
+  const columns = useRequestGridColumns(t, rows.data?.items);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(rows, batchId !== '' || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('inventory.requests.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={INVENTORY_PERMISSIONS.requestManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('inventory.requests.createFromBatch')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -117,6 +115,6 @@ export function MaterialRequestsPage() {
         />
       </ListPage>
       <CreateMaterialRequestFromBatchDialog open={creating} onOpenChange={setCreating} />
-    </ProvenanceProvider>
+    </>
   );
 }

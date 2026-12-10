@@ -1,18 +1,26 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { FormProvider, useForm } from 'react-hook-form';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import {
   useCreateGrn,
   useUpdateGrn,
   type GoodsReceiptDetailView,
   type GoodsReceiptLineInput,
 } from '../../api';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { applyFieldErrors } from '../../formErrors';
-import { emptyToNull, requiredInteger, toUtcInstant } from '../../formText';
+import { emptyToNull, requiredInteger, todayIsoDate, toUtcInstant } from '../../formText';
 import { GoodsReceiptFormFields } from './GoodsReceiptFormFields';
 import {
   emptyGrnLine,
@@ -21,24 +29,24 @@ import {
   type GoodsReceiptForm,
 } from './goodsReceiptFormSchema';
 
-function toForm(grn: GoodsReceiptDetailView | null): GoodsReceiptForm {
+function toForm(grn: GoodsReceiptDetailView | null, purchaseOrderId = ''): GoodsReceiptForm {
   return {
-    purchaseOrderId: grn === null ? '' : String(grn.purchaseOrderId),
-    receivedAt: grn?.receivedAtUtc.slice(0, 10) ?? '',
+    purchaseOrderId: grn === null ? purchaseOrderId : toIdValue(grn.purchaseOrderId),
+    receivedAt: grn?.receivedAtUtc.slice(0, 10) ?? todayIsoDate(),
     deliveryDocRef: grn?.deliveryDocRef ?? '',
     changeReason: SYSTEM_AUDIT_REASON,
     lines:
       grn === null || grn.lines.length === 0
         ? [emptyGrnLine()]
         : grn.lines.map((line) => ({
-            poLineId: String(line.poLineId),
+            poLineId: toIdValue(line.poLineId),
             supplierLotNo: line.supplierLotNo ?? '',
             manufacturerName: line.manufacturerName ?? '',
             mfgDate: line.mfgDate ?? '',
             expiryDate: line.expiryDate,
-            containerCount: String(line.containerCount),
+            containerCount: toIdValue(line.containerCount),
             qtyReceived: line.qtyReceived,
-            unitId: String(line.unitId),
+            unitId: toIdValue(line.unitId),
             qtyPerContainer: line.qtyPerContainer ?? '',
             damageNote: line.damageNote ?? '',
             inspectionOk: line.inspectionOk,
@@ -74,10 +82,12 @@ export function GoodsReceiptFormDialog({
   open,
   onOpenChange,
   grn,
+  purchaseOrderId = '',
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly grn: GoodsReceiptDetailView | null;
+  readonly purchaseOrderId?: string;
 }) {
   const { t } = useTranslation();
   const create = useCreateGrn();
@@ -85,21 +95,11 @@ export function GoodsReceiptFormDialog({
   const mutation = grn === null ? create : update;
   const form = useForm<GoodsReceiptForm>({
     resolver: zodResolver(grn === null ? goodsReceiptFormSchema : goodsReceiptEditFormSchema),
-    values: toForm(grn),
+    values: toForm(grn, purchaseOrderId),
   });
-  const fieldMessage = (name: string) => {
-    const parts = name.split('.');
-    let current: unknown = form.formState.errors;
-    for (const part of parts) {
-      if (current === undefined || current === null || typeof current !== 'object') return undefined;
-      current = (current as Record<string, unknown>)[part];
-    }
-    if (current !== undefined && current !== null && typeof current === 'object' && 'message' in current) {
-      const message = (current as { message?: unknown }).message;
-      return typeof message === 'string' ? t(message) : undefined;
-    }
-    return undefined;
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: string, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const lines = toLines(v);
     const done = {
@@ -141,11 +141,12 @@ export function GoodsReceiptFormDialog({
       <DialogContent
         title={grn === null ? t('receiving.grns.create') : t('receiving.grn.edit')}
         closeLabel={t('app.close')}
+        className="max-w-4xl"
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <FormProvider {...form}>
           <form
-            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+            className={formGridClass}
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
@@ -157,7 +158,17 @@ export function GoodsReceiptFormDialog({
               fieldMessage={fieldMessage}
               purchaseOrderDisabled={grn !== null}
             />
-            <div className="flex justify-end gap-2">
+            {grn !== null && (
+              <ChangeReasonField
+                id="grn-reason"
+                value={changeReason}
+                onChange={(v) => {
+                  form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+                }}
+                error={fieldMessage('changeReason', t('shared.reason.label'))}
+              />
+            )}
+            <div className={formFooterClass}>
               <Button
                 type="button"
                 variant="outline"

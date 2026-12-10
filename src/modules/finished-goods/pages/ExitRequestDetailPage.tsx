@@ -1,12 +1,15 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { Can, StatusBadge } from '@shahyar/gmp';
-import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
+import { Can } from '@shahyar/gmp';
+import { formatDecimal, formatJalaliDate } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
+import { entityLabel } from '../../../shared/labels';
+import { useEntityLabels } from '../../../shared/pickers';
+import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { useCreateDeliveryNote, useDeliveryNotes, useExitRequest } from '../api';
 import { EditExitRequestDialog } from '../components/exit/EditExitRequestDialog';
 import { ExitRequestStatusActions } from '../components/exit/ExitRequestStatusActions';
@@ -21,14 +24,16 @@ export function ExitRequestDetailPage() {
   const notes = useDeliveryNotes(id === null ? {} : { exitRequestId: id, page: 1, pageSize: 50 });
   const createDn = useCreateDeliveryNote();
   const [editing, setEditing] = useState(false);
+  const { itemLabel } = useEntityLabels({
+    itemIds: (detail.data?.lines ?? []).map((line) => line.productId),
+  });
   if (id === null) return <p>{t('app.notFound')}</p>;
   const data = detail.data;
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/finished-goods/exit-requests">{t('fg.exitDetail.back')}</Link>
-          <ProvenanceToggle />
+          <BackToListLink to="/finished-goods/exit-requests">{t('fg.exitDetail.back')}</BackToListLink>
         </div>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
@@ -54,14 +59,11 @@ export function ExitRequestDetailPage() {
                     </Button>
                   </Can>
                 )}
-                <StatusBadge isActive label={data.statusCode} />
+                <StatusChip code={data.statusCode} />
               </div>
             </div>
             <p>
-              {t('fg.exitRequests.customer')}: {data.customerName ?? ''}{' '}
-              <span dir="ltr" className="font-mono">
-                #{formatInteger(data.customerId)}
-              </span>
+              {t('fg.exitRequests.customer')}: {entityLabel(data.customerName)}
             </p>
             <p>
               {t('fg.exitRequests.requestedDate')}: {formatJalaliDate(data.requestedDate)}
@@ -69,9 +71,9 @@ export function ExitRequestDetailPage() {
             <ul className="grid gap-2">
               {data.lines.map((line) => (
                 <li key={line.id} className="rounded border p-3 text-sm">
-                  <span dir="ltr" className="font-mono">
-                    {line.productName ?? formatInteger(line.productId)}
-                  </span>
+                  {line.productName === null || line.productName.trim() === ''
+                    ? itemLabel(line.productId)
+                    : entityLabel(line.productName)}
                   <span>
                     {' '}
                     · {t('fg.exitRequests.qtyPackages')}: {formatDecimal(line.qty)}
@@ -87,14 +89,12 @@ export function ExitRequestDetailPage() {
                 </li>
               ))}
             </ul>
-            <Can permission={FINISHED_GOODS_PERMISSIONS.exitApprove}>
-              <ExitRequestStatusActions
-                request={data}
-                onRecordChanged={() => {
-                  void detail.refetch();
-                }}
-              />
-            </Can>
+            <ExitRequestStatusActions
+              request={data}
+              onRecordChanged={() => {
+                void detail.refetch();
+              }}
+            />
             <EditExitRequestDialog open={editing} onOpenChange={setEditing} request={data} />
             <section className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -110,7 +110,7 @@ export function ExitRequestDetailPage() {
                             onSuccess: (created) => {
                               void navigate({
                                 to: '/finished-goods/delivery-notes/$deliveryNoteId',
-                                params: { deliveryNoteId: formatInteger(created.id) },
+                                params: { deliveryNoteId: toIdValue(created.id) },
                               });
                             },
                           },
@@ -129,13 +129,13 @@ export function ExitRequestDetailPage() {
                   <li key={note.id}>
                     <Link
                       to="/finished-goods/delivery-notes/$deliveryNoteId"
-                      params={{ deliveryNoteId: formatInteger(note.id) }}
+                      params={{ deliveryNoteId: toIdValue(note.id) }}
                       className="underline"
                     >
                       <span dir="ltr" className="font-mono">
                         {note.number}
                       </span>{' '}
-                      · {note.statusCode}
+                      · <StatusChip code={note.statusCode} />
                     </Link>
                   </li>
                 ))}
@@ -144,6 +144,6 @@ export function ExitRequestDetailPage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

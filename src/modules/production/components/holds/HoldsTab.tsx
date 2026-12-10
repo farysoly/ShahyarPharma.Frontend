@@ -16,9 +16,11 @@ import { ReleaseHoldDialog } from './ReleaseHoldDialog';
 export function HoldsTab({
   batchId,
   integrity,
+  isStarted,
 }: {
   readonly batchId: number;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   const { t } = useTranslation();
   const canManage = useCan(PRODUCTION_PERMISSIONS.holdManage);
@@ -60,36 +62,42 @@ export function HoldsTab({
     [t],
   );
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {holds.isError && <Alert variant="destructive">{problemMessage(holds.error)}</Alert>}
-      <div className="flex flex-wrap gap-2">
-        <Can permission={PRODUCTION_PERMISSIONS.holdManage}>
-          <Button
-            onClick={() => {
-              setPlacing(true);
-            }}
-          >
-            {t('production.holds.place')}
-          </Button>
-        </Can>
-        <Can permission={PRODUCTION_PERMISSIONS.holdManage}>
-          <Button
-            variant="outline"
-            disabled={active === null}
-            onClick={() => {
-              setRelease(active);
-            }}
-          >
-            {t('production.holds.release')}
-          </Button>
-        </Can>
-      </div>
+      {!isStarted ? (
+        <p className="text-sm text-muted-foreground">{t('production.records.startRequired')}</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Can permission={PRODUCTION_PERMISSIONS.holdManage}>
+            <Button
+              type="button"
+              onClick={() => {
+                setPlacing(true);
+              }}
+            >
+              {t('production.holds.place')}
+            </Button>
+          </Can>
+          <Can permission={PRODUCTION_PERMISSIONS.holdManage}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={active === null}
+              onClick={() => {
+                setRelease(active);
+              }}
+            >
+              {t('production.holds.release')}
+            </Button>
+          </Can>
+        </div>
+      )}
       {!holds.isFetching && rows.length === 0 ? (
         <EmptyState
           compact
           icon="factory"
           text={t('production.holds.empty')}
-          {...(canManage
+          {...(canManage && isStarted
             ? {
                 cta: t('production.holds.place'),
                 onCta: () => {
@@ -109,7 +117,13 @@ export function HoldsTab({
           loading={holds.isFetching}
         />
       )}
-      <PlaceHoldDialog open={placing} onOpenChange={setPlacing} batchId={batchId} integrity={integrity} />
+      <PlaceHoldDialog
+        open={placing}
+        onOpenChange={setPlacing}
+        batchId={batchId}
+        integrity={integrity}
+        isStarted={isStarted}
+      />
       <ReleaseHoldDialog
         open={release !== null}
         onOpenChange={(open) => {
@@ -117,6 +131,7 @@ export function HoldsTab({
         }}
         hold={release}
         integrity={integrity}
+        isStarted={isStarted}
       />
     </section>
   );

@@ -24,10 +24,14 @@ function useInvalidatePlanning() {
 }
 
 /** @api-hook planning_getForecasts */
-export function useForecasts(params: PlanningGetForecastsParams) {
+export function useForecasts(
+  params: PlanningGetForecastsParams,
+  options: { readonly enabled?: boolean } = {},
+) {
   return useQuery({
     queryKey: [...PLANNING_KEY, 'forecasts', params],
     queryFn: ({ signal }) => getForecasts(params, { signal }),
+    enabled: options.enabled ?? true,
   });
 }
 

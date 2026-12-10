@@ -151,6 +151,7 @@ export * from './materialRequestLineView';
 export * from './materialRequestSummaryView';
 export * from './materialRequestView';
 export * from './moveContainerRequest';
+export * from './mpsForecastSourceView';
 export * from './mpsLineView';
 export * from './mpsProductView';
 export * from './mpsVersionDetailView';

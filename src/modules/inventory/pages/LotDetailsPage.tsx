@@ -1,9 +1,9 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { Alert, Button, Spinner } from '@shahyar/ui';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { Alert, Spinner } from '@shahyar/ui';
+import { Link, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { BackToListLink } from '../../../shared/ui';
 import { useLot } from '../api';
 import { LotContainersSection } from '../components/lots/LotContainersSection';
 import { LotHeaderFields } from '../components/lots/LotHeaderFields';
@@ -14,7 +14,6 @@ import { integerFromUnknown } from '../formText';
 
 export function LotDetailsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const lotId = integerFromUnknown(useParams({ strict: false }), 'lotId');
   const detail = useLot(lotId);
   if (lotId === null) {
@@ -22,18 +21,9 @@ export function LotDetailsPage() {
   }
   const data = detail.data;
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={() => {
-            void navigate({ to: '/inventory/lots' } as never);
-          }}
-        >
-          {t('inventory.lot.back')}
-        </Button>
+        <BackToListLink to="/inventory/lots">{t('inventory.lot.back')}</BackToListLink>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {data !== undefined && (
@@ -42,7 +32,6 @@ export function LotDetailsPage() {
               <h1 className="text-xl font-bold">{t('inventory.lot.details')}</h1>
               <div className="flex flex-wrap items-center gap-2">
                 <LotLabelPrintButton lotId={data.id} />
-                <ProvenanceToggle />
               </div>
             </div>
             <Link
@@ -50,7 +39,7 @@ export function LotDetailsPage() {
               params={{ lotId: String(data.id) }}
               className="w-fit underline"
             >
-              {t('qc.queue.title')}
+              {t('inventory.lot.qcWorkbench')}
             </Link>
             <LotHeaderFields lot={data} />
             <LotContainersSection containers={data.containers} />
@@ -64,6 +53,6 @@ export function LotDetailsPage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

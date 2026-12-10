@@ -1,10 +1,10 @@
 import { problemMessage } from '@shahyar/api';
 import { DecimalField, FormField, JalaliDateField } from '@shahyar/form-fields';
-import { formatInteger } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { CustomerPicker, ProductPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { useCreateExitRequest, type ExitRequestLineInput } from '../../api';
 import { emptyToNull, requiredInteger, todayIsoDate } from '../../formText';
@@ -13,9 +13,10 @@ interface LineDraft {
   productId: string;
   qty: string;
   unitId: string;
+  unitLoadFailed: boolean;
 }
 
-const emptyLine = (): LineDraft => ({ productId: '', qty: '', unitId: '' });
+const emptyLine = (): LineDraft => ({ productId: '', qty: '', unitId: '', unitLoadFailed: false });
 
 export function ExitRequestFormDialog({
   open,
@@ -63,18 +64,32 @@ export function ExitRequestFormDialog({
           />
         </FormField>
         {lines.map((line, index) => (
-          <div key={formatInteger(index)} className="grid gap-2 rounded border p-3">
+          <div key={toIdValue(index)} className="grid gap-2 rounded border p-3">
             <ProductPicker
-              id={`er-product-${formatInteger(index)}`}
+              id={`er-product-${toIdValue(index)}`}
               label={t('fg.exitRequests.product')}
               required
               value={line.productId}
               onChange={(productId) => {
                 setLines((rows) => rows.map((row, i) => (i === index ? { ...row, productId } : row)));
               }}
+              onItemChosen={(chosen) => {
+                setLines((rows) =>
+                  rows.map((row, i) =>
+                    i === index
+                      ? {
+                          ...row,
+                          productId: chosen.itemId,
+                          unitId: chosen.baseUnitId,
+                          unitLoadFailed: chosen.baseUnitLoadFailed === true && chosen.baseUnitId === '',
+                        }
+                      : row,
+                  ),
+                );
+              }}
             />
             <DecimalField
-              id={`er-qty-${formatInteger(index)}`}
+              id={`er-qty-${toIdValue(index)}`}
               label={t('fg.exitRequests.qtyPackages')}
               kind="quantity"
               required
@@ -84,13 +99,19 @@ export function ExitRequestFormDialog({
               }}
             />
             <UnitIdSelect
-              id={`er-unit-${formatInteger(index)}`}
+              id={`er-unit-${toIdValue(index)}`}
               label={t('fg.exitRequests.unit')}
-              autoSelect={false}
               value={line.unitId}
               onChange={(unitId) => {
-                setLines((rows) => rows.map((row, i) => (i === index ? { ...row, unitId } : row)));
+                setLines((rows) =>
+                  rows.map((row, i) => (i === index ? { ...row, unitId, unitLoadFailed: false } : row)),
+                );
               }}
+              error={
+                line.unitLoadFailed && line.unitId === ''
+                  ? t('fg.exitRequests.baseUnitLoadFailed')
+                  : undefined
+              }
             />
             <Button
               type="button"

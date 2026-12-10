@@ -11,7 +11,11 @@ export function LocationFormFields({
   fieldMessage,
 }: {
   readonly control: Control<LocationForm>;
-  readonly fieldMessage: (name: keyof LocationForm) => string | undefined;
+  readonly fieldMessage: (
+    name: keyof LocationForm,
+    label: string,
+    kind?: 'enter' | 'select',
+  ) => string | undefined;
 }) {
   const { t } = useTranslation();
   return (
@@ -24,7 +28,7 @@ export function LocationFormFields({
             id="loc-name"
             label={t('inventory.locations.name')}
             required
-            error={fieldMessage('name')}
+            error={fieldMessage('name', t('inventory.locations.name'))}
           >
             <Input {...field} />
           </FormField>
@@ -41,7 +45,7 @@ export function LocationFormFields({
             required
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('zoneCode')}
+            error={fieldMessage('zoneCode', t('inventory.locations.zone'), 'select')}
           />
         )}
       />
@@ -55,7 +59,7 @@ export function LocationFormFields({
             typeCode="storageConditions"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('storageConditionCode')}
+            error={fieldMessage('storageConditionCode', t('inventory.locations.storageCondition'), 'select')}
           />
         )}
       />

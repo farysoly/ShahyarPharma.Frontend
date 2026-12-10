@@ -1,5 +1,5 @@
 import { problemMessage } from '@shahyar/api';
-import { IntegerField, ReasonField } from '@shahyar/form-fields';
+import { IntegerField } from '@shahyar/form-fields';
 import { Can } from '@shahyar/gmp';
 import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
@@ -13,6 +13,7 @@ import {
   type PackagingPrintedItemInput,
   type PackagingView,
 } from '../../api';
+import { ChangeReasonField } from '../../../../shared/form';
 import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 import { PrintedItemsEditor } from './PrintedItemsEditor';
@@ -99,7 +100,7 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
         hasPrintedMismatch={data.hasPrintedMismatch}
         onChange={setPrintedItems}
       />
-      <ReasonField id="prd-pk-reason" value={changeReason} onChange={setChangeReason} />
+      <ChangeReasonField id="prd-pk-reason" value={changeReason} onChange={setChangeReason} />
       <Can permission={PRODUCTION_PERMISSIONS.batchExecute}>
         <Button
           className="justify-self-start"

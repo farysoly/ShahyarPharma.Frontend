@@ -26,7 +26,6 @@ export const bomLineFormSchema = z.object({
   wastePct: optionalDecimal,
   isAssayAdjusted: z.boolean(),
   referenceAssayPct: optionalDecimal,
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

@@ -24,4 +24,8 @@ export interface PackagingPrintedItemView {
      * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
      */
   difference: string | null;
+  /** @nullable */
+  itemCode?: string | null;
+  /** @nullable */
+  itemName?: string | null;
 }

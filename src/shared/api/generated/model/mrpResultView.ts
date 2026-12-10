@@ -28,4 +28,8 @@ export interface MrpResultView {
   needByDate: string;
   pegging: MrpPeggingView[];
   warnings: string[];
+  /** @nullable */
+  itemCode?: string | null;
+  /** @nullable */
+  itemName?: string | null;
 }

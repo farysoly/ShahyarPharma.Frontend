@@ -1,9 +1,7 @@
 import { DecimalField, IntegerField } from '@shahyar/form-fields';
-import { LookupSelect } from '@shahyar/reference';
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { CheckboxField } from '../CheckboxField';
 import type { ItemForm } from './itemFormSchema';
 
 export function ItemFormNumberFields({
@@ -12,7 +10,11 @@ export function ItemFormNumberFields({
   disabled,
 }: {
   readonly control: Control<ItemForm>;
-  readonly fieldMessage: (name: keyof ItemForm) => string | undefined;
+  readonly fieldMessage: (
+    name: keyof ItemForm,
+    label: string,
+    kind?: 'enter' | 'select',
+  ) => string | undefined;
   readonly disabled?: boolean;
 }) {
   const { t } = useTranslation();
@@ -28,7 +30,7 @@ export function ItemFormNumberFields({
             label={t('masterData.item.shelfLifeMonths')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('shelfLifeMonths')}
+            error={fieldMessage('shelfLifeMonths', t('masterData.item.shelfLifeMonths'))}
             disabled={off}
           />
         )}
@@ -42,7 +44,7 @@ export function ItemFormNumberFields({
             label={t('masterData.item.retestMonths')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('retestMonths')}
+            error={fieldMessage('retestMonths', t('masterData.item.retestMonths'))}
             disabled={off}
           />
         )}
@@ -56,7 +58,7 @@ export function ItemFormNumberFields({
             label={t('masterData.item.leadTimeDays')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('leadTimeDays')}
+            error={fieldMessage('leadTimeDays', t('masterData.item.leadTimeDays'))}
             disabled={off}
           />
         )}
@@ -71,7 +73,7 @@ export function ItemFormNumberFields({
             kind="quantity"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('safetyStock')}
+            error={fieldMessage('safetyStock', t('masterData.item.safetyStock'))}
             disabled={off}
           />
         )}
@@ -86,35 +88,7 @@ export function ItemFormNumberFields({
             kind="quantity"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('moq')}
-            disabled={off}
-          />
-        )}
-      />
-      <Controller
-        name="dataSourceCode"
-        control={control}
-        render={({ field }) => (
-          <LookupSelect
-            id="md-item-source"
-            label={t('masterData.dataSource')}
-            typeCode="dataSources"
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldMessage('dataSourceCode')}
-            disabled={off}
-          />
-        )}
-      />
-      <Controller
-        name="isPlaceholder"
-        control={control}
-        render={({ field }) => (
-          <CheckboxField
-            id="md-item-placeholder"
-            label={t('masterData.placeholder')}
-            checked={field.value}
-            onChange={field.onChange}
+            error={fieldMessage('moq', t('masterData.item.moq'))}
             disabled={off}
           />
         )}

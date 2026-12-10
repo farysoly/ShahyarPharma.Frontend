@@ -1,13 +1,12 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { formatInteger } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useExitRequests, type ExitRequestListItem } from '../api';
 import { ExitRequestFormDialog } from '../components/exit/ExitRequestFormDialog';
 import { useExitRequestGridColumns } from '../components/exit/exitGridColumns';
@@ -32,20 +31,19 @@ export function ExitRequestsPage() {
   };
   const list = useListQueryState(rows, statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('fg.exitRequests.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={FINISHED_GOODS_PERMISSIONS.exitManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('fg.exitRequests.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -95,12 +93,12 @@ export function ExitRequestsPage() {
           onRowClicked={(r) => {
             void navigate({
               to: '/finished-goods/exit-requests/$exitRequestId',
-              params: { exitRequestId: formatInteger(r.id) },
+              params: { exitRequestId: toIdValue(r.id) },
             });
           }}
         />
       </ListPage>
       <ExitRequestFormDialog open={creating} onOpenChange={setCreating} />
-    </ProvenanceProvider>
+    </>
   );
 }

@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { FormField, ReasonField } from '@shahyar/form-fields';
+import { FormField } from '@shahyar/form-fields';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
 import { useUpdateDeviation, type DeviationDetail } from '../../api';
 import { emptyToNull } from '../../formText';
 
@@ -51,7 +52,7 @@ export function EditDeviationDialog({
             }}
           />
         </FormField>
-        <ReasonField id="qa-edit-reason" value={changeReason} onChange={setChangeReason} required />
+        <ChangeReasonField id="qa-edit-reason" value={changeReason} onChange={setChangeReason} required />
         <div className="flex justify-end gap-2">
           <Button
             type="button"

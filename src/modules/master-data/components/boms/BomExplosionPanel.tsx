@@ -1,4 +1,3 @@
-import { formatInteger } from '@shahyar/lib';
 import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
 import { DecimalField } from '@shahyar/form-fields';
@@ -6,6 +5,8 @@ import { Alert, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import { useBomExplosion, type BomDetailView, type BomExplosionNodeView } from '../../api';
 import { isMasked } from '../../masked';
 import { staticGrid } from '../../staticGrid';
@@ -65,7 +66,7 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
             query={staticGrid(rows.length)}
             onQueryChange={() => undefined}
             rowId={(r) =>
-              `${formatInteger(r.level)}:${formatInteger(r.itemId)}:${typeof r.bomLineId === 'number' ? formatInteger(r.bomLineId) : 'root'}:${r.lineQuantity ?? ''}`
+              `${toIdValue(r.level)}:${toIdValue(r.itemId)}:${typeof r.bomLineId === 'number' ? toIdValue(r.bomLineId) : 'root'}:${r.lineQuantity ?? ''}`
             }
             loading={explosion.isFetching}
           />
@@ -77,14 +78,10 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
           <ul className="grid gap-2 sm:grid-cols-2">
             {explosion.data.totals.map((total) => (
               <li
-                key={`${formatInteger(total.itemId)}:${formatInteger(total.unitId)}`}
+                key={`${toIdValue(total.itemId)}:${toIdValue(total.unitId)}`}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/20 px-4 py-3 text-sm"
               >
-                <span>
-                  {total.itemCode === null || total.itemCode === ''
-                    ? total.itemName
-                    : `${total.itemCode} — ${total.itemName}`}
-                </span>
+                <span>{entityLabel(total.itemName, total.itemCode)}</span>
                 <MaskedQuantity
                   quantity={total.quantity}
                   unitCode={total.unitCode}

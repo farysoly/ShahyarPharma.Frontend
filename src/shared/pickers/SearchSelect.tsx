@@ -13,7 +13,9 @@ export function SearchSelect({
   required = false,
   error,
   disabled = false,
-  isPending = false,
+  isLoading = false,
+  waitPlaceholder,
+  emptyPlaceholder,
   truncated = false,
   searchable = true,
 }: {
@@ -27,11 +29,21 @@ export function SearchSelect({
   readonly required?: boolean | undefined;
   readonly error?: string | undefined;
   readonly disabled?: boolean | undefined;
-  readonly isPending?: boolean | undefined;
+  readonly isLoading?: boolean | undefined;
+  readonly waitPlaceholder?: string | undefined;
+  readonly emptyPlaceholder?: string | undefined;
   readonly truncated?: boolean | undefined;
   readonly searchable?: boolean | undefined;
 }) {
   const { t } = useTranslation();
+  const waiting = waitPlaceholder !== undefined;
+  const placeholder = isLoading
+    ? t('picker.loading')
+    : waiting
+      ? waitPlaceholder
+      : options.length === 0
+        ? (emptyPlaceholder ?? t('picker.empty'))
+        : undefined;
   return (
     <div className="grid gap-2">
       <div
@@ -46,18 +58,18 @@ export function SearchSelect({
           label={label}
           required={required}
           error={error}
-          disabled={disabled || isPending}
+          disabled={disabled || isLoading || waiting}
           options={options}
           value={value}
           onChange={onChange}
-          placeholder={isPending ? t('picker.loading') : t('picker.empty')}
+          {...(placeholder === undefined ? {} : { placeholder })}
         />
         {searchable && onSearchChange !== undefined ? (
           <Input
             aria-label={t('picker.search')}
             placeholder={t('picker.search')}
             value={search ?? ''}
-            disabled={disabled}
+            disabled={disabled || waiting}
             onChange={(e) => {
               onSearchChange(e.target.value);
             }}

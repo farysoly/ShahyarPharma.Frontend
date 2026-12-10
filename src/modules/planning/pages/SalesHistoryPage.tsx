@@ -1,5 +1,4 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { SelectField } from '@shahyar/form-fields';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
@@ -17,6 +16,7 @@ import {
   type SalesHistoryMatrixProductView,
 } from '../api';
 import { MonthYearFields } from '../components/MonthYearFields';
+import { PlanningStepper } from '../components/PlanningStepper';
 import { SalesHistoryCellDialog } from '../components/sales-history/SalesHistoryCellDialog';
 import { SalesHistoryImportDialog } from '../components/sales-history/SalesHistoryImportDialog';
 import { SalesHistoryMatrix } from '../components/sales-history/SalesHistoryMatrix';
@@ -77,12 +77,11 @@ export function SalesHistoryPage() {
     return { ...history.data, products };
   }, [category, emptyOnly, history.data, search]);
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">{t('planning.salesHistory.title')}</h1>
           <div className="flex flex-wrap gap-2">
-            <ProvenanceToggle />
             <Can permission={PLANNING_PERMISSIONS.salesManage}>
               <Button
                 variant="outline"
@@ -117,6 +116,7 @@ export function SalesHistoryPage() {
           </div>
         </div>
         {template.isError ? <Alert variant="destructive">{problemMessage(template.error)}</Alert> : null}
+        <PlanningStepper current="sales" />
         <div className="grid gap-4 lg:grid-cols-2">
           <MonthYearFields
             idPrefix="pln-sh-from"
@@ -196,6 +196,6 @@ export function SalesHistoryPage() {
       />
       <SalesHistoryPasteDialog open={pasteOpen} onOpenChange={setPasteOpen} />
       <SalesHistoryImportDialog open={importOpen} onOpenChange={setImportOpen} />
-    </ProvenanceProvider>
+    </>
   );
 }

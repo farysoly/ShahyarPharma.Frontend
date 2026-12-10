@@ -1,11 +1,15 @@
 import { formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
-import { DetailProperty, DetailSection } from '../../../../shared/detail';
+import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
+import { useEntityLabels } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { MaterialRequestView } from '../../api';
 
 export function RequestHeaderFields({ request }: { readonly request: MaterialRequestView }) {
   const { t } = useTranslation();
+  const { itemLabel } = useEntityLabels({ itemIds: [request.productId] });
+  const product = itemLabel(request.productId);
   return (
     <DetailSection title={t('detail.identity')}>
       <DetailProperty label={t('inventory.requests.number')}>
@@ -18,15 +22,11 @@ export function RequestHeaderFields({ request }: { readonly request: MaterialReq
           {request.batchNumber ?? formatInteger(request.plannedBatchId)}
         </span>
       </DetailProperty>
-      <DetailProperty label={t('inventory.requests.product')}>
-        <span dir="ltr" className="font-mono">
-          {formatInteger(request.productId)}
-        </span>
+      <DetailProperty label={t('inventory.requests.product')} empty={product === '—'}>
+        {product === '—' ? <EmptyValue /> : product}
       </DetailProperty>
       <DetailProperty label={t('inventory.requests.status')}>
-        <span dir="ltr" className="font-mono">
-          {request.statusCode}
-        </span>
+        <StatusChip code={request.statusCode} />
       </DetailProperty>
       {request.productionEndDate ? (
         <DetailProperty label={t('inventory.allocation.productionEnd')}>

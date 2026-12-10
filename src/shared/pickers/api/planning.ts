@@ -8,12 +8,15 @@ export interface PickerPlannedBatch {
   readonly mpsNumber: string;
   readonly productName: string;
   readonly batchNumber: string | null;
+  readonly plannedYear: number;
+  readonly plannedMonth: number;
   readonly statusName: string | null;
 }
 
 export interface PickerMps {
   readonly id: number;
   readonly number: string;
+  readonly statusCode: string;
   readonly statusName: string | null;
 }
 
@@ -38,9 +41,12 @@ export function usePickerMps(search?: string) {
   return useQuery({
     queryKey: [...MPS_KEY, search ?? ''],
     queryFn: ({ signal }) =>
-      http<Paged<PickerMps>>(withQuery('/v1/planning/mps', { page: 1, pageSize: 100, sort: '-id', search }), {
-        signal,
-      }),
+      http<Paged<PickerMps>>(
+        withQuery('/v1/planning/mps', { page: 1, pageSize: 100, sort: 'number', search }),
+        {
+          signal,
+        },
+      ),
     staleTime: 30_000,
   });
 }

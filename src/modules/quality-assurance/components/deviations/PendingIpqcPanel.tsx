@@ -1,15 +1,16 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { Link } from '@tanstack/react-router';
 import { LookupSelect } from '@shahyar/reference';
-import { formatInteger } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatRefKind, useCodeLabel } from '../../../../shared/labels';
 import { useCreateDeviationFromIpqc, usePendingIpqc, type IpqcPendingDeviationItem } from '../../api';
 
 export function PendingIpqcPanel() {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const pending = usePendingIpqc();
   const create = useCreateDeviationFromIpqc();
   const [classCode, setClassCode] = useState('MAJOR');
@@ -18,7 +19,7 @@ export function PendingIpqcPanel() {
     create.isError && isApiError(create.error) && create.error.code === 'reference.number_series.not_found';
   const rows = pending.data ?? [];
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {pending.isError && <Alert variant="destructive">{problemMessage(pending.error)}</Alert>}
       {seriesMissing && (
         <Alert variant="warning">
@@ -50,9 +51,7 @@ export function PendingIpqcPanel() {
               <span dir="ltr" className="font-mono">
                 {row.number} · {row.controlPoint}
               </span>
-              <span dir="ltr" className="font-mono">
-                {row.refType} #{formatInteger(row.refId)}
-              </span>
+              <span>{formatRefKind(label('refKind', row.refType), row.refId, row.refNumber)}</span>
               <span>{row.finding}</span>
             </div>
             <Button

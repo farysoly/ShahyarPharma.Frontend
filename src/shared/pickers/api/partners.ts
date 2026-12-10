@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerPartner {
   readonly id: number;
@@ -13,8 +13,12 @@ export interface PickerPartner {
 const SUPPLIERS_KEY = ['picker', 'suppliers'] as const;
 const CUSTOMERS_KEY = ['picker', 'customers'] as const;
 
+function fetchSupplier(id: number, signal: AbortSignal) {
+  return http<PickerPartner>(`/v1/master-data/suppliers/${String(id)}`, { signal });
+}
+
 /** @ui-hook */
-export function usePickerSuppliers(search?: string) {
+export function usePickerSuppliers(search?: string, enabled = true) {
   return useQuery({
     queryKey: [...SUPPLIERS_KEY, search ?? ''],
     queryFn: ({ signal }) =>
@@ -28,7 +32,20 @@ export function usePickerSuppliers(search?: string) {
         }),
         { signal },
       ),
-    staleTime: 30_000,
+    staleTime: PICKER_STALE_MS,
+    enabled,
+  });
+}
+
+/** @ui-hook */
+export function usePickerSuppliersByIds(ids: readonly number[], enabled: boolean) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: [...SUPPLIERS_KEY, 'one', id],
+      queryFn: ({ signal }: { signal: AbortSignal }) => fetchSupplier(id, signal),
+      staleTime: PICKER_STALE_MS,
+      enabled,
+    })),
   });
 }
 
@@ -47,6 +64,6 @@ export function usePickerCustomers(search?: string) {
         }),
         { signal },
       ),
-    staleTime: 30_000,
+    staleTime: PICKER_STALE_MS,
   });
 }

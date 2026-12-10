@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { IntegrityView } from './integrityView';
+import type { MpsForecastSourceView } from './mpsForecastSourceView';
 import type { MpsProductView } from './mpsProductView';
 import type { PlanningMonthView } from './planningMonthView';
 import type { TransitionTargetView } from './transitionTargetView';
@@ -30,4 +31,7 @@ export interface MpsVersionDetailView {
   allowedTransitions?: TransitionView[];
   transitionTargets?: TransitionTargetView[];
   integrity?: null | IntegrityView;
+  /** @nullable */
+  latestForecastRunId?: number | null;
+  forecastSource?: null | MpsForecastSourceView;
 }

@@ -11,7 +11,11 @@ export function StatusFormMainFields({
   fieldMessage,
 }: {
   readonly control: Control<StatusForm>;
-  readonly fieldMessage: (name: keyof StatusForm) => string | undefined;
+  readonly fieldMessage: (
+    name: keyof StatusForm,
+    label: string,
+    kind?: 'enter' | 'select',
+  ) => string | undefined;
 }) {
   const { t } = useTranslation();
 
@@ -21,7 +25,12 @@ export function StatusFormMainFields({
         name="name"
         control={control}
         render={({ field }) => (
-          <FormField id="wf-st-name" label={t('workflow.name')} required error={fieldMessage('name')}>
+          <FormField
+            id="wf-st-name"
+            label={t('workflow.name')}
+            required
+            error={fieldMessage('name', t('workflow.name'))}
+          >
             <Input {...field} />
           </FormField>
         )}
@@ -30,7 +39,12 @@ export function StatusFormMainFields({
         name="color"
         control={control}
         render={({ field }) => (
-          <FormField id="wf-st-color" label={t('workflow.color')} required error={fieldMessage('color')}>
+          <FormField
+            id="wf-st-color"
+            label={t('workflow.color')}
+            required
+            error={fieldMessage('color', t('workflow.color'), 'select')}
+          >
             <SelectField
               id="wf-st-color-select"
               label=""
@@ -51,7 +65,7 @@ export function StatusFormMainFields({
             required
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('sortOrder')}
+            error={fieldMessage('sortOrder', t('workflow.sortOrder'))}
           />
         )}
       />
@@ -62,7 +76,7 @@ export function StatusFormMainFields({
           <FormField
             id="wf-st-meaning"
             label={t('workflow.systemMeaning')}
-            error={fieldMessage('systemMeaning')}
+            error={fieldMessage('systemMeaning', t('workflow.systemMeaning'), 'select')}
           >
             <SelectField
               id="wf-st-meaning-select"

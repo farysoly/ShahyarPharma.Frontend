@@ -35,6 +35,8 @@ export interface DeviationDetail {
   minorReleaseAllowed: boolean;
   /** @nullable */
   minorReleaseAllowedReason: string | null;
+  /** @nullable */
+  refNumber?: string | null;
   integrity?: null | IntegrityView;
   allowedTransitions?: TransitionView[];
 }

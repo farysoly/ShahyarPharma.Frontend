@@ -2,6 +2,7 @@ import { formatInteger, toLatinDigits } from '@shahyar/lib';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import type { DemandSignalView, ForecastSeriesPointView, OpenOrderMonthView } from '../../api';
 import { monthLabel } from '../../monthLabel';
 import { qtyNumber, wholeQtyDisplay } from '../../qtyDisplay';
@@ -96,7 +97,7 @@ export function ForecastSeriesChart({
         <svg viewBox="0 0 640 180" className="h-44 w-full" role="img">
           <title>{t('planning.workbench.title')}</title>
           {ticks.map((value, tickIndex) => (
-            <g key={formatInteger(tickIndex)}>
+            <g key={toIdValue(tickIndex)}>
               <line
                 x1={PAD.l}
                 x2={W - PAD.r}
@@ -139,7 +140,7 @@ export function ForecastSeriesChart({
             );
             const open = openOrders.find((o) => o.year === p.year && o.month === p.month);
             return (
-              <g key={`${formatInteger(p.year)}-${formatInteger(p.month)}`}>
+              <g key={`${toIdValue(p.year)}-${toIdValue(p.month)}`}>
                 {p.isCensored ? (
                   <circle
                     cx={xOf(i)}
@@ -181,10 +182,7 @@ export function ForecastSeriesChart({
         </svg>
         <div className="flex ps-12 text-[11px] text-muted-foreground">
           {points.map((p, i) => (
-            <span
-              key={`${formatInteger(p.year)}-${formatInteger(p.month)}`}
-              className="min-w-0 flex-1 text-center"
-            >
+            <span key={`${toIdValue(p.year)}-${toIdValue(p.month)}`} className="min-w-0 flex-1 text-center">
               {i % labelEvery === 0
                 ? `${t(`planning.month.${toLatinDigits(formatInteger(p.month))}`)} ${formatInteger(p.year)}`
                 : ''}

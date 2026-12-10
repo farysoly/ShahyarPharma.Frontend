@@ -7,12 +7,19 @@ import { Link } from '@tanstack/react-router';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
+import { UnitIdSelect } from '../../../../shared/pickers';
 import { useCreateSpecTest, useUpdateSpecTest, type SpecDetailView, type SpecTestView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
-import { CheckboxField } from '../CheckboxField';
-import { UnitIdSelect } from '../../../../shared/pickers';
 import { specTestEditFormSchema, specTestFormSchema, type SpecTestForm } from './specTestFormSchema';
 
 export function SpecTestFormDialog({
@@ -39,8 +46,7 @@ export function SpecTestFormDialog({
       minValue: test?.minValue ?? '',
       maxValue: test?.maxValue ?? '',
       textLimit: test?.textLimit ?? '',
-      unitId: test?.unitId === null || test?.unitId === undefined ? '' : String(test.unitId),
-      isPlaceholder: test?.isPlaceholder ?? false,
+      unitId: test?.unitId === null || test?.unitId === undefined ? '' : toIdValue(test.unitId),
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
@@ -49,11 +55,9 @@ export function SpecTestFormDialog({
   const maxValue = useWatch({ control: form.control, name: 'maxValue' });
   const textLimit = useWatch({ control: form.control, name: 'textLimit' });
   const unitId = useWatch({ control: form.control, name: 'unitId' });
-  const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const fieldMessage = (name: keyof SpecTestForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof SpecTestForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const body = {
       testCode: v.testCode.trim(),
@@ -61,7 +65,7 @@ export function SpecTestFormDialog({
       maxValue: emptyToNull(v.maxValue),
       textLimit: emptyToNull(v.textLimit),
       unitId: parseIntegerText(v.unitId),
-      isPlaceholder: v.isPlaceholder,
+      isPlaceholder: false,
       changeReason: emptyToNull(v.changeReason),
     };
     const done = {
@@ -86,7 +90,7 @@ export function SpecTestFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -101,9 +105,9 @@ export function SpecTestFormDialog({
               required
               value={testCode}
               onChange={(v) => {
-                form.setValue('testCode', v, { shouldValidate: true });
+                form.setValue('testCode', v, setValueValidateOpts(form.formState, 'testCode'));
               }}
-              error={fieldMessage('testCode')}
+              error={fieldMessage('testCode', t('masterData.specTest.test'), 'select')}
             />
             <p className="text-xs text-muted-foreground">
               {t('masterData.specTest.catalogHint')}{' '}
@@ -118,9 +122,9 @@ export function SpecTestFormDialog({
             kind="quantity"
             value={minValue}
             onChange={(v) => {
-              form.setValue('minValue', v, { shouldValidate: true });
+              form.setValue('minValue', v, setValueValidateOpts(form.formState, 'minValue'));
             }}
-            error={fieldMessage('minValue')}
+            error={fieldMessage('minValue', t('masterData.specTest.min'))}
           />
           <DecimalField
             id="md-st-max"
@@ -128,40 +132,42 @@ export function SpecTestFormDialog({
             kind="quantity"
             value={maxValue}
             onChange={(v) => {
-              form.setValue('maxValue', v, { shouldValidate: true });
+              form.setValue('maxValue', v, setValueValidateOpts(form.formState, 'maxValue'));
             }}
-            error={fieldMessage('maxValue')}
+            error={fieldMessage('maxValue', t('masterData.specTest.max'))}
           />
           <UnitIdSelect
             id="md-st-unit"
             label={t('masterData.specTest.unit')}
             value={unitId}
             onChange={(v) => {
-              form.setValue('unitId', v, { shouldValidate: true });
+              form.setValue('unitId', v, setValueValidateOpts(form.formState, 'unitId'));
             }}
-            error={fieldMessage('unitId')}
+            error={fieldMessage('unitId', t('masterData.specTest.unit'), 'select')}
           />
           <FormField
             id="md-st-text"
             label={t('masterData.specTest.textLimit')}
-            error={fieldMessage('textLimit')}
+            error={fieldMessage('textLimit', t('masterData.specTest.textLimit'))}
           >
             <Input
               value={textLimit}
               onChange={(e) => {
-                form.setValue('textLimit', e.target.value, { shouldValidate: true });
+                form.setValue('textLimit', e.target.value, setValueValidateOpts(form.formState, 'textLimit'));
               }}
             />
           </FormField>
-          <CheckboxField
-            id="md-st-placeholder"
-            label={t('masterData.placeholder')}
-            checked={isPlaceholder}
-            onChange={(v) => {
-              form.setValue('isPlaceholder', v);
-            }}
-          />
-          <div className="flex flex-wrap items-center gap-2 md:col-span-2">
+          {test !== null && (
+            <ChangeReasonField
+              id="md-st-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={`${formFooterClass} flex-wrap items-center`}>
             {onDeactivate !== undefined && (
               <Button type="button" variant="outline" onClick={onDeactivate}>
                 {t('masterData.specTest.deactivate')}

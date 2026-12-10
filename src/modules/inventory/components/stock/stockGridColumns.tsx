@@ -2,10 +2,19 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { useCodeLabel } from '../../../../shared/labels';
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { StockReportRowView } from '../../api';
 
-export function useStockGridColumns(t: (k: string) => string): ColDef<StockReportRowView>[] {
-  const dash = '—';
+export function useStockGridColumns(
+  t: (k: string) => string,
+  rows: readonly StockReportRowView[] | undefined,
+): ColDef<StockReportRowView>[] {
+  const { label } = useCodeLabel();
+  const { nameById } = useUnitName();
+  const { itemLabel } = useEntityLabels({ itemIds: (rows ?? []).map((row) => row.itemId) });
   return useMemo(
     () => [
       {
@@ -22,27 +31,22 @@ export function useStockGridColumns(t: (k: string) => string): ColDef<StockRepor
         field: 'itemId',
         headerName: t('inventory.stock.item'),
         cellRenderer: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.itemId)}
-            </span>
-          ),
+          p.data === undefined ? null : itemLabel(p.data.itemId),
       },
       {
         field: 'lotStatusCode',
         headerName: t('inventory.stock.status'),
         cellRenderer: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.lotStatusCode}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.lotStatusCode} />,
       },
       {
-        field: 'containerNo',
+        colId: 'containerNo',
         headerName: t('inventory.stock.container'),
-        valueFormatter: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined || p.data.containerNo === null ? dash : formatInteger(p.data.containerNo),
+        cellClass: numericCellClass,
+        valueGetter: (p: { data?: StockReportRowView | undefined }) =>
+          p.data === undefined || p.data.containerNo === null
+            ? emptyCell(null)
+            : formatInteger(p.data.containerNo),
       },
       {
         field: 'locationCode',
@@ -50,49 +54,58 @@ export function useStockGridColumns(t: (k: string) => string): ColDef<StockRepor
         cellRenderer: (p: { data?: StockReportRowView | undefined }) =>
           p.data === undefined ? null : (
             <span dir="ltr" className="font-mono">
-              {p.data.locationCode ?? dash}
+              {emptyCell(p.data.locationCode)}
             </span>
           ),
       },
       {
         field: 'zoneCode',
         headerName: t('inventory.locations.zone'),
-        cellRenderer: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.zoneCode ?? dash}
-            </span>
-          ),
+        cellRenderer: (p: { data?: StockReportRowView | undefined }) => {
+          const row = p.data;
+          if (row === undefined) return null;
+          const code = row.zoneCode;
+          if (code === null || code === '') return emptyCell(null);
+          return label('zone', code);
+        },
       },
       {
         field: 'qty',
         headerName: t('inventory.stock.qty'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: StockReportRowView | undefined }) =>
           p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {`${formatDecimal(p.data.qty)} / ${formatInteger(p.data.unitId)}`}
+            <span>
+              {formatDecimal(p.data.qty)} {nameById(p.data.unitId)}
             </span>
           ),
       },
       {
-        field: 'expiryDate',
+        colId: 'expiryDate',
         headerName: t('inventory.stock.expiry'),
-        valueFormatter: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined ? '' : formatJalaliDate(p.data.expiryDate),
+        cellRenderer: (p: { data?: StockReportRowView | undefined }) => {
+          if (p.data === undefined) return null;
+          return <span>{emptyCell(formatJalaliDate(p.data.expiryDate))}</span>;
+        },
       },
       {
-        field: 'retestDate',
+        colId: 'retestDate',
         headerName: t('inventory.stock.retest'),
-        valueFormatter: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined ? '' : formatJalaliDate(p.data.retestDate),
+        cellRenderer: (p: { data?: StockReportRowView | undefined }) => {
+          if (p.data === undefined) return null;
+          return <span>{emptyCell(formatJalaliDate(p.data.retestDate))}</span>;
+        },
       },
       {
-        field: 'fefoOrder',
+        colId: 'fefoOrder',
         headerName: t('inventory.stock.fefoOrder'),
-        valueFormatter: (p: { data?: StockReportRowView | undefined }) =>
-          p.data === undefined || p.data.fefoOrder === null ? '' : formatInteger(p.data.fefoOrder),
+        cellClass: numericCellClass,
+        valueGetter: (p: { data?: StockReportRowView | undefined }) =>
+          p.data === undefined || p.data.fefoOrder === null
+            ? emptyCell(null)
+            : formatInteger(p.data.fefoOrder),
       },
     ],
-    [t],
+    [itemLabel, label, nameById, t],
   );
 }

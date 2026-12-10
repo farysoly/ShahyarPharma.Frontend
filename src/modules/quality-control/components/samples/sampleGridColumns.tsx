@@ -2,9 +2,12 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
 import type { SampleView } from '../../api';
 
 export function useSampleGridColumns(t: (k: string) => string): ColDef<SampleView>[] {
+  const { nameById } = useUnitName();
   return useMemo(
     () => [
       {
@@ -20,18 +23,15 @@ export function useSampleGridColumns(t: (k: string) => string): ColDef<SampleVie
       {
         field: 'qty',
         headerName: t('qc.samples.qty'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: SampleView | undefined }) =>
-          p.data === undefined ? '' : formatDecimal(p.data.qty),
+          emptyCell(p.data === undefined ? null : formatDecimal(p.data.qty)),
       },
       {
         field: 'unitId',
         headerName: t('qc.samples.unit'),
         cellRenderer: (p: { data?: SampleView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.unitId)}
-            </span>
-          ),
+          p.data === undefined ? null : nameById(p.data.unitId),
       },
       {
         colId: 'containers',
@@ -42,12 +42,7 @@ export function useSampleGridColumns(t: (k: string) => string): ColDef<SampleVie
       {
         field: 'sampledById',
         headerName: t('qc.samples.sampledBy'),
-        cellRenderer: (p: { data?: SampleView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.sampledById)}
-            </span>
-          ),
+        cellRenderer: (p: { data?: SampleView | undefined }) => (p.data === undefined ? null : '—'),
       },
       {
         field: 'sampledAtUtc',
@@ -56,6 +51,6 @@ export function useSampleGridColumns(t: (k: string) => string): ColDef<SampleVie
           p.data === undefined ? '' : formatJalaliDateTime(p.data.sampledAtUtc),
       },
     ],
-    [t],
+    [nameById, t],
   );
 }

@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, JalaliDateField, ReasonField } from '@shahyar/form-fields';
-import { formatInteger } from '@shahyar/lib';
+import { DecimalField, FormField, JalaliDateField } from '@shahyar/form-fields';
 import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import { CustomerPicker, ProductPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { useUpdateExitRequest, type ExitRequestDetail, type ExitRequestLineInput } from '../../api';
 import { emptyToNull, requiredInteger } from '../../formText';
@@ -13,6 +14,7 @@ interface LineDraft {
   productId: string;
   qty: string;
   unitId: string;
+  unitLoadFailed: boolean;
 }
 
 export function EditExitRequestDialog({
@@ -26,15 +28,16 @@ export function EditExitRequestDialog({
 }) {
   const { t } = useTranslation();
   const update = useUpdateExitRequest();
-  const [customerId, setCustomerId] = useState(formatInteger(request.customerId));
+  const [customerId, setCustomerId] = useState(toIdValue(request.customerId));
   const [requestedDate, setRequestedDate] = useState(request.requestedDate);
   const [note, setNote] = useState(request.note ?? '');
   const [changeReason, setChangeReason] = useState('');
   const [lines, setLines] = useState<LineDraft[]>(
     request.lines.map((line) => ({
-      productId: formatInteger(line.productId),
+      productId: toIdValue(line.productId),
       qty: line.qty,
-      unitId: line.unitId === null ? '' : formatInteger(line.unitId),
+      unitId: line.unitId === null ? '' : toIdValue(line.unitId),
+      unitLoadFailed: false,
     })),
   );
   const toInputs = (): ExitRequestLineInput[] =>
@@ -70,18 +73,32 @@ export function EditExitRequestDialog({
           />
         </FormField>
         {lines.map((line, index) => (
-          <div key={formatInteger(index)} className="grid gap-2 rounded border p-3">
+          <div key={toIdValue(index)} className="grid gap-2 rounded border p-3">
             <ProductPicker
-              id={`er-edit-product-${formatInteger(index)}`}
+              id={`er-edit-product-${toIdValue(index)}`}
               label={t('fg.exitRequests.product')}
               required
               value={line.productId}
               onChange={(productId) => {
                 setLines((rows) => rows.map((row, i) => (i === index ? { ...row, productId } : row)));
               }}
+              onItemChosen={(chosen) => {
+                setLines((rows) =>
+                  rows.map((row, i) =>
+                    i === index
+                      ? {
+                          ...row,
+                          productId: chosen.itemId,
+                          unitId: chosen.baseUnitId,
+                          unitLoadFailed: chosen.baseUnitLoadFailed === true && chosen.baseUnitId === '',
+                        }
+                      : row,
+                  ),
+                );
+              }}
             />
             <DecimalField
-              id={`er-edit-qty-${formatInteger(index)}`}
+              id={`er-edit-qty-${toIdValue(index)}`}
               label={t('fg.exitRequests.qtyPackages')}
               kind="quantity"
               required
@@ -91,17 +108,23 @@ export function EditExitRequestDialog({
               }}
             />
             <UnitIdSelect
-              id={`er-edit-unit-${formatInteger(index)}`}
+              id={`er-edit-unit-${toIdValue(index)}`}
               label={t('fg.exitRequests.unit')}
-              autoSelect={false}
               value={line.unitId}
               onChange={(unitId) => {
-                setLines((rows) => rows.map((row, i) => (i === index ? { ...row, unitId } : row)));
+                setLines((rows) =>
+                  rows.map((row, i) => (i === index ? { ...row, unitId, unitLoadFailed: false } : row)),
+                );
               }}
+              error={
+                line.unitLoadFailed && line.unitId === ''
+                  ? t('fg.exitRequests.baseUnitLoadFailed')
+                  : undefined
+              }
             />
           </div>
         ))}
-        <ReasonField id="er-edit-reason" value={changeReason} onChange={setChangeReason} required />
+        <ChangeReasonField id="er-edit-reason" value={changeReason} onChange={setChangeReason} required />
         <div className="flex justify-end gap-2">
           <Button
             type="button"

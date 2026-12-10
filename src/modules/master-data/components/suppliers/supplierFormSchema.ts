@@ -14,8 +14,6 @@ export const supplierFormSchema = z.object({
   contactName: z.string().trim().max(200, LENGTH_ERROR),
   phone: z.string().trim().max(50, LENGTH_ERROR),
   email: z.string().trim().max(200, LENGTH_ERROR),
-  dataSourceCode: z.string(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

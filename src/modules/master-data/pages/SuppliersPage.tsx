@@ -1,11 +1,9 @@
-import { formatInteger } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import {
   ActiveFilter,
   FilterBar,
@@ -14,6 +12,7 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useSuppliers, type SupplierView } from '../api';
 import { SupplierDetailsSheet } from '../components/suppliers/SupplierDetailsSheet';
 import { SupplierFormDialog } from '../components/suppliers/SupplierFormDialog';
@@ -28,6 +27,7 @@ export function SuppliersPage() {
   const [active, setActive] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<SupplierView | null>(null);
   const suppliers = useSuppliers({
     page: query.page,
     pageSize: query.pageSize,
@@ -35,26 +35,25 @@ export function SuppliersPage() {
     ...(search === '' ? {} : { search }),
     ...(active === '' ? {} : { isActive: active === 'true' }),
   });
-  const columns = useSupplierGridColumns(t);
+  const columns = useSupplierGridColumns(t, setEditing);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(suppliers, searchOn || active !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('masterData.suppliers.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.supplierManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('masterData.supplier.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -106,7 +105,7 @@ export function SuppliersPage() {
           total={list.total}
           query={query}
           onQueryChange={setQuery}
-          rowId={(r) => formatInteger(r.id)}
+          rowId={(r) => toIdValue(r.id)}
           loading={suppliers.isFetching}
           onRowClicked={(r) => {
             setSelected(r.id);
@@ -120,6 +119,13 @@ export function SuppliersPage() {
         }}
       />
       <SupplierFormDialog open={creating} onOpenChange={setCreating} supplier={null} />
-    </ProvenanceProvider>
+      <SupplierFormDialog
+        open={editing !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null);
+        }}
+        supplier={editing}
+      />
+    </>
   );
 }

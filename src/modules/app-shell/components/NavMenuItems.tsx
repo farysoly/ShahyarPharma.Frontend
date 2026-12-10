@@ -37,7 +37,7 @@ export function NavMenuItems({
                 to={item.to}
                 role="menuitem"
                 onClick={onNavigate}
-                className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[12.5px] ${
+                className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm ${
                   on ? 'nav-item-active' : 'hover:bg-muted/70'
                 }`}
               >

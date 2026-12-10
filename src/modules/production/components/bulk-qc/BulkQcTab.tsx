@@ -13,7 +13,7 @@ export function BulkQcTab({
 }) {
   const { t } = useTranslation();
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       <h2 className="font-semibold">{t('production.bulkQc.title')}</h2>
       <Alert>{t('production.bulkQc.hint')}</Alert>
       <div className="flex flex-wrap gap-3">

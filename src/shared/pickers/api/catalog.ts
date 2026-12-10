@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerProduct {
   readonly itemId: number;
@@ -27,6 +27,6 @@ export function usePickerProducts(search?: string) {
         }),
         { signal },
       ),
-    staleTime: 30_000,
+    staleTime: PICKER_STALE_MS,
   });
 }

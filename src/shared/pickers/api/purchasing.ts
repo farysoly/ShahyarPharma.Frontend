@@ -1,5 +1,5 @@
 import { http } from '@shahyar/api';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 
 import { withQuery, type Paged } from '../query';
 
@@ -18,6 +18,8 @@ export interface PickerPurchaseOrderLine {
   readonly qty: string;
   readonly unitId: number;
   readonly receivedQty: string;
+  readonly itemName?: string | null;
+  readonly itemCode?: string | null;
 }
 
 export interface PickerPurchaseOrderDetail extends PickerPurchaseOrder {
@@ -26,8 +28,12 @@ export interface PickerPurchaseOrderDetail extends PickerPurchaseOrder {
 
 const ORDERS_KEY = ['picker', 'orders'] as const;
 
+function fetchPurchaseOrder(id: number, signal: AbortSignal) {
+  return http<PickerPurchaseOrderDetail>(`/v1/purchasing/orders/${String(id)}`, { signal });
+}
+
 /** @ui-hook */
-export function usePickerPurchaseOrders(search?: string) {
+export function usePickerPurchaseOrders(search?: string, enabled = true) {
   return useQuery({
     queryKey: [...ORDERS_KEY, 'list', search ?? ''],
     queryFn: ({ signal }) =>
@@ -36,6 +42,7 @@ export function usePickerPurchaseOrders(search?: string) {
         { signal },
       ),
     staleTime: 15_000,
+    enabled,
   });
 }
 
@@ -43,9 +50,20 @@ export function usePickerPurchaseOrders(search?: string) {
 export function usePickerPurchaseOrder(id: number | null) {
   return useQuery({
     queryKey: [...ORDERS_KEY, 'one', id],
-    queryFn: ({ signal }) =>
-      http<PickerPurchaseOrderDetail>(`/v1/purchasing/orders/${String(id ?? 0)}`, { signal }),
+    queryFn: ({ signal }) => fetchPurchaseOrder(id ?? 0, signal),
     enabled: id !== null,
     staleTime: 15_000,
+  });
+}
+
+/** @ui-hook */
+export function usePickerPurchaseOrdersByIds(ids: readonly number[], enabled: boolean) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: [...ORDERS_KEY, 'one', id],
+      queryFn: ({ signal }: { signal: AbortSignal }) => fetchPurchaseOrder(id, signal),
+      staleTime: 15_000,
+      enabled,
+    })),
   });
 }

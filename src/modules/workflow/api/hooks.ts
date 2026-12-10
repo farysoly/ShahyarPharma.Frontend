@@ -39,20 +39,21 @@ import { workflowIfMatch } from '../http-helpers';
 const WORKFLOW_KEY = ['workflow'] as const;
 
 /** @api-hook workflow_listStatusSets */
-export function useStatusSets(params: WorkflowListStatusSetsParams) {
+export function useStatusSets(params: WorkflowListStatusSetsParams, enabled = true) {
   return useQuery({
     queryKey: [...WORKFLOW_KEY, 'status-sets', 'list', params],
     queryFn: ({ signal }) => listStatusSets(params, { signal }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
 /** @api-hook workflow_getStatusSet */
-export function useStatusSet(id: number | null) {
+export function useStatusSet(id: number | null, enabled = true) {
   return useQuery({
     queryKey: [...WORKFLOW_KEY, 'status-sets', 'one', id],
     queryFn: ({ signal }) => getStatusSet(id ?? 0, { signal }),
-    enabled: id !== null,
+    enabled: enabled && id !== null,
     staleTime: 0,
   });
 }

@@ -1,11 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import { useCreateApprovedSource, useUpdateApprovedSource, type ApprovedSourceView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -32,19 +41,16 @@ export function ApprovedSourceFormDialog({
   const form = useForm<ApprovedSourceForm>({
     resolver: zodResolver(source === null ? approvedSourceFormSchema : approvedSourceEditFormSchema),
     values: {
-      supplierId: source === null ? '' : formatInteger(source.supplierId),
-      itemId: source === null ? '' : formatInteger(source.itemId),
+      supplierId: source === null ? '' : toIdValue(source.supplierId),
+      itemId: source === null ? '' : toIdValue(source.itemId),
       manufacturerName: source?.manufacturerName ?? '',
       validUntil: source?.validUntil ?? '',
-      dataSourceCode: source?.dataSourceCode ?? '',
-      isPlaceholder: source?.isPlaceholder ?? false,
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const fieldMessage = (name: keyof ApprovedSourceForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof ApprovedSourceForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const done = {
       onSuccess: () => {
@@ -64,8 +70,8 @@ export function ApprovedSourceFormDialog({
           itemId,
           manufacturerName: emptyToNull(v.manufacturerName),
           validUntil: emptyToNull(v.validUntil),
-          dataSourceCode: emptyToNull(v.dataSourceCode),
-          isPlaceholder: v.isPlaceholder,
+          dataSourceCode: DataSourceCode.Manual,
+          isPlaceholder: false,
         },
         done,
       );
@@ -78,8 +84,8 @@ export function ApprovedSourceFormDialog({
         body: {
           manufacturerName: emptyToNull(v.manufacturerName),
           validUntil: emptyToNull(v.validUntil),
-          dataSourceCode: emptyToNull(v.dataSourceCode),
-          isPlaceholder: v.isPlaceholder,
+          dataSourceCode: DataSourceCode.Manual,
+          isPlaceholder: false,
           changeReason: emptyToNull(v.changeReason),
         },
       },
@@ -94,7 +100,7 @@ export function ApprovedSourceFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -102,7 +108,17 @@ export function ApprovedSourceFormDialog({
           }}
         >
           <ApprovedSourceFormFields form={form} fieldMessage={fieldMessage} idsDisabled={source !== null} />
-          <div className="flex justify-end gap-2">
+          {source !== null && (
+            <ChangeReasonField
+              id="md-asl-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

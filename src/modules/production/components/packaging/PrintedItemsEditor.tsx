@@ -1,8 +1,10 @@
 import { DecimalField } from '@shahyar/form-fields';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { Alert, Badge } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import type { PackagingPrintedItemInput, PackagingPrintedItemView } from '../../api';
 
 export function PrintedItemsEditor({
@@ -28,15 +30,13 @@ export function PrintedItemsEditor({
     );
   };
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       <h3 className="font-semibold">{t('production.packaging.printed')}</h3>
       {hasPrintedMismatch && <Alert variant="warning">{t('production.packaging.mismatch')}</Alert>}
       {items.map((row, index) => (
         <div key={row.itemId} className="grid gap-2 rounded-md border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span dir="ltr" className="font-mono">
-              {formatInteger(row.itemId)}
-            </span>
+            <span>{entityLabel(row.itemName, row.itemCode)}</span>
             <span>
               {t('production.packaging.issued')}: {formatDecimal(row.issuedQty)}
             </span>
@@ -48,7 +48,7 @@ export function PrintedItemsEditor({
             </span>
           </div>
           <DecimalField
-            id={`prd-pi-c-${formatInteger(row.itemId)}`}
+            id={`prd-pi-c-${toIdValue(row.itemId)}`}
             label={t('production.packaging.consumed')}
             kind="quantity"
             value={row.consumedQty}
@@ -57,7 +57,7 @@ export function PrintedItemsEditor({
             }}
           />
           <DecimalField
-            id={`prd-pi-w-${formatInteger(row.itemId)}`}
+            id={`prd-pi-w-${toIdValue(row.itemId)}`}
             label={t('production.packaging.waste')}
             kind="quantity"
             value={row.wasteQty}
@@ -66,7 +66,7 @@ export function PrintedItemsEditor({
             }}
           />
           <DecimalField
-            id={`prd-pi-r-${formatInteger(row.itemId)}`}
+            id={`prd-pi-r-${toIdValue(row.itemId)}`}
             label={t('production.packaging.returned')}
             kind="quantity"
             value={row.returnedQty}

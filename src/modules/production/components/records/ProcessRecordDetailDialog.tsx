@@ -1,5 +1,5 @@
 import { problemMessage } from '@shahyar/api';
-import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { formatDecimal, formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Dialog, DialogContent, Spinner } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
@@ -50,7 +50,7 @@ export function ProcessRecordDetailDialog({
                   <span dir="ltr" className="font-mono">
                     {reading.parameterCode}
                   </span>{' '}
-                  {reading.value}
+                  {formatDecimal(reading.value)}
                 </li>
               ))}
             </ul>

@@ -4,7 +4,7 @@ import { PLANNING_PERMISSIONS } from './permissions';
 
 export const planningModule: ModuleDescriptor = {
   key: 'planning',
-  titleFa: 'برنامه‌ریزی فروش و MPS',
+  titleFa: 'برنامه‌ریزی فروش و تولید اصلی',
 };
 
 export const planningNav: readonly NavItem[] = [
@@ -41,8 +41,10 @@ export const planningNav: readonly NavItem[] = [
   },
 ];
 
-export { PLANNING_PERMISSIONS } from './permissions';
+export { PLANNING_PERMISSIONS, PLANNED_BATCH_ENTITY } from './permissions';
 export { planningFaMessages } from './i18n-keys';
+export { batchNumberText, isInitialStatus } from './batchNumberText';
+export { PlannedBatchTransitionButtons } from './components/batches/PlannedBatchTransitionButtons';
 
 export const loadSalesHistoryPage = () => import('./pages/SalesHistoryPage');
 export const loadPlanningParametersPage = () => import('./pages/PlanningParametersPage');

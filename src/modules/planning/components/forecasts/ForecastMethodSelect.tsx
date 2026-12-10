@@ -1,8 +1,8 @@
-import { formatInteger } from '@shahyar/lib';
 import { LookupSelect, useLookupLabels } from '@shahyar/reference';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import type { ForecastMatrixProductView } from '../../api';
 
 export function ForecastMethodSelect({
@@ -28,7 +28,7 @@ export function ForecastMethodSelect({
   return (
     <div className="[&_.grid]:gap-0 [&_label]:sr-only [&_select]:h-8 [&_select]:py-0 [&_select]:text-xs">
       <LookupSelect
-        id={`pln-fc-method-${formatInteger(product.productId)}`}
+        id={`pln-fc-method-${toIdValue(product.productId)}`}
         label={t('planning.method')}
         typeCode="forecastMethods"
         value={value}

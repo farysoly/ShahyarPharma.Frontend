@@ -3,6 +3,7 @@ import { Alert, Spinner } from '@shahyar/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { PageHeader } from '../ui';
 import { EmptyState } from './EmptyState';
 import type { PageIconName } from './FilledIcon';
 import { NoResults } from './NoResults';
@@ -42,10 +43,7 @@ export function ListPage({
   const { t } = useTranslation();
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">{title}</h1>
-        {actions !== undefined ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
-      </div>
+      <PageHeader title={title} {...(actions === undefined ? {} : { actions })} />
       {error !== undefined ? <Alert variant="destructive">{problemMessage(error)}</Alert> : null}
       {isLoading ? <Spinner label={t('app.loading')} /> : null}
       {!isLoading && isEmpty ? (

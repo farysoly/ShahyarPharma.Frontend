@@ -1,12 +1,10 @@
-import { formatInteger } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -15,7 +13,9 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useMpsList, type MpsVersionListItemView } from '../api';
+import { PlanningStepper } from '../components/PlanningStepper';
 import { CreateMpsDialog } from '../components/mps/CreateMpsDialog';
 import { useMpsListGridColumns } from '../components/mps/mpsListGridColumns';
 import { PLANNING_PERMISSIONS } from '../permissions';
@@ -41,20 +41,20 @@ export function MpsListPage() {
   };
   const list = useListQueryState(rows, searchOn || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
+      <PlanningStepper current="mps" />
       <ListPage
         title={t('planning.mps.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={PLANNING_PERMISSIONS.mpsManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('planning.createMps')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -110,11 +110,11 @@ export function MpsListPage() {
           rowId={(r) => String(r.id)}
           loading={rows.isFetching}
           onRowClicked={(row) => {
-            void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: formatInteger(row.id) } });
+            void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: toIdValue(row.id) } });
           }}
         />
       </ListPage>
       <CreateMpsDialog open={creating} onOpenChange={setCreating} />
-    </ProvenanceProvider>
+    </>
   );
 }

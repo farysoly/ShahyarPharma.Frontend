@@ -1,11 +1,12 @@
 import { problemMessage } from '@shahyar/api';
 import { FormField, IntegerField } from '@shahyar/form-fields';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { useCreateMps } from '../../api';
 import { MonthYearFields } from '../MonthYearFields';
 
@@ -37,7 +38,7 @@ export function CreateMpsDialog({
       {
         onSuccess: (id) => {
           onOpenChange(false);
-          void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: formatInteger(id) } });
+          void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: toIdValue(id) } });
         },
       },
     );
@@ -47,7 +48,7 @@ export function CreateMpsDialog({
       <DialogContent title={t('planning.createMps')} closeLabel={t('app.close')}>
         {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

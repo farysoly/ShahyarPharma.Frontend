@@ -1,11 +1,19 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatInteger, formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
+import { formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell } from '../../../../shared/list';
+import { useEntityLabels } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { PurchaseOrderSummaryView } from '../../api';
-import { statusLabel } from '../../statusLabel';
 
-export function usePurchaseOrderGridColumns(t: (k: string) => string): ColDef<PurchaseOrderSummaryView>[] {
+export function usePurchaseOrderGridColumns(
+  t: (k: string) => string,
+  rows: readonly PurchaseOrderSummaryView[] | undefined,
+): ColDef<PurchaseOrderSummaryView>[] {
+  const { supplierLabel } = useEntityLabels({
+    supplierIds: (rows ?? []).map((row) => row.supplierId),
+  });
   return useMemo(
     () => [
       {
@@ -23,27 +31,19 @@ export function usePurchaseOrderGridColumns(t: (k: string) => string): ColDef<Pu
         field: 'supplierId',
         headerName: t('purchasing.orders.supplier'),
         cellRenderer: (p: { data?: PurchaseOrderSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.supplierId)}
-            </span>
-          ),
+          p.data === undefined ? null : supplierLabel(p.data.supplierId),
       },
       {
         field: 'expectedDate',
         headerName: t('purchasing.orders.expectedDate'),
         valueGetter: (p: { data?: PurchaseOrderSummaryView | undefined }) =>
-          formatJalaliDate(p.data?.expectedDate),
+          emptyCell(formatJalaliDate(p.data?.expectedDate)),
       },
       {
         field: 'statusCode',
         headerName: t('purchasing.orders.status'),
         cellRenderer: (p: { data?: PurchaseOrderSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {statusLabel(p.data.statusName, p.data.statusCode)}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         colId: 'modifiedAtUtc',
@@ -52,6 +52,6 @@ export function usePurchaseOrderGridColumns(t: (k: string) => string): ColDef<Pu
           formatJalaliDateTime(p.data?.audit.modifiedAtUtc),
       },
     ],
-    [t],
+    [supplierLabel, t],
   );
 }

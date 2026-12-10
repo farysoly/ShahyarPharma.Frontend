@@ -1,14 +1,15 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { SelectField } from '@shahyar/form-fields';
 import { Can, useCan } from '@shahyar/gmp';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
+import { parseIntegerText } from '@shahyar/lib';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
+import { entityLabel } from '../../../shared/labels';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
-import { ItemPicker, MANUFACTURED_ITEM_TYPE_CODES } from '../../../shared/pickers';
+import { ItemPicker, MANUFACTURED_ITEM_TYPE_CODES, PURCHASABLE_TYPE_CODES } from '../../../shared/pickers';
+import { CreateButton } from '../../../shared/ui';
 import { useApprovedSources, useSuppliers, type ApprovedSourceView } from '../api';
 import { ApprovedSourceDetailsSheet } from '../components/approved-sources/ApprovedSourceDetailsSheet';
 import { ApprovedSourceFormDialog } from '../components/approved-sources/ApprovedSourceFormDialog';
@@ -24,6 +25,7 @@ export function ApprovedSourcesPage() {
   const [statusCode, setStatusCode] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<ApprovedSourceView | null>(null);
   const itemIdNum = parseIntegerText(itemId);
   const supplierIdNum = parseIntegerText(supplierId);
   const suppliers = useSuppliers({ page: 1, pageSize: 100, sort: 'code' });
@@ -35,26 +37,25 @@ export function ApprovedSourcesPage() {
     ...(supplierIdNum === null ? {} : { supplierId: supplierIdNum }),
     ...(statusCode === '' ? {} : { statusCode }),
   });
-  const columns = useApprovedSourceGridColumns(t);
+  const columns = useApprovedSourceGridColumns(t, setEditing);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(sources, itemId !== '' || supplierId !== '' || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('masterData.approvedSources.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.supplierManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('masterData.asl.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -89,8 +90,8 @@ export function ApprovedSourcesPage() {
                 label={t('masterData.asl.supplier')}
                 placeholder={t('app.all')}
                 options={(suppliers.data?.items ?? []).map((s) => ({
-                  value: formatInteger(s.id),
-                  label: s.code === null || s.code === '' ? s.name : `${s.code} — ${s.name}`,
+                  value: toIdValue(s.id),
+                  label: entityLabel(s.name, s.code),
                 }))}
                 value={supplierId}
                 onChange={(value) => {
@@ -105,6 +106,7 @@ export function ApprovedSourcesPage() {
                 label={t('masterData.asl.item')}
                 value={itemId}
                 excludeItemTypeCodes={MANUFACTURED_ITEM_TYPE_CODES}
+                typeCodes={PURCHASABLE_TYPE_CODES}
                 onChange={(value) => {
                   setItemId(value);
                   bump();
@@ -129,7 +131,7 @@ export function ApprovedSourcesPage() {
           total={list.total}
           query={query}
           onQueryChange={setQuery}
-          rowId={(r) => formatInteger(r.id)}
+          rowId={(r) => toIdValue(r.id)}
           loading={sources.isFetching}
           onRowClicked={(r) => {
             setSelected(r.id);
@@ -143,6 +145,13 @@ export function ApprovedSourcesPage() {
         }}
       />
       <ApprovedSourceFormDialog open={creating} onOpenChange={setCreating} source={null} />
-    </ProvenanceProvider>
+      <ApprovedSourceFormDialog
+        open={editing !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null);
+        }}
+        source={editing}
+      />
+    </>
   );
 }

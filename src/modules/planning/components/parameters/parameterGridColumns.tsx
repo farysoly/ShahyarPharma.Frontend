@@ -1,8 +1,9 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { useLookupLabels } from '@shahyar/reference';
 import { Button } from '@shahyar/ui';
 import { useMemo } from 'react';
 
+import { entityLabel, useCodeLabel } from '../../../../shared/labels';
+import { numericCellClass } from '../../../../shared/list';
 import type { PlanningParameterItemView } from '../../api';
 import { qtyDisplay } from '../../qtyDisplay';
 
@@ -11,7 +12,7 @@ export function useParameterGridColumns(
   onEdit: (row: PlanningParameterItemView) => void,
   canEdit: boolean,
 ): ColDef<PlanningParameterItemView>[] {
-  const parameterLabel = useLookupLabels('planParams');
+  const { label } = useCodeLabel();
   return useMemo(
     () => [
       {
@@ -19,8 +20,8 @@ export function useParameterGridColumns(
         headerName: t('planning.parameter'),
         valueGetter: (p: { data?: PlanningParameterItemView | undefined }) => {
           const code = p.data?.parameterCode;
-          if (code === undefined || code === '') return '';
-          return parameterLabel(code);
+          if (p.data === undefined || code === undefined || code === '') return '';
+          return label('planningParam', code);
         },
       },
       {
@@ -30,13 +31,13 @@ export function useParameterGridColumns(
           const row = p.data;
           if (row === undefined) return '';
           if (row.productId === null) return t('planning.scopeGlobal');
-          if (row.productCode === null || row.productCode === '') return row.productName ?? '';
-          return `${row.productCode} - ${row.productName ?? ''}`;
+          return entityLabel(row.productName, row.productCode);
         },
       },
       {
         colId: 'value',
         headerName: t('planning.value'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: PlanningParameterItemView | undefined }) =>
           p.data === undefined ? null : <span className="num">{qtyDisplay(p.data.value)}</span>,
       },
@@ -61,6 +62,6 @@ export function useParameterGridColumns(
         },
       },
     ],
-    [canEdit, onEdit, parameterLabel, t],
+    [canEdit, label, onEdit, t],
   );
 }

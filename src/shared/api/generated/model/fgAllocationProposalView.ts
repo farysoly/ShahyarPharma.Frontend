@@ -17,4 +17,8 @@ export interface FgAllocationProposalView {
   /** @nullable */
   minShelfLifeForDispatchMonths: number | null;
   minShelfLifeMissing: boolean;
+  /** @nullable */
+  productCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
 }

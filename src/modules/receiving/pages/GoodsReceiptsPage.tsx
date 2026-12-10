@@ -1,11 +1,11 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
+import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -15,21 +15,34 @@ import {
   useListSearch,
 } from '../../../shared/list';
 import { PurchaseOrderPicker } from '../../../shared/pickers';
+import { CreateButton } from '../../../shared/ui';
 import { useGrns, type GoodsReceiptSummaryView } from '../api';
 import { GoodsReceiptDetailsSheet } from '../components/grns/GoodsReceiptDetailsSheet';
 import { GoodsReceiptFormDialog } from '../components/grns/GoodsReceiptFormDialog';
 import { useGoodsReceiptGridColumns } from '../components/grns/goodsReceiptGridColumns';
 import { RECEIVING_PERMISSIONS } from '../permissions';
 
+function integerSearch(source: unknown, key: string): number | null {
+  if (typeof source !== 'object' || source === null) return null;
+  if (!Object.hasOwn(source, key)) return null;
+  const raw: unknown = Reflect.get(source, key);
+  if (typeof raw === 'string') return parseIntegerText(raw);
+  return typeof raw === 'number' ? raw : null;
+}
+
 export function GoodsReceiptsPage() {
   const { t } = useTranslation();
   const canCreate = useCan(RECEIVING_PERMISSIONS.grnManage);
+  const urlSearch: unknown = useSearch({ strict: false });
+  const searchPo = integerSearch(urlSearch, 'purchaseOrderId');
+  const openNew =
+    canCreate && typeof urlSearch === 'object' && urlSearch !== null && Reflect.get(urlSearch, 'new') === '1';
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-receivedAtUtc' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
-  const [poId, setPoId] = useState('');
+  const [poId, setPoId] = useState(searchPo === null ? '' : toIdValue(searchPo));
   const [statusCode, setStatusCode] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(openNew);
   const poFilter = parseIntegerText(poId.trim());
   const rows = useGrns({
     page: query.page,
@@ -39,26 +52,25 @@ export function GoodsReceiptsPage() {
     ...(poFilter === null ? {} : { purchaseOrderId: poFilter }),
     ...(statusCode === '' ? {} : { statusCode }),
   });
-  const columns = useGoodsReceiptGridColumns(t);
+  const columns = useGoodsReceiptGridColumns(t, rows.data?.items);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(rows, searchOn || poId !== '' || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('receiving.grns.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={RECEIVING_PERMISSIONS.grnManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('receiving.grns.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -136,7 +148,7 @@ export function GoodsReceiptsPage() {
           setSelected(null);
         }}
       />
-      <GoodsReceiptFormDialog open={creating} onOpenChange={setCreating} grn={null} />
-    </ProvenanceProvider>
+      <GoodsReceiptFormDialog open={creating} onOpenChange={setCreating} grn={null} purchaseOrderId={poId} />
+    </>
   );
 }

@@ -1,4 +1,3 @@
-﻿import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { parseIntegerText } from '@shahyar/lib';
 import { useState } from 'react';
@@ -30,10 +29,9 @@ export function OosListPage() {
   };
   const list = useListQueryState(rows, lotId !== '' || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('qc.oos.title')}
-        actions={<ProvenanceToggle />}
         {...(rows.isError ? { error: rows.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -92,6 +90,6 @@ export function OosListPage() {
           setSelectedId(null);
         }}
       />
-    </ProvenanceProvider>
+    </>
   );
 }

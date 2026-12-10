@@ -3,6 +3,8 @@ import type { ValueGetterParams } from 'ag-grid-community';
 import type { ColDef } from '@shahyar/data-grid';
 import { StatusBadge } from '@shahyar/gmp';
 
+import { useCodeLabel } from '../../../shared/labels';
+import { StatusChip } from '../../../shared/ui';
 import type { StatusDefinitionView, TransitionDefinitionView } from '../api';
 import { statusColorToCss } from '../statusColorCss';
 
@@ -18,7 +20,7 @@ export function useStatusDefinitionColumns(t: (k: string) => string): ColDef<Sta
       {
         field: 'color',
         headerName: t('workflow.color'),
-        cellRenderer: (p: { data?: StatusDefinitionView }) =>
+        cellRenderer: (p: { data?: StatusDefinitionView | undefined }) =>
           p.data === undefined ? null : (
             <span className="inline-flex items-center gap-2">
               <span
@@ -62,7 +64,7 @@ export function useStatusDefinitionColumns(t: (k: string) => string): ColDef<Sta
       {
         field: 'isActive',
         headerName: t('workflow.statusCol'),
-        cellRenderer: (p: { data?: StatusDefinitionView }) =>
+        cellRenderer: (p: { data?: StatusDefinitionView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
     ],
@@ -71,6 +73,7 @@ export function useStatusDefinitionColumns(t: (k: string) => string): ColDef<Sta
 }
 
 export function useTransitionDefinitionColumns(t: (k: string) => string): ColDef<TransitionDefinitionView>[] {
+  const { label } = useCodeLabel();
   return useMemo(
     () => [
       { field: 'code', headerName: t('workflow.code'), cellClass: 'font-mono' },
@@ -78,14 +81,28 @@ export function useTransitionDefinitionColumns(t: (k: string) => string): ColDef
       {
         colId: 'route',
         headerName: t('workflow.transitionRoute'),
-        valueGetter: (p: ValueGetterParams<TransitionDefinitionView>) =>
-          `${p.data?.fromStatusCode ?? ''} → ${p.data?.toStatusCode ?? ''}`,
+        cellRenderer: (p: { data?: TransitionDefinitionView | undefined }) => {
+          if (p.data === undefined) return null;
+          return (
+            <span className="flex flex-wrap items-center gap-1">
+              <StatusChip code={p.data.fromStatusCode} />
+              <span aria-hidden>→</span>
+              <StatusChip code={p.data.toStatusCode} />
+            </span>
+          );
+        },
       },
       { field: 'permissionCode', headerName: t('workflow.permission'), cellClass: 'font-mono text-xs' },
       {
         field: 'signatureMeaningCode',
         headerName: t('workflow.signatureMeaning'),
-        cellClass: 'font-mono text-xs',
+        valueFormatter: (p: { data?: TransitionDefinitionView | undefined }) => {
+          const row = p.data;
+          if (row === undefined) return '';
+          const code = row.signatureMeaningCode;
+          if (code === null || code === '') return '';
+          return label('signMeaning', code);
+        },
       },
       {
         field: 'requiresReason',
@@ -102,10 +119,10 @@ export function useTransitionDefinitionColumns(t: (k: string) => string): ColDef
       {
         field: 'isActive',
         headerName: t('workflow.statusCol'),
-        cellRenderer: (p: { data?: TransitionDefinitionView }) =>
+        cellRenderer: (p: { data?: TransitionDefinitionView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
     ],
-    [t],
+    [label, t],
   );
 }

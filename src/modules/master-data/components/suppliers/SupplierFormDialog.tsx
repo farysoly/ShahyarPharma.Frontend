@@ -1,10 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
 import { useCreateSupplier, useUpdateSupplier, type SupplierView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
@@ -32,15 +40,12 @@ export function SupplierFormDialog({
       contactName: supplier?.contactName ?? '',
       phone: supplier?.phone ?? '',
       email: supplier?.email ?? '',
-      dataSourceCode: supplier?.dataSourceCode ?? '',
-      isPlaceholder: supplier?.isPlaceholder ?? false,
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const fieldMessage = (name: keyof SupplierForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof SupplierForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const shared = {
       code: supplier === null ? null : emptyToNull(v.code),
@@ -48,8 +53,8 @@ export function SupplierFormDialog({
       contactName: emptyToNull(v.contactName),
       phone: emptyToNull(v.phone),
       email: emptyToNull(v.email),
-      dataSourceCode: emptyToNull(v.dataSourceCode),
-      isPlaceholder: v.isPlaceholder,
+      dataSourceCode: DataSourceCode.Manual,
+      isPlaceholder: false,
     };
     const done = {
       onSuccess: () => {
@@ -80,7 +85,7 @@ export function SupplierFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -88,7 +93,17 @@ export function SupplierFormDialog({
           }}
         >
           <SupplierFormFields form={form} fieldMessage={fieldMessage} />
-          <div className="flex justify-end gap-2">
+          {supplier !== null && (
+            <ChangeReasonField
+              id="md-sup-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

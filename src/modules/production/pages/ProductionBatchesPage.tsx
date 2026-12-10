@@ -1,10 +1,9 @@
-import { formatInteger } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -35,10 +34,9 @@ export function ProductionBatchesPage() {
   };
   const list = useListQueryState(batches, searchOn || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('production.batches.title')}
-        actions={<ProvenanceToggle />}
         {...(batches.isError ? { error: batches.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -87,11 +85,11 @@ export function ProductionBatchesPage() {
           onRowClicked={(r) => {
             void navigate({
               to: '/production/batches/$batchId',
-              params: { batchId: formatInteger(r.plannedBatchId) },
+              params: { batchId: toIdValue(r.plannedBatchId) },
             });
           }}
         />
       </ListPage>
-    </ProvenanceProvider>
+    </>
   );
 }

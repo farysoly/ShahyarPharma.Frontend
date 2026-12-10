@@ -2,10 +2,20 @@ import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  FormSection,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import { useCreateItem, useUpdateItem, type ItemDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, optionalInteger } from '../../formText';
@@ -18,7 +28,7 @@ function toForm(item: ItemDetailView | null): ItemForm {
     code: item?.code ?? '',
     name: item?.name ?? '',
     itemTypeCode: item?.itemTypeCode ?? '',
-    baseUnitId: item?.baseUnitId === null || item?.baseUnitId === undefined ? '' : String(item.baseUnitId),
+    baseUnitId: item?.baseUnitId === null || item?.baseUnitId === undefined ? '' : toIdValue(item.baseUnitId),
     materialStateCode: item?.materialStateCode ?? '',
     storageConditionCode: item?.storageConditionCode ?? '',
     flags: item?.flags ?? [],
@@ -32,8 +42,6 @@ function toForm(item: ItemDetailView | null): ItemForm {
       item?.leadTimeDays === null || item?.leadTimeDays === undefined ? '' : String(item.leadTimeDays),
     safetyStock: item?.safetyStock ?? '',
     moq: item?.moq ?? '',
-    dataSourceCode: item?.dataSourceCode ?? '',
-    isPlaceholder: item?.isPlaceholder ?? false,
     changeReason: SYSTEM_AUDIT_REASON,
   };
 }
@@ -58,10 +66,9 @@ export function ItemFormDialog({
   useDialogFormReset(open, () => {
     form.reset(toForm(item));
   });
-  const fieldMessage = (name: keyof ItemForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof ItemForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const flags = v.flags.length === 0 ? null : v.flags;
     const shared = {
@@ -77,8 +84,8 @@ export function ItemFormDialog({
       leadTimeDays: optionalInteger(v.leadTimeDays),
       safetyStock: emptyToNull(v.safetyStock),
       moq: emptyToNull(v.moq),
-      dataSourceCode: emptyToNull(v.dataSourceCode),
-      isPlaceholder: v.isPlaceholder,
+      dataSourceCode: DataSourceCode.Manual,
+      isPlaceholder: false,
     };
     const done = {
       onSuccess: () => {
@@ -109,16 +116,34 @@ export function ItemFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void onSubmit();
           }}
         >
-          <ItemFormMainFields control={form.control} fieldMessage={fieldMessage} />
-          <ItemFormNumberFields control={form.control} fieldMessage={fieldMessage} />
-          <div className="flex justify-end gap-2">
+          <FormSection title={t('masterData.item.groupMain')}>
+            <div className={formGridClass}>
+              <ItemFormMainFields control={form.control} fieldMessage={fieldMessage} />
+            </div>
+          </FormSection>
+          <FormSection title={t('masterData.item.groupStock')}>
+            <div className={formGridClass}>
+              <ItemFormNumberFields control={form.control} fieldMessage={fieldMessage} />
+            </div>
+          </FormSection>
+          {item !== null && (
+            <ChangeReasonField
+              id="md-item-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

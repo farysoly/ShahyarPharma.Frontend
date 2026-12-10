@@ -1,8 +1,6 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { LookupSelect } from '@shahyar/reference';
-import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,7 +12,8 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
-import { useItems, type ItemSummaryView } from '../api';
+import { CreateButton } from '../../../shared/ui';
+import { useItem, useItems, type ItemSummaryView } from '../api';
 import { ItemDetailsSheet } from '../components/items/ItemDetailsSheet';
 import { ItemFormDialog } from '../components/items/ItemFormDialog';
 import { useItemGridColumns } from '../components/items/itemGridColumns';
@@ -29,6 +28,8 @@ export function ItemsPage() {
   const [active, setActive] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const editDetail = useItem(editingId);
   const items = useItems({
     page: query.page,
     pageSize: query.pageSize,
@@ -37,26 +38,27 @@ export function ItemsPage() {
     ...(itemType === '' ? {} : { itemTypeCode: itemType }),
     ...(active === '' ? {} : { isActive: active === 'true' }),
   });
-  const columns = useItemGridColumns(t);
+  const columns = useItemGridColumns(t, (row) => {
+    setEditingId(row.id);
+  });
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(items, searchOn || itemType !== '' || active !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('masterData.items.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.itemManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('masterData.item.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -128,13 +130,24 @@ export function ItemsPage() {
           }}
         />
       </ListPage>
-      <ItemDetailsSheet
-        id={selected}
-        onClose={() => {
-          setSelected(null);
-        }}
-      />
-      <ItemFormDialog open={creating} onOpenChange={setCreating} item={null} />
-    </ProvenanceProvider>
+      {selected !== null ? (
+        <ItemDetailsSheet
+          id={selected}
+          onClose={() => {
+            setSelected(null);
+          }}
+        />
+      ) : null}
+      {creating ? <ItemFormDialog open onOpenChange={setCreating} item={null} /> : null}
+      {editingId !== null && editDetail.data !== undefined ? (
+        <ItemFormDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditingId(null);
+          }}
+          item={editDetail.data}
+        />
+      ) : null}
+    </>
   );
 }

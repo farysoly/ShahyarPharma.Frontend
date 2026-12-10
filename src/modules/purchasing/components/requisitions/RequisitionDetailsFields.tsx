@@ -2,8 +2,8 @@ import { formatInteger } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
 import { DetailProperty, DetailSection } from '../../../../shared/detail';
+import { StatusChip } from '../../../../shared/ui';
 import type { PurchaseRequisitionDetailView } from '../../api';
-import { statusLabel } from '../../statusLabel';
 
 export function RequisitionDetailsFields({
   requisition,
@@ -24,9 +24,7 @@ export function RequisitionDetailsFields({
       </DetailProperty>
       <DetailProperty label={t('purchasing.requisitions.source')}>{source}</DetailProperty>
       <DetailProperty label={t('purchasing.requisitions.status')}>
-        <span dir="ltr" className="font-mono">
-          {statusLabel(requisition.statusName, requisition.statusCode)}
-        </span>
+        <StatusChip code={requisition.statusCode} />
       </DetailProperty>
       <DetailProperty label={t('purchasing.requisitions.lineCount')}>
         <span dir="ltr" className="font-mono">

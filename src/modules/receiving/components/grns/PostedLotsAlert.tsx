@@ -1,6 +1,9 @@
 import { Alert } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { LotLabelPrintButton } from '../../../inventory';
 import type { GoodsReceiptPostResult } from '../../api';
 
 export function PostedLotsAlert({ result }: { readonly result: GoodsReceiptPostResult }) {
@@ -10,10 +13,20 @@ export function PostedLotsAlert({ result }: { readonly result: GoodsReceiptPostR
       {result.lots.length > 0 && (
         <Alert>
           <p className="font-semibold">{t('receiving.grn.postedLots')}</p>
-          <ul className="grid gap-1">
+          <ul className="grid gap-2">
             {result.lots.map((lot) => (
-              <li key={lot.lotId} dir="ltr" className="font-mono">
-                {lot.lotNumber}
+              <li key={lot.lotId} className="flex flex-wrap items-center gap-2">
+                <span dir="ltr" className="font-mono">
+                  {lot.lotNumber}
+                </span>
+                <Link
+                  to="/inventory/lots/$lotId"
+                  params={{ lotId: toIdValue(lot.lotId) }}
+                  className="text-sm underline"
+                >
+                  {t('receiving.grn.goToLot')}
+                </Link>
+                <LotLabelPrintButton lotId={lot.lotId} />
               </li>
             ))}
           </ul>

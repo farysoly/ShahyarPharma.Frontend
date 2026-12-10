@@ -1,8 +1,6 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
 import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +13,7 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useRequisitions, type PurchaseRequisitionSummaryView } from '../api';
 import { RequisitionDetailsSheet } from '../components/requisitions/RequisitionDetailsSheet';
 import { RequisitionFormDialog } from '../components/requisitions/RequisitionFormDialog';
@@ -51,20 +50,19 @@ export function RequisitionsPage() {
   };
   const list = useListQueryState(rows, searchOn || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('purchasing.requisitions.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('purchasing.requisitions.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -131,6 +129,6 @@ export function RequisitionsPage() {
         }}
       />
       <RequisitionFormDialog open={creating} onOpenChange={setCreating} requisition={null} />
-    </ProvenanceProvider>
+    </>
   );
 }

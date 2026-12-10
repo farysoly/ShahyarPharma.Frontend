@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formFooterClass, formGridClass } from '../../../../shared/form';
 import { useRunForecast } from '../../api';
 import { MonthYearFields } from '../MonthYearFields';
 
@@ -91,7 +92,7 @@ function RunForecastInner({
         <p className="text-sm font-medium">{t('planning.baseMonthSuggested', { month: suggestedLabel })}</p>
       ) : null}
       <form
-        className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+        className={formGridClass}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -115,7 +116,7 @@ function RunForecastInner({
           onChange={setHorizon}
         />
         <p className="text-xs text-muted-foreground">{t('planning.horizonOptional')}</p>
-        <div className="flex justify-end gap-2">
+        <div className={formFooterClass}>
           <Button
             type="button"
             variant="outline"

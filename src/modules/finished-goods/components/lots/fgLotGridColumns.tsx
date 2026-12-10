@@ -1,9 +1,11 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { StatusBadge } from '@shahyar/gmp';
-import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
+import { formatDecimal, formatJalaliDate } from '@shahyar/lib';
 import { Badge } from '@shahyar/ui';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { entityLabel } from '../../../../shared/labels';
+import { StatusChip } from '../../../../shared/ui';
 import type { FgLotView } from '../../api';
 
 export function useFgLotGridColumns(t: (k: string) => string): ColDef<FgLotView>[] {
@@ -28,7 +30,7 @@ export function useFgLotGridColumns(t: (k: string) => string): ColDef<FgLotView>
         cellRenderer: (p: { data?: FgLotView | undefined }) =>
           p.data === undefined ? null : (
             <span dir="ltr" className="font-mono">
-              {p.data.batchNumber ?? formatInteger(p.data.plannedBatchId)}
+              {p.data.batchNumber}
             </span>
           ),
       },
@@ -36,7 +38,7 @@ export function useFgLotGridColumns(t: (k: string) => string): ColDef<FgLotView>
         field: 'productId',
         headerName: t('finishedGoods.lots.product'),
         valueFormatter: (p: { data?: FgLotView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.productId),
+          p.data === undefined ? '' : entityLabel(p.data.productName, p.data.productCode),
       },
       {
         field: 'mfgDate',
@@ -52,12 +54,14 @@ export function useFgLotGridColumns(t: (k: string) => string): ColDef<FgLotView>
       {
         field: 'expiryDate',
         headerName: t('finishedGoods.lots.expiryDate'),
-        valueFormatter: (p: { data?: FgLotView | undefined }) => formatJalaliDate(p.data?.expiryDate),
+        valueFormatter: (p: { data?: FgLotView | undefined }) =>
+          emptyCell(formatJalaliDate(p.data?.expiryDate)),
       },
       {
         field: 'qty',
         headerName: t('finishedGoods.lots.qty'),
-        valueFormatter: (p: { data?: FgLotView | undefined }) => formatDecimal(p.data?.qty),
+        cellClass: numericCellClass,
+        valueFormatter: (p: { data?: FgLotView | undefined }) => emptyCell(formatDecimal(p.data?.qty)),
       },
       {
         field: 'locationCode',
@@ -68,7 +72,7 @@ export function useFgLotGridColumns(t: (k: string) => string): ColDef<FgLotView>
         field: 'statusCode',
         headerName: t('finishedGoods.lots.status'),
         cellRenderer: (p: { data?: FgLotView | undefined }) =>
-          p.data === undefined ? null : <StatusBadge isActive label={p.data.statusCode} />,
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
     ],
     [t],

@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { StatusBadge } from '@shahyar/gmp';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { Alert, Badge, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
 import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
+import { entityLabel } from '../../../../shared/labels';
+import { StatusChip } from '../../../../shared/ui';
 import { useFgLot } from '../../api';
 
 export function FgLotDetailsSheet({
@@ -43,9 +44,7 @@ export function FgLotDetailsSheet({
               </span>
             </DetailProperty>
             <DetailProperty label={t('finishedGoods.lots.product')}>
-              <span dir="ltr" className="font-mono">
-                {formatInteger(data.productId)}
-              </span>
+              {entityLabel(data.productName, data.productCode)}
             </DetailProperty>
             <DetailProperty
               label={t('finishedGoods.lots.mfgDate')}
@@ -78,7 +77,7 @@ export function FgLotDetailsSheet({
               )}
             </DetailProperty>
             <DetailProperty label={t('finishedGoods.lots.status')}>
-              <StatusBadge isActive label={data.statusCode} />
+              <StatusChip code={data.statusCode} />
             </DetailProperty>
           </DetailSection>
         )}

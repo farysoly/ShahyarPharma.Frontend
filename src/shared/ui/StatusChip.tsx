@@ -1,29 +1,72 @@
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
+
+import { useCodeLabel } from '../labels';
 
 type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'locked';
 
 const TONE_BY_CODE: Readonly<Record<string, Tone>> = {
   DRAFT: 'neutral',
   NEW: 'neutral',
+
   IN_REVIEW: 'info',
+  REVIEW: 'info',
   POSTED: 'info',
   OPEN: 'info',
   PENDING: 'info',
+  PLANNED: 'info',
+  FIRM: 'info',
+  STARTED: 'info',
+  DISP: 'info',
+  DISPENSED: 'info',
+  ALLOCATED: 'info',
+  ISSUED: 'info',
+  SENT: 'info',
+  SUBMITTED: 'info',
+  SAMPLED: 'info',
+  TRANSIT: 'info',
+  PART: 'info',
+  WIP: 'info',
+  PACK: 'info',
+  PACKAGING: 'info',
+  QCQA: 'info',
+  INV: 'info',
+  CAPA: 'info',
+  RETEST: 'info',
+
   APPROVED: 'success',
+  APPR: 'success',
   EFFECTIVE: 'success',
   RELEASED: 'success',
   REL: 'success',
+  CONFIRMED: 'success',
+  CONVERTED: 'success',
+  DECIDED: 'success',
+  RCVD: 'success',
+
   QUARANTINE: 'warning',
+  QUAR: 'warning',
   ON_HOLD: 'warning',
+  HOLD: 'warning',
   RWK: 'warning',
+  RET: 'warning',
+  RETURNED: 'warning',
+  SUSPENDED: 'warning',
+  SUPERSEDED: 'warning',
+  OBSOLETE: 'warning',
+  EXP: 'warning',
+
   REJECTED: 'danger',
   REJ: 'danger',
   OOS: 'danger',
   FAILED: 'danger',
+  CANCELLED: 'danger',
+  RECALL: 'danger',
+
   CLOSED: 'locked',
   SHIPPED: 'locked',
   LOCKED: 'locked',
+  CONSUMED: 'locked',
+  CONS: 'locked',
 };
 
 function Mini({ d }: { readonly d: ReactNode }) {
@@ -65,17 +108,13 @@ function toneOf(code: string): Tone {
 }
 
 /** Six-class GMP status chip (Persian label + icon; colour is never the only signal). */
-export function StatusChip({ code, label }: { readonly code: string; readonly label?: string | null }) {
-  const { t } = useTranslation();
+export function StatusChip({ code }: { readonly code: string }) {
+  const { label } = useCodeLabel();
   const tone = toneOf(code);
-  const text =
-    label !== undefined && label !== null && label !== ''
-      ? label
-      : t(`status.${code}`, { defaultValue: code });
   return (
-    <span className={`status-chip status-chip-${tone}`}>
+    <span className={`status-chip status-chip-${tone} text-[12px] font-medium`}>
       {ICONS[tone]}
-      {text}
+      {label('status', code)}
     </span>
   );
 }

@@ -1,7 +1,8 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
 import type { ParameterReadingView } from '../../api';
 
 export function useReadingGridColumns(t: (k: string) => string): ColDef<ParameterReadingView>[] {
@@ -11,27 +12,30 @@ export function useReadingGridColumns(t: (k: string) => string): ColDef<Paramete
         field: 'processRecordId',
         headerName: t('production.records.step'),
         valueFormatter: (p: { data?: ParameterReadingView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.processRecordId),
+          p.data === undefined ? '' : (p.data.stepName ?? ''),
       },
       { field: 'parameterName', headerName: t('production.readings.parameter') },
       {
         field: 'value',
         headerName: t('production.readings.value'),
         cellClass: (p: { data?: ParameterReadingView | undefined }) =>
-          p.data?.isWithinLimits === false ? 'bg-red-50 font-mono' : 'font-mono',
-        valueFormatter: (p: { data?: ParameterReadingView | undefined }) => formatDecimal(p.data?.value),
+          p.data?.isWithinLimits === false ? `${numericCellClass} bg-red-50` : numericCellClass,
+        valueFormatter: (p: { data?: ParameterReadingView | undefined }) =>
+          emptyCell(formatDecimal(p.data?.value)),
       },
       {
         field: 'limitMinSnapshot',
         headerName: t('production.parameters.min'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: ParameterReadingView | undefined }) =>
-          formatDecimal(p.data?.limitMinSnapshot),
+          emptyCell(formatDecimal(p.data?.limitMinSnapshot)),
       },
       {
         field: 'limitMaxSnapshot',
         headerName: t('production.parameters.max'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: ParameterReadingView | undefined }) =>
-          formatDecimal(p.data?.limitMaxSnapshot),
+          emptyCell(formatDecimal(p.data?.limitMaxSnapshot)),
       },
       {
         field: 'isWithinLimits',

@@ -17,7 +17,6 @@ export const batchSizeFormSchema = z.object({
     .string()
     .refine((v) => v.trim() === '' || PERCENT_PATTERN.test(v.trim()), INVALID_FORMAT),
   isDefault: z.boolean(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

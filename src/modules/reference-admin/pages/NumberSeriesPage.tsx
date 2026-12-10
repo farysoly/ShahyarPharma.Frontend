@@ -4,7 +4,9 @@ import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../shared/labels';
 import { ListPage, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import {
   useActivateNumberSeries,
   useDeactivateNumberSeries,
@@ -13,10 +15,13 @@ import {
 } from '../api';
 import { ReasonDialog } from '../components/ReasonDialog';
 import { SeriesFormDialog } from '../components/SeriesFormDialog';
+import { patternSample } from '../patternSample';
 import { REFERENCE_ADMIN_PERMISSIONS } from '../permissions';
+import { seriesCodeCaption } from '../seriesCodeCaption';
 
 export function NumberSeriesPage() {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const canCreate = useCan(REFERENCE_ADMIN_PERMISSIONS.seriesManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 50, sort: 'code' });
   const [creating, setCreating] = useState(false);
@@ -39,24 +44,32 @@ export function NumberSeriesPage() {
       {
         field: 'code' as const,
         headerName: t('ref.series.code'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: NumberSeriesView | undefined }) =>
+          p.data === undefined ? '' : seriesCodeCaption(p.data.code, p.data.nameFa, label),
       },
       { field: 'nameFa' as const, headerName: t('ref.series.name') },
       { field: 'pattern' as const, headerName: t('ref.series.pattern'), cellClass: 'font-mono' },
       {
+        colId: 'sample',
+        headerName: t('ref.series.sample'),
+        cellClass: 'font-mono',
+        valueGetter: (p: { data?: NumberSeriesView | undefined }) =>
+          p.data === undefined ? '' : patternSample(p.data.pattern),
+      },
+      {
         field: 'resetPolicy' as const,
         headerName: t('ref.series.resetPolicy'),
-        cellRenderer: (p: { data?: NumberSeriesView }) =>
+        cellRenderer: (p: { data?: NumberSeriesView | undefined }) =>
           p.data === undefined ? null : t(`ref.series.reset${p.data.resetPolicy}`),
       },
       {
         field: 'isActive' as const,
         headerName: t('identity.users.status'),
-        cellRenderer: (p: { data?: NumberSeriesView }) =>
+        cellRenderer: (p: { data?: NumberSeriesView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
     ],
-    [t],
+    [label, t],
   );
   return (
     <>
@@ -64,14 +77,14 @@ export function NumberSeriesPage() {
         title={t('ref.series.title')}
         actions={
           <Can permission={REFERENCE_ADMIN_PERMISSIONS.seriesManage}>
-            <Button
+            <CreateButton
               onClick={() => {
                 setEditing(null);
                 setCreating(true);
               }}
             >
               {t('ref.series.create')}
-            </Button>
+            </CreateButton>
           </Can>
         }
         {...(listQuery.isError ? { error: listQuery.error } : {})}

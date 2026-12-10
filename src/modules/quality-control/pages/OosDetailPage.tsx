@@ -1,4 +1,3 @@
-import { ProvenanceProvider } from '@shahyar/compliance';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
@@ -12,13 +11,13 @@ export function OosDetailPage() {
   const oosId = integerFromUnknown(useParams({ strict: false }), 'oosId');
   if (oosId === null) return <p>{t('app.notFound')}</p>;
   return (
-    <ProvenanceProvider>
+    <>
       <OosDetailsSheet
         id={oosId}
         onClose={() => {
           void navigate({ to: '/quality-control/oos' });
         }}
       />
-    </ProvenanceProvider>
+    </>
   );
 }

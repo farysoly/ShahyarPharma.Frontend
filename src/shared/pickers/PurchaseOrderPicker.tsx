@@ -1,9 +1,15 @@
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { formatDecimal, formatInteger, parseIntegerText } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../ids';
+import { entityLabel, useCodeLabel } from '../labels';
+import { qtySubtract } from '../qty';
 import { usePickerPurchaseOrder, usePickerPurchaseOrders } from './api/purchasing';
+import { queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
+import { useEntityLabels } from './useEntityLabels';
 
 export function PurchaseOrderPicker({
   id,
@@ -22,16 +28,18 @@ export function PurchaseOrderPicker({
   readonly error?: string | undefined;
   readonly disabled?: boolean;
 }) {
+  const { t } = useTranslation();
+  const { label: codeLabel } = useCodeLabel();
   const [search, setSearch] = useState('');
   const searchTerm = useDebouncedValue(search.trim());
   const orders = usePickerPurchaseOrders(searchTerm === '' ? undefined : searchTerm);
   const options = useMemo(
     () =>
       (orders.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
-        label: `${row.number}${row.statusName === null || row.statusName === '' ? '' : ` — ${row.statusName}`}`,
+        value: toIdValue(row.id),
+        label: `${row.number} — ${codeLabel('status', row.statusCode)}`,
       })),
-    [orders.data?.items],
+    [codeLabel, orders.data?.items],
   );
   return (
     <SearchSelect
@@ -45,7 +53,8 @@ export function PurchaseOrderPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={orders.isPending}
+      isLoading={queryIsLoading(orders)}
+      emptyPlaceholder={t('picker.noApprovedPurchaseOrder')}
       truncated={(orders.data?.total ?? 0) > 100}
     />
   );
@@ -70,17 +79,27 @@ export function PurchaseOrderLinePicker({
   readonly required?: boolean;
   readonly error?: string | undefined;
   readonly disabled?: boolean;
-  readonly onLineChosen?: (line: { unitId: string; itemId: string }) => void;
+  readonly onLineChosen?: (line: { unitId: string; itemId: string; remainingQty: string }) => void;
 }) {
+  const { t } = useTranslation();
   const orderId = parseIntegerText(purchaseOrderId);
   const order = usePickerPurchaseOrder(orderId);
+  const orderLines = order.data?.lines;
+  const lines = useMemo(() => orderLines ?? [], [orderLines]);
+  const { itemName } = useEntityLabels({ itemIds: lines.map((line) => line.itemId) });
   const options = useMemo(
     () =>
-      (order.data?.lines ?? []).map((line) => ({
-        value: formatInteger(line.id),
-        label: `${formatInteger(line.lineNo)} — ${formatInteger(line.itemId)} (${line.qty})`,
-      })),
-    [order.data?.lines],
+      lines.map((line) => {
+        const fromView = entityLabel(line.itemName, line.itemCode);
+        const fromLookup = itemName(line.itemId);
+        const code = line.itemCode?.trim() ?? '';
+        const named = fromView !== '' ? fromView : (fromLookup ?? (code === '' ? '—' : code));
+        return {
+          value: toIdValue(line.id),
+          label: `${t('picker.line')} ${formatInteger(line.lineNo)} — ${named} (${formatDecimal(line.qty)})`,
+        };
+      }),
+    [itemName, lines, t],
   );
   return (
     <SearchSelect
@@ -89,16 +108,21 @@ export function PurchaseOrderLinePicker({
       value={value}
       onChange={(next) => {
         onChange(next);
-        const line = (order.data?.lines ?? []).find((row) => formatInteger(row.id) === next);
+        const line = lines.find((row) => toIdValue(row.id) === next);
         if (line !== undefined && onLineChosen !== undefined) {
-          onLineChosen({ unitId: formatInteger(line.unitId), itemId: formatInteger(line.itemId) });
+          onLineChosen({
+            unitId: toIdValue(line.unitId),
+            itemId: toIdValue(line.itemId),
+            remainingQty: qtySubtract(line.qty, line.receivedQty),
+          });
         }
       }}
       options={options}
       required={required}
       error={error}
       disabled={disabled || orderId === null}
-      isPending={order.isPending}
+      isLoading={queryIsLoading(order)}
+      waitPlaceholder={orderId === null ? t('picker.waitPurchaseOrder') : undefined}
       searchable={false}
     />
   );

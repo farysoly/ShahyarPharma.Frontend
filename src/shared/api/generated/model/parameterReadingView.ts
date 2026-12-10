@@ -33,4 +33,8 @@ export interface ParameterReadingView {
   readById: number | null;
   readAtUtc: string;
   versionNumber: number;
+  /** @nullable */
+  stepNo?: number | null;
+  /** @nullable */
+  stepName?: string | null;
 }

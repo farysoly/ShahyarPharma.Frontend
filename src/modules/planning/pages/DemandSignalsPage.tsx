@@ -1,5 +1,4 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { Can, useCan } from '@shahyar/gmp';
 import { formatInteger } from '@shahyar/lib';
 import { useLookupLabels } from '@shahyar/reference';
@@ -24,12 +23,11 @@ export function DemandSignalsPage() {
   const [item, setItem] = useState<DemandSignalView | null>(null);
   const rows = list.data?.items ?? [];
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">{t('planning.signals.title')}</h1>
           <div className="flex gap-2">
-            <ProvenanceToggle />
             <Can permission={PLANNING_PERMISSIONS.forecastAdjust}>
               <Button
                 onClick={() => {
@@ -134,6 +132,6 @@ export function DemandSignalsPage() {
         ) : null}
       </div>
       <DemandSignalDialog open={open} onOpenChange={setOpen} item={item} />
-    </ProvenanceProvider>
+    </>
   );
 }

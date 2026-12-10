@@ -1,8 +1,12 @@
-import { formatInteger } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
+import { formatInteger } from '@shahyar/lib';
 import { useMemo, useState } from 'react';
 
+import { toIdValue } from '../ids';
+import { entityLabel } from '../labels';
+import { useCodeLabel } from '../labels';
 import { usePickerMps, usePickerPlannedBatches } from './api/planning';
+import { queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
 
 export function PlannedBatchPicker({
@@ -34,10 +38,15 @@ export function PlannedBatchPicker({
             const hay = `${row.mpsNumber} ${row.productName} ${row.batchNumber ?? ''}`.toLowerCase();
             return hay.includes(searchTerm.toLowerCase());
           });
-    return filtered.map((row) => ({
-      value: formatInteger(row.id),
-      label: `${row.productName}${row.batchNumber === null || row.batchNumber === '' ? '' : ` — ${row.batchNumber}`} (${row.mpsNumber})`,
-    }));
+    return filtered.map((row) => {
+      const batch = row.batchNumber?.trim() ?? '';
+      const distinguisher =
+        batch === '' ? `${formatInteger(row.plannedYear)}/${formatInteger(row.plannedMonth)}` : batch;
+      return {
+        value: toIdValue(row.id),
+        label: `${entityLabel(row.productName)} — ${distinguisher}`,
+      };
+    });
   }, [batches.data?.items, searchTerm]);
   return (
     <SearchSelect
@@ -51,7 +60,7 @@ export function PlannedBatchPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={batches.isPending}
+      isLoading={queryIsLoading(batches)}
       truncated={(batches.data?.total ?? 0) > 100}
     />
   );
@@ -74,16 +83,17 @@ export function MpsPicker({
   readonly error?: string | undefined;
   readonly disabled?: boolean;
 }) {
+  const { label: statusLabel } = useCodeLabel();
   const [search, setSearch] = useState('');
   const searchTerm = useDebouncedValue(search.trim());
   const mps = usePickerMps(searchTerm === '' ? undefined : searchTerm);
   const options = useMemo(
     () =>
       (mps.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
-        label: `${row.number}${row.statusName === null || row.statusName === '' ? '' : ` — ${row.statusName}`}`,
+        value: toIdValue(row.id),
+        label: `${row.number} — ${statusLabel('status', row.statusCode)}`,
       })),
-    [mps.data?.items],
+    [mps.data?.items, statusLabel],
   );
   return (
     <SearchSelect
@@ -97,7 +107,7 @@ export function MpsPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={mps.isPending}
+      isLoading={queryIsLoading(mps)}
       truncated={(mps.data?.total ?? 0) > 100}
     />
   );

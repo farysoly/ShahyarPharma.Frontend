@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { usePostDeliveryNote, type DeliveryNoteDetail } from '../../api';
 import { todayIsoDate } from '../../formText';
 import { toSignatureRequest } from '../../signature';
@@ -19,6 +20,7 @@ export function PostDeliveryNoteDialog({
   readonly note: DeliveryNoteDetail;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const post = usePostDeliveryNote();
   const [dispatchedDate, setDispatchedDate] = useState(note.dispatchedDate ?? todayIsoDate());
   const [signOpen, setSignOpen] = useState(false);
@@ -72,6 +74,7 @@ export function PostDeliveryNoteDialog({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode="VERIFY"
+          meaningTitle={label('signMeaning', 'VERIFY')}
           integrity={integrity}
           onSign={onSign}
           onRecordChanged={() => undefined}

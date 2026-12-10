@@ -5,7 +5,9 @@ import { Alert, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../shared/labels';
 import { FilterBar, ListPage, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import {
   useActivateLookupItem,
   useDeactivateLookupItem,
@@ -19,6 +21,7 @@ import { REFERENCE_ADMIN_PERMISSIONS } from '../permissions';
 
 export function LookupsPage() {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const canCreate = useCan(REFERENCE_ADMIN_PERMISSIONS.lookupsManage);
   const types = useLookupTypes();
   const [typeCode, setTypeCode] = useState('');
@@ -37,8 +40,12 @@ export function LookupsPage() {
     return items.slice(start, start + query.pageSize);
   }, [items, query.page, query.pageSize]);
   const typeOptions = useMemo(
-    () => (types.data ?? []).map((x) => ({ value: x.code, label: x.titleFa })),
-    [types.data],
+    () =>
+      (types.data ?? []).map((x) => {
+        const named = label('lookupType', x.code);
+        return { value: x.code, label: named === x.code ? x.titleFa : named };
+      }),
+    [label, types.data],
   );
   const columns = useMemo(
     () => [
@@ -46,17 +53,25 @@ export function LookupsPage() {
       {
         colId: 'labelFa',
         headerName: t('ref.lookups.labelFa'),
-        cellRenderer: (p: { data?: LookupEntryView }) => p.data?.labels.fa ?? null,
+        cellRenderer: (p: { data?: LookupEntryView | undefined }) => {
+          const code = p.data?.code;
+          if (p.data === undefined || code === undefined) return null;
+          if (effectiveType === 'planParams') {
+            const named = label('planningParam', code);
+            return named === code ? p.data.labels.fa : named;
+          }
+          return p.data.labels.fa;
+        },
       },
       { field: 'sortOrder' as const, headerName: t('ref.lookups.sortOrder') },
       {
         field: 'isActive' as const,
         headerName: t('identity.users.status'),
-        cellRenderer: (p: { data?: LookupEntryView }) =>
+        cellRenderer: (p: { data?: LookupEntryView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
     ],
-    [t],
+    [effectiveType, label, t],
   );
   const readOnly = selected?.isReadOnly ?? false;
   const toggleItem = editing === null || editing.isSystem || editing.id === null ? null : editing;
@@ -94,7 +109,7 @@ export function LookupsPage() {
           <>
             {list.isEmpty ? typeSelect : null}
             <Can permission={REFERENCE_ADMIN_PERMISSIONS.lookupsManage}>
-              <Button
+              <CreateButton
                 disabled={readOnly || effectiveType === ''}
                 onClick={() => {
                   setEditing(null);
@@ -102,7 +117,7 @@ export function LookupsPage() {
                 }}
               >
                 {t('ref.lookups.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }

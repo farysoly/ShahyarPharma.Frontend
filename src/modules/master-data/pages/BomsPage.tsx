@@ -1,14 +1,13 @@
-import { formatInteger } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, SearchField, useListQueryState, useListSearch } from '../../../shared/list';
-import { useBoms, type BomSummaryView } from '../api';
+import { CreateButton } from '../../../shared/ui';
+import { useBom, useBoms, type BomSummaryView } from '../api';
 import { BomFormDialog } from '../components/boms/BomFormDialog';
 import { useBomGridColumns } from '../components/boms/bomGridColumns';
 import { MASTER_DATA_PERMISSIONS } from '../permissions';
@@ -20,32 +19,35 @@ export function BomsPage() {
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'itemCode' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const editDetail = useBom(editingId);
   const boms = useBoms({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
     ...(search === '' ? {} : { search }),
   });
-  const columns = useBomGridColumns(t);
+  const columns = useBomGridColumns(t, (row) => {
+    setEditingId(row.id);
+  });
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(boms, searchOn);
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('masterData.boms.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('masterData.bom.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -91,11 +93,18 @@ export function BomsPage() {
           rowId={(r) => String(r.id)}
           loading={boms.isFetching}
           onRowClicked={(b) => {
-            void navigate({ to: '/master-data/boms/$bomId', params: { bomId: formatInteger(b.id) } });
+            void navigate({ to: '/master-data/boms/$bomId', params: { bomId: toIdValue(b.id) } });
           }}
         />
       </ListPage>
       <BomFormDialog open={creating} onOpenChange={setCreating} bom={null} />
-    </ProvenanceProvider>
+      <BomFormDialog
+        open={editingId !== null && editDetail.data !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setEditingId(null);
+        }}
+        bom={editDetail.data ?? null}
+      />
+    </>
   );
 }

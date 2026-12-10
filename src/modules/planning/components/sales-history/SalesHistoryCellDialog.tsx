@@ -1,12 +1,18 @@
 import { problemMessage } from '@shahyar/api';
 import { DecimalField } from '@shahyar/form-fields';
 import { Can, useCan } from '@shahyar/gmp';
-import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  systemAuditReason,
+} from '../../../../shared/form';
+import { entityLabel } from '../../../../shared/labels';
 import {
   useSetStockoutOverride,
   useUpsertSalesHistory,
@@ -57,13 +63,13 @@ function SalesHistoryCellInner({
   const upsert = useUpsertSalesHistory();
   const stockout = useSetStockoutOverride();
   const [quantity, setQuantity] = useState(cell?.quantity ?? '');
-  const [dataSourceCode, setDataSourceCode] = useState(cell?.dataSourceCode ?? '');
+  const [changeReason, setChangeReason] = useState('');
   const readOnly = cell?.isReadOnly === true;
   const unit = product === null ? '' : unitLabel(product.unitNameFa, product.unitCode);
   const title =
     product === null || month === null
       ? t('planning.editCell')
-      : `${t('planning.editCell')} - ${product.productName} - ${monthLabel(t, month.year, month.month)}`;
+      : `${t('planning.editCell')} - ${entityLabel(product.productName, product.productCode)} - ${monthLabel(t, month.year, month.month)}`;
   const submit = () => {
     if (product === null || month === null || readOnly) return;
     const rowVersion = cell?.rowVersion ?? undefined;
@@ -75,9 +81,9 @@ function SalesHistoryCellInner({
           year: month.year,
           month: month.month,
           quantity,
-          dataSourceCode: dataSourceCode === '' ? null : dataSourceCode,
+          dataSourceCode: DataSourceCode.Manual,
           ifMatch: rowVersion ?? null,
-          changeReason: SYSTEM_AUDIT_REASON,
+          changeReason: systemAuditReason(changeReason),
         },
       },
       {
@@ -95,7 +101,7 @@ function SalesHistoryCellInner({
       month: month.month,
       isStockout,
       note: null,
-      changeReason: SYSTEM_AUDIT_REASON,
+      changeReason: systemAuditReason(changeReason),
     });
   };
   return (
@@ -110,7 +116,7 @@ function SalesHistoryCellInner({
           </Alert>
         ) : null}
         <form
-          className="grid gap-4"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -124,14 +130,6 @@ function SalesHistoryCellInner({
             value={quantity}
             onChange={setQuantity}
             required
-            disabled={readOnly}
-          />
-          <LookupSelect
-            id="pln-sh-source"
-            label={t('planning.dataSource')}
-            typeCode="dataSources"
-            value={dataSourceCode}
-            onChange={setDataSourceCode}
             disabled={readOnly}
           />
           {cell?.isCensored === true || stockout.isSuccess ? (
@@ -160,7 +158,15 @@ function SalesHistoryCellInner({
               </Button>
             </div>
           ) : null}
-          <div className="flex justify-end gap-2">
+          {!readOnly && (
+            <ChangeReasonField
+              id="pln-sh-reason"
+              value={changeReason}
+              onChange={setChangeReason}
+              disabled={readOnly}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

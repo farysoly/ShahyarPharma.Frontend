@@ -1,10 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { DecimalField, FormField, ReasonField, SelectField } from '@shahyar/form-fields';
+import { DecimalField, FormField, SelectField } from '@shahyar/form-fields';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
 import { useCreateTestResult, useSampleSpecTests, useUpdateTestResult, type TestResultView } from '../../api';
 import { emptyToNull } from '../../formText';
 
@@ -67,7 +68,7 @@ export function TestResultFormDialog({
           />
         </FormField>
         {editing !== null && (
-          <ReasonField
+          <ChangeReasonField
             id="tr-reason"
             label={t('qc.decision.reason')}
             required

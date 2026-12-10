@@ -13,7 +13,7 @@ export function GoodsReceiptFormFields({
   purchaseOrderDisabled,
 }: {
   readonly control: Control<GoodsReceiptForm>;
-  readonly fieldMessage: (name: string) => string | undefined;
+  readonly fieldMessage: (name: string, label: string, kind?: 'enter' | 'select') => string | undefined;
   readonly purchaseOrderDisabled: boolean;
 }) {
   const { t } = useTranslation();
@@ -29,7 +29,7 @@ export function GoodsReceiptFormFields({
             required
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('purchaseOrderId')}
+            error={fieldMessage('purchaseOrderId', t('receiving.grns.purchaseOrder'), 'select')}
             disabled={purchaseOrderDisabled}
           />
         )}
@@ -43,7 +43,7 @@ export function GoodsReceiptFormFields({
             label={t('receiving.grns.receivedAt')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('receivedAt')}
+            error={fieldMessage('receivedAt', t('receiving.grns.receivedAt'), 'select')}
           />
         )}
       />

@@ -1,9 +1,9 @@
-import { formatInteger } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { useMemo, useState } from 'react';
 
+import { toIdValue } from '../ids';
 import { usePickerItems } from './api/items';
-import { codeName } from './query';
+import { codeName, queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
 
 export function ItemPicker({
@@ -11,8 +11,11 @@ export function ItemPicker({
   label,
   value,
   onChange,
+  onItemChosen,
   itemTypeCodes,
+  typeCodes,
   excludeItemIds,
+  excludeItemId,
   excludeItemTypeCodes,
   required,
   error,
@@ -22,8 +25,11 @@ export function ItemPicker({
   readonly label: string;
   readonly value: string;
   readonly onChange: (itemId: string) => void;
+  readonly onItemChosen?: (item: { itemId: string; baseUnitId: string }) => void;
   readonly itemTypeCodes?: readonly string[];
+  readonly typeCodes?: readonly string[];
   readonly excludeItemIds?: readonly number[];
+  readonly excludeItemId?: string;
   readonly excludeItemTypeCodes?: readonly string[];
   readonly required?: boolean;
   readonly error?: string | undefined;
@@ -31,41 +37,52 @@ export function ItemPicker({
 }) {
   const [search, setSearch] = useState('');
   const searchTerm = useDebouncedValue(search.trim());
-  const typeCode = itemTypeCodes?.[0];
+  const codes = itemTypeCodes ?? typeCodes;
   const items = usePickerItems({
     ...(searchTerm === '' ? {} : { search: searchTerm }),
-    ...(typeCode === undefined || typeCode === '' ? {} : { itemTypeCode: typeCode }),
+    ...(codes === undefined || codes.length === 0 ? {} : { itemTypeCodes: codes }),
   });
   const excluded = useMemo(() => new Set(excludeItemIds ?? []), [excludeItemIds]);
   const excludedTypes = useMemo(() => new Set(excludeItemTypeCodes ?? []), [excludeItemTypeCodes]);
+  const skip = excludeItemId === undefined || excludeItemId === '' ? null : excludeItemId;
   const options = useMemo(
     () =>
-      (items.data?.items ?? [])
+      items.data.items
         .filter((item) => !excluded.has(item.id))
+        .filter((item) => skip === null || toIdValue(item.id) !== skip)
         .filter((item) => {
           const type = item.itemTypeCode;
           return type === null || type === undefined || type === '' || !excludedTypes.has(type);
         })
         .map((item) => ({
-          value: formatInteger(item.id),
+          value: toIdValue(item.id),
           label: codeName(item.code, item.name),
         })),
-    [excluded, excludedTypes, items.data?.items],
+    [excluded, excludedTypes, items.data.items, skip],
   );
   return (
     <SearchSelect
       id={id}
       label={label}
       value={value}
-      onChange={onChange}
+      onChange={(next) => {
+        onChange(next);
+        if (onItemChosen === undefined) return;
+        if (next === '') {
+          onItemChosen({ itemId: '', baseUnitId: '' });
+          return;
+        }
+        const baseUnitId = items.data.items.find((row) => toIdValue(row.id) === next)?.baseUnitId ?? null;
+        onItemChosen({ itemId: next, baseUnitId: baseUnitId === null ? '' : toIdValue(baseUnitId) });
+      }}
       options={options}
       search={search}
       onSearchChange={setSearch}
       required={required}
       error={error}
       disabled={disabled}
-      isPending={items.isPending}
-      truncated={(items.data?.total ?? 0) > 100}
+      isLoading={queryIsLoading(items)}
+      truncated={items.data.total > 100}
     />
   );
 }

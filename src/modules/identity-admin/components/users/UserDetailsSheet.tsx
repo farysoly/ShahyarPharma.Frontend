@@ -14,6 +14,7 @@ import {
   useUser,
   type RoleView,
 } from '../../api';
+import { resolveUserRoleNames } from './resolveUserRoleNames';
 import { UserActionDialogs, UserSheetActions, type UserSheetAction } from './UserActionDialogs';
 
 export function UserDetailsSheet({
@@ -37,6 +38,7 @@ export function UserDetailsSheet({
   const [temporaryPassword, setTemporaryPassword] = useState('');
   const [temporaryPin, setTemporaryPin] = useState('');
   const data = detail.data;
+  const roleNames = data === undefined ? [] : resolveUserRoleNames(data.roleIds, roles);
   const pending =
     activate.isPending ||
     deactivate.isPending ||
@@ -50,60 +52,58 @@ export function UserDetailsSheet({
     setTemporaryPassword('');
     setTemporaryPin('');
   };
+  const blocking = action !== null;
   return (
-    <Dialog
-      open={id !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <SheetContent
-        title={data === undefined ? t('identity.users.details') : data.displayName}
-        closeLabel={t('app.close')}
+    <>
+      <Dialog
+        open={id !== null && !blocking}
+        onOpenChange={(open) => {
+          if (!open && !blocking) onClose();
+        }}
       >
-        {detail.isPending && <Spinner label={t('app.loading')} />}
-        {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
-        {data !== undefined && (
-          <div className="grid gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge isActive={data.isActive} />
-              {data.mustChangePassword && (
-                <Badge variant="secondary">{t('identity.users.mustChangePassword')}</Badge>
-              )}
+        <SheetContent
+          title={data === undefined ? t('identity.users.details') : data.displayName}
+          closeLabel={t('app.close')}
+        >
+          {detail.isPending && <Spinner label={t('app.loading')} />}
+          {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
+          {data !== undefined && (
+            <div className="grid gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge isActive={data.isActive} />
+                {data.mustChangePassword && (
+                  <Badge variant="secondary">{t('identity.users.mustChangePassword')}</Badge>
+                )}
+              </div>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                <dt className="text-muted-foreground">{t('identity.users.userName')}</dt>
+                <dd dir="ltr" className="font-mono">
+                  {data.userName}
+                </dd>
+                <dt className="text-muted-foreground">{t('identity.users.displayName')}</dt>
+                <dd>{data.displayName}</dd>
+                <dt className="text-muted-foreground">{t('identity.users.roles')}</dt>
+                <dd>{roleNames.length === 0 ? t('identity.users.noRoles') : roleNames.join('، ')}</dd>
+                <dt className="text-muted-foreground">{t('identity.users.lastLogin')}</dt>
+                <dd>{formatJalaliDateTime(data.lastLoginAtUtc) || '—'}</dd>
+                <dt className="text-muted-foreground">{t('identity.users.lockout')}</dt>
+                <dd>
+                  {data.lockoutEndUtc === null
+                    ? '—'
+                    : t('identity.users.lockedUntil', { when: formatJalaliDateTime(data.lockoutEndUtc) })}
+                </dd>
+              </dl>
+              <UserSheetActions
+                data={data}
+                onAction={(next) => {
+                  if (next === 'roles') setRoleIds([...data.roleIds]);
+                  setAction(next);
+                }}
+              />
             </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">{t('identity.users.userName')}</dt>
-              <dd dir="ltr" className="font-mono">
-                {data.userName}
-              </dd>
-              <dt className="text-muted-foreground">{t('identity.users.displayName')}</dt>
-              <dd>{data.displayName}</dd>
-              <dt className="text-muted-foreground">{t('identity.users.roles')}</dt>
-              <dd>
-                {data.roleIds
-                  .map((rid) => roles.find((r) => r.id === rid)?.name)
-                  .filter((n) => n !== undefined)
-                  .join('، ') || t('identity.users.noRoles')}
-              </dd>
-              <dt className="text-muted-foreground">{t('identity.users.lastLogin')}</dt>
-              <dd>{formatJalaliDateTime(data.lastLoginAtUtc) || '—'}</dd>
-              <dt className="text-muted-foreground">{t('identity.users.lockout')}</dt>
-              <dd>
-                {data.lockoutEndUtc === null
-                  ? '—'
-                  : t('identity.users.lockedUntil', { when: formatJalaliDateTime(data.lockoutEndUtc) })}
-              </dd>
-            </dl>
-            <UserSheetActions
-              data={data}
-              onAction={(next) => {
-                if (next === 'roles') setRoleIds([...data.roleIds]);
-                setAction(next);
-              }}
-            />
-          </div>
-        )}
-      </SheetContent>
+          )}
+        </SheetContent>
+      </Dialog>
       {data !== undefined && (
         <UserActionDialogs
           action={action}
@@ -149,6 +149,6 @@ export function UserDetailsSheet({
           }}
         />
       )}
-    </Dialog>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { useCodeLabel } from '../../../../shared/labels';
 import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionLot, type LotDetailView } from '../../api';
 import { LOT_ENTITY } from '../../permissions';
@@ -10,6 +11,7 @@ export function LotStatusActions({
   readonly lot: LotDetailView;
   readonly onRecordChanged: () => void;
 }) {
+  const { label } = useCodeLabel();
   const transition = useTransitionLot();
   const allowed = lot.allowedTransitions ?? [];
   return (
@@ -20,7 +22,7 @@ export function LotStatusActions({
               <TransitionActions
                 integrity={lot.integrity}
                 transitions={allowed}
-                labelFor={(tr) => tr.code}
+                labelFor={(tr) => label('transition', tr.code)}
                 pending={transition.isPending}
                 onTransition={async (args) => {
                   await transition.mutateAsync({

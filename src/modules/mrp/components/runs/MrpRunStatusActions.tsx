@@ -1,5 +1,6 @@
 import { Can } from '@shahyar/gmp';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionMrpRun, type MrpRunDetailView, type SignaturePayload } from '../../api';
 import { MRP_PERMISSIONS, MRP_RUN_ENTITY } from '../../permissions';
@@ -12,6 +13,7 @@ export function MrpRunStatusActions({
   readonly run: MrpRunDetailView;
   readonly onRecordChanged: () => void;
 }) {
+  const { label } = useCodeLabel();
   const transition = useTransitionMrpRun();
   return (
     <WorkflowPanel
@@ -20,7 +22,7 @@ export function MrpRunStatusActions({
           <TransitionActions
             integrity={run.integrity}
             transitions={run.allowedTransitions ?? []}
-            labelFor={(tr) => tr.code}
+            labelFor={(tr) => label('transition', tr.code)}
             pending={transition.isPending}
             onTransition={async (args: { code: string; reason: string; signature?: SignaturePayload }) => {
               await transition.mutateAsync({

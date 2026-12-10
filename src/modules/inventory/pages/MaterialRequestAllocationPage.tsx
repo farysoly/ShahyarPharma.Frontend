@@ -1,11 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { Can } from '@shahyar/gmp';
 import { Alert, Button, Spinner } from '@shahyar/ui';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { BackToListLink } from '../../../shared/ui';
 import { useFefoProposal, useMaterialRequest } from '../api';
 import { AllocationEditor } from '../components/allocation/AllocationEditor';
 import { FefoProposalPanel } from '../components/allocation/FefoProposalPanel';
@@ -17,7 +17,6 @@ import { INVENTORY_PERMISSIONS } from '../permissions';
 
 export function MaterialRequestAllocationPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const requestId = integerFromUnknown(useParams({ strict: false }), 'requestId');
   const [propose, setPropose] = useState(false);
   const detail = useMaterialRequest(requestId);
@@ -27,18 +26,9 @@ export function MaterialRequestAllocationPage() {
   }
   const data = detail.data;
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={() => {
-            void navigate({ to: '/inventory/material-requests' } as never);
-          }}
-        >
-          {t('inventory.allocation.back')}
-        </Button>
+        <BackToListLink to="/inventory/material-requests">{t('inventory.allocation.back')}</BackToListLink>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {data !== undefined && (
@@ -47,7 +37,6 @@ export function MaterialRequestAllocationPage() {
               <h1 className="text-xl font-bold">{t('inventory.allocation.title')}</h1>
               <div className="flex flex-wrap items-center gap-2">
                 {data.issueNoteId !== null && <IssueNotePrintButton issueNoteId={data.issueNoteId} />}
-                <ProvenanceToggle />
               </div>
             </div>
             <RequestHeaderFields request={data} />
@@ -81,6 +70,6 @@ export function MaterialRequestAllocationPage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

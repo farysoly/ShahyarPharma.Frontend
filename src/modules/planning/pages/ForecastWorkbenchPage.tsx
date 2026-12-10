@@ -1,5 +1,4 @@
 import { isApiError, problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { useCan } from '@shahyar/gmp';
 import { Alert, Spinner } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
@@ -62,11 +61,10 @@ export function ForecastWorkbenchPage() {
     setAdjustOpen(true);
   };
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">{t('planning.workbench.title')}</h1>
-          <ProvenanceToggle />
         </div>
         <p className="text-sm text-muted-foreground">{t('planning.workbench.intro')}</p>
         {list.isPending ? <Spinner label={t('app.loading')} /> : null}
@@ -121,6 +119,6 @@ export function ForecastWorkbenchPage() {
         cell={cell}
         suggestedQty={suggestedQty}
       />
-    </ProvenanceProvider>
+    </>
   );
 }

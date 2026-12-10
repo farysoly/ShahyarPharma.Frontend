@@ -1,10 +1,10 @@
 import { DecimalField } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
-import { formatInteger } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
 import { Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { FgLotPicker } from '../../../../shared/pickers';
 import { FINISHED_GOODS_PERMISSIONS } from '../../permissions';
 import type { DnLineDraft } from './dnLineDraft';
@@ -32,7 +32,7 @@ export function DeliveryNoteLineFields({
         </Button>
       </div>
       <FgLotPicker
-        id={`dn-lot-${formatInteger(draft.exitRequestLineId)}-${formatInteger(index)}`}
+        id={`dn-lot-${toIdValue(draft.exitRequestLineId)}-${toIdValue(index)}`}
         label={t('fg.delivery.fgLot')}
         required
         productId={productId}
@@ -42,7 +42,7 @@ export function DeliveryNoteLineFields({
         }}
       />
       <DecimalField
-        id={`dn-qty-${formatInteger(draft.exitRequestLineId)}-${formatInteger(index)}`}
+        id={`dn-qty-${toIdValue(draft.exitRequestLineId)}-${toIdValue(index)}`}
         label={t('fg.delivery.qty')}
         kind="quantity"
         required
@@ -52,7 +52,7 @@ export function DeliveryNoteLineFields({
         }}
       />
       <LookupSelect
-        id={`dn-reason-${formatInteger(draft.exitRequestLineId)}-${formatInteger(index)}`}
+        id={`dn-reason-${toIdValue(draft.exitRequestLineId)}-${toIdValue(index)}`}
         label={t('fg.delivery.nonFefoReason')}
         typeCode="reasons"
         value={draft.nonFefoReasonCode}

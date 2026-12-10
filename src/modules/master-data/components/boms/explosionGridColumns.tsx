@@ -2,6 +2,7 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
 import type { BomExplosionNodeView } from '../../api';
 import { isMasked } from '../../masked';
 import { MaskedQuantity } from '../MaskedQuantity';
@@ -12,8 +13,9 @@ export function useExplosionGridColumns(t: (k: string) => string): ColDef<BomExp
       {
         field: 'level',
         headerName: t('masterData.explosion.level'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: BomExplosionNodeView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.level),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.level),
       },
       {
         colId: 'item',
@@ -29,6 +31,7 @@ export function useExplosionGridColumns(t: (k: string) => string): ColDef<BomExp
       {
         colId: 'requiredQuantity',
         headerName: t('masterData.explosion.requiredQuantity'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: BomExplosionNodeView | undefined }) =>
           p.data === undefined ? null : (
             <MaskedQuantity

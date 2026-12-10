@@ -18,4 +18,6 @@ export interface ItemSummaryView {
   baseUnitCode: string | null;
   isPlaceholder: boolean;
   isActive: boolean;
+  /** @nullable */
+  baseUnitName?: string | null;
 }

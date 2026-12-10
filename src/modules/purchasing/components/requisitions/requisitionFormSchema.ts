@@ -12,6 +12,7 @@ import {
 } from '../../formText';
 
 export const requisitionLineSchema = z.object({
+  clientKey: z.string().min(1),
   itemId: z.string().trim().min(1, REQUIRED).regex(INTEGER_PATTERN, INVALID_FORMAT),
   qty: z.string().trim().min(1, REQUIRED).regex(DECIMAL_PATTERN, INVALID_FORMAT),
   unitId: z.string().trim().min(1, REQUIRED).regex(INTEGER_PATTERN, INVALID_FORMAT),
@@ -35,6 +36,7 @@ export type RequisitionForm = z.infer<typeof requisitionFormSchema>;
 export type RequisitionLineForm = z.infer<typeof requisitionLineSchema>;
 
 export const emptyRequisitionLine = (): RequisitionLineForm => ({
+  clientKey: crypto.randomUUID(),
   itemId: '',
   qty: '',
   unitId: '',

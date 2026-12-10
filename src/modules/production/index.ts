@@ -27,7 +27,7 @@ export const productionNav: readonly NavItem[] = [
 
 export { PRODUCTION_PERMISSIONS, PRODUCTION_BATCH_ENTITY } from './permissions';
 export { productionMessages } from './i18n-keys';
-export { useWasteReport } from './api';
+export { useWasteReport } from './api/readingWasteHooks';
 
 export const loadProcessDefinitionsPage = () => import('./pages/ProcessDefinitionsPage');
 export const loadProductionBatchesPage = () => import('./pages/ProductionBatchesPage');

@@ -13,7 +13,13 @@ import { OosFormDialog } from '../oos/OosFormDialog';
 import { TestResultFormDialog } from './TestResultFormDialog';
 import { useResultGridColumns } from './resultGridColumns';
 
-export function SampleResultsSection({ sample }: { readonly sample: SampleView | null }) {
+export function SampleResultsSection({
+  sample,
+  sampleCount,
+}: {
+  readonly sample: SampleView | null;
+  readonly sampleCount?: number;
+}) {
   const { t } = useTranslation();
   const canAdd = useCan(QUALITY_CONTROL_PERMISSIONS.resultEnter);
   const [creating, setCreating] = useState(false);
@@ -26,7 +32,16 @@ export function SampleResultsSection({ sample }: { readonly sample: SampleView |
   });
   const columns = useResultGridColumns(t);
   const items = results.data?.items ?? [];
-  if (sample === null) return null;
+  if (sample === null) {
+    return (
+      <section className="grid gap-2">
+        <h2 className="font-semibold">{t('qc.results.title')}</h2>
+        <p className="text-sm text-muted-foreground">
+          {sampleCount === 0 ? t('qc.workbench.needSample') : t('qc.workbench.selectSample')}
+        </p>
+      </section>
+    );
+  }
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">

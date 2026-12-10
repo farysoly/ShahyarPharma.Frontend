@@ -6,6 +6,7 @@ import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { usePlaceHold, type IntegrityView } from '../../api';
 import { emptyToNull } from '../../formText';
 import { toSignatureRequest } from '../../signature';
@@ -15,16 +16,23 @@ export function PlaceHoldDialog({
   onOpenChange,
   batchId,
   integrity,
+  isStarted,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly batchId: number;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {open ? (
-        <PlaceHoldDialogInner onOpenChange={onOpenChange} batchId={batchId} integrity={integrity} />
+        <PlaceHoldDialogInner
+          onOpenChange={onOpenChange}
+          batchId={batchId}
+          integrity={integrity}
+          isStarted={isStarted}
+        />
       ) : null}
     </Dialog>
   );
@@ -34,12 +42,15 @@ function PlaceHoldDialogInner({
   onOpenChange,
   batchId,
   integrity,
+  isStarted,
 }: {
   readonly onOpenChange: (open: boolean) => void;
   readonly batchId: number;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const place = usePlaceHold();
   const [reasonCode, setReasonCode] = useState('');
   const [note, setNote] = useState('');
@@ -60,7 +71,7 @@ function PlaceHoldDialogInner({
     <>
       <DialogContent title={t('production.holds.place')} closeLabel={t('app.close')}>
         {place.isError && <Alert variant="destructive">{problemMessage(place.error)}</Alert>}
-        {integrity === null && (
+        {isStarted && integrity === null && (
           <Alert variant="destructive">{t('error:workflow.transition.integrity_required')}</Alert>
         )}
         <LookupSelect
@@ -104,6 +115,7 @@ function PlaceHoldDialogInner({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode="APPROVE"
+          meaningTitle={label('signMeaning', 'APPROVE')}
           integrity={integrity}
           onSign={run}
           onRecordChanged={() => undefined}

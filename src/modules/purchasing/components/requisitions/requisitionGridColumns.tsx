@@ -2,8 +2,9 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { StatusChip } from '../../../../shared/ui';
 import type { PurchaseRequisitionSummaryView } from '../../api';
-import { statusLabel } from '../../statusLabel';
 
 export function useRequisitionGridColumns(
   t: (k: string) => string,
@@ -34,18 +35,15 @@ export function useRequisitionGridColumns(
       {
         field: 'lineCount',
         headerName: t('purchasing.requisitions.lineCount'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: PurchaseRequisitionSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.lineCount),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.lineCount),
       },
       {
         field: 'statusCode',
         headerName: t('purchasing.requisitions.status'),
         cellRenderer: (p: { data?: PurchaseRequisitionSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {statusLabel(p.data.statusName, p.data.statusCode)}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         colId: 'modifiedAtUtc',

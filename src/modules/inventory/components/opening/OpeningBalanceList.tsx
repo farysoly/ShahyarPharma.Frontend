@@ -33,16 +33,6 @@ export function OpeningBalanceList() {
           p.data === undefined ? '' : formatJalaliDateTime(p.data.postedAtUtc),
       },
       { field: 'reason' as const, headerName: t('inventory.opening.reason') },
-      {
-        field: 'dataSourceCode' as const,
-        headerName: t('inventory.opening.dataSource'),
-        cellRenderer: (p: { data?: OpeningBalanceView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.dataSourceCode ?? ''}
-            </span>
-          ),
-      },
     ],
     [t],
   );

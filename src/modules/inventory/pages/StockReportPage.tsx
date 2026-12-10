@@ -1,11 +1,11 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { ItemPicker, LocationPicker, LotPicker } from '../../../shared/pickers';
 import { useStockReport, type StockReportRowView } from '../api';
@@ -33,7 +33,7 @@ export function StockReportPage() {
     ...(locFilter === null ? {} : { locationId: locFilter }),
     ...(statusCode === '' ? {} : { statusCode }),
   });
-  const columns = useStockGridColumns(t);
+  const columns = useStockGridColumns(t, rows.data?.items);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
@@ -42,10 +42,9 @@ export function StockReportPage() {
     itemId !== '' || lotId !== '' || locationId !== '' || statusCode !== '',
   );
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('inventory.stock.title')}
-        actions={<ProvenanceToggle />}
         {...(rows.isError ? { error: rows.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -120,7 +119,7 @@ export function StockReportPage() {
             query={query}
             onQueryChange={setQuery}
             rowId={(r) =>
-              `${formatInteger(r.lotId)}-${formatInteger(r.containerId ?? 0)}-${formatInteger(r.locationId ?? 0)}`
+              `${toIdValue(r.lotId)}-${toIdValue(r.containerId ?? 0)}-${toIdValue(r.locationId ?? 0)}`
             }
             loading={rows.isFetching}
             onRowClicked={(r) => {
@@ -148,6 +147,6 @@ export function StockReportPage() {
           }}
         />
       </Can>
-    </ProvenanceProvider>
+    </>
   );
 }

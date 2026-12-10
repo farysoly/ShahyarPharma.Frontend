@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useCallback, useState } from 'react';
-import { Controller, useForm, type Path } from 'react-hook-form';
+import { Controller, useForm, useWatch, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { isApiError } from '@shahyar/api';
-import { FormErrorAlert, FormField } from '@shahyar/form-fields';
+import { FormErrorAlert, FormField, SelectField } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 
 import {
@@ -14,7 +14,16 @@ import {
   type StatusSetDetailView,
   type UpdateStatusSetRequest,
 } from '../../api';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { useCodeLabel } from '../../../../shared/labels';
+import { entityTypeSelectOptions } from '../../entityTypeSelectOptions';
 import { CHANGE_REASON_MIN_ERROR } from '../../changeReason';
 import { isConfigurationSignatureRequired, toSignatureRequest } from '../../configurationSignature';
 import { SetConfigurationSignatureDialog } from '../SetConfigurationSignatureDialog';
@@ -44,6 +53,7 @@ export function StatusSetFormDialog({
   readonly set: StatusSetDetailView | null;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const create = useCreateStatusSet();
   const update = useUpdateStatusSet();
   const mutation = set === null ? create : update;
@@ -61,10 +71,9 @@ export function StatusSetFormDialog({
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const fieldMessage = (name: keyof StatusSetForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof StatusSetForm, fieldLabel: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, fieldLabel, t, kind);
   const runUpdate = useCallback(
     (signature: UpdateStatusSetRequest['signature']) => {
       const v = form.getValues();
@@ -115,7 +124,7 @@ export function StatusSetFormDialog({
         >
           {mutation.isError && <FormErrorAlert error={mutation.error} />}
           <form
-            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+            className={formGridClass}
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
@@ -126,7 +135,12 @@ export function StatusSetFormDialog({
               name="name"
               control={form.control}
               render={({ field }) => (
-                <FormField id="wf-set-name" label={t('workflow.name')} required error={fieldMessage('name')}>
+                <FormField
+                  id="wf-set-name"
+                  label={t('workflow.name')}
+                  required
+                  error={fieldMessage('name', t('workflow.name'))}
+                >
                   <Input {...field} />
                 </FormField>
               )}
@@ -134,18 +148,38 @@ export function StatusSetFormDialog({
             <Controller
               name="entityType"
               control={form.control}
-              render={({ field }) => (
-                <FormField
-                  id="wf-set-entity"
-                  label={t('workflow.entityType')}
-                  required
-                  error={fieldMessage('entityType')}
-                >
-                  <Input {...field} className="font-mono" dir="ltr" />
-                </FormField>
-              )}
+              render={({ field }) => {
+                const options = [...entityTypeSelectOptions(label)];
+                if (field.value !== '' && !options.some((row) => row.value === field.value)) {
+                  options.unshift({
+                    value: field.value,
+                    label: label('entityType', field.value),
+                  });
+                }
+                return (
+                  <SelectField
+                    id="wf-set-entity"
+                    label={t('workflow.entityType')}
+                    required
+                    error={fieldMessage('entityType', t('workflow.entityType'), 'select')}
+                    options={options}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                );
+              }}
             />
-            <div className="flex justify-end gap-2">
+            {set !== null && (
+              <ChangeReasonField
+                id="wf-set-reason"
+                value={changeReason}
+                onChange={(v) => {
+                  form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+                }}
+                error={fieldMessage('changeReason', t('shared.reason.label'))}
+              />
+            )}
+            <div className={formFooterClass}>
               <Button
                 type="button"
                 variant="outline"

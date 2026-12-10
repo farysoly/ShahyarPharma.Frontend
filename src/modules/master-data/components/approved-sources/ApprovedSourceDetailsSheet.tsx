@@ -1,16 +1,17 @@
 import { problemMessage } from '@shahyar/api';
-import { AuditHistoryDrawer, ProvenanceHint, ProvenanceToggle } from '@shahyar/compliance';
+import { AuditHistoryDrawer } from '@shahyar/compliance';
 import { Can } from '@shahyar/gmp';
 import { formatJalaliDate } from '@shahyar/lib';
-import { Alert, Badge, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
+import { Alert, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { entityLabel } from '../../../../shared/labels';
+import { StatusChip } from '../../../../shared/ui';
+import { useTransitionOverlay } from '../../../workflow';
 import { useApprovedSource } from '../../api';
 import { APPROVED_SOURCE_ENTITY, MASTER_DATA_PERMISSIONS } from '../../permissions';
-import { DataSourceBadge } from '../DataSourceBadge';
 import { DetailProperty, DetailSection, EmptyValue } from '../DetailProperties';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 import { ApprovedSourceFormDialog } from './ApprovedSourceFormDialog';
 import { ApprovedSourceStatusActions } from './ApprovedSourceStatusActions';
 
@@ -24,101 +25,95 @@ export function ApprovedSourceDetailsSheet({
   const { t } = useTranslation();
   const detail = useApprovedSource(id);
   const [editing, setEditing] = useState(false);
+  const overlay = useTransitionOverlay();
   const data = detail.data;
+  const blocking = editing || overlay.blocking;
+  const refetch = () => {
+    void detail.refetch();
+  };
   return (
-    <Dialog
-      open={id !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <SheetContent
-        title={data === undefined ? t('masterData.approvedSources.title') : data.itemName}
-        closeLabel={t('app.close')}
+    <>
+      <Dialog
+        open={id !== null && !blocking}
+        onOpenChange={(open) => {
+          if (!open && !blocking) onClose();
+        }}
       >
-        {detail.isPending && <Spinner label={t('app.loading')} />}
-        {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
-        {data !== undefined && (
-          <div className="grid gap-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline">
-                  <span dir="ltr" className="font-mono">
-                    {data.statusCode}
-                  </span>
-                </Badge>
-                <PlaceholderBadge isPlaceholder={data.isPlaceholder} />
-                <DataSourceBadge dataSourceCode={data.dataSourceCode} />
+        <SheetContent
+          title={
+            data === undefined
+              ? t('masterData.approvedSources.title')
+              : entityLabel(data.itemName, data.itemCode)
+          }
+          closeLabel={t('app.close')}
+        >
+          {detail.isPending && <Spinner label={t('app.loading')} />}
+          {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
+          {data !== undefined && (
+            <div className="grid gap-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusChip code={data.statusCode} />
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Can permission={MASTER_DATA_PERMISSIONS.supplierManage}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(true);
+                      }}
+                    >
+                      {t('app.edit')}
+                    </Button>
+                  </Can>
+                  <Can permission={MASTER_DATA_PERMISSIONS.auditView}>
+                    <AuditHistoryDrawer entityType={APPROVED_SOURCE_ENTITY} entityId={data.id} />
+                  </Can>
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <ProvenanceToggle />
-                <Can permission={MASTER_DATA_PERMISSIONS.supplierManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setEditing(true);
-                    }}
-                  >
-                    {t('app.edit')}
-                  </Button>
-                </Can>
-                <Can permission={MASTER_DATA_PERMISSIONS.auditView}>
-                  <AuditHistoryDrawer entityType={APPROVED_SOURCE_ENTITY} entityId={data.id} />
-                </Can>
-              </div>
+              <DetailSection title={t('masterData.asl.section.identity')}>
+                <DetailProperty label={t('masterData.asl.supplier')}>
+                  {entityLabel(data.supplierName, data.supplierCode)}
+                </DetailProperty>
+                <DetailProperty label={t('masterData.asl.item')}>
+                  {entityLabel(data.itemName, data.itemCode)}
+                </DetailProperty>
+                <DetailProperty
+                  label={t('masterData.asl.manufacturer')}
+                  empty={data.manufacturerName === null || data.manufacturerName === ''}
+                >
+                  {data.manufacturerName === null || data.manufacturerName === '' ? (
+                    <EmptyValue />
+                  ) : (
+                    data.manufacturerName
+                  )}
+                </DetailProperty>
+                <DetailProperty label={t('masterData.asl.validUntil')} empty={data.validUntil === null}>
+                  {data.validUntil === null ? <EmptyValue /> : formatJalaliDate(data.validUntil)}
+                </DetailProperty>
+              </DetailSection>
+              <ApprovedSourceStatusActions
+                source={data}
+                overlay={overlay}
+                parts="buttons"
+                onRecordChanged={refetch}
+              />
             </div>
-            <ProvenanceHint entityType={APPROVED_SOURCE_ENTITY} field="*" />
-            <DetailSection title={t('masterData.asl.section.identity')}>
-              <DetailProperty
-                label={t('masterData.asl.supplier')}
-                field="supplierId"
-                entityType={APPROVED_SOURCE_ENTITY}
-              >
-                {data.supplierCode === null || data.supplierCode === ''
-                  ? data.supplierName
-                  : `${data.supplierCode} — ${data.supplierName}`}
-              </DetailProperty>
-              <DetailProperty
-                label={t('masterData.asl.item')}
-                field="itemId"
-                entityType={APPROVED_SOURCE_ENTITY}
-              >
-                {data.itemCode === null || data.itemCode === ''
-                  ? data.itemName
-                  : `${data.itemCode} — ${data.itemName}`}
-              </DetailProperty>
-              <DetailProperty
-                label={t('masterData.asl.manufacturer')}
-                field="manufacturerName"
-                entityType={APPROVED_SOURCE_ENTITY}
-                empty={data.manufacturerName === null || data.manufacturerName === ''}
-              >
-                {data.manufacturerName === null || data.manufacturerName === '' ? (
-                  <EmptyValue />
-                ) : (
-                  data.manufacturerName
-                )}
-              </DetailProperty>
-              <DetailProperty
-                label={t('masterData.asl.validUntil')}
-                field="validUntil"
-                entityType={APPROVED_SOURCE_ENTITY}
-                empty={data.validUntil === null}
-              >
-                {data.validUntil === null ? <EmptyValue /> : formatJalaliDate(data.validUntil)}
-              </DetailProperty>
-            </DetailSection>
-            <ApprovedSourceStatusActions
-              source={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
-            <ApprovedSourceFormDialog open={editing} onOpenChange={setEditing} source={data} />
-          </div>
-        )}
-      </SheetContent>
-    </Dialog>
+          )}
+        </SheetContent>
+      </Dialog>
+      {data !== undefined && (
+        <ApprovedSourceFormDialog open={editing} onOpenChange={setEditing} source={data} />
+      )}
+      {data !== undefined && (
+        <ApprovedSourceStatusActions
+          source={data}
+          overlay={overlay}
+          parts="dialogs"
+          onRecordChanged={refetch}
+        />
+      )}
+    </>
   );
 }

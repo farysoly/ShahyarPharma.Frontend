@@ -8,7 +8,7 @@ import { useGoodsReceiptLineGridColumns } from './goodsReceiptLineGridColumns';
 
 export function GoodsReceiptLinesTable({ lines }: { readonly lines: readonly GoodsReceiptLineView[] }) {
   const { t } = useTranslation();
-  const columns = useGoodsReceiptLineGridColumns(t);
+  const columns = useGoodsReceiptLineGridColumns(t, lines);
   return (
     <section className="grid gap-2">
       <h3 className="font-semibold">{t('receiving.grn.lines')}</h3>

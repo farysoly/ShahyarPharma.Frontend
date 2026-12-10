@@ -23,6 +23,8 @@ import { productionMessages } from '../modules/production';
 import { purchasingFaMessages } from '../modules/purchasing';
 import { qualityControlI18nKeys } from '../modules/quality-control';
 import { receivingI18nKeys } from '../modules/receiving';
+import { formI18nKeys } from '../shared/form';
+import { labelMessagesFa } from '../shared/labels';
 import { listI18nKeys } from '../shared/list';
 import { pickerI18nKeys } from '../shared/pickers';
 import { messagesFa } from './messages.fa';
@@ -31,6 +33,7 @@ import { messagesFa } from './messages.fa';
 i18n.addResourceBundle('fa', 'translation', messagesFa, true, true);
 i18n.addResourceBundle('fa', 'translation', pickerI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', listI18nKeys, true, true);
+i18n.addResourceBundle('fa', 'translation', formI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', dashboardMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', identityAdminI18nKeys, true, true);
 i18n.addResourceBundle('fa', 'translation', referenceAdminI18nKeys, true, true);
@@ -46,6 +49,7 @@ i18n.addResourceBundle('fa', 'translation', ipqcMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', qualityAssuranceMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', finishedGoodsMessages, true, true);
 i18n.addResourceBundle('fa', 'translation', traceabilityMessages, true, true);
+i18n.addResourceBundle('fa', 'translation', labelMessagesFa, true, true);
 
 const router = createRouter({
   routeTree,

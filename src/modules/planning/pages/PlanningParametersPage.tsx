@@ -1,11 +1,10 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ListPage, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { usePlanningParameters, type PlanningParameterItemView } from '../api';
 import { PlanningParameterDialog } from '../components/parameters/PlanningParameterDialog';
 import { useParameterGridColumns } from '../components/parameters/parameterGridColumns';
@@ -40,21 +39,20 @@ export function PlanningParametersPage() {
     false,
   );
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('planning.parameters.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={PLANNING_PERMISSIONS.parameterManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setSelected(null);
                   setOpen(true);
                 }}
               >
                 {t('planning.addParameter')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -89,6 +87,6 @@ export function PlanningParametersPage() {
         />
       </ListPage>
       <PlanningParameterDialog open={open} onOpenChange={setOpen} item={selected} />
-    </ProvenanceProvider>
+    </>
   );
 }

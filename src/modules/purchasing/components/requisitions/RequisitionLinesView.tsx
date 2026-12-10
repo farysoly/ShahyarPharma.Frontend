@@ -12,7 +12,7 @@ export function RequisitionLinesView({
   readonly requisition: PurchaseRequisitionDetailView;
 }) {
   const { t } = useTranslation();
-  const columns = useRequisitionLineGridColumns(t);
+  const columns = useRequisitionLineGridColumns(t, requisition.lines);
   const rows = requisition.lines;
   return (
     <section className="grid gap-2">

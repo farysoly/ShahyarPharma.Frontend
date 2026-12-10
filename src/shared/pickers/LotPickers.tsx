@@ -1,8 +1,12 @@
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { formatDecimal, formatInteger, parseIntegerText } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../ids';
+import { useCodeLabel } from '../labels';
 import { usePickerContainers, usePickerLocations, usePickerLots } from './api/inventory';
+import { queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
 
 export function LotPicker({
@@ -24,6 +28,7 @@ export function LotPicker({
   readonly error?: string | undefined;
   readonly disabled?: boolean;
 }) {
+  const { label: codeLabel } = useCodeLabel();
   const [search, setSearch] = useState('');
   const searchTerm = useDebouncedValue(search.trim());
   const parsedItem = itemId === undefined || itemId === '' ? null : parseIntegerText(itemId);
@@ -34,10 +39,10 @@ export function LotPicker({
   const options = useMemo(
     () =>
       (lots.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
-        label: `${row.number} — ${row.statusCode} — ${row.expiryDate}`,
+        value: toIdValue(row.id),
+        label: `${row.number} — ${codeLabel('status', row.statusCode)} — ${row.expiryDate}`,
       })),
-    [lots.data?.items],
+    [codeLabel, lots.data?.items],
   );
   return (
     <SearchSelect
@@ -51,7 +56,7 @@ export function LotPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={lots.isPending}
+      isLoading={queryIsLoading(lots)}
       truncated={(lots.data?.total ?? 0) > 100}
     />
   );
@@ -76,13 +81,14 @@ export function ContainerPicker({
   readonly error?: string | undefined;
   readonly disabled?: boolean;
 }) {
+  const { t } = useTranslation();
   const parsedLot = parseIntegerText(lotId);
   const containers = usePickerContainers(parsedLot);
   const options = useMemo(
     () =>
       (containers.data ?? []).map((row) => ({
-        value: formatInteger(row.id),
-        label: `${formatInteger(row.no)}${row.locationCode === null || row.locationCode === '' ? '' : ` — ${row.locationCode}`} (${row.qty})`,
+        value: toIdValue(row.id),
+        label: `${formatInteger(row.no)}${row.locationCode === null || row.locationCode === '' ? '' : ` — ${row.locationCode}`} (${formatDecimal(row.qty)})`,
       })),
     [containers.data],
   );
@@ -96,7 +102,8 @@ export function ContainerPicker({
       required={required}
       error={error}
       disabled={disabled || parsedLot === null}
-      isPending={containers.isPending}
+      isLoading={queryIsLoading(containers)}
+      waitPlaceholder={parsedLot === null ? t('picker.waitLot') : undefined}
       searchable={false}
     />
   );
@@ -125,7 +132,7 @@ export function LocationPicker({
   const options = useMemo(
     () =>
       (locations.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
+        value: toIdValue(row.id),
         label: `${row.code} — ${row.name}`,
       })),
     [locations.data?.items],
@@ -142,7 +149,7 @@ export function LocationPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={locations.isPending}
+      isLoading={queryIsLoading(locations)}
       truncated={(locations.data?.total ?? 0) > 100}
     />
   );

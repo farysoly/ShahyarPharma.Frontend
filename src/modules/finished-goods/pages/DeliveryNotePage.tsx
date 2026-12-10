@@ -1,13 +1,15 @@
 import { JalaliDateField } from '@shahyar/form-fields';
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { Can, StatusBadge } from '@shahyar/gmp';
+import { Can } from '@shahyar/gmp';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
-import { Link, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
+import { entityLabel } from '../../../shared/labels';
+import { BackToListLink, StatusChip } from '../../../shared/ui';
 import {
   useAllocateDeliveryNote,
   useDeliveryNote,
@@ -36,17 +38,16 @@ export function DeliveryNotePage() {
   const canEdit = data?.verifiedAtUtc === null && data.statusCode !== 'POSTED';
   const canPost = canEdit && activeLines.length > 0;
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         {data !== undefined && (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link
+            <BackToListLink
               to="/finished-goods/exit-requests/$exitRequestId"
-              params={{ exitRequestId: formatInteger(data.exitRequestId) }}
+              params={{ exitRequestId: toIdValue(data.exitRequestId) }}
             >
               {t('fg.delivery.back')}
-            </Link>
-            <ProvenanceToggle />
+            </BackToListLink>
           </div>
         )}
         {detail.isPending && <Spinner label={t('app.loading')} />}
@@ -61,17 +62,17 @@ export function DeliveryNotePage() {
               </h1>
               <div className="flex flex-wrap items-center gap-2">
                 <DeliveryNotePrintButton deliveryNoteId={data.id} />
-                <StatusBadge isActive label={data.statusCode} />
+                <StatusChip code={data.statusCode} />
               </div>
             </div>
             <p>
-              {t('fg.exitRequests.number')}: {data.exitRequestNumber ?? formatInteger(data.exitRequestId)}
+              {t('fg.exitRequests.number')}:{' '}
+              <span dir="ltr" className="font-mono">
+                {data.exitRequestNumber}
+              </span>
             </p>
             <p>
-              {t('fg.exitRequests.customer')}: {data.customerName ?? ''}{' '}
-              <span dir="ltr" className="font-mono">
-                #{formatInteger(data.customerId)}
-              </span>
+              {t('fg.exitRequests.customer')}: {entityLabel(data.customerName)}
             </p>
             {data.dispatchedDate !== null && (
               <p>
@@ -147,6 +148,6 @@ export function DeliveryNotePage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

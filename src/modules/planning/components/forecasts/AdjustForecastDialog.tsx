@@ -4,6 +4,8 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formFooterClass, formGridClass } from '../../../../shared/form';
+import { entityLabel } from '../../../../shared/labels';
 import { useAdjustForecast, type ForecastMatrixCellView, type ForecastMatrixProductView } from '../../api';
 import { monthLabel } from '../../monthLabel';
 import { qtyDisplay } from '../../qtyDisplay';
@@ -14,12 +16,14 @@ export function AdjustForecastDialog({
   product,
   cell,
   suggestedQty,
+  onAdjusted,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly product: ForecastMatrixProductView | null;
   readonly cell: ForecastMatrixCellView | null;
   readonly suggestedQty?: string | null;
+  readonly onAdjusted?: (() => void) | undefined;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -29,6 +33,7 @@ export function AdjustForecastDialog({
           cell={cell}
           suggestedQty={suggestedQty ?? null}
           onOpenChange={onOpenChange}
+          onAdjusted={onAdjusted}
         />
       ) : null}
     </Dialog>
@@ -40,11 +45,13 @@ function AdjustForecastInner({
   cell,
   suggestedQty,
   onOpenChange,
+  onAdjusted,
 }: {
   readonly product: ForecastMatrixProductView | null;
   readonly cell: ForecastMatrixCellView | null;
   readonly suggestedQty: string | null;
   readonly onOpenChange: (open: boolean) => void;
+  readonly onAdjusted: (() => void) | undefined;
 }) {
   const { t } = useTranslation();
   const adjust = useAdjustForecast();
@@ -66,6 +73,7 @@ function AdjustForecastInner({
       {
         onSuccess: () => {
           onOpenChange(false);
+          if (onAdjusted !== undefined) onAdjusted();
         },
       },
     );
@@ -73,7 +81,7 @@ function AdjustForecastInner({
   const title =
     product === null || cell === null
       ? t('planning.adjust')
-      : `${t('planning.adjust')} - ${product.productName} - ${monthLabel(t, cell.year, cell.month)}`;
+      : `${t('planning.adjust')} - ${entityLabel(product.productName, product.productCode)} - ${monthLabel(t, cell.year, cell.month)}`;
   return (
     <DialogContent title={title} closeLabel={t('app.close')}>
       {adjust.isError && <Alert variant="destructive">{problemMessage(adjust.error)}</Alert>}
@@ -83,7 +91,7 @@ function AdjustForecastInner({
         </p>
       )}
       <form
-        className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+        className={formGridClass}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -107,7 +115,7 @@ function AdjustForecastInner({
           required
           disabled={blocked}
         />
-        <div className="flex justify-end gap-2">
+        <div className={formFooterClass}>
           <Button
             type="button"
             variant="outline"

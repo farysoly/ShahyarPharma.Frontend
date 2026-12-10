@@ -3,8 +3,8 @@ import { StatusBadge } from '@shahyar/gmp';
 import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
 import type { ProcessStepDefinitionView } from '../../api';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
 export function useDefinitionGridColumns(t: (k: string) => string): ColDef<ProcessStepDefinitionView>[] {
   return useMemo(
@@ -13,8 +13,9 @@ export function useDefinitionGridColumns(t: (k: string) => string): ColDef<Proce
         field: 'stepNo',
         headerName: t('production.definitions.stepNo'),
         sortable: true,
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: ProcessStepDefinitionView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.stepNo),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.stepNo),
       },
       { field: 'name', headerName: t('production.definitions.name'), sortable: true },
       {
@@ -24,7 +25,7 @@ export function useDefinitionGridColumns(t: (k: string) => string): ColDef<Proce
         cellRenderer: (p: { data?: ProcessStepDefinitionView | undefined }) =>
           p.data === undefined ? null : (
             <span dir="ltr" className="font-mono">
-              {p.data.lineCode ?? ''}
+              {emptyCell(p.data.lineCode)}
             </span>
           ),
       },
@@ -33,12 +34,6 @@ export function useDefinitionGridColumns(t: (k: string) => string): ColDef<Proce
         headerName: t('production.definitions.active'),
         cellRenderer: (p: { data?: ProcessStepDefinitionView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
-      },
-      {
-        colId: 'placeholder',
-        headerName: t('production.placeholder'),
-        cellRenderer: (p: { data?: ProcessStepDefinitionView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
       },
     ],
     [t],

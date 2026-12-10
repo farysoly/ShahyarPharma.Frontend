@@ -2,9 +2,17 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { LotSummaryView } from '../../api';
 
-export function useLotGridColumns(t: (k: string) => string): ColDef<LotSummaryView>[] {
+export function useLotGridColumns(
+  t: (k: string) => string,
+  rows: readonly LotSummaryView[] | undefined,
+): ColDef<LotSummaryView>[] {
+  const { nameById } = useUnitName();
+  const { itemLabel } = useEntityLabels({ itemIds: (rows ?? []).map((row) => row.itemId) });
   return useMemo(
     () => [
       {
@@ -22,11 +30,7 @@ export function useLotGridColumns(t: (k: string) => string): ColDef<LotSummaryVi
         field: 'itemId',
         headerName: t('inventory.lots.item'),
         cellRenderer: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.itemId)}
-            </span>
-          ),
+          p.data === undefined ? null : itemLabel(p.data.itemId),
       },
       {
         field: 'supplierLotNo',
@@ -34,7 +38,7 @@ export function useLotGridColumns(t: (k: string) => string): ColDef<LotSummaryVi
         cellRenderer: (p: { data?: LotSummaryView | undefined }) =>
           p.data === undefined ? null : (
             <span dir="ltr" className="font-mono">
-              {p.data.supplierLotNo ?? ''}
+              {emptyCell(p.data.supplierLotNo)}
             </span>
           ),
       },
@@ -42,53 +46,48 @@ export function useLotGridColumns(t: (k: string) => string): ColDef<LotSummaryVi
         field: 'statusCode',
         headerName: t('inventory.lots.status'),
         cellRenderer: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.statusCode}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         field: 'qtyOnHand',
         headerName: t('inventory.lots.qtyOnHand'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatDecimal(p.data.qtyOnHand),
+          emptyCell(p.data === undefined ? null : formatDecimal(p.data.qtyOnHand)),
       },
       {
         field: 'unitId',
         headerName: t('inventory.lots.unit'),
         cellRenderer: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.unitId)}
-            </span>
-          ),
+          p.data === undefined ? null : nameById(p.data.unitId),
       },
       {
         field: 'expiryDate',
         headerName: t('inventory.lots.expiryDate'),
         valueFormatter: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatJalaliDate(p.data.expiryDate),
+          emptyCell(p.data === undefined ? null : formatJalaliDate(p.data.expiryDate)),
       },
       {
         field: 'retestDate',
         headerName: t('inventory.lots.retestDate'),
         valueFormatter: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatJalaliDate(p.data.retestDate),
+          emptyCell(p.data === undefined ? null : formatJalaliDate(p.data.retestDate)),
       },
       {
         field: 'assay',
         headerName: t('inventory.lots.assay'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined || p.data.assay === null ? '' : formatDecimal(p.data.assay),
+          emptyCell(p.data === undefined || p.data.assay === null ? null : formatDecimal(p.data.assay)),
       },
       {
         field: 'containerCount',
         headerName: t('inventory.lots.containerCount'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: LotSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.containerCount),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.containerCount),
       },
     ],
-    [t],
+    [itemLabel, nameById, t],
   );
 }

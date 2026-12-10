@@ -13,8 +13,6 @@ export const approvedSourceFormSchema = z.object({
   itemId: z.string().trim().min(1, REQUIRED),
   manufacturerName: z.string().trim().max(200, LENGTH_ERROR),
   validUntil: z.string(),
-  dataSourceCode: z.string(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

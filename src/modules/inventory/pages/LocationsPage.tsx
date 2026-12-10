@@ -1,4 +1,3 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { LookupSelect } from '@shahyar/reference';
@@ -14,6 +13,7 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useLocations, type LocationView } from '../api';
 import { LocationActiveDialog } from '../components/locations/LocationActiveDialog';
 import { LocationFormDialog } from '../components/locations/LocationFormDialog';
@@ -38,26 +38,25 @@ export function LocationsPage() {
     ...(zoneCode === '' ? {} : { zoneCode }),
     ...(active === '' ? {} : { isActive: active === 'true' }),
   });
-  const columns = useLocationGridColumns(t);
+  const columns = useLocationGridColumns(t, setEditing);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(rows, searchOn || zoneCode !== '' || active !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('inventory.locations.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={INVENTORY_PERMISSIONS.locationManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('inventory.locations.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -160,6 +159,6 @@ export function LocationsPage() {
           if (!open) setToggling(null);
         }}
       />
-    </ProvenanceProvider>
+    </>
   );
 }

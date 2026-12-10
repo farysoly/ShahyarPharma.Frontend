@@ -3,7 +3,7 @@ import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../shared/form';
+import { ChangeReasonField, formFooterClass, formGridClass, systemAuditReason } from '../../../shared/form';
 import { usePickerUnits } from '../../../shared/pickers';
 import { useCreateUnitConversion, useUpdateUnitConversion, type UnitConversionView } from '../api';
 import { UnitPairFields } from './UnitPairFields';
@@ -25,6 +25,7 @@ export function ConversionFormDialog({
   const [fromUnitCode, setFromUnitCode] = useState(conversion?.fromUnitCode ?? '');
   const [toUnitCode, setToUnitCode] = useState(conversion?.toUnitCode ?? '');
   const [factor, setFactor] = useState(conversion?.factor ?? '');
+  const [changeReason, setChangeReason] = useState('');
   const fromName = units.data?.items.find((u) => u.code === fromUnitCode)?.nameFa ?? fromUnitCode;
   const toName = units.data?.items.find((u) => u.code === toUnitCode)?.nameFa ?? toUnitCode;
   return (
@@ -35,6 +36,7 @@ export function ConversionFormDialog({
           setFromUnitCode(conversion?.fromUnitCode ?? '');
           setToUnitCode(conversion?.toUnitCode ?? '');
           setFactor(conversion?.factor ?? '');
+          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -45,7 +47,7 @@ export function ConversionFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -60,7 +62,7 @@ export function ConversionFormDialog({
               {
                 id: conversion.id,
                 rowVersion: conversion.rowVersion,
-                body: { factor: factor.trim(), changeReason: SYSTEM_AUDIT_REASON },
+                body: { factor: factor.trim(), changeReason: systemAuditReason(changeReason) },
               },
               { onSuccess: close },
             );
@@ -87,7 +89,15 @@ export function ConversionFormDialog({
               {t('ref.conv.preview', { from: fromName, factor: factor.trim(), to: toName })}
             </p>
           )}
-          <div className="flex justify-end">
+          {conversion !== null && (
+            <ChangeReasonField
+              id="ref-conv-reason"
+              value={changeReason}
+              onChange={setChangeReason}
+              required
+            />
+          )}
+          <div className={formFooterClass}>
             <Button type="submit" disabled={mutation.isPending}>
               {t('app.save')}
             </Button>

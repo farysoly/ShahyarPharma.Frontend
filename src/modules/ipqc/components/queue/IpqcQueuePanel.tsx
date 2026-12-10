@@ -1,4 +1,3 @@
-import { formatInteger } from '@shahyar/lib';
 import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can } from '@shahyar/gmp';
@@ -6,6 +5,7 @@ import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { EmptyState } from '../../../../shared/list';
 import { useCreateIpqcDecision, type IpqcQueueItemView } from '../../api';
 import { IPQC_PERMISSIONS } from '../../permissions';
@@ -32,7 +32,7 @@ export function IpqcQueuePanel({
   const columns = useQueueGridColumns(t);
   const candidate = selected !== null && selected.isCandidate && selected.decisionId === null;
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2" role="tabpanel">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2" role="tabpanel">
       {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
       <Can permission={IPQC_PERMISSIONS.decisionDecide}>
         <Button
@@ -67,7 +67,7 @@ export function IpqcQueuePanel({
           total={total}
           query={query}
           onQueryChange={onQueryChange}
-          rowId={(r) => `${r.refType}-${formatInteger(r.refId)}-${formatInteger(r.decisionId ?? 0)}`}
+          rowId={(r) => `${r.refType}-${toIdValue(r.refId)}-${toIdValue(r.decisionId ?? 0)}`}
           loading={loading}
           onRowClicked={(row) => {
             setSelected(row);

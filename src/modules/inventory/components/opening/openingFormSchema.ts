@@ -38,7 +38,6 @@ export const openingFormSchema = z.object({
     .trim()
     .min(CHANGE_REASON_MIN_LENGTH, CHANGE_REASON_MIN_ERROR)
     .max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
-  dataSourceCode: z.string(),
   lines: z.array(openingLineSchema).min(1, REQUIRED),
 });
 

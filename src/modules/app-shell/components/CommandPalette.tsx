@@ -51,7 +51,7 @@ export function CommandPalette({ groups, onClose }: CommandPaletteProps) {
             onChange={(e) => {
               setQuery(e.target.value);
             }}
-            placeholder={t('app.searchPlaceholder')}
+            placeholder={t('app.commandSearch')}
             className="w-full bg-transparent text-[13.5px] outline-none"
           />
           <button

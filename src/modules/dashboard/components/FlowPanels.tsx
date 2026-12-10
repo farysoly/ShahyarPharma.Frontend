@@ -9,16 +9,15 @@ import { Alert, Spinner } from '@shahyar/ui';
 
 import { StatusChip } from '../../../shared/ui';
 import {
-  useDashBatchPipeline,
   useDashDeviationCount,
   useDashHoldLotCount,
   useDashLotBars,
   useDashOosCount,
   useDashOverdueDeviationCount,
+  useDashQcQueueCount,
   type DashCountBar,
 } from '../api';
 import { INVENTORY_PERMISSIONS } from '../../inventory';
-import { PRODUCTION_PERMISSIONS } from '../../production';
 import { QUALITY_ASSURANCE_PERMISSIONS } from '../../quality-assurance';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../quality-control';
 import { PanelCard } from './DashCard';
@@ -49,7 +48,9 @@ function StatusBars({
           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-primary"
-              style={{ width: max === 0 ? '0%' : ((bar.count / max) * 100).toFixed(0) + '%' }}
+              style={{
+                width: `${String(max === 0 ? 0 : Math.round((bar.count / max) * 100))}%`,
+              }}
             />
           </div>
         </li>
@@ -60,12 +61,13 @@ function StatusBars({
 
 export function LotStatusPanel() {
   const { t } = useTranslation();
-  const allowed = usePermissions().has(INVENTORY_PERMISSIONS.lotView);
-  const queries = useDashLotBars(allowed);
-  const bars = queries.flatMap((q) => (q.data === undefined ? [] : [q.data]));
-  const error = queries.find((q) => q.error)?.error;
+  const granted = usePermissions();
+  const allowed = granted.has(INVENTORY_PERMISSIONS.lotView);
+  const qcOk = granted.has(QUALITY_CONTROL_PERMISSIONS.sampleManage);
+  const lotBars = useDashLotBars(allowed);
+  const queue = useDashQcQueueCount(qcOk);
   if (!allowed) return null;
-  if (queries.some((q) => q.isPending) && bars.length === 0) {
+  if (lotBars.isPending && lotBars.bars.length === 0) {
     return (
       <PanelCard title={t('dash.lots.title')}>
         <Spinner label={t('app.loading')} />
@@ -74,23 +76,12 @@ export function LotStatusPanel() {
   }
   return (
     <PanelCard title={t('dash.lots.title')}>
-      <StatusBars bars={bars} queryError={error ?? undefined} />
-    </PanelCard>
-  );
-}
-
-export function BatchPipeline() {
-  const { t } = useTranslation();
-  const allowed = usePermissions().has(PRODUCTION_PERMISSIONS.batchView);
-  const query = useDashBatchPipeline(allowed);
-  if (!allowed) return null;
-  return (
-    <PanelCard title={t('dash.pipeline.title')} hint={t('dash.pipeline.sample')}>
-      {query.isPending ? (
-        <Spinner label={t('app.loading')} />
-      ) : (
-        <StatusBars bars={query.data?.bars ?? []} queryError={query.isError ? query.error : undefined} />
-      )}
+      <StatusBars bars={lotBars.bars} queryError={lotBars.error} />
+      {qcOk && queue.data !== undefined ? (
+        <p className="mt-3 text-[12.5px] text-muted-foreground">
+          {t('dash.lots.qcQueue')}: {formatInteger(queue.data)}
+        </p>
+      ) : null}
     </PanelCard>
   );
 }
@@ -137,27 +128,33 @@ export function AlertPanel() {
     return rows;
   }, [devOk, deviations.data, hold.data, lotOk, oos.data, oosOk, overdue.data, t]);
   if (!lotOk && !devOk && !oosOk) return null;
+  const statusSetFailed = [hold, deviations].find((q) => q.isError);
   const failed = [hold, overdue, deviations, oos].find((q) => q.isError);
   return (
     <PanelCard title={t('dash.alerts.title')}>
-      {failed?.isError === true ? (
-        <Alert variant="destructive">{problemMessage(failed.error)}</Alert>
-      ) : items.length === 0 ? (
-        <p className="text-[12.5px] text-muted-foreground">{t('dash.alerts.none')}</p>
+      {items.length > 0 ? (
+        <>
+          <ul className="grid gap-1.5">
+            {items.map((item) => (
+              <li key={item.to + item.text}>
+                <Link
+                  to={item.to}
+                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-foreground hover:bg-muted/70"
+                >
+                  <span className={`size-2 shrink-0 rounded-full nav-tone-${item.tone}`} />
+                  {item.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {statusSetFailed?.isError === true ? (
+            <p className="mt-2 text-[12.5px] text-destructive">{problemMessage(statusSetFailed.error)}</p>
+          ) : null}
+        </>
+      ) : failed?.isError === true ? (
+        <p className="text-[12.5px] text-destructive">{problemMessage(failed.error)}</p>
       ) : (
-        <ul className="grid gap-1.5">
-          {items.map((item) => (
-            <li key={item.to + item.text}>
-              <Link
-                to={item.to}
-                className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] hover:bg-muted/70"
-              >
-                <span className={`size-2 shrink-0 rounded-full nav-tone-${item.tone}`} />
-                {item.text}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <p className="text-[12.5px] text-muted-foreground">{t('dash.alerts.none')}</p>
       )}
     </PanelCard>
   );

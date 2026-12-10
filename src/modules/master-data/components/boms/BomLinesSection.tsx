@@ -5,8 +5,9 @@ import { Alert, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { EmptyState } from '../../../../shared/list';
-import { usePickerUnits } from '../../../../shared/pickers';
+import { useUnitName } from '../../../../shared/pickers';
 import { useDeactivateBomLine, type BomDetailView, type BomLineView } from '../../api';
 import { isMasked } from '../../masked';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
@@ -25,9 +26,10 @@ export function BomLinesSection({ bom }: { readonly bom: BomDetailView }) {
   const [deactivating, setDeactivating] = useState<BomLineView | null>(null);
   const deactivate = useDeactivateBomLine();
   const hasMasked = rows.some((line) => isMasked(line));
-  const units = usePickerUnits();
-  const unit = useMemo(() => units.data?.items.find((u) => u.id === bom.unitId), [bom.unitId, units.data]);
-  const unitLabel = unit === undefined ? (bom.unitCode ?? '') : `${unit.nameFa} (${unit.code})`;
+  const { nameById, nameByCode } = useUnitName();
+  const fromId = bom.unitId === null ? '' : nameById(bom.unitId);
+  const fromCode = nameByCode(bom.unitCode);
+  const unitLabel = fromId !== '' ? fromId : fromCode;
   const qty = bom.baseQuantity === null ? null : formatDecimal(bom.baseQuantity);
   const hint =
     qty === null || unitLabel === ''
@@ -41,16 +43,30 @@ export function BomLinesSection({ bom }: { readonly bom: BomDetailView }) {
           <p className="max-w-xl text-xs text-muted-foreground">{hint}</p>
         </div>
         <Can permission={MASTER_DATA_PERMISSIONS.bomManage}>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={bom.isLocked}
-            onClick={() => {
-              setCreating(true);
-            }}
-          >
-            {t('masterData.bomLine.create')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={bom.isLocked}
+              onClick={() => {
+                setCreating(true);
+              }}
+            >
+              {t('masterData.bomLine.create')}
+            </Button>
+            {editing !== null && editing.isActive && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={bom.isLocked}
+                onClick={() => {
+                  setDeactivating(editing);
+                }}
+              >
+                {t('masterData.bomLine.deactivate')}
+              </Button>
+            )}
+          </div>
         </Can>
       </div>
       {bom.isLocked && <Alert variant="warning">{t('masterData.bom.lockedNotice')}</Alert>}
@@ -77,7 +93,7 @@ export function BomLinesSection({ bom }: { readonly bom: BomDetailView }) {
             total={rows.length}
             query={staticGrid(rows.length)}
             onQueryChange={() => undefined}
-            rowId={(r) => String(r.id)}
+            rowId={(r) => toIdValue(r.id)}
             loading={false}
             onRowClicked={(r) => {
               setEditing(r);

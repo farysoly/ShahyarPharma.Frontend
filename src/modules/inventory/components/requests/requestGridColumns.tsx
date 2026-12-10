@@ -2,9 +2,17 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { useEntityLabels } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { MaterialRequestSummaryView } from '../../api';
 
-export function useRequestGridColumns(t: (k: string) => string): ColDef<MaterialRequestSummaryView>[] {
+export function useRequestGridColumns(
+  t: (k: string) => string,
+  rows: readonly MaterialRequestSummaryView[] | undefined,
+): ColDef<MaterialRequestSummaryView>[] {
+  const { itemLabel } = useEntityLabels({
+    itemIds: (rows ?? []).map((row) => row.productId),
+  });
   return useMemo(
     () => [
       {
@@ -31,21 +39,13 @@ export function useRequestGridColumns(t: (k: string) => string): ColDef<Material
         field: 'productId',
         headerName: t('inventory.requests.product'),
         cellRenderer: (p: { data?: MaterialRequestSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.productId)}
-            </span>
-          ),
+          p.data === undefined ? null : itemLabel(p.data.productId),
       },
       {
         field: 'statusCode',
         headerName: t('inventory.requests.status'),
         cellRenderer: (p: { data?: MaterialRequestSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.statusCode}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         colId: 'created',
@@ -54,6 +54,6 @@ export function useRequestGridColumns(t: (k: string) => string): ColDef<Material
           p.data === undefined ? '' : formatJalaliDateTime(p.data.audit.createdAtUtc),
       },
     ],
-    [t],
+    [itemLabel, t],
   );
 }

@@ -1,33 +1,29 @@
+import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
-import { useState } from 'react';
+import { Alert, Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { EmptyState } from '../../../../shared/list';
-import { useBatchSizes, useDeactivateBatchSize, type AllowedBatchSizeView } from '../../api';
+import { useBatchSizes, type AllowedBatchSizeView } from '../../api';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
-import { ReasonDialog } from '../ReasonDialog';
-import { BatchSizeFormDialog } from './BatchSizeFormDialog';
 import { useBatchSizeGridColumns } from './batchSizeGridColumns';
+import type { BatchSizesOverlay } from './useBatchSizesOverlay';
 
 export function BatchSizesSection({
   productId,
-  productRowVersion,
+  overlay,
 }: {
   readonly productId: number;
-  readonly productRowVersion: string;
+  readonly overlay: BatchSizesOverlay;
 }) {
   const { t } = useTranslation();
   const canAdd = useCan(MASTER_DATA_PERMISSIONS.productManage);
   const sizes = useBatchSizes(productId);
   const rows = sizes.data ?? [];
   const columns = useBatchSizeGridColumns(t);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<AllowedBatchSizeView | null>(null);
-  const [deactivating, setDeactivating] = useState<AllowedBatchSizeView | null>(null);
-  const deactivate = useDeactivateBatchSize();
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -38,17 +34,17 @@ export function BatchSizesSection({
               variant="outline"
               size="sm"
               onClick={() => {
-                setCreating(true);
+                overlay.setCreating(true);
               }}
             >
               {t('masterData.batchSize.create')}
             </Button>
-            {editing !== null && editing.isActive && (
+            {overlay.editing !== null && overlay.editing.isActive && (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setDeactivating(editing);
+                  overlay.setDeactivating(overlay.editing);
                 }}
               >
                 {t('masterData.batchSize.deactivate')}
@@ -58,7 +54,11 @@ export function BatchSizesSection({
         </Can>
       </div>
       <div className="overflow-hidden rounded-xl border bg-card">
-        {!sizes.isFetching && rows.length === 0 ? (
+        {sizes.isError ? (
+          <div className="p-4">
+            <Alert variant="destructive">{problemMessage(sizes.error)}</Alert>
+          </div>
+        ) : !sizes.isFetching && rows.length === 0 ? (
           <div className="p-4">
             <EmptyState
               compact
@@ -68,7 +68,7 @@ export function BatchSizesSection({
                 ? {
                     cta: t('masterData.batchSize.create'),
                     onCta: () => {
-                      setCreating(true);
+                      overlay.setCreating(true);
                     },
                   }
                 : {})}
@@ -81,58 +81,14 @@ export function BatchSizesSection({
             total={rows.length}
             query={staticGrid(rows.length)}
             onQueryChange={() => undefined}
-            rowId={(r) => String(r.id)}
+            rowId={(r) => toIdValue(r.id)}
             loading={sizes.isFetching}
             onRowClicked={(r) => {
-              setEditing(r);
+              overlay.setEditing(r);
             }}
           />
         )}
       </div>
-      <BatchSizeFormDialog
-        open={creating}
-        onOpenChange={setCreating}
-        productId={productId}
-        parentRowVersion={productRowVersion}
-        batchSize={null}
-      />
-      {editing !== null && (
-        <BatchSizeFormDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setEditing(null);
-          }}
-          productId={productId}
-          parentRowVersion={productRowVersion}
-          batchSize={editing}
-        />
-      )}
-      <ReasonDialog
-        open={deactivating !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeactivating(null);
-        }}
-        title={t('masterData.batchSize.deactivate')}
-        pending={deactivate.isPending}
-        error={deactivate.error}
-        onConfirm={(changeReason) => {
-          if (deactivating === null) return;
-          deactivate.mutate(
-            {
-              productId,
-              batchSizeId: deactivating.id,
-              rowVersion: productRowVersion,
-              body: { changeReason },
-            },
-            {
-              onSuccess: () => {
-                setDeactivating(null);
-                setEditing(null);
-              },
-            },
-          );
-        }}
-      />
     </section>
   );
 }

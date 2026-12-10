@@ -11,7 +11,7 @@ export function OpeningBalanceLinesEditor({
   statusOptions,
 }: {
   readonly control: Control<OpeningForm>;
-  readonly fieldMessage: (name: string) => string | undefined;
+  readonly fieldMessage: (name: string, label: string, kind?: 'enter' | 'select') => string | undefined;
   readonly statusOptions: readonly { value: string; label: string }[];
 }) {
   const { t } = useTranslation();

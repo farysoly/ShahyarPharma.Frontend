@@ -1,4 +1,3 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { Button } from '@shahyar/ui';
@@ -7,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useDeviations, type DeviationListItem } from '../api';
 import { DeviationFormDialog } from '../components/deviations/DeviationFormDialog';
 import { useDeviationGridColumns } from '../components/deviations/deviationGridColumns';
@@ -34,7 +34,7 @@ export function DeviationsPage() {
   const onList = tab === 'list';
   const list = useListQueryState(rows, statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('qa.deviations.title')}
         actions={
@@ -55,15 +55,14 @@ export function DeviationsPage() {
             >
               {t('qa.deviations.pendingTab')}
             </Button>
-            <ProvenanceToggle />
             <Can permission={QUALITY_ASSURANCE_PERMISSIONS.deviationManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('qa.deviations.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -127,6 +126,6 @@ export function DeviationsPage() {
         )}
       </ListPage>
       <DeviationFormDialog open={creating} onOpenChange={setCreating} />
-    </ProvenanceProvider>
+    </>
   );
 }

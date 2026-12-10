@@ -1,8 +1,9 @@
 import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { ChangeReasonField } from '../../../shared/form';
 
 export function ReasonDialog({
   open,
@@ -36,7 +37,7 @@ export function ReasonDialog({
           <Alert variant="destructive">{problemMessage(error)}</Alert>
         )}
         {extra}
-        <ReasonField id="id-reason" value={reason} onChange={setReason} required />
+        <ChangeReasonField id="id-reason" value={reason} onChange={setReason} required />
         <div className="flex justify-end gap-2">
           <Button
             type="button"

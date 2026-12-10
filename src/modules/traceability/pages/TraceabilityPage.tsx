@@ -1,11 +1,10 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { FgLotPicker, LotPicker } from '../../../shared/pickers';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { FgLotPicker, LotPicker, queryIsLoading } from '../../../shared/pickers';
 import { useBackwardTrace, useForwardTrace } from '../api';
 import { TraceTree } from '../components/trace-tree/TraceTree';
 
@@ -19,11 +18,10 @@ export function TraceabilityPage() {
   const forward = useForwardTrace(parsed, enabled && mode === 'forward');
   const active = mode === 'backward' ? backward : forward;
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-bold">{t('traceability.title')}</h1>
-          <ProvenanceToggle />
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -31,6 +29,7 @@ export function TraceabilityPage() {
             onClick={() => {
               setMode('backward');
               setEnabled(false);
+              setIdText('');
             }}
           >
             {t('traceability.backward')}
@@ -40,6 +39,7 @@ export function TraceabilityPage() {
             onClick={() => {
               setMode('forward');
               setEnabled(false);
+              setIdText('');
             }}
           >
             {t('traceability.forward')}
@@ -82,10 +82,10 @@ export function TraceabilityPage() {
             {t('traceability.print')}
           </Button>
         </div>
-        {active.isPending && enabled && <Spinner label={t('app.loading')} />}
+        {queryIsLoading(active) && enabled && <Spinner label={t('app.loading')} />}
         {active.isError && <Alert variant="destructive">{problemMessage(active.error)}</Alert>}
         {active.data !== undefined && <TraceTree root={active.data} />}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

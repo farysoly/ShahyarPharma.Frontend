@@ -11,8 +11,6 @@ import {
 export const customerFormSchema = z.object({
   code: z.string().trim().max(50, LENGTH_ERROR),
   name: z.string().trim().min(1, REQUIRED).max(200, LENGTH_ERROR),
-  dataSourceCode: z.string(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

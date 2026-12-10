@@ -1,4 +1,5 @@
-import { createRoute, lazyRouteComponent, type AnyRoute } from '@tanstack/react-router';
+import { parseIntegerText } from '@shahyar/lib';
+import { createRoute, lazyRouteComponent, redirect, type AnyRoute } from '@tanstack/react-router';
 
 import { loadUnitsPage, REFERENCE_PERMISSIONS } from '@shahyar/reference';
 import {
@@ -82,17 +83,31 @@ import { loadTraceabilityPage, TRACEABILITY_PERMISSIONS } from '../modules/trace
 import { loadGoodsReceiptsPage, RECEIVING_PERMISSIONS } from '../modules/receiving';
 import { loadAuditTrailPage, loadStatusSetsPage, WORKFLOW_PERMISSIONS } from '../modules/workflow';
 
+function integerSearchParam(search: Record<string, unknown>, key: string): number | undefined {
+  const raw = search[key];
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw !== 'string') return undefined;
+  const parsed = parseIntegerText(raw);
+  return parsed ?? undefined;
+}
+
 function appPage<T extends Record<E, unknown>, E extends string>(
   parent: AnyRoute,
   path: string,
   permission: string,
   loader: () => Promise<T>,
   exportName: E,
+  routeOpts?: {
+    readonly validateSearch?: (search: Record<string, unknown>) => Record<string, unknown>;
+    readonly beforeLoad?: () => void;
+  },
 ) {
   return createRoute({
     getParentRoute: () => parent,
     path,
     staticData: { permission },
+    ...(routeOpts?.validateSearch === undefined ? {} : { validateSearch: routeOpts.validateSearch }),
+    ...(routeOpts?.beforeLoad === undefined ? {} : { beforeLoad: routeOpts.beforeLoad }),
     component: lazyRouteComponent(
       loader as () => Promise<Record<string, (props: Record<string, never>) => unknown>>,
       exportName,
@@ -112,7 +127,10 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/settings/workflow/status-sets', WORKFLOW_PERMISSIONS.statusSetView, loadStatusSetsPage, 'StatusSetsPage'),
     appPage(parent, '/settings/audit-trail', WORKFLOW_PERMISSIONS.auditView, loadAuditTrailPage, 'AuditTrailPage'),
     appPage(parent, '/master-data/items', MASTER_DATA_PERMISSIONS.itemView, loadItemsPage, 'ItemsPage'),
-    appPage(parent, '/master-data/products', MASTER_DATA_PERMISSIONS.productView, loadProductsPage, 'ProductsPage'),
+    appPage(parent, '/master-data/products', MASTER_DATA_PERMISSIONS.productView, loadProductsPage, 'ProductsPage', {
+      validateSearch: (search: Record<string, unknown>) =>
+        typeof search['search'] === 'string' ? { search: search['search'] } : {},
+    }),
     appPage(parent, '/master-data/boms', MASTER_DATA_PERMISSIONS.bomView, loadBomsPage, 'BomsPage'),
     appPage(parent, '/master-data/boms/$bomId', MASTER_DATA_PERMISSIONS.bomView, loadBomDetailPage, 'BomDetailPage'),
     appPage(parent, '/master-data/suppliers', MASTER_DATA_PERMISSIONS.supplierView, loadSuppliersPage, 'SuppliersPage'),
@@ -127,11 +145,26 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/planning/mps', PLANNING_PERMISSIONS.mpsView, loadMpsListPage, 'MpsListPage'),
     appPage(parent, '/planning/mps/$mpsId', PLANNING_PERMISSIONS.mpsView, loadMpsDetailPage, 'MpsDetailPage'),
     appPage(parent, '/planning/planned-batches', PLANNING_PERMISSIONS.batchView, loadPlannedBatchesPage, 'PlannedBatchesPage'),
+    appPage(parent, '/planning/mrp', MRP_PERMISSIONS.runView, loadMrpRunsPage, 'MrpRunsPage', {
+      beforeLoad: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirect is thrown by design
+        throw redirect({ to: '/mrp/runs' });
+      },
+    }),
     appPage(parent, '/mrp/runs', MRP_PERMISSIONS.runView, loadMrpRunsPage, 'MrpRunsPage'),
     appPage(parent, '/mrp/runs/$runId', MRP_PERMISSIONS.runView, loadMrpRunResultsPage, 'MrpRunResultsPage'),
     appPage(parent, '/purchasing/requisitions', PURCHASING_PERMISSIONS.requisitionView, loadRequisitionsPage, 'RequisitionsPage'),
     appPage(parent, '/purchasing/orders', PURCHASING_PERMISSIONS.orderView, loadPurchaseOrdersPage, 'PurchaseOrdersPage'),
-    appPage(parent, '/receiving/grns', RECEIVING_PERMISSIONS.grnView, loadGoodsReceiptsPage, 'GoodsReceiptsPage'),
+    appPage(parent, '/receiving/grns', RECEIVING_PERMISSIONS.grnView, loadGoodsReceiptsPage, 'GoodsReceiptsPage', {
+      validateSearch: (search: Record<string, unknown>) => {
+        const purchaseOrderId = integerSearchParam(search, 'purchaseOrderId');
+        const isNew = search['new'] === '1' ? '1' : undefined;
+        return {
+          ...(purchaseOrderId === undefined ? {} : { purchaseOrderId }),
+          ...(isNew === undefined ? {} : { new: isNew }),
+        };
+      },
+    }),
     appPage(parent, '/inventory/lots', INVENTORY_PERMISSIONS.lotView, loadLotsPage, 'LotsPage'),
     appPage(parent, '/inventory/lots/$lotId', INVENTORY_PERMISSIONS.lotView, loadLotDetailsPage, 'LotDetailsPage'),
     appPage(parent, '/inventory/locations', INVENTORY_PERMISSIONS.stockView, loadLocationsPage, 'LocationsPage'),

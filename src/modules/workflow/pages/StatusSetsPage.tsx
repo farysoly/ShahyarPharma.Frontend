@@ -1,12 +1,11 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import type { ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 import { DataGrid, type ColDef, type GridQuery } from '@shahyar/data-grid';
 import { Can, StatusBadge, useCan } from '@shahyar/gmp';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../shared/labels';
 import {
   ActiveFilter,
   FilterBar,
@@ -15,6 +14,7 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useStatusSets, type StatusSetSummaryView } from '../api';
 import { StatusSetDetailsSheet } from '../components/StatusSetDetailsSheet';
 import { StatusSetFormDialog } from '../components/forms/StatusSetFormDialog';
@@ -23,6 +23,7 @@ import { WORKFLOW_PERMISSIONS } from '../permissions';
 /** Status set definitions (MVP 1.0): paged list + filters + create + details. */
 export function StatusSetsPage() {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const canCreate = useCan(WORKFLOW_PERMISSIONS.statusSetManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'code' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
@@ -38,18 +39,29 @@ export function StatusSetsPage() {
   });
   const columns = useMemo<ColDef<StatusSetSummaryView>[]>(
     () => [
-      { field: 'code', headerName: t('workflow.code'), sortable: true, cellClass: 'font-mono' },
+      {
+        field: 'code',
+        headerName: t('workflow.code'),
+        sortable: true,
+        valueFormatter: (p: ValueFormatterParams<StatusSetSummaryView>) => {
+          const code = p.data?.code;
+          if (p.data === undefined || code === undefined) return '';
+          const named = label('statusSet', code);
+          return named === code ? p.data.name : named;
+        },
+      },
       { field: 'name', headerName: t('workflow.name'), sortable: true },
       {
         field: 'entityType',
         headerName: t('workflow.entityType'),
         sortable: true,
-        cellClass: 'font-mono',
+        valueFormatter: (p: ValueFormatterParams<StatusSetSummaryView>) =>
+          p.data === undefined ? '' : label('entityType', p.data.entityType),
       },
       {
         field: 'isActive',
         headerName: t('workflow.statusCol'),
-        cellRenderer: (p: { data?: StatusSetSummaryView }) =>
+        cellRenderer: (p: { data?: StatusSetSummaryView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
       {
@@ -65,27 +77,26 @@ export function StatusSetsPage() {
           formatJalaliDateTime(p.data?.audit.modifiedAtUtc),
       },
     ],
-    [t],
+    [label, t],
   );
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(sets, searchOn || active !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('workflow.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={WORKFLOW_PERMISSIONS.statusSetManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('workflow.createSet')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -151,6 +162,6 @@ export function StatusSetsPage() {
         }}
       />
       <StatusSetFormDialog open={creating} onOpenChange={setCreating} set={null} />
-    </ProvenanceProvider>
+    </>
   );
 }

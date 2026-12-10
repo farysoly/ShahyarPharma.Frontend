@@ -4,6 +4,7 @@ import { Alert, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useTransitionOverlay } from '../../../workflow';
 import { useGrn } from '../../api';
 import { RECEIVING_PERMISSIONS } from '../../permissions';
 import { GoodsReceiptDetailsFields } from './GoodsReceiptDetailsFields';
@@ -22,55 +23,76 @@ export function GoodsReceiptDetailsSheet({
   const { t } = useTranslation();
   const detail = useGrn(id);
   const [editing, setEditing] = useState(false);
+  const [posting, setPosting] = useState(false);
+  const overlay = useTransitionOverlay();
   const data = detail.data;
+  const blocking = editing || posting || overlay.blocking;
+  const refetch = () => {
+    void detail.refetch();
+  };
   return (
-    <Dialog
-      open={id !== null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <SheetContent
-        title={data === undefined ? t('receiving.grn.details') : data.number}
-        closeLabel={t('app.close')}
+    <>
+      <Dialog
+        open={id !== null && !blocking}
+        onOpenChange={(open) => {
+          if (!open && !blocking) onClose();
+        }}
       >
-        {detail.isPending && <Spinner label={t('app.loading')} />}
-        {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
-        {data !== undefined && (
-          <div className="grid gap-4">
-            <GoodsReceiptDetailsFields grn={data} />
-            <div className="flex flex-wrap gap-2">
-              {data.isEditable !== false && (
-                <Can permission={RECEIVING_PERMISSIONS.grnManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setEditing(true);
-                    }}
-                  >
-                    {t('app.edit')}
-                  </Button>
-                </Can>
-              )}
-              <PostGoodsReceiptButton
+        <SheetContent
+          title={data === undefined ? t('receiving.grn.details') : data.number}
+          closeLabel={t('app.close')}
+        >
+          {detail.isPending && <Spinner label={t('app.loading')} />}
+          {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
+          {data !== undefined && (
+            <div className="grid gap-4">
+              <GoodsReceiptDetailsFields grn={data} />
+              <div className="flex flex-wrap gap-2">
+                {data.isEditable !== false && (
+                  <Can permission={RECEIVING_PERMISSIONS.grnManage}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(true);
+                      }}
+                    >
+                      {t('app.edit')}
+                    </Button>
+                  </Can>
+                )}
+                <PostGoodsReceiptButton
+                  grn={data}
+                  open={posting}
+                  onOpenChange={setPosting}
+                  parts="buttons"
+                  onRecordChanged={refetch}
+                />
+              </div>
+              <GoodsReceiptLinesTable lines={data.lines} />
+              <GoodsReceiptStatusActions
                 grn={data}
-                onRecordChanged={() => {
-                  void detail.refetch();
-                }}
+                overlay={overlay}
+                parts="buttons"
+                onRecordChanged={refetch}
               />
             </div>
-            <GoodsReceiptLinesTable lines={data.lines} />
-            <GoodsReceiptStatusActions
-              grn={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
-            <GoodsReceiptFormDialog open={editing} onOpenChange={setEditing} grn={data} />
-          </div>
-        )}
-      </SheetContent>
-    </Dialog>
+          )}
+        </SheetContent>
+      </Dialog>
+      {data !== undefined && <GoodsReceiptFormDialog open={editing} onOpenChange={setEditing} grn={data} />}
+      {data !== undefined && (
+        <PostGoodsReceiptButton
+          grn={data}
+          open={posting}
+          onOpenChange={setPosting}
+          parts="dialogs"
+          onRecordChanged={refetch}
+        />
+      )}
+      {data !== undefined && (
+        <GoodsReceiptStatusActions grn={data} overlay={overlay} parts="dialogs" onRecordChanged={refetch} />
+      )}
+    </>
   );
 }

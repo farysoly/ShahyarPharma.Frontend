@@ -32,4 +32,8 @@ export interface FgLotView {
   versionNumber: number;
   rowVersion: string;
   audit: AuditStampView;
+  /** @nullable */
+  productCode?: string | null;
+  /** @nullable */
+  productName?: string | null;
 }

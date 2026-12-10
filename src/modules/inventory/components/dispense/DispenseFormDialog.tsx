@@ -5,9 +5,10 @@ import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { useCodeLabel } from '../../../../shared/labels';
 import { ContainerPicker } from '../../../../shared/pickers';
 import { useCreateDispenseRecord } from '../../api';
-import { formatInteger } from '@shahyar/lib';
 import { emptyToNull, optionalInteger } from '../../formText';
 import { toSignatureRequest } from '../../signature';
 
@@ -25,6 +26,7 @@ export function DispenseFormDialog({
   readonly containerId: number | null;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const create = useCreateDispenseRecord();
   const [container, setContainer] = useState(containerId === null ? '' : String(containerId));
   const [tare, setTare] = useState('');
@@ -58,7 +60,7 @@ export function DispenseFormDialog({
         <ContainerPicker
           id="dsp-ctr"
           label={t('inventory.dispense.container')}
-          lotId={formatInteger(lotId)}
+          lotId={toIdValue(lotId)}
           value={container}
           onChange={setContainer}
         />
@@ -112,6 +114,7 @@ export function DispenseFormDialog({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode="AUTHOR"
+          meaningTitle={label('signMeaning', 'AUTHOR')}
           integrity={{ version: 0, hash: '' }}
           onSign={onSign}
           onRecordChanged={() => undefined}

@@ -1,11 +1,11 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Spinner } from '@shahyar/ui';
-import { Link, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { BackToListLink } from '../../../shared/ui';
 import { useProductionBatch } from '../api';
 import { StartProductionBatchDialog } from '../components/batches/StartProductionBatchDialog';
 import { BulkQcTab } from '../components/bulk-qc/BulkQcTab';
@@ -36,26 +36,23 @@ export function ProductionBatchFilePage() {
   if (batchId === null) return <p>{t('app.notFound')}</p>;
   const batch = detail.data;
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/production/batches">{t('production.batches.title')}</Link>
-          <ProvenanceToggle />
+          <BackToListLink to="/production/batches">{t('production.batches.title')}</BackToListLink>
         </div>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {batch !== undefined && (
           <>
-            <BatchFileHeader
-              batch={batch}
-              onStart={() => {
-                setStarting(true);
-              }}
-            />
+            <BatchFileHeader batch={batch} />
             <BatchTransitions
               batch={batch}
               onRecordChanged={() => {
                 void detail.refetch();
+              }}
+              onStart={() => {
+                setStarting(true);
               }}
             />
             <BatchFileTabs value={tab} onChange={setTab} />
@@ -64,13 +61,20 @@ export function ProductionBatchFilePage() {
                 batchId={batch.plannedBatchId}
                 productId={batch.productId}
                 integrity={batch.integrity}
+                isStarted={batch.isStarted}
               />
             )}
             {tab === 'readings' && <ReadingsTab batchId={batch.plannedBatchId} productId={batch.productId} />}
             {tab === 'waste' && <WasteTab batchId={batch.plannedBatchId} />}
             {tab === 'packaging' && <PackagingTab batchId={batch.plannedBatchId} />}
             {tab === 'yield' && <YieldTab batchId={batch.plannedBatchId} />}
-            {tab === 'hold' && <HoldsTab batchId={batch.plannedBatchId} integrity={batch.integrity} />}
+            {tab === 'hold' && (
+              <HoldsTab
+                batchId={batch.plannedBatchId}
+                integrity={batch.integrity}
+                isStarted={batch.isStarted}
+              />
+            )}
             {tab === 'bulkQc' && (
               <BulkQcTab
                 plannedBatchId={batch.plannedBatchId}
@@ -91,6 +95,6 @@ export function ProductionBatchFilePage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

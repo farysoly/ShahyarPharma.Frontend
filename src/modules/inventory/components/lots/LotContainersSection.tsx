@@ -3,12 +3,16 @@ import { formatDecimal, formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { EmptyState } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
 import type { ContainerView } from '../../api';
 import { staticGrid } from '../../staticGrid';
 
 export function LotContainersSection({ containers }: { readonly containers: readonly ContainerView[] }) {
   const { t } = useTranslation();
+  const { nameById } = useUnitName();
+  const { label } = useCodeLabel();
   const dash = '—';
   const columns = useMemo(
     () => [
@@ -32,24 +36,19 @@ export function LotContainersSection({ containers }: { readonly containers: read
         field: 'unitId' as const,
         headerName: t('inventory.lots.unit'),
         cellRenderer: (p: { data?: ContainerView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.unitId)}
-            </span>
-          ),
+          p.data === undefined ? null : nameById(p.data.unitId),
       },
       {
-        field: 'locationCode' as const,
+        colId: 'locationCode',
         headerName: t('inventory.lot.location'),
-        cellRenderer: (p: { data?: ContainerView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.locationCode ?? dash}
-            </span>
-          ),
+        valueGetter: (p: { data?: ContainerView | undefined }) => {
+          const code = p.data?.locationCode?.trim() ?? '';
+          if (code === '') return dash;
+          return label('zone', code);
+        },
       },
     ],
-    [t],
+    [label, nameById, t],
   );
   return (
     <section className="grid gap-2">

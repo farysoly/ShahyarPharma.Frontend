@@ -1,4 +1,3 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { useCan } from '@shahyar/gmp';
 import { useState } from 'react';
@@ -37,10 +36,9 @@ export function FgLotsPage() {
   };
   const list = useListQueryState(lots, searchOn || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('finishedGoods.lots.title')}
-        actions={<ProvenanceToggle />}
         {...(lots.isError ? { error: lots.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -101,6 +99,6 @@ export function FgLotsPage() {
           setSelected(null);
         }}
       />
-    </ProvenanceProvider>
+    </>
   );
 }

@@ -18221,6 +18221,12 @@
               "string"
             ]
           },
+          "refNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "integrity": {
             "oneOf": [
               {
@@ -18299,6 +18305,12 @@
           },
           "versionNumber": {
             "type": "string"
+          },
+          "refNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -19089,6 +19101,18 @@
           },
           "minShelfLifeMissing": {
             "type": "boolean"
+          },
+          "productCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -19188,6 +19212,18 @@
           },
           "audit": {
             "$ref": "#/components/schemas/AuditStampView"
+          },
+          "productCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -20683,6 +20719,12 @@
           },
           "finding": {
             "type": "string"
+          },
+          "refNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -20940,6 +20982,12 @@
           },
           "isActive": {
             "type": "boolean"
+          },
+          "baseUnitName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -21689,6 +21737,43 @@
         },
         "additionalProperties": false
       },
+      "MpsForecastSourceView": {
+        "required": [
+          "id",
+          "baseYear",
+          "baseMonth",
+          "horizonMonths",
+          "runAtUtc",
+          "isLatest"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "baseYear": {
+            "type": "integer",
+            "format": "int16"
+          },
+          "baseMonth": {
+            "type": "integer",
+            "format": "uint8"
+          },
+          "horizonMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "runAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isLatest": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "MpsLineView": {
         "required": [
           "lineId",
@@ -21929,6 +22014,23 @@
                 "$ref": "#/components/schemas/IntegrityView"
               }
             ]
+          },
+          "latestForecastRunId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "forecastSource": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MpsForecastSourceView"
+              }
+            ]
           }
         },
         "additionalProperties": false
@@ -22121,6 +22223,18 @@
             "items": {
               "type": "string"
             }
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itemName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -22174,6 +22288,12 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "mpsNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "integrity": {
             "oneOf": [
@@ -22376,6 +22496,12 @@
           "refId": {
             "type": "integer",
             "format": "int64"
+          },
+          "refNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "integrity": {
             "oneOf": [
@@ -22695,6 +22821,18 @@
             ],
             "format": "decimal",
             "x-decimal-kind": "quantity"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itemName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -24135,6 +24273,19 @@
           "versionNumber": {
             "type": "integer",
             "format": "int32"
+          },
+          "stepNo": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "stepName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -24855,6 +25006,8 @@
           "plannedBatchId",
           "batchNumber",
           "productId",
+          "productCode",
+          "productName",
           "batchSizeId",
           "batchSizeQuantity",
           "batchSizeUnitId",
@@ -24883,6 +25036,18 @@
           "productId": {
             "type": "integer",
             "format": "int64"
+          },
+          "productCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "batchSizeId": {
             "type": [
@@ -30175,6 +30340,12 @@
           "versionNumber": {
             "type": "integer",
             "format": "int32"
+          },
+          "stepName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

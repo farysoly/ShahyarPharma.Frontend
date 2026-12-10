@@ -3,9 +3,12 @@ import { SelectField } from '@shahyar/form-fields';
 import { SignatureDialog, type SignaturePayload } from '@shahyar/gmp';
 import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { useCodeLabel } from '../../../../shared/labels';
 import { useCreateProcessRecord, useProcessDefinitions, type IntegrityView } from '../../api';
 import { toSignatureRequest } from '../../signature';
 
@@ -15,12 +18,14 @@ export function ProcessRecordFormDialog({
   batchId,
   productId,
   integrity,
+  isStarted,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly batchId: number;
   readonly productId: number;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -30,6 +35,7 @@ export function ProcessRecordFormDialog({
           batchId={batchId}
           productId={productId}
           integrity={integrity}
+          isStarted={isStarted}
         />
       ) : null}
     </Dialog>
@@ -41,19 +47,22 @@ function ProcessRecordFormInner({
   batchId,
   productId,
   integrity,
+  isStarted,
 }: {
   readonly onOpenChange: (open: boolean) => void;
   readonly batchId: number;
   readonly productId: number;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const create = useCreateProcessRecord();
   const defs = useProcessDefinitions({ productId, isActive: true, page: 1, pageSize: 100 });
   const [stepId, setStepId] = useState('');
   const [signOpen, setSignOpen] = useState(false);
   const options = (defs.data?.items ?? []).map((s) => ({
-    value: formatInteger(s.id),
+    value: toIdValue(s.id),
     label: `${formatInteger(s.stepNo)} — ${s.name}`,
   }));
   const run = async (signature: SignaturePayload) => {
@@ -75,7 +84,7 @@ function ProcessRecordFormInner({
     <>
       <DialogContent title={t('production.records.new')} closeLabel={t('app.close')}>
         {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
-        {integrity === null && (
+        {isStarted && integrity === null && (
           <Alert variant="destructive">{t('error:workflow.transition.integrity_required')}</Alert>
         )}
         <SelectField
@@ -86,6 +95,11 @@ function ProcessRecordFormInner({
           value={stepId}
           onChange={setStepId}
         />
+        {!defs.isPending && options.length === 0 ? (
+          <Link to="/production/process-definitions" className="underline">
+            {t('production.records.defineSteps')}
+          </Link>
+        ) : null}
         <div className="flex justify-end gap-2">
           <Button
             variant="outline"
@@ -111,6 +125,7 @@ function ProcessRecordFormInner({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode="AUTHOR"
+          meaningTitle={label('signMeaning', 'AUTHOR')}
           integrity={integrity}
           onSign={run}
           onRecordChanged={() => undefined}

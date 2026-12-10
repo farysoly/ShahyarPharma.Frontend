@@ -1,5 +1,4 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Alert, Spinner } from '@shahyar/ui';
 import { Link } from '@tanstack/react-router';
@@ -34,16 +33,15 @@ export function DispensingPage() {
     page: 1,
     pageSize: 100,
   });
-  const columns = useRequestGridColumns(t);
+  const columns = useRequestGridColumns(t, rows.data?.items);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(rows, statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('inventory.dispense.title')}
-        actions={<ProvenanceToggle />}
         {...(rows.isError ? { error: rows.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -90,7 +88,7 @@ export function DispensingPage() {
           {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
           {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
           {detail.data !== undefined && (
-            <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
               <Link
                 to="/inventory/material-requests/$requestId"
                 params={{ requestId: String(detail.data.id) }}
@@ -106,6 +104,6 @@ export function DispensingPage() {
           )}
         </>
       </ListPage>
-    </ProvenanceProvider>
+    </>
   );
 }

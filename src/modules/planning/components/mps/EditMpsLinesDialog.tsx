@@ -146,9 +146,12 @@ function EditMpsLinesInner({
           >
             {t('planning.cancel')}
           </Button>
-          <Button type="submit" disabled={update.isPending || invalid || mps.isReadOnly}>
-            {t('planning.save')}
-          </Button>
+          <div className="grid gap-1">
+            <Button type="submit" disabled={update.isPending || invalid || mps.isReadOnly}>
+              {t('planning.save')}
+            </Button>
+            {invalid ? <p className="text-muted-foreground text-sm">{t('planning.mps.saveHint')}</p> : null}
+          </div>
         </div>
       </form>
     </DialogContent>

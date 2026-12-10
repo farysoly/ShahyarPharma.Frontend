@@ -1,6 +1,7 @@
 import { Button } from '@shahyar/ui';
 import { Link } from '@tanstack/react-router';
 
+import { CreateButton } from '../ui';
 import { FilledIcon, type PageIconName } from './FilledIcon';
 
 export function EmptyState({
@@ -22,13 +23,13 @@ export function EmptyState({
 }) {
   const action =
     cta === undefined ? null : onCta !== undefined ? (
-      <Button
-        className={compact ? undefined : 'sp-btn-primary'}
-        size={compact ? 'sm' : 'default'}
-        onClick={onCta}
-      >
-        {cta}
-      </Button>
+      compact ? (
+        <Button size="sm" onClick={onCta}>
+          {cta}
+        </Button>
+      ) : (
+        <CreateButton onClick={onCta}>{cta}</CreateButton>
+      )
     ) : ctaTo !== undefined ? (
       <Button asChild className={compact ? undefined : 'sp-btn-primary'} size={compact ? 'sm' : 'default'}>
         <Link to={ctaTo}>{cta}</Link>

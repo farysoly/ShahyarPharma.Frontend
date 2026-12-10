@@ -1,12 +1,11 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-
 import { problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
-import { SignatureDialog, type SignaturePayload } from '@shahyar/gmp';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { type SignaturePayload } from '@shahyar/gmp';
+import { Alert, Button } from '@shahyar/ui';
+import type { ReactNode } from 'react';
 
 import type { IntegrityView, TransitionView } from '../api';
+import { TransitionActionDialogs } from './TransitionActionDialogs';
+import { useTransitionOverlay, type OverlayParts, type TransitionOverlayState } from './useTransitionOverlay';
 
 export function TransitionActions({
   integrity,
@@ -15,6 +14,10 @@ export function TransitionActions({
   pending = false,
   onTransition,
   onRecordChanged,
+  overlay: overlayProp,
+  parts = 'all',
+  size = 'sm',
+  errorAction,
 }: {
   readonly integrity?: IntegrityView | null | undefined;
   readonly transitions: readonly TransitionView[];
@@ -26,143 +29,51 @@ export function TransitionActions({
     signature?: SignaturePayload;
   }) => Promise<unknown>;
   readonly onRecordChanged: () => void;
+  readonly overlay?: TransitionOverlayState | undefined;
+  readonly parts?: OverlayParts | undefined;
+  readonly size?: 'default' | 'sm' | undefined;
+  readonly errorAction?: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const [active, setActive] = useState<TransitionView | null>(null);
-  const [reasonOpen, setReasonOpen] = useState(false);
-  const [signOpen, setSignOpen] = useState(false);
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState<unknown>(null);
-  const [running, setRunning] = useState(false);
-
-  const busy = pending || running;
-  const needsSignature =
-    active !== null && active.requiresSignature && integrity !== undefined && integrity !== null;
-  const missingIntegrity =
-    active !== null && active.requiresSignature && (integrity === undefined || integrity === null);
-
-  const reasonFor = (tr: TransitionView) => (tr.requiresReason ? reason.trim() : '');
-
-  const run = async (signature?: SignaturePayload) => {
-    if (active === null) return;
-    setRunning(true);
-    setError(null);
-    try {
-      await onTransition(
-        signature
-          ? { code: active.code, reason: reasonFor(active), signature }
-          : { code: active.code, reason: reasonFor(active) },
-      );
-      setReasonOpen(false);
-      setSignOpen(false);
-      setReason('');
-      setActive(null);
-      onRecordChanged();
-    } catch (e) {
-      setError(e);
-    } finally {
-      setRunning(false);
-    }
-  };
-
-  const showOuterError = error !== null && !reasonOpen && !signOpen;
-
+  const internal = useTransitionOverlay();
+  const overlay = overlayProp ?? internal;
+  const busy = pending || overlay.running;
+  const showOuterError = overlay.error !== null && !overlay.reasonOpen && !overlay.signOpen;
+  const showButtons = parts !== 'dialogs';
+  const showDialogs = parts !== 'buttons';
   return (
     <>
-      {showOuterError && (
+      {showButtons && showOuterError && (
         <Alert variant="destructive" className="w-full">
-          {problemMessage(error)}
+          {problemMessage(overlay.error)}
+          {errorAction === undefined ? null : <div className="mt-2">{errorAction}</div>}
         </Alert>
       )}
-      {transitions.map((tr) => (
-        <Button
-          key={tr.code}
-          variant="outline"
-          size="sm"
-          disabled={busy}
-          onClick={() => {
-            setActive(tr);
-            setReason('');
-            setError(null);
-            if (!tr.requiresReason && !tr.requiresSignature) {
-              setRunning(true);
-              void onTransition({ code: tr.code, reason: '' })
-                .then(() => {
-                  onRecordChanged();
-                })
-                .catch((e: unknown) => {
-                  setError(e);
-                })
-                .finally(() => {
-                  setRunning(false);
-                  setActive(null);
-                });
-              return;
-            }
-            setReasonOpen(true);
-          }}
-        >
-          {labelFor(tr)}
-        </Button>
-      ))}
-      <Dialog
-        open={reasonOpen}
-        onOpenChange={(open) => {
-          if (!open && !signOpen) setActive(null);
-          setReasonOpen(open);
-        }}
-      >
-        <DialogContent
-          title={active === null ? t('workflow.transition') : labelFor(active)}
-          closeLabel={t('app.close')}
-        >
-          {error !== null && <Alert variant="destructive">{problemMessage(error)}</Alert>}
-          {missingIntegrity && (
-            <Alert variant="destructive">{t('error:workflow.transition.integrity_required')}</Alert>
-          )}
-          {active?.requiresReason && (
-            <ReasonField id="workflow-transition-reason" value={reason} onChange={setReason} />
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setReasonOpen(false);
-              }}
-              disabled={busy}
-            >
-              {t('app.cancel')}
-            </Button>
-            <Button
-              disabled={busy || missingIntegrity || (active?.requiresReason === true && reason.trim() === '')}
-              onClick={() => {
-                if (missingIntegrity) return;
-                if (needsSignature) {
-                  setReasonOpen(false);
-                  setSignOpen(true);
-                  return;
-                }
-                void run();
-              }}
-            >
-              {needsSignature ? t('sign.title') : active === null ? t('app.save') : labelFor(active)}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-      {active?.requiresSignature && integrity !== undefined && integrity !== null && (
-        <SignatureDialog
-          open={signOpen}
-          onOpenChange={(open) => {
-            setSignOpen(open);
-            if (!open && error !== null) setReasonOpen(true);
-          }}
-          meaningCode={active.signatureMeaning ?? ''}
+      {showButtons &&
+        transitions.map((tr) => (
+          <Button
+            key={tr.code}
+            variant="outline"
+            size={size}
+            disabled={busy}
+            onClick={() => {
+              overlay.start(tr);
+            }}
+          >
+            {labelFor(tr)}
+          </Button>
+        ))}
+      {showDialogs && (
+        <TransitionActionDialogs
+          overlay={overlay}
           integrity={integrity}
-          onSign={(signature) => run(signature)}
+          labelFor={labelFor}
+          pending={pending}
+          onTransition={onTransition}
           onRecordChanged={onRecordChanged}
         />
       )}
     </>
   );
 }
+
+export type { OverlayParts, TransitionOverlayState };

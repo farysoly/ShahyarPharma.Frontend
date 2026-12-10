@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogContent, Textarea } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { useCloseDeviation, type DeviationDetail } from '../../api';
 import { toSignatureRequest } from '../../signature';
 
@@ -18,6 +19,7 @@ export function CloseDeviationDialog({
   readonly deviation: DeviationDetail;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const close = useCloseDeviation();
   const [summary, setSummary] = useState('');
   const [reason, setReason] = useState('');
@@ -82,6 +84,7 @@ export function CloseDeviationDialog({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode="APPROVE"
+          meaningTitle={label('signMeaning', 'APPROVE')}
           integrity={integrity}
           onSign={onSign}
           onRecordChanged={() => undefined}

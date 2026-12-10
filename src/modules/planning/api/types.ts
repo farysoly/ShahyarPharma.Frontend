@@ -21,6 +21,7 @@ export type {
   IntegrityView,
   MpsLineView,
   MpsProductView,
+  MpsForecastSourceView,
   MpsVersionDetailView,
   MpsVersionListItemView,
   OpenOrderMonthView,

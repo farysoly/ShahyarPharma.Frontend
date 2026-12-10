@@ -1,19 +1,21 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { Can, StatusBadge } from '@shahyar/gmp';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
-import { Alert, Badge, Button, Spinner } from '@shahyar/ui';
-import { Link, useParams } from '@tanstack/react-router';
+import { Can } from '@shahyar/gmp';
+import { formatInteger, formatJalaliDateTime, parseIntegerText } from '@shahyar/lib';
+import { Alert, Button, Spinner } from '@shahyar/ui';
+import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { useCalculateMps, useMps } from '../api';
 import { EditMpsLinesDialog } from '../components/mps/EditMpsLinesDialog';
 import { MpsMatrix } from '../components/mps/MpsMatrix';
 import { MpsPlannedBatchesSection } from '../components/mps/MpsPlannedBatchesSection';
 import { MpsStatusActions } from '../components/mps/MpsStatusActions';
+import { PlanningStepper } from '../components/PlanningStepper';
 import { monthLabel } from '../monthLabel';
 import { PLANNING_PERMISSIONS } from '../permissions';
+import { currentStepOnMpsDetail } from '../planningFlow';
 
 function integerFromUnknown(source: unknown, key: string): number | null {
   if (typeof source !== 'object' || source === null) return null;
@@ -33,10 +35,19 @@ export function MpsDetailPage() {
   }
   const data = detail.data;
   const readOnly = data?.isReadOnly ?? false;
+  const source = data?.forecastSource ?? null;
+  const forecastStale = source !== null && !source.isLatest;
+  const forecastMissing =
+    data !== undefined &&
+    source === null &&
+    data.latestForecastRunId !== null &&
+    data.latestForecastRunId !== undefined;
+  const horizonShorter = data !== undefined && source !== null && source.horizonMonths > data.horizonMonths;
+  const step = data === undefined ? 'mps' : currentStepOnMpsDetail(data.isReadOnly);
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
-        <Link to="/planning/mps">{t('planning.backToList')}</Link>
+        <BackToListLink to="/planning/mps">{t('planning.backToList')}</BackToListLink>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {calculate.isError && <Alert variant="destructive">{problemMessage(calculate.error)}</Alert>}
@@ -49,11 +60,10 @@ export function MpsDetailPage() {
                 </span>
               </h1>
               <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge isActive={!data.isReadOnly} label={data.statusName ?? data.statusCode} />
-                {data.isReadOnly && <Badge variant="outline">{t('planning.readOnly')}</Badge>}
-                <ProvenanceToggle />
+                <StatusChip code={data.statusCode} />
               </div>
             </div>
+            <PlanningStepper current={step} hideNext={step === 'mps'} />
             <dl className="grid gap-1 text-sm sm:grid-cols-3">
               <div>
                 <dt className="text-muted-foreground">{t('planning.periodFrom')}</dt>
@@ -72,6 +82,42 @@ export function MpsDetailPage() {
                 </div>
               )}
             </dl>
+            <section className="grid gap-1 rounded-md border border-border p-3 text-sm">
+              <h2 className="font-semibold">{t('planning.mps.forecastSource')}</h2>
+              {source === null ? (
+                <p className="text-muted-foreground">{t('planning.noForecastRun')}</p>
+              ) : (
+                <dl className="grid gap-1 sm:grid-cols-3">
+                  <div>
+                    <dt className="text-muted-foreground">{t('planning.baseMonth')}</dt>
+                    <dd>{monthLabel(t, source.baseYear, source.baseMonth)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">{t('planning.horizon')}</dt>
+                    <dd dir="ltr" className="font-mono">
+                      {formatInteger(source.horizonMonths)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">{t('planning.runAt')}</dt>
+                    <dd dir="ltr" className="font-mono">
+                      {formatJalaliDateTime(source.runAtUtc)}
+                    </dd>
+                  </div>
+                </dl>
+              )}
+            </section>
+            {forecastStale ? <Alert variant="warning">{t('planning.mps.forecastStale')}</Alert> : null}
+            {forecastMissing ? <Alert variant="warning">{t('planning.mps.forecastMissing')}</Alert> : null}
+            {horizonShorter ? (
+              <Alert>
+                {t('planning.mps.horizonShorter', {
+                  forecastMonths: formatInteger(source.horizonMonths),
+                  mpsMonths: formatInteger(data.horizonMonths),
+                })}
+              </Alert>
+            ) : null}
+            {calculate.isSuccess ? <Alert>{t('planning.mps.calculatedNotice')}</Alert> : null}
             <div className="flex flex-wrap gap-2">
               <Can permission={PLANNING_PERMISSIONS.mpsManage}>
                 <Button
@@ -107,6 +153,6 @@ export function MpsDetailPage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

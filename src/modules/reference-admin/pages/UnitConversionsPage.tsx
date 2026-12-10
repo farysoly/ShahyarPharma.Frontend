@@ -1,10 +1,13 @@
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, StatusBadge, useCan } from '@shahyar/gmp';
+import { formatDecimal } from '@shahyar/lib';
 import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ListPage, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
+import { useUnitName } from '../../../shared/pickers';
 import {
   useActivateUnitConversion,
   useDeactivateUnitConversion,
@@ -30,19 +33,35 @@ export function UnitConversionsPage() {
   const activate = useActivateUnitConversion();
   const deactivate = useDeactivateUnitConversion();
   const list = useListQueryState(rows, false);
+  const { nameByCode } = useUnitName();
   const columns = useMemo(
     () => [
-      { field: 'fromUnitCode' as const, headerName: t('ref.conv.from'), cellClass: 'font-mono' },
-      { field: 'toUnitCode' as const, headerName: t('ref.conv.to'), cellClass: 'font-mono' },
-      { field: 'factor' as const, headerName: t('ref.conv.factor'), cellClass: 'font-mono' },
+      {
+        field: 'fromUnitCode' as const,
+        headerName: t('ref.conv.from'),
+        valueFormatter: (p: { data?: UnitConversionView | undefined }) =>
+          p.data === undefined ? '' : nameByCode(p.data.fromUnitCode),
+      },
+      {
+        field: 'toUnitCode' as const,
+        headerName: t('ref.conv.to'),
+        valueFormatter: (p: { data?: UnitConversionView | undefined }) =>
+          p.data === undefined ? '' : nameByCode(p.data.toUnitCode),
+      },
+      {
+        field: 'factor' as const,
+        headerName: t('ref.conv.factor'),
+        valueFormatter: (p: { data?: UnitConversionView | undefined }) =>
+          p.data === undefined ? '' : formatDecimal(p.data.factor),
+      },
       {
         field: 'isActive' as const,
         headerName: t('identity.users.status'),
-        cellRenderer: (p: { data?: UnitConversionView }) =>
+        cellRenderer: (p: { data?: UnitConversionView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
     ],
-    [t],
+    [nameByCode, t],
   );
   return (
     <>
@@ -50,14 +69,14 @@ export function UnitConversionsPage() {
         title={t('ref.conv.title')}
         actions={
           <Can permission={REFERENCE_ADMIN_PERMISSIONS.unitsManage}>
-            <Button
+            <CreateButton
               onClick={() => {
                 setEditing(null);
                 setCreating(true);
               }}
             >
               {t('ref.conv.create')}
-            </Button>
+            </CreateButton>
           </Can>
         }
         {...(rows.isError ? { error: rows.error } : {})}

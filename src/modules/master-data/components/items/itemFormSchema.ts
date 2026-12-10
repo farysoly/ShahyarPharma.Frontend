@@ -22,7 +22,7 @@ export const itemFormSchema = z.object({
   code: z.string(),
   name: z.string().trim().min(1, REQUIRED).max(200, LENGTH_ERROR),
   itemTypeCode: z.string().trim().min(1, REQUIRED),
-  baseUnitId: z.string(),
+  baseUnitId: z.string().trim().min(1, REQUIRED),
   materialStateCode: z.string(),
   storageConditionCode: z.string(),
   flags: z.array(z.string()),
@@ -31,8 +31,6 @@ export const itemFormSchema = z.object({
   leadTimeDays: optionalInteger,
   safetyStock: optionalDecimal,
   moq: optionalDecimal,
-  dataSourceCode: z.string(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

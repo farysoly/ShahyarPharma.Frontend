@@ -1,12 +1,13 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
-import { Can, StatusBadge } from '@shahyar/gmp';
-import { formatInteger, formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
+import { Can } from '@shahyar/gmp';
+import { formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
-import { Link, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { formatRefKind, useCodeLabel } from '../../../shared/labels';
+import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { destinationStatus, TransitionActions } from '../../workflow';
 import {
   useAllowMinorRelease,
@@ -23,6 +24,7 @@ import { toSignatureRequest } from '../signature';
 
 export function DeviationDetailPage() {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const id = integerFromUnknown(useParams({ strict: false }), 'deviationId');
   const detail = useDeviation(id);
   const allowMinor = useAllowMinorRelease();
@@ -34,11 +36,10 @@ export function DeviationDetailPage() {
   const data = detail.data;
   const open = data !== undefined && data.statusCode !== 'CLOSED';
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/quality-assurance/deviations">{t('qa.deviations.title')}</Link>
-          <ProvenanceToggle />
+          <BackToListLink to="/quality-assurance/deviations">{t('qa.deviations.title')}</BackToListLink>
         </div>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
@@ -50,21 +51,17 @@ export function DeviationDetailPage() {
                   {data.number}
                 </span>
               </h1>
-              <StatusBadge isActive={open} label={data.statusCode} />
+              <StatusChip code={data.statusCode} />
             </div>
             {data.dueDate === null && <Alert variant="warning">{t('qa.deviations.dueDateMissing')}</Alert>}
             <dl className="grid gap-2 text-sm">
               <div className="grid grid-cols-[9rem_1fr] gap-2">
                 <dt>{t('qa.deviations.class')}</dt>
-                <dd dir="ltr" className="font-mono">
-                  {data.classCode}
-                </dd>
+                <dd>{label('lookup', data.classCode.trim())}</dd>
               </div>
               <div className="grid grid-cols-[9rem_1fr] gap-2">
                 <dt>{t('qa.deviations.ref')}</dt>
-                <dd dir="ltr" className="font-mono">
-                  {data.refType} #{formatInteger(data.refId)}
-                </dd>
+                <dd>{formatRefKind(label('refKind', data.refType), data.refId, data.refNumber)}</dd>
               </div>
               <div className="grid grid-cols-[9rem_1fr] gap-2">
                 <dt>{t('qa.deviations.dueDate')}</dt>
@@ -97,7 +94,7 @@ export function DeviationDetailPage() {
                   <TransitionActions
                     integrity={data.integrity}
                     transitions={allowed.data ?? data.allowedTransitions ?? []}
-                    labelFor={(tr) => tr.code}
+                    labelFor={(tr) => label('transition', tr.code)}
                     pending={transition.isPending}
                     onTransition={async (args: {
                       code: string;
@@ -152,6 +149,6 @@ export function DeviationDetailPage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

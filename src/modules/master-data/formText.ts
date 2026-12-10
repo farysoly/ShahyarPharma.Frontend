@@ -1,10 +1,8 @@
 import { parseIntegerText } from '@shahyar/lib';
 
-export const REQUIRED = 'error:validation.required';
-export const INVALID_FORMAT = 'error:validation.invalid_format';
 export const LENGTH_ERROR = 'error:validation.length';
 export const CHANGE_REASON_MIN_ERROR = 'error:workflow.changeReasonMinLength';
-export const CHANGE_REASON_MIN_LENGTH = 5;
+export { CHANGE_REASON_MIN_LENGTH, INVALID_FORMAT, REQUIRED } from '../../shared/form';
 export const CHANGE_REASON_MAX_LENGTH = 500;
 export const DECIMAL_PATTERN = /^-?\d{1,12}(\.\d{1,6})?$/;
 export const PERCENT_PATTERN = /^-?\d{1,5}(\.\d{1,4})?$/;

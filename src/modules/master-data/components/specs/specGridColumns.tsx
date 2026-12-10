@@ -2,8 +2,9 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { StatusChip } from '../../../../shared/ui';
 import type { SpecSummaryView } from '../../api';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
 export function useSpecGridColumns(t: (k: string) => string): ColDef<SpecSummaryView>[] {
   return useMemo(
@@ -15,31 +16,22 @@ export function useSpecGridColumns(t: (k: string) => string): ColDef<SpecSummary
           const row = p.data;
           if (row === undefined) return '';
           return row.itemCode === null || row.itemCode === ''
-            ? row.itemName
+            ? emptyCell(row.itemName)
             : `${row.itemCode} — ${row.itemName}`;
         },
       },
       {
         field: 'version',
         headerName: t('masterData.version'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: SpecSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.version),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.version),
       },
       {
         field: 'statusCode',
         headerName: t('masterData.status'),
         cellRenderer: (p: { data?: SpecSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.statusCode}
-            </span>
-          ),
-      },
-      {
-        colId: 'placeholder',
-        headerName: t('masterData.placeholder'),
-        cellRenderer: (p: { data?: SpecSummaryView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
     ],
     [t],

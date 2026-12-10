@@ -1,4 +1,4 @@
-export const CHANGE_REASON_MIN_LENGTH = 5;
+export { CHANGE_REASON_MIN_LENGTH } from '../../shared/form';
 
 export function emptyToNull(value: string): string | null {
   const trimmed = value.trim();

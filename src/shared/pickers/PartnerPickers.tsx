@@ -1,9 +1,9 @@
-import { formatInteger } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { useMemo, useState } from 'react';
 
+import { toIdValue } from '../ids';
 import { usePickerCustomers, usePickerSuppliers } from './api/partners';
-import { codeName } from './query';
+import { codeName, queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
 
 export function SupplierPicker({
@@ -29,7 +29,7 @@ export function SupplierPicker({
   const options = useMemo(
     () =>
       (query.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
+        value: toIdValue(row.id),
         label: codeName(row.code, row.name),
       })),
     [query.data?.items],
@@ -46,7 +46,7 @@ export function SupplierPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={query.isPending}
+      isLoading={queryIsLoading(query)}
       truncated={(query.data?.total ?? 0) > 100}
     />
   );
@@ -75,7 +75,7 @@ export function CustomerPicker({
   const options = useMemo(
     () =>
       (query.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
+        value: toIdValue(row.id),
         label: codeName(row.code, row.name),
       })),
     [query.data?.items],
@@ -92,7 +92,7 @@ export function CustomerPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={query.isPending}
+      isLoading={queryIsLoading(query)}
       truncated={(query.data?.total ?? 0) > 100}
     />
   );

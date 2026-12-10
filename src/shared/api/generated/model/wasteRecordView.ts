@@ -20,4 +20,6 @@ export interface WasteRecordView {
   /** @nullable */
   note: string | null;
   versionNumber: number;
+  /** @nullable */
+  stepName?: string | null;
 }

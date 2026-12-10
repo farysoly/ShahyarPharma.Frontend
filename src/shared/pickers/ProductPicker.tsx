@@ -1,9 +1,11 @@
-import { formatInteger } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
-import { useMemo, useState } from 'react';
+import { parseIntegerText } from '@shahyar/lib';
+import { useMemo, useRef, useState } from 'react';
 
+import { toIdValue } from '../ids';
 import { usePickerProducts } from './api/catalog';
-import { codeName } from './query';
+import { usePickerItemLoader } from './api/items';
+import { codeName, queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
 
 export function ProductPicker({
@@ -11,6 +13,7 @@ export function ProductPicker({
   label,
   value,
   onChange,
+  onItemChosen,
   required,
   error,
   disabled,
@@ -19,6 +22,11 @@ export function ProductPicker({
   readonly label: string;
   readonly value: string;
   readonly onChange: (itemId: string) => void;
+  readonly onItemChosen?: (item: {
+    itemId: string;
+    baseUnitId: string;
+    baseUnitLoadFailed?: boolean;
+  }) => void;
   readonly required?: boolean;
   readonly error?: string | undefined;
   readonly disabled?: boolean;
@@ -26,10 +34,12 @@ export function ProductPicker({
   const [search, setSearch] = useState('');
   const searchTerm = useDebouncedValue(search.trim());
   const products = usePickerProducts(searchTerm === '' ? undefined : searchTerm);
+  const loadItem = usePickerItemLoader();
+  const choiceSeq = useRef(0);
   const options = useMemo(
     () =>
       (products.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.itemId),
+        value: toIdValue(row.itemId),
         label: codeName(row.code, row.name),
       })),
     [products.data?.items],
@@ -39,14 +49,41 @@ export function ProductPicker({
       id={id}
       label={label}
       value={value}
-      onChange={onChange}
+      onChange={(next) => {
+        onChange(next);
+        if (onItemChosen === undefined) return;
+        const seq = choiceSeq.current + 1;
+        choiceSeq.current = seq;
+        if (next === '') {
+          onItemChosen({ itemId: '', baseUnitId: '', baseUnitLoadFailed: false });
+          return;
+        }
+        const idValue = parseIntegerText(next);
+        if (idValue === null) {
+          onItemChosen({ itemId: next, baseUnitId: '', baseUnitLoadFailed: true });
+          return;
+        }
+        void loadItem(idValue)
+          .then((item) => {
+            if (choiceSeq.current !== seq) return;
+            onItemChosen({
+              itemId: next,
+              baseUnitId: item.baseUnitId === null ? '' : toIdValue(item.baseUnitId),
+              baseUnitLoadFailed: item.baseUnitId === null,
+            });
+          })
+          .catch(() => {
+            if (choiceSeq.current !== seq) return;
+            onItemChosen({ itemId: next, baseUnitId: '', baseUnitLoadFailed: true });
+          });
+      }}
       options={options}
       search={search}
       onSearchChange={setSearch}
       required={required}
       error={error}
       disabled={disabled}
-      isPending={products.isPending}
+      isLoading={queryIsLoading(products)}
       truncated={(products.data?.total ?? 0) > 100}
     />
   );

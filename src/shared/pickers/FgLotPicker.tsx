@@ -1,8 +1,10 @@
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { useMemo, useState } from 'react';
 
+import { toIdValue } from '../ids';
 import { usePickerFgLots } from './api/finishedGoods';
+import { queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
 
 export function FgLotPicker({
@@ -34,7 +36,7 @@ export function FgLotPicker({
   const options = useMemo(
     () =>
       (lots.data?.items ?? []).map((row) => ({
-        value: formatInteger(row.id),
+        value: toIdValue(row.id),
         label: `${row.number}${row.batchNumber === null || row.batchNumber === '' ? '' : ` — ${row.batchNumber}`}`,
       })),
     [lots.data?.items],
@@ -51,7 +53,7 @@ export function FgLotPicker({
       required={required}
       error={error}
       disabled={disabled}
-      isPending={lots.isPending}
+      isLoading={queryIsLoading(lots)}
       truncated={(lots.data?.total ?? 0) > 100}
     />
   );

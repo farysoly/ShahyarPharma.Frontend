@@ -2,43 +2,53 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, gridEditColumn, numericCellClass } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { BomSummaryView } from '../../api';
-import { DataSourceBadge } from '../DataSourceBadge';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
-export function useBomGridColumns(t: (k: string) => string): ColDef<BomSummaryView>[] {
+export function useBomGridColumns(
+  t: (k: string) => string,
+  onEdit: (row: BomSummaryView) => void,
+): ColDef<BomSummaryView>[] {
+  const { nameByCode } = useUnitName();
   return useMemo(
     () => [
       {
         colId: 'item',
         headerName: t('masterData.bom.item'),
+        flex: 1.8,
+        minWidth: 180,
         valueGetter: (p: { data?: BomSummaryView | undefined }) => {
           const row = p.data;
           if (row === undefined) return '';
           return row.itemCode === null || row.itemCode === ''
-            ? row.itemName
+            ? emptyCell(row.itemName)
             : `${row.itemCode} — ${row.itemName}`;
         },
       },
       {
         field: 'version',
         headerName: t('masterData.version'),
+        flex: 0.5,
+        minWidth: 72,
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: BomSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.version),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.version),
       },
       {
         colId: 'baseQuantity',
         headerName: t('masterData.bom.baseQuantity'),
+        flex: 0.9,
+        minWidth: 110,
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: BomSummaryView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          const qty = row.baseQuantity === null ? '—' : formatDecimal(row.baseQuantity);
+          const qty = row.baseQuantity === null ? emptyCell(null) : formatDecimal(row.baseQuantity);
           return (
             <span>
-              {qty}{' '}
-              <span dir="ltr" className="font-mono">
-                {row.unitCode ?? ''}
-              </span>
+              {qty} {nameByCode(row.unitCode)}
             </span>
           );
         },
@@ -46,34 +56,23 @@ export function useBomGridColumns(t: (k: string) => string): ColDef<BomSummaryVi
       {
         field: 'statusCode',
         headerName: t('masterData.status'),
+        flex: 0.8,
+        minWidth: 110,
         cellRenderer: (p: { data?: BomSummaryView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {p.data.statusCode}
-            </span>
-          ),
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
       },
       {
         field: 'effectiveFrom',
         headerName: t('masterData.bom.effectiveFrom'),
+        flex: 0.9,
+        minWidth: 110,
         valueGetter: (p: { data?: BomSummaryView | undefined }) =>
           p.data?.effectiveFrom === null || p.data?.effectiveFrom === undefined
-            ? '—'
+            ? emptyCell(null)
             : formatJalaliDate(p.data.effectiveFrom),
       },
-      {
-        colId: 'placeholder',
-        headerName: t('masterData.placeholder'),
-        cellRenderer: (p: { data?: BomSummaryView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
-      },
-      {
-        colId: 'dataSource',
-        headerName: t('masterData.dataSource'),
-        cellRenderer: (p: { data?: BomSummaryView | undefined }) =>
-          p.data === undefined ? null : <DataSourceBadge dataSourceCode={p.data.dataSourceCode} />,
-      },
+      gridEditColumn(t, onEdit),
     ],
-    [t],
+    [nameByCode, onEdit, t],
   );
 }

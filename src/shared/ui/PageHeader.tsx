@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 interface PageHeaderProps {
   readonly title: string;
   readonly description?: string;
-  /** Primary actions (create, provenance toggle...), shown at the end of the row. */
+  /** Primary actions (create, ...), shown at the end of the row. */
   readonly actions?: ReactNode;
 }
 
@@ -20,9 +20,4 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
       {actions !== undefined && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
     </div>
   );
-}
-
-/** Card surface from the design brief: wraps a table or a form section. */
-export function SectionCard({ children }: { readonly children: ReactNode }) {
-  return <section className="sp-card rounded-xl p-4">{children}</section>;
 }

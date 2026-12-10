@@ -21,7 +21,7 @@ export function CurrencySelect({
   const { t } = useTranslation();
   const options = CODES.map((code) => ({
     value: code,
-    label: t(`picker.currency.${code.toLowerCase()}`),
+    label: t(`picker.currency.${code.toLowerCase()}`, { defaultValue: code }),
   }));
   return (
     <SelectField

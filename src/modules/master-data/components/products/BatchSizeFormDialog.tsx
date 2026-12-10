@@ -6,7 +6,15 @@ import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { entityLabel } from '../../../../shared/labels';
 import { usePickerUnits } from '../../../../shared/pickers';
 import { useCreateBatchSize, useItem, useUpdateBatchSize, type AllowedBatchSizeView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
@@ -34,7 +42,7 @@ export function BatchSizeFormDialog({
     () => units.data?.items.find((u) => u.id === item.data?.baseUnitId),
     [item.data?.baseUnitId, units.data],
   );
-  const unitLabel = unit === undefined ? null : `${unit.nameFa} (${unit.code})`;
+  const unitLabel = unit === undefined ? null : entityLabel(unit.nameFa, unit.code);
   const create = useCreateBatchSize();
   const update = useUpdateBatchSize();
   const mutation = batchSize === null ? create : update;
@@ -42,7 +50,6 @@ export function BatchSizeFormDialog({
     quantity: batchSize?.quantity ?? '',
     expectedYieldPct: batchSize?.expectedYieldPct ?? '',
     isDefault: batchSize?.isDefault ?? true,
-    isPlaceholder: batchSize?.isPlaceholder ?? false,
     changeReason: SYSTEM_AUDIT_REASON,
   };
   const form = useForm<BatchSizeForm>({
@@ -55,18 +62,16 @@ export function BatchSizeFormDialog({
   const quantity = useWatch({ control: form.control, name: 'quantity' });
   const expectedYieldPct = useWatch({ control: form.control, name: 'expectedYieldPct' });
   const isDefault = useWatch({ control: form.control, name: 'isDefault' });
-  const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const fieldMessage = (name: keyof BatchSizeForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof BatchSizeForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const body = {
       quantity: emptyToNull(v.quantity),
       unitId: item.data?.baseUnitId ?? null,
       expectedYieldPct: formatPercent(v.expectedYieldPct),
       isDefault: v.isDefault,
-      isPlaceholder: v.isPlaceholder,
+      isPlaceholder: false,
       changeReason: emptyToNull(v.changeReason),
     };
     const done = {
@@ -91,7 +96,7 @@ export function BatchSizeFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -106,9 +111,9 @@ export function BatchSizeFormDialog({
               required
               value={quantity}
               onChange={(v) => {
-                form.setValue('quantity', v, { shouldValidate: true });
+                form.setValue('quantity', v, setValueValidateOpts(form.formState, 'quantity'));
               }}
-              error={fieldMessage('quantity')}
+              error={fieldMessage('quantity', t('masterData.batchSize.quantity'))}
             />
             <p className="text-xs text-muted-foreground">
               {unitLabel === null
@@ -122,9 +127,9 @@ export function BatchSizeFormDialog({
             kind="percent"
             value={expectedYieldPct}
             onChange={(v) => {
-              form.setValue('expectedYieldPct', v, { shouldValidate: true });
+              form.setValue('expectedYieldPct', v, setValueValidateOpts(form.formState, 'expectedYieldPct'));
             }}
-            error={fieldMessage('expectedYieldPct')}
+            error={fieldMessage('expectedYieldPct', t('masterData.batchSize.expectedYieldPct'))}
           />
           <CheckboxField
             id="md-bs-default"
@@ -134,15 +139,17 @@ export function BatchSizeFormDialog({
               form.setValue('isDefault', v);
             }}
           />
-          <CheckboxField
-            id="md-bs-placeholder"
-            label={t('masterData.placeholder')}
-            checked={isPlaceholder}
-            onChange={(v) => {
-              form.setValue('isPlaceholder', v);
-            }}
-          />
-          <div className="flex justify-end gap-2">
+          {batchSize !== null && (
+            <ChangeReasonField
+              id="md-bs-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

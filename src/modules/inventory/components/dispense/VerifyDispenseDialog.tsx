@@ -6,6 +6,7 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { useRejectDispenseRecord, useVerifyDispenseRecord, type DispenseRecordView } from '../../api';
 import { toSignatureRequest } from '../../signature';
 
@@ -19,6 +20,7 @@ export function VerifyDispenseDialog({
   readonly record: DispenseRecordView;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const verify = useVerifyDispenseRecord();
   const reject = useRejectDispenseRecord();
   const [signOpen, setSignOpen] = useState(false);
@@ -104,6 +106,7 @@ export function VerifyDispenseDialog({
             open={signOpen}
             onOpenChange={setSignOpen}
             meaningCode="VERIFY"
+            meaningTitle={label('signMeaning', 'VERIFY')}
             integrity={integrity}
             onSign={onSign}
             onRecordChanged={() => undefined}

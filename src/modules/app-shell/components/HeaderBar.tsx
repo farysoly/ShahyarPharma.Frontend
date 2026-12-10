@@ -105,15 +105,10 @@ export function HeaderBar({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="hidden w-52 items-center justify-between gap-4 rounded-lg border border-white/12 bg-white/5 px-3 py-1.5 text-[12px] text-slate-300 transition-colors hover:border-violet-400/60 md:flex"
+          className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-white/12 bg-white/5 px-3 py-1.5 text-sm text-white transition-colors hover:border-violet-400/60 md:flex"
         >
-          <span className="flex items-center gap-2">
-            <NavIcon name="search" width={14} height={14} className="text-violet-300" />
-            {t('app.searchQuick')}
-          </span>
-          <kbd dir="ltr" className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
-            Ctrl+K
-          </kbd>
+          <NavIcon name="search" width={14} height={14} className="text-violet-300" />
+          {t('app.searchQuick')}
         </button>
         <button
           type="button"

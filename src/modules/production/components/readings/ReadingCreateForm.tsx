@@ -7,6 +7,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import {
   useCreateReading,
   useProcessDefinitions,
@@ -34,11 +35,11 @@ export function ReadingCreateForm({
   const record = (records.data ?? []).find((r) => r.id === recId);
   const step = (defs.data?.items ?? []).find((s) => s.id === record?.stepId);
   const paramOptions = (step?.parameters ?? []).map((p) => ({
-    value: formatInteger(p.id),
+    value: toIdValue(p.id),
     label: `${p.code} — ${p.name}`,
   }));
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
       {result?.suggestedIpqcDecisionId !== null && result !== null && (
         <Alert variant="warning">
@@ -53,7 +54,7 @@ export function ReadingCreateForm({
         label={t('production.records.step')}
         required
         options={(records.data ?? []).map((r) => ({
-          value: formatInteger(r.id),
+          value: toIdValue(r.id),
           label: `${formatInteger(r.stepNo)} — ${r.stepName}`,
         }))}
         value={recordId}

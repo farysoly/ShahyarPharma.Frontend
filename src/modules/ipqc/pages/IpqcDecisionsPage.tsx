@@ -1,6 +1,4 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { Dialog, SheetContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -26,10 +24,9 @@ export function IpqcDecisionsPage() {
   };
   const list = useListQueryState(rows, statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('ipqc.decisions.title')}
-        actions={<ProvenanceToggle />}
         {...(rows.isError ? { error: rows.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -72,16 +69,14 @@ export function IpqcDecisionsPage() {
           }}
         />
       </ListPage>
-      <Dialog
-        open={decisionId !== null}
-        onOpenChange={(open) => {
-          if (!open) setDecisionId(null);
-        }}
-      >
-        <SheetContent title={t('ipqc.decision.title')} closeLabel={t('app.close')}>
-          {decisionId !== null && <IpqcDecisionForm decisionId={decisionId} />}
-        </SheetContent>
-      </Dialog>
-    </ProvenanceProvider>
+      {decisionId !== null && (
+        <IpqcDecisionForm
+          decisionId={decisionId}
+          onClose={() => {
+            setDecisionId(null);
+          }}
+        />
+      )}
+    </>
   );
 }

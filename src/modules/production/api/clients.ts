@@ -85,7 +85,6 @@ export const getWasteReport = productionGetWasteReport;
 export interface YieldSettingsView {
   readonly id: number;
   readonly warningLimitPct: string | null;
-  readonly isPlaceholder: boolean;
   readonly rowVersion: string;
 }
 

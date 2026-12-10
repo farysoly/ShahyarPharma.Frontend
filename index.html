@@ -8,9 +8,75 @@
     <link rel="apple-touch-icon" href="/brand/shahyar-logo.svg" />
     <title>شهیار فارما</title>
     <script src="/config.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #1e1b4b;
+      }
+      #boot-shell {
+        box-sizing: border-box;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        padding: 2rem;
+        font-family: Tahoma, sans-serif;
+        color: #f5d0fe;
+      }
+      #boot-shell img {
+        width: 4.5rem;
+        height: auto;
+      }
+      #boot-shell p {
+        margin: 0;
+        font-size: 1.125rem;
+      }
+      .boot-skel {
+        width: min(22rem, 86vw);
+        display: grid;
+        gap: 0.5rem;
+      }
+      .boot-skel span {
+        display: block;
+        height: 0.65rem;
+        border-radius: 999px;
+        background: #4c1d95;
+        animation: boot-pulse 1.2s ease-in-out infinite;
+      }
+      .boot-skel span:nth-child(2) {
+        width: 72%;
+        animation-delay: 0.15s;
+      }
+      .boot-skel span:nth-child(3) {
+        width: 44%;
+        animation-delay: 0.3s;
+      }
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          opacity: 0.4;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-shell" aria-busy="true" aria-label="شهیار فارما">
+        <img src="/brand/shahyar-logo.svg" width="72" height="65" alt="" />
+        <p>شهیار فارما</p>
+        <div class="boot-skel" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

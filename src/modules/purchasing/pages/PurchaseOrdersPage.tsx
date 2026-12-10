@@ -1,8 +1,6 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
 import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +13,7 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useOrders, type PurchaseOrderSummaryView } from '../api';
 import { PurchaseOrderDetailsSheet } from '../components/orders/PurchaseOrderDetailsSheet';
 import { PurchaseOrderFormDialog } from '../components/orders/PurchaseOrderFormDialog';
@@ -45,26 +44,25 @@ export function PurchaseOrdersPage() {
     ...(search === '' ? {} : { search }),
     ...(statusCode === '' ? {} : { statusCode }),
   });
-  const columns = usePurchaseOrderGridColumns(t);
+  const columns = usePurchaseOrderGridColumns(t, rows.data?.items);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(rows, searchOn || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('purchasing.orders.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={PURCHASING_PERMISSIONS.orderManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('purchasing.orders.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -131,6 +129,6 @@ export function PurchaseOrdersPage() {
         }}
       />
       <PurchaseOrderFormDialog open={creating} onOpenChange={setCreating} order={null} />
-    </ProvenanceProvider>
+    </>
   );
 }

@@ -1,4 +1,3 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { parseIntegerText } from '@shahyar/lib';
 import { useNavigate } from '@tanstack/react-router';
@@ -33,16 +32,15 @@ export function LotsPage() {
     ...(itemFilter === null ? {} : { itemId: itemFilter }),
     ...(statusCode === '' ? {} : { statusCode }),
   });
-  const columns = useLotGridColumns(t);
+  const columns = useLotGridColumns(t, rows.data?.items);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(rows, searchOn || itemId !== '' || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('inventory.lots.title')}
-        actions={<ProvenanceToggle />}
         {...(rows.isError ? { error: rows.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -105,6 +103,6 @@ export function LotsPage() {
           }}
         />
       </ListPage>
-    </ProvenanceProvider>
+    </>
   );
 }

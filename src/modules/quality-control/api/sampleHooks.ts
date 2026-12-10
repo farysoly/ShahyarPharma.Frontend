@@ -13,11 +13,12 @@ function useInvalidateQc() {
 }
 
 /** @api-hook quality_control_listSamples */
-export function useSamples(params: QualityControlListSamplesParams) {
+export function useSamples(params: QualityControlListSamplesParams, enabled = true) {
   return useQuery({
     queryKey: [...QC_KEY, 'samples', 'list', params],
     queryFn: ({ signal }) => listSamples(params, { signal }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

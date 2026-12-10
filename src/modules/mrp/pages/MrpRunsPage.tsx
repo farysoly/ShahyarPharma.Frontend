@@ -1,13 +1,13 @@
-import { formatInteger } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can } from '@shahyar/gmp';
-import { Alert, Button } from '@shahyar/ui';
+import { Alert } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useMrpRuns, type MrpRunSummaryView } from '../api';
 import { ExecuteMrpRunDialog } from '../components/runs/ExecuteMrpRunDialog';
 import { useMrpRunGridColumns } from '../components/runs/mrpRunGridColumns';
@@ -32,20 +32,19 @@ export function MrpRunsPage() {
   const list = useListQueryState(runs, statusCode !== '');
   const inventoryUnavailable = (runs.data?.items ?? []).some((row) => !row.inventoryAvailable);
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('mrp.runs.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MRP_PERMISSIONS.runExecute}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('mrp.runs.execute')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -88,11 +87,11 @@ export function MrpRunsPage() {
           rowId={(r) => String(r.id)}
           loading={runs.isFetching}
           onRowClicked={(row) => {
-            void navigate({ to: '/mrp/runs/$runId', params: { runId: formatInteger(row.id) } } as never);
+            void navigate({ to: '/mrp/runs/$runId', params: { runId: toIdValue(row.id) } } as never);
           }}
         />
       </ListPage>
       <ExecuteMrpRunDialog open={creating} onOpenChange={setCreating} />
-    </ProvenanceProvider>
+    </>
   );
 }

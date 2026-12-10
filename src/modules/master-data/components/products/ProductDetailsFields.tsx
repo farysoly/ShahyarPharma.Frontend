@@ -1,9 +1,8 @@
 import { formatInteger } from '@shahyar/lib';
-import { useLookupLabels } from '@shahyar/reference';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import type { ProductDetailView } from '../../api';
-import { PRODUCT_ENTITY } from '../../permissions';
 import { DetailProperty, DetailSection, EmptyValue } from '../DetailProperties';
 
 function lookupText(
@@ -16,10 +15,9 @@ function lookupText(
 
 export function ProductDetailsFields({ product }: { readonly product: ProductDetailView }) {
   const { t } = useTranslation();
-  const packagingLabel = useLookupLabels('packagingTypes');
-  const categoryLabel = useLookupLabels('productCategories');
-  const packaging = lookupText(product.packagingTypeCode, packagingLabel);
-  const category = lookupText(product.categoryCode, categoryLabel);
+  const { label } = useCodeLabel();
+  const packaging = lookupText(product.packagingTypeCode, (code) => label('packaging', code));
+  const category = lookupText(product.categoryCode, (code) => label('productCategory', code));
   const perPrimary = product.perPrimary === null ? null : formatInteger(product.perPrimary);
   const primaryPerCarton = product.primaryPerCarton === null ? null : formatInteger(product.primaryPerCarton);
   const cartonPerMaster = product.cartonPerMaster === null ? null : formatInteger(product.cartonPerMaster);
@@ -32,63 +30,30 @@ export function ProductDetailsFields({ product }: { readonly product: ProductDet
   return (
     <div className="grid gap-5">
       <DetailSection title={t('masterData.product.packaging')}>
-        <DetailProperty
-          label={t('masterData.product.packagingType')}
-          field="packagingTypeCode"
-          entityType={PRODUCT_ENTITY}
-          empty={packaging.empty}
-        >
+        <DetailProperty label={t('masterData.product.packagingType')} empty={packaging.empty}>
           {packaging.empty ? <EmptyValue /> : packaging.text}
         </DetailProperty>
-        <DetailProperty
-          label={t('masterData.product.perPrimary')}
-          field="perPrimary"
-          entityType={PRODUCT_ENTITY}
-          empty={perPrimary === null}
-        >
+        <DetailProperty label={t('masterData.product.perPrimary')} empty={perPrimary === null}>
           {perPrimary ?? <EmptyValue />}
         </DetailProperty>
-        <DetailProperty
-          label={t('masterData.product.primaryPerCarton')}
-          field="primaryPerCarton"
-          entityType={PRODUCT_ENTITY}
-          empty={primaryPerCarton === null}
-        >
+        <DetailProperty label={t('masterData.product.primaryPerCarton')} empty={primaryPerCarton === null}>
           {primaryPerCarton ?? <EmptyValue />}
         </DetailProperty>
-        <DetailProperty
-          label={t('masterData.product.cartonPerMaster')}
-          field="cartonPerMaster"
-          entityType={PRODUCT_ENTITY}
-          empty={cartonPerMaster === null}
-        >
+        <DetailProperty label={t('masterData.product.cartonPerMaster')} empty={cartonPerMaster === null}>
           {cartonPerMaster ?? <EmptyValue />}
         </DetailProperty>
       </DetailSection>
       <DetailSection title={t('masterData.product.section.identity')}>
-        <DetailProperty
-          label={t('masterData.product.category')}
-          field="categoryCode"
-          entityType={PRODUCT_ENTITY}
-          empty={category.empty}
-        >
+        <DetailProperty label={t('masterData.product.category')} empty={category.empty}>
           {category.empty ? <EmptyValue /> : category.text}
         </DetailProperty>
         <DetailProperty
           label={t('masterData.product.minShelfLifeForDispatchMonths')}
-          field="minShelfLifeForDispatchMonths"
-          entityType={PRODUCT_ENTITY}
           empty={minShelf === null}
         >
           {minShelf ?? <EmptyValue />}
         </DetailProperty>
-        <DetailProperty
-          label={t('masterData.product.batchCodeToken')}
-          field="batchCodeToken"
-          entityType={PRODUCT_ENTITY}
-          empty={token === null}
-          wide
-        >
+        <DetailProperty label={t('masterData.product.batchCodeToken')} empty={token === null} wide>
           {token === null ? (
             <EmptyValue />
           ) : (

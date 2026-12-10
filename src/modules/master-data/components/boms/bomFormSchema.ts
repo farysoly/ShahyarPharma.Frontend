@@ -19,8 +19,6 @@ export const bomFormSchema = z.object({
   baseQuantity: optionalDecimal,
   unitId: z.string(),
   effectiveFrom: z.string(),
-  dataSourceCode: z.string(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

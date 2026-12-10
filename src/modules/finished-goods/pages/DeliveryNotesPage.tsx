@@ -1,11 +1,10 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { useCan } from '@shahyar/gmp';
-import { formatInteger } from '@shahyar/lib';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { useDeliveryNotes, type DeliveryNoteListItem } from '../api';
 import { useDeliveryNoteGridColumns } from '../components/delivery/deliveryNoteGridColumns';
@@ -29,10 +28,9 @@ export function DeliveryNotesPage() {
   };
   const list = useListQueryState(rows, statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('fg.delivery.listTitle')}
-        actions={<ProvenanceToggle />}
         {...(rows.isError ? { error: rows.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -77,11 +75,11 @@ export function DeliveryNotesPage() {
           onRowClicked={(r) => {
             void navigate({
               to: '/finished-goods/delivery-notes/$deliveryNoteId',
-              params: { deliveryNoteId: formatInteger(r.id) },
+              params: { deliveryNoteId: toIdValue(r.id) },
             });
           }}
         />
       </ListPage>
-    </ProvenanceProvider>
+    </>
   );
 }

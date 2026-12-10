@@ -1,17 +1,27 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { useDialogFormReset } from '@shahyar/hooks';
+import { parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
+import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
 import {
   useCreateRequisition,
   useUpdateRequisition,
   type PurchaseRequisitionDetailView,
   type PurchaseRequisitionLineInput,
 } from '../../api';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, optionalInteger } from '../../formText';
 import { RequisitionLinesEditor } from './RequisitionLinesEditor';
@@ -36,18 +46,22 @@ export function RequisitionFormDialog({
   const create = useCreateRequisition();
   const update = useUpdateRequisition();
   const mutation = requisition === null ? create : update;
+  const formValues = useMemo(() => toForm(requisition), [requisition]);
   const form = useForm<RequisitionForm>({
     resolver: zodResolver(requisition === null ? requisitionFormSchema : requisitionEditFormSchema),
-    values: {
-      lines: requisition === null ? [emptyRequisitionLine()] : requisition.lines.map(fromView),
-      changeReason: SYSTEM_AUDIT_REASON,
-    },
+    values: formValues,
+  });
+  useDialogFormReset(open, () => {
+    form.reset(toForm(requisition));
   });
   const lines = useWatch({ control: form.control, name: 'lines' });
-  const fieldMessage = (index: number, name: keyof RequisitionLineForm) => {
-    const m = form.formState.errors.lines?.[index]?.[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (
+    index: number,
+    name: keyof RequisitionLineForm,
+    label: string,
+    kind: 'enter' | 'select' = 'enter',
+  ) => labelledFieldError(form.formState, `lines.${String(index)}.${name}`, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const bodyLines = toInputs(v.lines);
     if (bodyLines === null) return;
@@ -77,10 +91,11 @@ export function RequisitionFormDialog({
       <DialogContent
         title={requisition === null ? t('purchasing.requisitions.create') : t('purchasing.requisition.edit')}
         closeLabel={t('app.close')}
+        className="max-w-4xl"
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -89,12 +104,26 @@ export function RequisitionFormDialog({
         >
           <RequisitionLinesEditor
             lines={lines}
-            onChange={(next) => {
-              form.setValue('lines', next, { shouldValidate: true });
+            onChange={(update) => {
+              form.setValue(
+                'lines',
+                update(form.getValues('lines')),
+                setValueValidateOpts(form.formState, 'lines'),
+              );
             }}
             fieldMessage={fieldMessage}
           />
-          <div className="flex justify-end gap-2">
+          {requisition !== null && (
+            <ChangeReasonField
+              id="pr-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={labelledFieldError(form.formState, 'changeReason', t('shared.reason.label'), t)}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"
@@ -114,13 +143,21 @@ export function RequisitionFormDialog({
   );
 }
 
+function toForm(requisition: PurchaseRequisitionDetailView | null): RequisitionForm {
+  return {
+    lines: requisition === null ? [emptyRequisitionLine()] : requisition.lines.map(fromView),
+    changeReason: SYSTEM_AUDIT_REASON,
+  };
+}
+
 function fromView(line: PurchaseRequisitionDetailView['lines'][number]): RequisitionLineForm {
   return {
-    itemId: formatInteger(line.itemId),
+    clientKey: crypto.randomUUID(),
+    itemId: toIdValue(line.itemId),
     qty: line.qty,
-    unitId: formatInteger(line.unitId),
+    unitId: toIdValue(line.unitId),
     needByDate: line.needByDate,
-    suggestedSupplierId: line.suggestedSupplierId === null ? '' : formatInteger(line.suggestedSupplierId),
+    suggestedSupplierId: line.suggestedSupplierId === null ? '' : toIdValue(line.suggestedSupplierId),
   };
 }
 

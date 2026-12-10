@@ -39,7 +39,15 @@ export const inventoryNav: readonly NavItem[] = [
 
 export { INVENTORY_PERMISSIONS, LOT_ENTITY, MATERIAL_REQUEST_ENTITY } from './permissions';
 export { inventoryI18nKeys } from './i18n-keys';
-export { useLot, useLotContainers } from './api';
+export {
+  getMaterialRequest,
+  listMaterialRequests,
+  useLot,
+  useLotContainers,
+  useMaterialRequest,
+  useMaterialRequests,
+} from './api';
+export { LotLabelPrintButton } from './components/lots/LotLabelPrintButton';
 
 export const loadLotsPage = () => import('./pages/LotsPage');
 export const loadLotDetailsPage = () => import('./pages/LotDetailsPage');

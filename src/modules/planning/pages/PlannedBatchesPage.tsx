@@ -1,4 +1,3 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { parseIntegerText } from '@shahyar/lib';
 import { useState } from 'react';
@@ -30,10 +29,9 @@ export function PlannedBatchesPage() {
   };
   const list = useListQueryState(batches, statusCode !== '' || mpsIdText !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('planning.plannedBatches.title')}
-        actions={<ProvenanceToggle />}
         {...(batches.isError ? { error: batches.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -83,6 +81,6 @@ export function PlannedBatchesPage() {
           loading={batches.isFetching}
         />
       </ListPage>
-    </ProvenanceProvider>
+    </>
   );
 }

@@ -24,6 +24,8 @@ export interface OosView {
   rowVersion: string;
   refType: string;
   refId: number;
+  /** @nullable */
+  refNumber?: string | null;
   integrity?: null | IntegrityView;
   signatures?: SignatureReceiptView[];
   allowedTransitions?: TransitionView[];

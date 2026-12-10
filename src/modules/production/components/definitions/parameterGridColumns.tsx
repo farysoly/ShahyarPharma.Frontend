@@ -1,11 +1,13 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
 import type { ProcessParameterDefinitionView } from '../../api';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
 export function useParameterGridColumns(t: (k: string) => string): ColDef<ProcessParameterDefinitionView>[] {
+  const { nameById } = useUnitName();
   return useMemo(
     () => [
       {
@@ -24,19 +26,21 @@ export function useParameterGridColumns(t: (k: string) => string): ColDef<Proces
         field: 'unitId',
         headerName: t('production.parameters.unit'),
         valueFormatter: (p: { data?: ProcessParameterDefinitionView | undefined }) =>
-          p.data?.unitId === null || p.data === undefined ? '' : formatInteger(p.data.unitId),
+          emptyCell(p.data?.unitId === null || p.data === undefined ? null : nameById(p.data.unitId)),
       },
       {
         field: 'minValue',
         headerName: t('production.parameters.min'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: ProcessParameterDefinitionView | undefined }) =>
-          formatDecimal(p.data?.minValue),
+          emptyCell(formatDecimal(p.data?.minValue)),
       },
       {
         field: 'maxValue',
         headerName: t('production.parameters.max'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: ProcessParameterDefinitionView | undefined }) =>
-          formatDecimal(p.data?.maxValue),
+          emptyCell(formatDecimal(p.data?.maxValue)),
       },
       {
         field: 'isIpc',
@@ -50,13 +54,7 @@ export function useParameterGridColumns(t: (k: string) => string): ColDef<Proces
         valueFormatter: (p: { data?: ProcessParameterDefinitionView | undefined }) =>
           p.data?.isCritical === true ? t('production.parameters.isCritical') : '',
       },
-      {
-        colId: 'placeholder',
-        headerName: t('production.placeholder'),
-        cellRenderer: (p: { data?: ProcessParameterDefinitionView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
-      },
     ],
-    [t],
+    [nameById, t],
   );
 }

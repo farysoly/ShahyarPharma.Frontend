@@ -45,7 +45,7 @@ export function ExecuteMrpRunDialog({
       <DialogContent title={t('mrp.runs.execute')} closeLabel={t('app.close')}>
         {execute.isError && <Alert variant="destructive">{problemMessage(execute.error)}</Alert>}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();

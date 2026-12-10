@@ -1,11 +1,9 @@
-import { formatInteger } from '@shahyar/lib';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import {
   ActiveFilter,
   FilterBar,
@@ -14,6 +12,7 @@ import {
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useCustomers, type CustomerView } from '../api';
 import { CustomerDetailsSheet } from '../components/customers/CustomerDetailsSheet';
 import { CustomerFormDialog } from '../components/customers/CustomerFormDialog';
@@ -28,6 +27,7 @@ export function CustomersPage() {
   const [active, setActive] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<CustomerView | null>(null);
   const customers = useCustomers({
     page: query.page,
     pageSize: query.pageSize,
@@ -35,26 +35,25 @@ export function CustomersPage() {
     ...(search === '' ? {} : { search }),
     ...(active === '' ? {} : { isActive: active === 'true' }),
   });
-  const columns = useCustomerGridColumns(t);
+  const columns = useCustomerGridColumns(t, setEditing);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   const list = useListQueryState(customers, searchOn || active !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('masterData.customers.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.customerManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('masterData.customer.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -106,7 +105,7 @@ export function CustomersPage() {
           total={list.total}
           query={query}
           onQueryChange={setQuery}
-          rowId={(r) => formatInteger(r.id)}
+          rowId={(r) => toIdValue(r.id)}
           loading={customers.isFetching}
           onRowClicked={(r) => {
             setSelected(r.id);
@@ -120,6 +119,13 @@ export function CustomersPage() {
         }}
       />
       <CustomerFormDialog open={creating} onOpenChange={setCreating} customer={null} />
-    </ProvenanceProvider>
+      <CustomerFormDialog
+        open={editing !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditing(null);
+        }}
+        customer={editing}
+      />
+    </>
   );
 }

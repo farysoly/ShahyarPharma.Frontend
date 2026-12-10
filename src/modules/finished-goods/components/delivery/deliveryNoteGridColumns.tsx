@@ -2,6 +2,7 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { StatusChip } from '../../../../shared/ui';
 import type { DeliveryNoteListItem } from '../../api';
 
 export function useDeliveryNoteGridColumns(t: (k: string) => string): ColDef<DeliveryNoteListItem>[] {
@@ -18,7 +19,12 @@ export function useDeliveryNoteGridColumns(t: (k: string) => string): ColDef<Del
           ),
       },
       { field: 'customerName', headerName: t('fg.exitRequests.customer') },
-      { field: 'statusCode', headerName: t('fg.exitRequests.status') },
+      {
+        field: 'statusCode',
+        headerName: t('fg.exitRequests.status'),
+        cellRenderer: (p: { data?: DeliveryNoteListItem | undefined }) =>
+          p.data === undefined ? null : <StatusChip code={p.data.statusCode} />,
+      },
       {
         field: 'dispatchedDate',
         headerName: t('fg.delivery.dispatchedDate'),

@@ -2,7 +2,7 @@ import { JalaliDateField } from '@shahyar/form-fields';
 import { problemMessage } from '@shahyar/api';
 import { formatDecimal, formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
-import { CurrencySelect, SupplierPicker } from '../../../../shared/pickers';
+import { CurrencySelect, SupplierPicker, useEntityLabels } from '../../../../shared/pickers';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +26,7 @@ export function CreateOrderFromRequisitionDialog({
   const [expectedDate, setExpectedDate] = useState('');
   const [currencyCode, setCurrencyCode] = useState('IRR');
   const [lineIds, setLineIds] = useState<number[]>([]);
+  const { itemLabel } = useEntityLabels({ itemIds: requisition.lines.map((line) => line.itemId) });
   const supplier = parseIntegerText(supplierId);
   const toggle = (id: number) => {
     setLineIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
@@ -46,7 +47,7 @@ export function CreateOrderFromRequisitionDialog({
       <DialogContent title={t('purchasing.fromRequisition.title')} closeLabel={t('app.close')}>
         {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -101,8 +102,9 @@ export function CreateOrderFromRequisitionDialog({
                     toggle(line.id);
                   }}
                 />
-                <span dir="ltr" className="font-mono">
-                  {formatInteger(line.itemId)} · {formatDecimal(line.qty)}
+                <span>
+                  {t('picker.line')} {formatInteger(line.lineNo)} — {itemLabel(line.itemId)} (
+                  {formatDecimal(line.qty)})
                 </span>
               </label>
             ))}

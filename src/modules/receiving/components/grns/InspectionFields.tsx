@@ -1,7 +1,7 @@
-import { formatInteger, toLatinDigits } from '@shahyar/lib';
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import type { GoodsReceiptForm } from './goodsReceiptFormSchema';
 
 function Check({
@@ -39,15 +39,15 @@ export function InspectionFields({
   readonly index: number;
 }) {
   const { t } = useTranslation();
-  const prefix = `lines.${toLatinDigits(formatInteger(index))}` as `lines.${number}`;
+  const prefix = `lines.${toIdValue(index)}` as `lines.${number}`;
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
       <Controller
         name={`${prefix}.inspectionOk`}
         control={control}
         render={({ field }) => (
           <Check
-            id={`grn-insp-ok-${formatInteger(index)}`}
+            id={`grn-insp-ok-${toIdValue(index)}`}
             label={t('receiving.grn.inspectionOk')}
             checked={field.value}
             onChange={field.onChange}
@@ -59,7 +59,7 @@ export function InspectionFields({
         control={control}
         render={({ field }) => (
           <Check
-            id={`grn-insp-coa-${formatInteger(index)}`}
+            id={`grn-insp-coa-${toIdValue(index)}`}
             label={t('receiving.grn.inspectionCoa')}
             checked={field.value}
             onChange={field.onChange}
@@ -71,7 +71,7 @@ export function InspectionFields({
         control={control}
         render={({ field }) => (
           <Check
-            id={`grn-insp-seal-${formatInteger(index)}`}
+            id={`grn-insp-seal-${toIdValue(index)}`}
             label={t('receiving.grn.inspectionSeal')}
             checked={field.value}
             onChange={field.onChange}
@@ -83,7 +83,7 @@ export function InspectionFields({
         control={control}
         render={({ field }) => (
           <Check
-            id={`grn-insp-lbl-${formatInteger(index)}`}
+            id={`grn-insp-lbl-${toIdValue(index)}`}
             label={t('receiving.grn.inspectionLabel')}
             checked={field.value}
             onChange={field.onChange}
@@ -95,7 +95,7 @@ export function InspectionFields({
         control={control}
         render={({ field }) => (
           <Check
-            id={`grn-insp-pkg-${formatInteger(index)}`}
+            id={`grn-insp-pkg-${toIdValue(index)}`}
             label={t('receiving.grn.inspectionPackage')}
             checked={field.value}
             onChange={field.onChange}

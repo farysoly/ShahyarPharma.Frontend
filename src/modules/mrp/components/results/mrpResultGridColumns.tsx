@@ -3,6 +3,9 @@ import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { Badge, Button, Input } from '@shahyar/ui';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { entityLabel } from '../../../../shared/labels';
+import { useUnitName } from '../../../../shared/pickers';
 import type { MrpResultView } from '../../api';
 import { mrpWarningText } from './warningText';
 
@@ -12,6 +15,7 @@ export function useMrpResultGridColumns(
   onToggle: (id: number) => void,
   onPegging: (row: MrpResultView) => void,
 ): ColDef<MrpResultView>[] {
+  const { nameById } = useUnitName();
   return useMemo(
     () => [
       {
@@ -37,11 +41,7 @@ export function useMrpResultGridColumns(
         field: 'itemId',
         headerName: t('mrp.results.item'),
         cellRenderer: (p: { data?: MrpResultView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.itemId)}
-            </span>
-          ),
+          p.data === undefined ? null : entityLabel(p.data.itemName, p.data.itemCode),
       },
       {
         colId: 'month',
@@ -63,11 +63,7 @@ export function useMrpResultGridColumns(
         field: 'unitId',
         headerName: t('mrp.results.unit'),
         cellRenderer: (p: { data?: MrpResultView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.unitId)}
-            </span>
-          ),
+          p.data === undefined ? null : nameById(p.data.unitId),
       },
       {
         field: 'needByDate',
@@ -108,7 +104,7 @@ export function useMrpResultGridColumns(
         },
       },
     ],
-    [onPegging, onToggle, selectedIds, t],
+    [nameById, onPegging, onToggle, selectedIds, t],
   );
 }
 
@@ -116,12 +112,13 @@ function decimalCol(field: keyof MrpResultView, headerName: string): ColDef<MrpR
   return {
     field,
     headerName,
+    cellClass: numericCellClass,
     cellRenderer: (p: { data?: MrpResultView | undefined }) => {
       if (p.data === undefined) return null;
       const raw = p.data[field];
       return (
         <span dir="ltr" className="font-mono">
-          {typeof raw === 'string' ? formatDecimal(raw) : ''}
+          {emptyCell(typeof raw === 'string' ? formatDecimal(raw) : null)}
         </span>
       );
     },

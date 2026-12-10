@@ -5,7 +5,13 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  CHANGE_REASON_MIN_LENGTH,
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  systemAuditReason,
+} from '../../../../shared/form';
 import { useSetPlanningParameter, type PlanningParameterItemView } from '../../api';
 
 export function PlanningParameterDialog({
@@ -36,7 +42,12 @@ function PlanningParameterInner({
   const isEdit = item !== null;
   const [parameterCode, setParameterCode] = useState(item?.parameterCode ?? '');
   const [value, setValue] = useState(item?.value ?? '');
+  const [changeReason, setChangeReason] = useState('');
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const reasonReady = !isEdit || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH;
   const submit = () => {
+    setAttemptedSubmit(true);
+    if (!reasonReady) return;
     const rowVersion = item?.rowVersion;
     save.mutate(
       {
@@ -46,7 +57,7 @@ function PlanningParameterInner({
           productId: item?.productId ?? null,
           value,
           ifMatch: rowVersion ?? null,
-          changeReason: SYSTEM_AUDIT_REASON,
+          changeReason: isEdit ? changeReason.trim() : systemAuditReason(changeReason),
         },
       },
       {
@@ -63,7 +74,7 @@ function PlanningParameterInner({
     >
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       <form
-        className="grid gap-4"
+        className={formGridClass}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -87,7 +98,16 @@ function PlanningParameterInner({
           onChange={setValue}
           required
         />
-        <div className="flex justify-end gap-2">
+        {isEdit && (
+          <ChangeReasonField
+            id="pln-param-reason"
+            value={changeReason}
+            onChange={setChangeReason}
+            required
+            submitted={attemptedSubmit}
+          />
+        )}
+        <div className={formFooterClass}>
           <Button
             type="button"
             variant="outline"
@@ -97,7 +117,7 @@ function PlanningParameterInner({
           >
             {t('planning.cancel')}
           </Button>
-          <Button type="submit" disabled={save.isPending}>
+          <Button type="submit" disabled={save.isPending || !reasonReady}>
             {t('planning.save')}
           </Button>
         </div>

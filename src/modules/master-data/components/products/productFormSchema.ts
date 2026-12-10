@@ -20,10 +20,13 @@ export const productFormSchema = z.object({
   primaryPerCarton: optionalInteger,
   cartonPerMaster: optionalInteger,
   minShelfLifeForDispatchMonths: optionalInteger,
-  batchCodeToken: z.string().max(50, LENGTH_ERROR),
+  batchCodeToken: z
+    .string()
+    .trim()
+    .min(1, REQUIRED)
+    .max(20, LENGTH_ERROR)
+    .regex(/^[A-Z0-9-]+$/, { error: 'masterData.product.batchCodeTokenPattern' }),
   categoryCode: z.string(),
-  dataSourceCode: z.string(),
-  isPlaceholder: z.boolean(),
   changeReason: z.string().trim().min(1, REQUIRED).max(CHANGE_REASON_MAX_LENGTH, LENGTH_ERROR),
 });
 

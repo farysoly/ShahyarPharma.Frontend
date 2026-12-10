@@ -1,15 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { problemMessage } from '@shahyar/api';
-import { LookupSelect } from '@shahyar/reference';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { DataSourceCode } from '../../../../shared/dataSource';
+import { labelledFieldError, setValueValidateOpts } from '../../../../shared/form';
 import { useCreateSpec } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
-import { emptyToNull } from '../../formText';
-import { CheckboxField } from '../CheckboxField';
 import { ItemPicker } from '../../../../shared/pickers';
 import { specFormSchema, type SpecForm } from './specFormSchema';
 
@@ -24,23 +23,19 @@ export function SpecFormDialog({
   const create = useCreateSpec();
   const form = useForm<SpecForm>({
     resolver: zodResolver(specFormSchema),
-    values: { itemId: '', dataSourceCode: '', isPlaceholder: false },
+    values: { itemId: '' },
   });
   const itemId = useWatch({ control: form.control, name: 'itemId' });
-  const dataSourceCode = useWatch({ control: form.control, name: 'dataSourceCode' });
-  const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const fieldMessage = (name: keyof SpecForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const fieldMessage = (name: keyof SpecForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const itemId = parseIntegerText(v.itemId);
     if (itemId === null) return;
     create.mutate(
       {
         itemId,
-        dataSourceCode: emptyToNull(v.dataSourceCode),
-        isPlaceholder: v.isPlaceholder,
+        dataSourceCode: DataSourceCode.Manual,
+        isPlaceholder: false,
       },
       {
         onSuccess: () => {
@@ -57,7 +52,7 @@ export function SpecFormDialog({
       <DialogContent title={t('masterData.spec.create')} closeLabel={t('app.close')}>
         {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -70,27 +65,9 @@ export function SpecFormDialog({
             required
             value={itemId}
             onChange={(v) => {
-              form.setValue('itemId', v, { shouldValidate: true });
+              form.setValue('itemId', v, setValueValidateOpts(form.formState, 'itemId'));
             }}
-            error={fieldMessage('itemId')}
-          />
-          <LookupSelect
-            id="md-spec-source"
-            label={t('masterData.dataSource')}
-            typeCode="dataSources"
-            value={dataSourceCode}
-            onChange={(v) => {
-              form.setValue('dataSourceCode', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('dataSourceCode')}
-          />
-          <CheckboxField
-            id="md-spec-placeholder"
-            label={t('masterData.placeholder')}
-            checked={isPlaceholder}
-            onChange={(v) => {
-              form.setValue('isPlaceholder', v);
-            }}
+            error={fieldMessage('itemId', t('masterData.spec.item'), 'select')}
           />
           <div className="flex justify-end gap-2">
             <Button

@@ -42,6 +42,7 @@
 7. شواهد لینوکس نهایی نیست؛ **استقرار فقط روی Windows/IIS تأیید می‌شود** (D-51).
 8. **روی ویندوز product owner هیچ چیز اجرا نکنید** (D-109): نه build/run، نه DbMigrator/ساخت دیتابیس، نه قناری، نه IIS. فقط به‌روزرسانی کد کلون‌ها با bundle، `git push backup` و حذف bundle. اجرا و تأیید روی ویندوز با خود product owner است (`START-HERE-FA.md` §۴)؛ استقرار IIS را product owner در زمان MVP انجام می‌دهد (D-108).
 9. **بدون کار تکراری در هیچ سطحی** (D-125): پیش از نوشتن هر تابع API client یا hook، `docs/CAPABILITIES.md` (کپی همگام از بک‌اند)، `node_modules/@shahyar/*/shahyar.api-registry.json`، `api/openapi.snapshot.json` و برچسب‌های موجود `@api-client`/`@api-hook` را جست‌وجو کنید (`rg "@api-client <operationId>"`) و **همان را استفاده یا گسترش دهید**. هر operationId حداکثر یک `@api-client` و یک `@api-hook` دارد؛ `npm run guard` تکرار، تابع بی‌برچسب در `api/`، operationId ناموجود و `http()` بیرون از `api/` را می‌شکند (SP-API-*). قابلیتی که در بک‌اند نیست را در فرانت شبیه‌سازی نکنید؛ درخواستش را به product owner بدهید.
+10. **نمایش عدد:** همهٔ عددهای نمایشی (مقدار، درصد، تاریخ، تعداد، تلفن) با `formatInteger` / `formatDecimal` / `formatJalaliDate*` (رقم فارسی)؛ کدهای سند/شناسه‌ها (ITM-0001، MPS-2026-0001) لاتین می‌مانند.
 
 ## شیوهٔ کار (D-63، D-64)
 - **تا پایان MVP:** PM کد می‌نویسد و بعد از هر قدم `docs/review/STEP-XX.md` (از `docs/review/TEMPLATE.md`) برای code review ایجنت بیرونی می‌سازد؛ یافته‌ها triage و اصلاح می‌شوند.

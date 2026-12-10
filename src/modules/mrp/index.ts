@@ -4,7 +4,7 @@ import { MRP_PERMISSIONS } from './permissions';
 
 export const mrpModule: ModuleDescriptor = {
   key: 'mrp',
-  titleFa: 'برنامه‌ریزی نیاز مواد (MRP)',
+  titleFa: 'برنامه‌ریزی نیاز مواد',
 };
 
 export const mrpNav: readonly NavItem[] = [

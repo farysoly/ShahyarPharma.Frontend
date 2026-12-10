@@ -1,7 +1,7 @@
-import { Button } from '@shahyar/ui';
 import { useFieldArray, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
+import { FormLineTable } from '../../../../shared/form';
 import { GoodsReceiptLineFields } from './GoodsReceiptLineFields';
 import { emptyGrnLine, type GoodsReceiptForm } from './goodsReceiptFormSchema';
 
@@ -10,25 +10,18 @@ export function GoodsReceiptLinesEditor({
   fieldMessage,
 }: {
   readonly control: Control<GoodsReceiptForm>;
-  readonly fieldMessage: (name: string) => string | undefined;
+  readonly fieldMessage: (name: string, label: string, kind?: 'enter' | 'select') => string | undefined;
 }) {
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({ control, name: 'lines' });
   return (
-    <section className="grid gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{t('receiving.grn.lines')}</h3>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            append(emptyGrnLine());
-          }}
-        >
-          {t('receiving.grn.addLine')}
-        </Button>
-      </div>
+    <FormLineTable
+      title={t('receiving.grn.lines')}
+      addLabel={t('receiving.grn.addLine')}
+      onAdd={() => {
+        append(emptyGrnLine());
+      }}
+    >
       {fields.map((row, index) => (
         <GoodsReceiptLineFields
           key={row.id}
@@ -41,6 +34,6 @@ export function GoodsReceiptLinesEditor({
           }}
         />
       ))}
-    </section>
+    </FormLineTable>
   );
 }

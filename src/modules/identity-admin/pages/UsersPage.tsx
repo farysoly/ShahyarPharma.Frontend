@@ -1,10 +1,10 @@
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FilterBar, ListPage, SearchField, useListQueryState, useListSearch } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useRoles, useUsers, type UserView } from '../api';
 import { UserDetailsSheet } from '../components/users/UserDetailsSheet';
 import { UserFormDialog } from '../components/users/UserFormDialog';
@@ -25,7 +25,7 @@ export function UsersPage() {
     ...(search === '' ? {} : { search }),
   });
   const roles = useRoles();
-  const columns = useUserGridColumns(roles.data ?? []);
+  const columns = useUserGridColumns();
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
@@ -36,13 +36,13 @@ export function UsersPage() {
         title={t('identity.users.title')}
         actions={
           <Can permission={IDENTITY_PERMISSIONS.usersManage}>
-            <Button
+            <CreateButton
               onClick={() => {
                 setCreating(true);
               }}
             >
               {t('identity.users.create')}
-            </Button>
+            </CreateButton>
           </Can>
         }
         {...(users.isError ? { error: users.error } : roles.isError ? { error: roles.error } : {})}

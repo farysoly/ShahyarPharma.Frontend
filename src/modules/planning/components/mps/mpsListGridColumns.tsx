@@ -3,6 +3,7 @@ import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { StatusChip } from '../../../../shared/ui';
 import type { MpsVersionListItemView } from '../../api';
 import { monthLabel } from '../../monthLabel';
@@ -29,8 +30,9 @@ export function useMpsListGridColumns(t: TFunction): ColDef<MpsVersionListItemVi
       {
         field: 'horizonMonths',
         headerName: t('planning.horizon'),
+        cellClass: numericCellClass,
         valueFormatter: (p: { data?: MpsVersionListItemView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.horizonMonths),
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.horizonMonths),
       },
       {
         colId: 'status',
@@ -38,14 +40,8 @@ export function useMpsListGridColumns(t: TFunction): ColDef<MpsVersionListItemVi
         cellRenderer: (p: { data?: MpsVersionListItemView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          return <StatusChip code={row.statusCode} label={row.statusName} />;
+          return <StatusChip code={row.statusCode} />;
         },
-      },
-      {
-        colId: 'readOnly',
-        headerName: t('planning.readOnly'),
-        valueGetter: (p: { data?: MpsVersionListItemView | undefined }) =>
-          p.data === undefined ? '' : p.data.isReadOnly ? t('planning.readOnly') : '',
       },
     ],
     [t],

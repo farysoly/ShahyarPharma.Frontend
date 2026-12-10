@@ -16,6 +16,10 @@ export interface PickerStatus {
   readonly code: string;
   readonly name: string;
   readonly isActive: boolean;
+  readonly sortOrder: number;
+  readonly isInitial: boolean;
+  readonly isTerminal: boolean;
+  readonly systemMeaning: string | null;
 }
 
 export interface PickerStatusSetDetail extends PickerStatusSet {
@@ -25,7 +29,7 @@ export interface PickerStatusSetDetail extends PickerStatusSet {
 const SETS_KEY = ['picker', 'status-sets'] as const;
 
 /** @ui-hook */
-export function usePickerStatusSets() {
+export function usePickerStatusSets(enabled = true) {
   return useQuery({
     queryKey: SETS_KEY,
     queryFn: ({ signal }) =>
@@ -33,17 +37,18 @@ export function usePickerStatusSets() {
         withQuery('/v1/workflow/status-sets', { page: 1, pageSize: 100, isActive: true, sort: 'code' }),
         { signal },
       ),
+    enabled,
     staleTime: 60_000,
   });
 }
 
 /** @ui-hook */
-export function usePickerStatusSet(id: number | null) {
+export function usePickerStatusSet(id: number | null, enabled = true) {
   return useQuery({
     queryKey: [...SETS_KEY, 'one', id],
     queryFn: ({ signal }) =>
       http<PickerStatusSetDetail>(`/v1/workflow/status-sets/${String(id ?? 0)}`, { signal }),
-    enabled: id !== null,
+    enabled: enabled && id !== null,
     staleTime: 60_000,
   });
 }

@@ -15,7 +15,14 @@ import {
   type StatusSetDetailView,
   type UpdateStatusRequest,
 } from '../../api';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
 import { CHANGE_REASON_MIN_ERROR } from '../../changeReason';
 import { isConfigurationSignatureRequired, toSignatureRequest } from '../../configurationSignature';
 import { WORKFLOW_LIMITS } from '../../limits';
@@ -67,10 +74,8 @@ export function StatusFormDialog({
     },
   });
   const changeReason = useWatch({ control: form.control, name: 'changeReason' });
-  const fieldMessage = (name: keyof StatusForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const fieldMessage = (name: keyof StatusForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
 
   const runSubmit = useCallback(
     (signature: UpdateStatusRequest['signature']) => {
@@ -130,7 +135,7 @@ export function StatusFormDialog({
         >
           {mutation.isError && <FormErrorAlert error={mutation.error} />}
           <form
-            className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+            className={formGridClass}
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
@@ -141,6 +146,14 @@ export function StatusFormDialog({
           >
             <StatusFormMainFields control={form.control} fieldMessage={fieldMessage} />
             <StatusFormFlags control={form.control} />
+            <ChangeReasonField
+              id="wf-st-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
             {status !== null && (
               <StatusFormLifecycle
                 set={set}
@@ -155,7 +168,7 @@ export function StatusFormDialog({
                 }}
               />
             )}
-            <div className="flex justify-end gap-2">
+            <div className={formFooterClass}>
               <Button
                 type="button"
                 variant="outline"

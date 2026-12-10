@@ -17,7 +17,7 @@ interface CountCardProps {
 export function CountCard({ label, query, to, tone }: CountCardProps) {
   const { t } = useTranslation();
   return (
-    <Link to={to} className="sp-card block rounded-xl p-4 transition-shadow hover:shadow-md">
+    <Link to={to} className="sp-card block h-full rounded-xl p-4 transition-shadow hover:shadow-md">
       <div className="text-[12px] text-muted-foreground">{label}</div>
       {query.isPending ? (
         <div className="mt-2">
@@ -45,10 +45,10 @@ export function PanelCard({
   readonly children: ReactNode;
 }) {
   return (
-    <section className="sp-card rounded-xl p-4">
+    <section className="sp-card h-full rounded-xl p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 className="text-[14px] font-semibold">{title}</h2>
-        {hint !== undefined && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+        {hint !== undefined && <span className="text-xs text-muted-foreground">{hint}</span>}
       </div>
       {children}
     </section>

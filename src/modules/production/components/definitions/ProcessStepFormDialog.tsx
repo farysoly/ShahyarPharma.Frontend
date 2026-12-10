@@ -7,13 +7,17 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  systemAuditReason,
+} from '../../../../shared/form';
+import {
   useCreateProcessDefinition,
   useUpdateProcessDefinition,
   type ProcessStepDefinitionView,
 } from '../../api';
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
-import { emptyToNull } from '../../formText';
-import { BoolField } from '../BoolField';
+import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
 
 export function ProcessStepFormDialog({
   open,
@@ -48,11 +52,14 @@ function ProcessStepFormInner({
   const [stepNo, setStepNo] = useState(step === null ? '' : formatInteger(step.stepNo));
   const [name, setName] = useState(step?.name ?? '');
   const [lineCode, setLineCode] = useState(step?.lineCode ?? '');
-  const [isPlaceholder, setIsPlaceholder] = useState(step?.isPlaceholder ?? false);
+  const [changeReason, setChangeReason] = useState('');
   const pending = create.isPending || update.isPending;
   const error = create.error ?? update.error;
   const editing = step !== null;
-  const canSave = name.trim() !== '' && parseIntegerText(stepNo) !== null;
+  const canSave =
+    name.trim() !== '' &&
+    parseIntegerText(stepNo) !== null &&
+    (!editing || changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH);
   const onSave = () => {
     const no = parseIntegerText(stepNo);
     if (no === null || !canSave) return;
@@ -65,8 +72,8 @@ function ProcessStepFormInner({
             stepNo: no,
             name: name.trim(),
             lineCode: emptyToNull(lineCode),
-            isPlaceholder,
-            changeReason: SYSTEM_AUDIT_REASON,
+            isPlaceholder: false,
+            changeReason: systemAuditReason(changeReason),
           },
         },
         {
@@ -84,7 +91,7 @@ function ProcessStepFormInner({
         stepNo: no,
         name: name.trim(),
         lineCode: emptyToNull(lineCode),
-        isPlaceholder,
+        isPlaceholder: false,
       },
       {
         onSuccess: () => {
@@ -99,48 +106,54 @@ function ProcessStepFormInner({
       closeLabel={t('app.close')}
     >
       {error !== null && <Alert variant="destructive">{problemMessage(error)}</Alert>}
-      <IntegerField
-        id="prd-step-no"
-        label={t('production.definitions.stepNo')}
-        required
-        value={stepNo}
-        onChange={setStepNo}
-      />
-      <FormField id="prd-step-name" label={t('production.definitions.name')} required>
-        <Input
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-          }}
+      <form
+        className={formGridClass}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+        }}
+      >
+        <IntegerField
+          id="prd-step-no"
+          label={t('production.definitions.stepNo')}
+          required
+          value={stepNo}
+          onChange={setStepNo}
         />
-      </FormField>
-      <LookupSelect
-        id="prd-step-line"
-        label={t('production.definitions.line')}
-        typeCode="lines"
-        value={lineCode}
-        onChange={setLineCode}
-      />
-      <BoolField
-        id="prd-step-ph"
-        label={t('production.placeholder')}
-        checked={isPlaceholder}
-        onChange={setIsPlaceholder}
-      />
-      <div className="flex justify-end gap-2">
-        <Button
-          variant="outline"
-          onClick={() => {
-            onOpenChange(false);
-          }}
-          disabled={pending}
-        >
-          {t('app.cancel')}
-        </Button>
-        <Button onClick={onSave} disabled={pending || !canSave}>
-          {t('app.save')}
-        </Button>
-      </div>
+        <FormField id="prd-step-name" label={t('production.definitions.name')} required>
+          <Input
+            value={name}
+            onChange={(e) => {
+              setName(e.target.value);
+            }}
+          />
+        </FormField>
+        <LookupSelect
+          id="prd-step-line"
+          label={t('production.definitions.line')}
+          typeCode="lines"
+          value={lineCode}
+          onChange={setLineCode}
+        />
+        {editing && (
+          <ChangeReasonField id="prd-step-reason" value={changeReason} onChange={setChangeReason} required />
+        )}
+        <div className={formFooterClass}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              onOpenChange(false);
+            }}
+            disabled={pending}
+          >
+            {t('app.cancel')}
+          </Button>
+          <Button type="button" onClick={onSave} disabled={pending || !canSave}>
+            {t('app.save')}
+          </Button>
+        </div>
+      </form>
     </DialogContent>
   );
 }

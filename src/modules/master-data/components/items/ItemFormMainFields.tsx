@@ -14,7 +14,11 @@ export function ItemFormMainFields({
   disabled,
 }: {
   readonly control: Control<ItemForm>;
-  readonly fieldMessage: (name: keyof ItemForm) => string | undefined;
+  readonly fieldMessage: (
+    name: keyof ItemForm,
+    label: string,
+    kind?: 'enter' | 'select',
+  ) => string | undefined;
   readonly disabled?: boolean;
 }) {
   const { t } = useTranslation();
@@ -25,7 +29,12 @@ export function ItemFormMainFields({
         name="name"
         control={control}
         render={({ field }) => (
-          <FormField id="md-item-name" label={t('masterData.name')} required error={fieldMessage('name')}>
+          <FormField
+            id="md-item-name"
+            label={t('masterData.name')}
+            required
+            error={fieldMessage('name', t('masterData.name'))}
+          >
             <Input {...field} disabled={off} />
           </FormField>
         )}
@@ -41,7 +50,7 @@ export function ItemFormMainFields({
             value={field.value}
             onChange={field.onChange}
             required
-            error={fieldMessage('itemTypeCode')}
+            error={fieldMessage('itemTypeCode', t('masterData.item.type'), 'select')}
             disabled={off}
           />
         )}
@@ -53,9 +62,10 @@ export function ItemFormMainFields({
           <UnitIdSelect
             id="md-item-unit"
             label={t('masterData.item.baseUnit')}
+            required
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('baseUnitId')}
+            error={fieldMessage('baseUnitId', t('masterData.item.baseUnit'), 'select')}
             disabled={off}
           />
         )}
@@ -70,7 +80,7 @@ export function ItemFormMainFields({
             typeCode="materialStates"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('materialStateCode')}
+            error={fieldMessage('materialStateCode', t('masterData.item.materialState'), 'select')}
             disabled={off}
           />
         )}
@@ -85,7 +95,7 @@ export function ItemFormMainFields({
             typeCode="storageConditions"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('storageConditionCode')}
+            error={fieldMessage('storageConditionCode', t('masterData.item.storageCondition'), 'select')}
             disabled={off}
           />
         )}
@@ -103,7 +113,7 @@ export function ItemFormMainFields({
               field.onChange([...codes]);
             }}
             disabled={off}
-            error={fieldMessage('flags')}
+            error={fieldMessage('flags', t('masterData.item.flags'), 'select')}
           />
         )}
       />

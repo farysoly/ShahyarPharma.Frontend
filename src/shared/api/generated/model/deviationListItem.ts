@@ -19,4 +19,6 @@ export interface DeviationListItem {
   statusCode: string;
   isOverdue: boolean;
   versionNumber: string;
+  /** @nullable */
+  refNumber?: string | null;
 }

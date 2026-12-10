@@ -1,10 +1,5 @@
-import { Can } from '@shahyar/gmp';
-
-import { TransitionActions } from '../../../workflow';
-import { useTransitionPlannedBatch, type PlannedBatchListItemView, type SignaturePayload } from '../../api';
-import { PLANNING_PERMISSIONS } from '../../permissions';
-import { toSignatureRequest } from '../../signature';
-import { transitionTarget } from '../../transitionTarget';
+import type { PlannedBatchListItemView } from '../../api';
+import { PlannedBatchTransitionButtons } from './PlannedBatchTransitionButtons';
 
 export function PlannedBatchActions({
   row,
@@ -13,27 +8,17 @@ export function PlannedBatchActions({
   readonly row: PlannedBatchListItemView;
   readonly onRecordChanged: () => void;
 }) {
-  const transition = useTransitionPlannedBatch();
   return (
-    <Can permission={PLANNING_PERMISSIONS.batchFirm}>
-      <TransitionActions
-        integrity={row.integrity}
-        transitions={row.allowedTransitions ?? []}
-        labelFor={(tr) => tr.code}
-        pending={transition.isPending}
-        onTransition={async (args: { code: string; reason: string; signature?: SignaturePayload }) => {
-          await transition.mutateAsync({
-            id: row.id,
-            rowVersion: row.rowVersion,
-            body: {
-              toStatus: transitionTarget(row.transitionTargets, args.code),
-              changeReason: args.reason === '' ? null : args.reason,
-              signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
-            },
-          });
-        }}
-        onRecordChanged={onRecordChanged}
-      />
-    </Can>
+    <PlannedBatchTransitionButtons
+      id={row.id}
+      rowVersion={row.rowVersion}
+      integrity={row.integrity}
+      transitions={row.allowedTransitions ?? []}
+      transitionTargets={row.transitionTargets}
+      onRecordChanged={onRecordChanged}
+      size="default"
+      productCode={row.productCode}
+      productName={row.productName}
+    />
   );
 }

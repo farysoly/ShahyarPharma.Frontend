@@ -10,4 +10,6 @@ export const listI18nKeys: Readonly<Record<string, string>> = {
   'list.noResults.text': 'با این فیلترها موردی نیست. فیلترها را تغییر دهید یا پاک کنید.',
   'list.noResults.clear': 'پاک کردن فیلترها',
   'list.empty.askAdmin': 'برای ایجاد مورد تازه با مدیر سامانه صحبت کنید.',
+  'list.actions': 'عملیات',
+  'list.remove': 'حذف',
 };

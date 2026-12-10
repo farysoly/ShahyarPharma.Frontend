@@ -1,11 +1,13 @@
 import { isApiError, problemMessage } from '@shahyar/api';
-import { ReasonField } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
+import { useEntityLabels } from '../../../../shared/pickers';
 import {
   useSaveAllocations,
   type AllocationInput,
@@ -64,6 +66,7 @@ export function AllocationEditor({
   readonly onSaved: () => void;
 }) {
   const { t } = useTranslation();
+  const { itemLabel } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
   const save = useSaveAllocations();
   const canOverride = useCan(INVENTORY_PERMISSIONS.allocationOverride);
   const [drafts, setDrafts] = useState<AllocationDraft[]>(() => fromRequest(request));
@@ -77,15 +80,13 @@ export function AllocationEditor({
     setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
   };
   return (
-    <section className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+    <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       {needsReason && <Alert variant="warning">{t('inventory.allocation.nonFefoRequired')}</Alert>}
       {request.lines.map((line) => (
         <div key={line.id} className="grid gap-2 rounded-md border border-border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span dir="ltr" className="font-mono">
-              {formatInteger(line.itemId)}
-            </span>
+            <span>{itemLabel(line.itemId)}</span>
             <span>
               {t('inventory.allocation.requiredQty')}: {formatDecimal(line.requiredQty)}
             </span>
@@ -118,12 +119,12 @@ export function AllocationEditor({
             .filter(({ draft }) => draft.materialRequestLineId === line.id)
             .map(({ draft, index }) => (
               <AllocationLineFields
-                key={`${formatInteger(line.id)}-${formatInteger(index)}`}
+                key={`${toIdValue(line.id)}-${toIdValue(index)}`}
                 draft={draft}
                 index={index}
-                itemId={formatInteger(line.itemId)}
+                itemId={toIdValue(line.itemId)}
                 lotAssayPct={
-                  line.allocations.find((a) => formatInteger(a.lotId) === draft.lotId)?.lotAssayPct ?? null
+                  line.allocations.find((a) => toIdValue(a.lotId) === draft.lotId)?.lotAssayPct ?? null
                 }
                 onChange={(next) => {
                   replaceAt(index, next);
@@ -135,7 +136,7 @@ export function AllocationEditor({
             ))}
         </div>
       ))}
-      <ReasonField
+      <ChangeReasonField
         id="alloc-reason"
         label={t('inventory.allocation.changeReason')}
         value={changeReason}

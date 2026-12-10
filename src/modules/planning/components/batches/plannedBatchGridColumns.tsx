@@ -1,17 +1,20 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { StatusBadge } from '@shahyar/gmp';
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 
+import { useEntityStatusSet } from '../../../../shared/pickers';
+import { StatusChip } from '../../../../shared/ui';
 import type { PlannedBatchListItemView } from '../../api';
+import { batchNumberText, isInitialStatus } from '../../batchNumberText';
 import { monthLabel } from '../../monthLabel';
-import { qtyDisplay } from '../../qtyDisplay';
+import { PLANNED_BATCH_ENTITY } from '../../permissions';
 import { PlannedBatchActions } from './PlannedBatchActions';
 
 export function usePlannedBatchGridColumns(
   t: TFunction,
   onRecordChanged: () => void,
 ): ColDef<PlannedBatchListItemView>[] {
+  const { statuses } = useEntityStatusSet(PLANNED_BATCH_ENTITY);
   return useMemo(
     () => [
       {
@@ -20,10 +23,12 @@ export function usePlannedBatchGridColumns(
         cellRenderer: (p: { data?: PlannedBatchListItemView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          const n = row.batchNumber;
+          const number = row.batchNumber?.trim() ?? '';
+          const text = batchNumberText(t, row.batchNumber, isInitialStatus(statuses, row.statusCode));
+          if (number === '') return text;
           return (
             <span dir="ltr" className="font-mono">
-              {n === null || n === '' ? qtyDisplay(null) : n}
+              {text}
             </span>
           );
         },
@@ -34,7 +39,7 @@ export function usePlannedBatchGridColumns(
         valueGetter: (p: { data?: PlannedBatchListItemView | undefined }) => {
           const row = p.data;
           if (row === undefined) return '';
-          return `${row.productCode} - ${row.productName}`;
+          return row.productName;
         },
       },
       {
@@ -59,7 +64,7 @@ export function usePlannedBatchGridColumns(
         cellRenderer: (p: { data?: PlannedBatchListItemView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          return <StatusBadge isActive label={row.statusName ?? row.statusCode} />;
+          return <StatusChip code={row.statusCode} />;
         },
       },
       {
@@ -71,6 +76,6 @@ export function usePlannedBatchGridColumns(
           ),
       },
     ],
-    [onRecordChanged, t],
+    [onRecordChanged, statuses, t],
   );
 }

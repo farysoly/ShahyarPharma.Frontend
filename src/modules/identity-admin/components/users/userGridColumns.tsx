@@ -5,11 +5,11 @@ import { Badge } from '@shahyar/ui';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { RoleView, UserView } from '../../api';
+import type { UserView } from '../../api';
+import { UserRolesCell } from './UserRolesCell';
 
-export function useUserGridColumns(roles: readonly RoleView[]): ColDef<UserView>[] {
+export function useUserGridColumns(): ColDef<UserView>[] {
   const { t } = useTranslation();
-  const roleNames = useMemo(() => new Map(roles.map((r) => [r.id, r.name])), [roles]);
   return useMemo(
     () => [
       {
@@ -28,11 +28,7 @@ export function useUserGridColumns(roles: readonly RoleView[]): ColDef<UserView>
       {
         colId: 'roles',
         headerName: t('identity.users.roles'),
-        cellRenderer: (p: { data?: UserView | undefined }) => {
-          if (p.data === undefined) return null;
-          const names = p.data.roleIds.map((id) => roleNames.get(id)).filter((n) => n !== undefined);
-          return names.length === 0 ? t('identity.users.noRoles') : names.join('، ');
-        },
+        cellRenderer: (p: { data?: UserView | undefined }) => <UserRolesCell data={p.data} />,
       },
       {
         field: 'isActive',
@@ -54,6 +50,6 @@ export function useUserGridColumns(roles: readonly RoleView[]): ColDef<UserView>
           p.data === undefined ? null : formatJalaliDateTime(p.data.lastLoginAtUtc),
       },
     ],
-    [roleNames, t],
+    [t],
   );
 }

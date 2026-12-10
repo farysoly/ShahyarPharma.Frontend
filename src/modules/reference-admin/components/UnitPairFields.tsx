@@ -2,7 +2,7 @@ import { SelectField } from '@shahyar/form-fields';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { usePickerUnits } from '../../../shared/pickers';
+import { queryIsLoading, usePickerUnits } from '../../../shared/pickers';
 import { useUnitConversions, type UnitConversionView } from '../api';
 
 export function UnitPairFields({
@@ -20,6 +20,7 @@ export function UnitPairFields({
 }) {
   const { t } = useTranslation();
   const units = usePickerUnits();
+  const loading = queryIsLoading(units);
   const existing = useUnitConversions({ page: 1, pageSize: 200 });
   const items = units.data?.items ?? [];
   const fromOptions = items
@@ -48,14 +49,14 @@ export function UnitPairFields({
         id="ref-conv-from"
         label={t('ref.conv.from')}
         required
-        disabled={disabled || units.isPending}
+        disabled={disabled || loading}
         options={fromOptions}
         value={fromUnitCode}
         onChange={(code) => {
           onFromChange(code);
           onToChange('');
         }}
-        {...(units.isPending ? { placeholder: t('picker.loading') } : {})}
+        {...(loading ? { placeholder: t('picker.loading') } : {})}
       />
       <SelectField
         id="ref-conv-to"

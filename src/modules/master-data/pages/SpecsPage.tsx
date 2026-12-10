@@ -1,13 +1,13 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
+import { parseIntegerText } from '@shahyar/lib';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { ItemPicker } from '../../../shared/pickers';
+import { CreateButton } from '../../../shared/ui';
 import { useSpecs, type SpecSummaryView } from '../api';
 import { SpecDetailsSheet } from '../components/specs/SpecDetailsSheet';
 import { SpecFormDialog } from '../components/specs/SpecFormDialog';
@@ -36,20 +36,19 @@ export function SpecsPage() {
   };
   const list = useListQueryState(specs, itemId !== '' || statusCode !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('masterData.specs.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={MASTER_DATA_PERMISSIONS.specManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('masterData.spec.create')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -106,7 +105,7 @@ export function SpecsPage() {
           total={list.total}
           query={query}
           onQueryChange={setQuery}
-          rowId={(r) => formatInteger(r.id)}
+          rowId={(r) => toIdValue(r.id)}
           loading={specs.isFetching}
           onRowClicked={(r) => {
             setSelected(r.id);
@@ -120,6 +119,6 @@ export function SpecsPage() {
         }}
       />
       <SpecFormDialog open={creating} onOpenChange={setCreating} />
-    </ProvenanceProvider>
+    </>
   );
 }

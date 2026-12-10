@@ -1,15 +1,15 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { IntegerField } from '@shahyar/form-fields';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ItemPicker } from '../../../shared/pickers';
+import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { PURCHASING_PERMISSIONS, useCreateRequisitionFromMrp } from '../../purchasing';
 import { useMrpRun, useMrpRunResults, type MrpResultView } from '../api';
 import { ConvertToRequisitionDialog } from '../components/results/ConvertToRequisitionDialog';
@@ -69,18 +69,9 @@ export function MrpRunResultsPage() {
     setQuery((q) => ({ ...q, page: 1 }));
   };
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={() => {
-            void navigate({ to: '/mrp/runs' } as never);
-          }}
-        >
-          {t('mrp.runs.title')}
-        </Button>
+        <BackToListLink to="/mrp/runs">{t('mrp.runs.title')}</BackToListLink>
         {detail.isPending && <Spinner label={t('app.loading')} />}
         {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
         {run !== undefined && (
@@ -94,12 +85,9 @@ export function MrpRunResultsPage() {
               </h1>
               <div className="flex flex-wrap items-center gap-2">
                 <span dir="ltr" className="font-mono">
-                  {t('mrp.runs.mpsVersion')} {formatInteger(run.mpsVersionId)}
+                  {t('mrp.runs.mpsVersion')} {run.mpsNumber}
                 </span>
-                <span dir="ltr" className="font-mono">
-                  {run.statusCode}
-                </span>
-                <ProvenanceToggle />
+                <StatusChip code={run.statusCode} />
               </div>
             </div>
             {!run.inventoryAvailable && <Alert variant="warning">{t('mrp.runs.inventoryUnavailable')}</Alert>}
@@ -181,6 +169,6 @@ export function MrpRunResultsPage() {
         }}
       />
       <ConvertToRequisitionDialog open={confirmAll} onOpenChange={setConfirmAll} runId={runId} />
-    </ProvenanceProvider>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ListPage, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { usePermissionCatalog, useRoles, type RoleView } from '../api';
 import { RoleFormDialog } from '../components/roles/RoleFormDialog';
 import { useRoleGridColumns } from '../components/roles/roleGridColumns';
@@ -34,14 +34,14 @@ export function RolesPage() {
         title={t('identity.roles.title')}
         actions={
           <Can permission={IDENTITY_PERMISSIONS.rolesManage}>
-            <Button
+            <CreateButton
               onClick={() => {
                 setEditing(null);
                 setCreating(true);
               }}
             >
               {t('identity.roles.create')}
-            </Button>
+            </CreateButton>
           </Can>
         }
         {...(roles.isError ? { error: roles.error } : catalog.isError ? { error: catalog.error } : {})}

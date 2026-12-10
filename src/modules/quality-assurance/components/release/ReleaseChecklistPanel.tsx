@@ -1,28 +1,30 @@
-import { formatInteger } from '@shahyar/lib';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel, useCodeLabel } from '../../../../shared/labels';
 import type { ReleasePreconditionView } from '../../api';
 
 function blockingHref(item: ReleasePreconditionView): string | null {
   if (item.blockingRefId === null) return null;
   if (item.blockingRefType === 'QualityAssurance.Deviation') {
-    return `/quality-assurance/deviations/${formatInteger(item.blockingRefId)}`;
+    return `/quality-assurance/deviations/${toIdValue(item.blockingRefId)}`;
   }
   if (item.blockingRefType === 'QualityControl.Oos') {
-    return `/quality-control/oos/${formatInteger(item.blockingRefId)}`;
+    return `/quality-control/oos/${toIdValue(item.blockingRefId)}`;
   }
   if (item.blockingRefType === 'Planning.PlannedBatch') {
-    return `/production/batches/${formatInteger(item.blockingRefId)}`;
+    return `/production/batches/${toIdValue(item.blockingRefId)}`;
   }
   if (item.blockingRefType === 'Inventory.Lot') {
-    return `/inventory/lots/${formatInteger(item.blockingRefId)}`;
+    return `/inventory/lots/${toIdValue(item.blockingRefId)}`;
   }
   return null;
 }
 
 export function ReleaseChecklistPanel({ items }: { readonly items: readonly ReleasePreconditionView[] }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   return (
     <ul className="grid gap-2">
       {items.map((item) => {
@@ -36,25 +38,18 @@ export function ReleaseChecklistPanel({ items }: { readonly items: readonly Rele
         return (
           <li key={item.code} className={`rounded border p-3 text-sm ${tone}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span dir="ltr" className="font-mono font-semibold">
-                {item.code}
-              </span>
+              <span className="font-semibold">{label('checklist', item.code)}</span>
               <span>{state}</span>
             </div>
-            <p>{item.name}</p>
             {item.detail !== null && item.detail !== '' && <p>{item.detail}</p>}
             {item.blockingRefType !== null && (
               <p>
                 {t('qa.release.blocking')}:{' '}
                 {href === null ? (
-                  <span dir="ltr" className="font-mono">
-                    {item.blockingRefType} #{formatInteger(item.blockingRefId ?? 0)}
-                  </span>
+                  entityLabel(label('entityType', item.blockingRefType))
                 ) : (
                   <Link to={href} className="underline">
-                    <span dir="ltr" className="font-mono">
-                      {item.blockingRefType} #{formatInteger(item.blockingRefId ?? 0)}
-                    </span>
+                    {entityLabel(label('entityType', item.blockingRefType))}
                   </Link>
                 )}
               </p>

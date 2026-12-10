@@ -1,10 +1,10 @@
 import { FormErrorAlert, FormField } from '@shahyar/form-fields';
-import { parseIntegerText } from '@shahyar/lib';
+import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../shared/form';
+import { ChangeReasonField, formFooterClass, formGridClass, systemAuditReason } from '../../../shared/form';
 import { StatusCodeMultiSelect } from '../../../shared/pickers';
 import { useCreateLookupItem, useUpdateLookupItem, type LookupEntryView } from '../api';
 
@@ -32,9 +32,10 @@ export function LookupItemFormDialog({
   const mutation = item === null ? create : update;
   const [labelFa, setLabelFa] = useState(item?.labels.fa ?? '');
   const [labelEn, setLabelEn] = useState(item?.labels.en ?? '');
-  const [sortOrder, setSortOrder] = useState(String(item?.sortOrder ?? 0));
+  const [sortOrder, setSortOrder] = useState(formatInteger(item?.sortOrder ?? 0));
   const [dueDays, setDueDays] = useState(item?.attributes['dueDays'] ?? '');
   const [allowed, setAllowed] = useState(item?.attributes['allowed'] ?? '');
+  const [changeReason, setChangeReason] = useState('');
   return (
     <Dialog
       open={open}
@@ -42,9 +43,10 @@ export function LookupItemFormDialog({
         if (next) {
           setLabelFa(item?.labels.fa ?? '');
           setLabelEn(item?.labels.en ?? '');
-          setSortOrder(String(item?.sortOrder ?? 0));
+          setSortOrder(formatInteger(item?.sortOrder ?? 0));
           setDueDays(item?.attributes['dueDays'] ?? '');
           setAllowed(item?.attributes['allowed'] ?? '');
+          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -55,7 +57,7 @@ export function LookupItemFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -91,7 +93,7 @@ export function LookupItemFormDialog({
                   labelEn: labelEn.trim() === '' ? null : labelEn.trim(),
                   sortOrder: order,
                   attributes,
-                  changeReason: SYSTEM_AUDIT_REASON,
+                  changeReason: systemAuditReason(changeReason),
                 },
               },
               { onSuccess: close },
@@ -159,7 +161,10 @@ export function LookupItemFormDialog({
               }}
             />
           )}
-          <div className="flex justify-end">
+          {item !== null && (
+            <ChangeReasonField id="ref-lu-reason" value={changeReason} onChange={setChangeReason} required />
+          )}
+          <div className={formFooterClass}>
             <Button type="submit" disabled={mutation.isPending}>
               {t('app.save')}
             </Button>

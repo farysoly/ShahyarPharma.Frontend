@@ -1,4 +1,3 @@
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { useCan } from '@shahyar/gmp';
 import { useNavigate } from '@tanstack/react-router';
@@ -20,13 +19,12 @@ export function QcQueuePage() {
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
   });
-  const columns = useQcQueueGridColumns(t);
+  const columns = useQcQueueGridColumns(t, queue.data?.items);
   const list = useListQueryState(queue, false);
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('qc.queue.title')}
-        actions={<ProvenanceToggle />}
         {...(queue.isError ? { error: queue.error } : {})}
         isLoading={list.isLoading}
         isEmpty={list.isEmpty}
@@ -60,6 +58,6 @@ export function QcQueuePage() {
           }}
         />
       </ListPage>
-    </ProvenanceProvider>
+    </>
   );
 }

@@ -1,32 +1,54 @@
 import type { ColDef } from '@shahyar/data-grid';
 import { StatusBadge } from '@shahyar/gmp';
-import { Badge } from '@shahyar/ui';
 import { useMemo } from 'react';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import type { IpqcOutcomeEffectView } from '../../api';
+import { controlPointCaption } from '../../controlPointCaption';
 
 export function useEffectGridColumns(t: (k: string) => string): ColDef<IpqcOutcomeEffectView>[] {
+  const { label } = useCodeLabel();
   return useMemo(
     () => [
       {
         field: 'controlPoint',
         headerName: t('ipqc.effects.point'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: IpqcOutcomeEffectView | undefined }) =>
+          p.data === undefined ? '' : controlPointCaption(t, p.data.controlPoint),
       },
       {
         field: 'outcomeCode',
         headerName: t('ipqc.effects.outcome'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: IpqcOutcomeEffectView | undefined }) => {
+          const row = p.data;
+          if (row === undefined) return '';
+          const code = row.outcomeCode;
+          if (code === '') return '';
+          return label('lookup', code);
+        },
       },
       {
         field: 'targetStatusSetCode',
         headerName: t('ipqc.effects.targetSet'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: IpqcOutcomeEffectView | undefined }) => {
+          const row = p.data;
+          if (row === undefined) return '';
+          const code = row.targetStatusSetCode;
+          if (code === null || code === '') return '';
+          const named = label('statusSet', code);
+          return named === code ? code : named;
+        },
       },
       {
         field: 'targetStatusCode',
         headerName: t('ipqc.effects.targetStatus'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: IpqcOutcomeEffectView | undefined }) => {
+          const row = p.data;
+          if (row === undefined) return '';
+          const code = row.targetStatusCode;
+          if (code === null || code === '') return '';
+          return label('status', code);
+        },
       },
       {
         field: 'createsDeviation',
@@ -40,15 +62,7 @@ export function useEffectGridColumns(t: (k: string) => string): ColDef<IpqcOutco
         cellRenderer: (p: { data?: IpqcOutcomeEffectView | undefined }) =>
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
-      {
-        field: 'isPlaceholder',
-        headerName: t('ipqc.effects.placeholder'),
-        cellRenderer: (p: { data?: IpqcOutcomeEffectView | undefined }) =>
-          p.data?.isPlaceholder === true ? (
-            <Badge variant="warning">{t('ipqc.effects.placeholder')}</Badge>
-          ) : null,
-      },
     ],
-    [t],
+    [label, t],
   );
 }

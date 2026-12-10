@@ -2,7 +2,8 @@ import { SelectField } from '@shahyar/form-fields';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { usePickerStatusSet, usePickerStatusSets } from '../pickers';
+import { useCodeLabel } from '../labels';
+import { useEntityStatusSet } from '../pickers';
 
 const ALL = '__all__';
 
@@ -18,17 +19,16 @@ export function StatusFilter({
   readonly onChange: (code: string) => void;
 }) {
   const { t } = useTranslation();
-  const sets = usePickerStatusSets();
-  const setId = (sets.data?.items ?? []).find((row) => row.entityType === entityType)?.id ?? null;
-  const detail = usePickerStatusSet(setId);
+  const { label } = useCodeLabel();
+  const { statuses, isPending } = useEntityStatusSet(entityType);
   const options = useMemo(
     () => [
       { value: ALL, label: t('list.allStatuses') },
-      ...(detail.data?.statuses ?? [])
+      ...statuses
         .filter((row) => row.isActive)
-        .map((row) => ({ value: row.code, label: row.name })),
+        .map((row) => ({ value: row.code, label: label('status', row.code) })),
     ],
-    [detail.data?.statuses, t],
+    [statuses, label, t],
   );
   return (
     <div className="w-44 shrink-0">
@@ -40,8 +40,8 @@ export function StatusFilter({
         onChange={(next) => {
           onChange(next === ALL ? '' : next);
         }}
-        disabled={detail.isPending}
-        {...(detail.isPending ? { placeholder: t('list.loading') } : {})}
+        disabled={isPending}
+        {...(isPending ? { placeholder: t('list.loading') } : {})}
       />
     </div>
   );

@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { useRecordReleaseDecision, type IntegrityView } from '../../api';
 import { emptyToNull } from '../../formText';
 import { toSignatureRequest } from '../../signature';
@@ -23,6 +24,7 @@ export function ReleaseDecisionDialog({
   readonly integrity: IntegrityView | null;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const record = useRecordReleaseDecision();
   const [reason, setReason] = useState('');
   const [signOpen, setSignOpen] = useState(false);
@@ -82,6 +84,7 @@ export function ReleaseDecisionDialog({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode={meaning}
+          meaningTitle={label('signMeaning', meaning)}
           integrity={snapshot}
           onSign={onSign}
           onRecordChanged={() => undefined}

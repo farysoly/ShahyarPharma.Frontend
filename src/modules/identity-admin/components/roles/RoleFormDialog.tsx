@@ -1,16 +1,16 @@
 import { FormErrorAlert, FormField } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent, Input } from '@shahyar/ui';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  systemAuditReason,
+} from '../../../../shared/form';
 import { useCreateRole, useUpdateRole, type PermissionView, type RoleView } from '../../api';
-import { CheckboxField } from '../CheckboxField';
-
-function groupCode(code: string): string {
-  const parts = code.split('.');
-  return parts.length >= 2 ? `${parts[0] ?? ''}.${parts[1] ?? ''}` : code;
-}
+import { RolePermissionsEditor } from './RolePermissionsEditor';
 
 export function RoleFormDialog({
   open,
@@ -29,19 +29,7 @@ export function RoleFormDialog({
   const mutation = role === null ? create : update;
   const [name, setName] = useState(role?.name ?? '');
   const [selected, setSelected] = useState<string[]>([...(role?.permissions ?? [])]);
-  const groups = useMemo(() => {
-    const map = new Map<string, PermissionView[]>();
-    for (const item of catalog) {
-      const g = groupCode(item.code);
-      const list = map.get(g) ?? [];
-      list.push(item);
-      map.set(g, list);
-    }
-    return [...map.entries()];
-  }, [catalog]);
-  const toggle = (code: string, on: boolean) => {
-    setSelected((prev) => (on ? [...prev, code] : prev.filter((c) => c !== code)));
-  };
+  const [changeReason, setChangeReason] = useState('');
   return (
     <Dialog
       open={open}
@@ -49,10 +37,12 @@ export function RoleFormDialog({
         if (next && role !== null) {
           setName(role.name);
           setSelected([...role.permissions]);
+          setChangeReason('');
         }
         if (next && role === null) {
           setName('');
           setSelected([]);
+          setChangeReason('');
         }
         onOpenChange(next);
       }}
@@ -60,10 +50,11 @@ export function RoleFormDialog({
       <DialogContent
         title={role === null ? t('identity.roles.create') : t('identity.roles.edit')}
         closeLabel={t('app.close')}
+        className="max-w-4xl"
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -82,7 +73,11 @@ export function RoleFormDialog({
               {
                 id: role.id,
                 rowVersion: role.rowVersion,
-                body: { name: name.trim(), permissions: selected, changeReason: SYSTEM_AUDIT_REASON },
+                body: {
+                  name: name.trim(),
+                  permissions: selected,
+                  changeReason: systemAuditReason(changeReason),
+                },
               },
               {
                 onSuccess: () => {
@@ -101,26 +96,16 @@ export function RoleFormDialog({
               }}
             />
           </FormField>
-          <fieldset className="md:col-span-2 grid max-h-80 gap-3 overflow-auto rounded-md border p-3">
-            <legend className="px-1 text-sm font-medium">{t('identity.roles.permissions')}</legend>
-            {groups.map(([group, items]) => (
-              <div key={group} className="grid gap-1">
-                <p className="text-xs font-semibold text-muted-foreground">{group}</p>
-                {items.map((item) => (
-                  <CheckboxField
-                    key={item.code}
-                    id={`id-perm-${item.code}`}
-                    label={item.description === '' ? item.code : item.description}
-                    checked={selected.includes(item.code)}
-                    onChange={(on) => {
-                      toggle(item.code, on);
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </fieldset>
-          <div className="flex justify-end gap-2">
+          <RolePermissionsEditor
+            key={open ? String(role?.id ?? 'new') : 'closed'}
+            catalog={catalog}
+            selected={selected}
+            onChange={setSelected}
+          />
+          {role !== null && (
+            <ChangeReasonField id="id-role-reason" value={changeReason} onChange={setChangeReason} required />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

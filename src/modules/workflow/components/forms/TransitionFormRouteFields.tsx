@@ -12,7 +12,11 @@ export function TransitionFormRouteFields({
 }: {
   readonly control: Control<TransitionForm>;
   readonly statusOptions: readonly { value: string; label: string }[];
-  readonly fieldMessage: (name: keyof TransitionForm) => string | undefined;
+  readonly fieldMessage: (
+    name: keyof TransitionForm,
+    label: string,
+    kind?: 'enter' | 'select',
+  ) => string | undefined;
 }) {
   const { t } = useTranslation();
   return (
@@ -25,7 +29,7 @@ export function TransitionFormRouteFields({
             id="wf-tr-from"
             label={t('workflow.fromStatus')}
             required
-            error={fieldMessage('fromStatusId')}
+            error={fieldMessage('fromStatusId', t('workflow.fromStatus'), 'select')}
             options={statusOptions}
             value={field.value}
             onChange={field.onChange}
@@ -40,7 +44,7 @@ export function TransitionFormRouteFields({
             id="wf-tr-to"
             label={t('workflow.toStatus')}
             required
-            error={fieldMessage('toStatusId')}
+            error={fieldMessage('toStatusId', t('workflow.toStatus'), 'select')}
             options={statusOptions}
             value={field.value}
             onChange={field.onChange}

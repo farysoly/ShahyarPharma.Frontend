@@ -4,7 +4,6 @@ import { Input } from '@shahyar/ui';
 import { Controller, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { CheckboxField } from '../CheckboxField';
 import type { ProductForm } from './productFormSchema';
 
 export function ProductPackagingFields({
@@ -12,7 +11,11 @@ export function ProductPackagingFields({
   fieldMessage,
 }: {
   readonly control: Control<ProductForm>;
-  readonly fieldMessage: (name: keyof ProductForm) => string | undefined;
+  readonly fieldMessage: (
+    name: keyof ProductForm,
+    label: string,
+    kind?: 'enter' | 'select',
+  ) => string | undefined;
 }) {
   const { t } = useTranslation();
   return (
@@ -27,7 +30,7 @@ export function ProductPackagingFields({
             typeCode="packagingTypes"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('packagingTypeCode')}
+            error={fieldMessage('packagingTypeCode', t('masterData.product.packagingType'), 'select')}
           />
         )}
       />
@@ -41,7 +44,7 @@ export function ProductPackagingFields({
             typeCode="productCategories"
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('categoryCode')}
+            error={fieldMessage('categoryCode', t('masterData.product.category'), 'select')}
           />
         )}
       />
@@ -54,7 +57,7 @@ export function ProductPackagingFields({
             label={t('masterData.product.perPrimary')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('perPrimary')}
+            error={fieldMessage('perPrimary', t('masterData.product.perPrimary'))}
           />
         )}
       />
@@ -67,7 +70,7 @@ export function ProductPackagingFields({
             label={t('masterData.product.primaryPerCarton')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('primaryPerCarton')}
+            error={fieldMessage('primaryPerCarton', t('masterData.product.primaryPerCarton'))}
           />
         )}
       />
@@ -80,7 +83,7 @@ export function ProductPackagingFields({
             label={t('masterData.product.cartonPerMaster')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('cartonPerMaster')}
+            error={fieldMessage('cartonPerMaster', t('masterData.product.cartonPerMaster'))}
           />
         )}
       />
@@ -93,7 +96,10 @@ export function ProductPackagingFields({
             label={t('masterData.product.minShelfLifeForDispatchMonths')}
             value={field.value}
             onChange={field.onChange}
-            error={fieldMessage('minShelfLifeForDispatchMonths')}
+            error={fieldMessage(
+              'minShelfLifeForDispatchMonths',
+              t('masterData.product.minShelfLifeForDispatchMonths'),
+            )}
           />
         )}
       />
@@ -104,36 +110,20 @@ export function ProductPackagingFields({
           <FormField
             id="md-prod-token"
             label={t('masterData.product.batchCodeToken')}
-            error={fieldMessage('batchCodeToken')}
+            required
+            hint={t('masterData.product.batchCodeTokenHint')}
+            error={fieldMessage('batchCodeToken', t('masterData.product.batchCodeToken'))}
           >
-            <Input {...field} className="font-mono" dir="ltr" />
+            <Input
+              {...field}
+              id="md-prod-token"
+              className="font-mono"
+              dir="ltr"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+            />
           </FormField>
-        )}
-      />
-      <Controller
-        name="dataSourceCode"
-        control={control}
-        render={({ field }) => (
-          <LookupSelect
-            id="md-prod-source"
-            label={t('masterData.dataSource')}
-            typeCode="dataSources"
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldMessage('dataSourceCode')}
-          />
-        )}
-      />
-      <Controller
-        name="isPlaceholder"
-        control={control}
-        render={({ field }) => (
-          <CheckboxField
-            id="md-prod-placeholder"
-            label={t('masterData.placeholder')}
-            checked={field.value}
-            onChange={field.onChange}
-          />
         )}
       />
     </>

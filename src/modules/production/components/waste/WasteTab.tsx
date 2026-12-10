@@ -8,7 +8,9 @@ import { Alert, Button, Input } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { EmptyState } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
 import { useCreateWaste, useProcessRecords, useWaste, type WasteRecordView } from '../../api';
 import { emptyToNull } from '../../formText';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
@@ -24,13 +26,23 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
   const [qty, setQty] = useState('');
   const [unitId, setUnitId] = useState('');
   const [note, setNote] = useState('');
+  const { nameById } = useUnitName();
+  const stepById = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const rec of records.data ?? []) {
+      map.set(rec.stepId, rec.stepName);
+    }
+    return map;
+  }, [records.data]);
   const columns = useMemo(
     () => [
       {
         field: 'stepId' as const,
         headerName: t('production.records.step'),
-        valueFormatter: (p: { data?: WasteRecordView | undefined }) =>
-          p.data?.stepId === null || p.data === undefined ? '' : formatInteger(p.data.stepId),
+        valueFormatter: (p: { data?: WasteRecordView | undefined }) => {
+          if (p.data === undefined || p.data.stepId === null) return '';
+          return p.data.stepName ?? stepById.get(p.data.stepId) ?? '';
+        },
       },
       {
         field: 'wasteTypeCode' as const,
@@ -41,7 +53,7 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
         field: 'qty' as const,
         headerName: t('production.waste.qty'),
         valueFormatter: (p: { data?: WasteRecordView | undefined }) =>
-          p.data === undefined ? '' : `${formatDecimal(p.data.qty)} (${formatInteger(p.data.unitId)})`,
+          p.data === undefined ? '' : `${formatDecimal(p.data.qty)} ${nameById(p.data.unitId)}`,
       },
       {
         field: 'recordedAtUtc' as const,
@@ -51,7 +63,7 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
       },
       { field: 'note' as const, headerName: t('production.waste.note') },
     ],
-    [t],
+    [nameById, stepById, t],
   );
   const rows = waste.data ?? [];
   const unit = parseIntegerText(unitId);
@@ -72,13 +84,13 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
           loading={waste.isFetching}
         />
       )}
-      <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
         <h2 className="font-semibold">{t('production.waste.new')}</h2>
         <SelectField
           id="prd-w-step"
           label={t('production.records.step')}
           options={(records.data ?? []).map((r) => ({
-            value: formatInteger(r.stepId),
+            value: toIdValue(r.stepId),
             label: `${formatInteger(r.stepNo)} — ${r.stepName}`,
           }))}
           value={stepId}

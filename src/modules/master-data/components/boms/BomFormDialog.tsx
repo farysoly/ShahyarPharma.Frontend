@@ -1,18 +1,25 @@
 import { useDialogFormReset } from '@shahyar/hooks';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { DecimalField, FormErrorAlert, JalaliDateField } from '@shahyar/form-fields';
-import { LookupSelect } from '@shahyar/reference';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
+import { toIdValue } from '../../../../shared/ids';
+import { BOM_OUTPUT_TYPE_CODES, ItemPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { useCreateBom, useUpdateBom, type BomDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull } from '../../formText';
-import { CheckboxField } from '../CheckboxField';
-import { ItemPicker, UnitIdSelect } from '../../../../shared/pickers';
 import { bomEditFormSchema, bomFormSchema, type BomForm } from './bomFormSchema';
 
 export function BomFormDialog({
@@ -29,12 +36,10 @@ export function BomFormDialog({
   const update = useUpdateBom();
   const mutation = bom === null ? create : update;
   const defaults = {
-    itemId: bom === null ? '' : formatInteger(bom.itemId),
+    itemId: bom === null ? '' : toIdValue(bom.itemId),
     baseQuantity: bom?.baseQuantity ?? '',
-    unitId: bom?.unitId === null || bom?.unitId === undefined ? '' : formatInteger(bom.unitId),
+    unitId: bom?.unitId === null || bom?.unitId === undefined ? '' : toIdValue(bom.unitId),
     effectiveFrom: bom?.effectiveFrom ?? '',
-    dataSourceCode: bom?.dataSourceCode ?? '',
-    isPlaceholder: bom?.isPlaceholder ?? false,
     changeReason: SYSTEM_AUDIT_REASON,
   };
   const form = useForm<BomForm>({
@@ -48,12 +53,9 @@ export function BomFormDialog({
   const baseQuantity = useWatch({ control: form.control, name: 'baseQuantity' });
   const unitId = useWatch({ control: form.control, name: 'unitId' });
   const effectiveFrom = useWatch({ control: form.control, name: 'effectiveFrom' });
-  const dataSourceCode = useWatch({ control: form.control, name: 'dataSourceCode' });
-  const isPlaceholder = useWatch({ control: form.control, name: 'isPlaceholder' });
-  const fieldMessage = (name: keyof BomForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof BomForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     const itemId = parseIntegerText(v.itemId);
     const parsedUnitId = parseIntegerText(v.unitId);
@@ -73,8 +75,8 @@ export function BomFormDialog({
           baseQuantity: emptyToNull(v.baseQuantity),
           unitId: parsedUnitId,
           effectiveFrom: emptyToNull(v.effectiveFrom),
-          dataSourceCode: emptyToNull(v.dataSourceCode),
-          isPlaceholder: v.isPlaceholder,
+          dataSourceCode: DataSourceCode.Manual,
+          isPlaceholder: false,
         },
         done,
       );
@@ -88,8 +90,8 @@ export function BomFormDialog({
           baseQuantity: emptyToNull(v.baseQuantity),
           unitId: parsedUnitId,
           effectiveFrom: emptyToNull(v.effectiveFrom),
-          dataSourceCode: emptyToNull(v.dataSourceCode),
-          isPlaceholder: v.isPlaceholder,
+          dataSourceCode: DataSourceCode.Manual,
+          isPlaceholder: false,
           changeReason: emptyToNull(v.changeReason),
         },
       },
@@ -104,7 +106,7 @@ export function BomFormDialog({
       >
         {mutation.isError && <FormErrorAlert error={mutation.error} />}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -116,10 +118,15 @@ export function BomFormDialog({
             label={t('masterData.bom.item')}
             value={itemId}
             onChange={(v) => {
-              form.setValue('itemId', v, { shouldValidate: true });
+              form.setValue('itemId', v, setValueValidateOpts(form.formState, 'itemId'));
             }}
+            onItemChosen={(chosen) => {
+              form.setValue('itemId', chosen.itemId, setValueValidateOpts(form.formState, 'itemId'));
+              form.setValue('unitId', chosen.baseUnitId, setValueValidateOpts(form.formState, 'unitId'));
+            }}
+            typeCodes={BOM_OUTPUT_TYPE_CODES}
             required
-            error={fieldMessage('itemId')}
+            error={fieldMessage('itemId', t('masterData.bom.item'), 'select')}
             disabled={bom !== null}
           />
           <DecimalField
@@ -128,47 +135,39 @@ export function BomFormDialog({
             kind="quantity"
             value={baseQuantity}
             onChange={(v) => {
-              form.setValue('baseQuantity', v, { shouldValidate: true });
+              form.setValue('baseQuantity', v, setValueValidateOpts(form.formState, 'baseQuantity'));
             }}
-            error={fieldMessage('baseQuantity')}
+            error={fieldMessage('baseQuantity', t('masterData.bom.baseQuantity'))}
           />
           <UnitIdSelect
             id="md-bom-unit"
             label={t('masterData.unit')}
             value={unitId}
             onChange={(v) => {
-              form.setValue('unitId', v, { shouldValidate: true });
+              form.setValue('unitId', v, setValueValidateOpts(form.formState, 'unitId'));
             }}
-            error={fieldMessage('unitId')}
+            error={fieldMessage('unitId', t('masterData.unit'), 'select')}
           />
           <JalaliDateField
             id="md-bom-from"
             label={t('masterData.bom.effectiveFrom')}
             value={effectiveFrom}
             onChange={(v) => {
-              form.setValue('effectiveFrom', v, { shouldValidate: true });
+              form.setValue('effectiveFrom', v, setValueValidateOpts(form.formState, 'effectiveFrom'));
             }}
-            error={fieldMessage('effectiveFrom')}
+            error={fieldMessage('effectiveFrom', t('masterData.bom.effectiveFrom'), 'select')}
           />
-          <LookupSelect
-            id="md-bom-source"
-            label={t('masterData.dataSource')}
-            typeCode="dataSources"
-            value={dataSourceCode}
-            onChange={(v) => {
-              form.setValue('dataSourceCode', v, { shouldValidate: true });
-            }}
-            error={fieldMessage('dataSourceCode')}
-          />
-          <CheckboxField
-            id="md-bom-placeholder"
-            label={t('masterData.placeholder')}
-            checked={isPlaceholder}
-            onChange={(v) => {
-              form.setValue('isPlaceholder', v);
-            }}
-          />
-          <div className="flex justify-end gap-2">
+          {bom !== null && (
+            <ChangeReasonField
+              id="md-bom-reason"
+              value={changeReason}
+              onChange={(v) => {
+                form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+              }}
+              error={fieldMessage('changeReason', t('shared.reason.label'))}
+            />
+          )}
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

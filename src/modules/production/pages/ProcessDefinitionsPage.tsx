@@ -1,15 +1,16 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { ReasonField } from '@shahyar/form-fields';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../shared/form';
+import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, useListQueryState } from '../../../shared/list';
-import { ProductPicker } from '../../../shared/pickers';
+import { CreateButton } from '../../../shared/ui';
+import { ProductPicker, usePickerProducts } from '../../../shared/pickers';
 import {
   useProcessDefinition,
   useProcessDefinitions,
@@ -32,7 +33,13 @@ export function ProcessDefinitionsPage() {
   const [toggling, setToggling] = useState(false);
   const [reason, setReason] = useState('');
   const setActive = useSetProcessDefinitionActive();
+  const products = usePickerProducts();
   const productId = parseIntegerText(productText.trim());
+  const onlyProduct = productText === '' && products.data?.total === 1 ? products.data.items[0] : undefined;
+  if (onlyProduct !== undefined) {
+    setProductText(toIdValue(onlyProduct.itemId));
+    setQuery((q) => ({ ...q, page: 1 }));
+  }
   const rows = useProcessDefinitions({
     page: query.page,
     pageSize: query.pageSize,
@@ -47,21 +54,27 @@ export function ProcessDefinitionsPage() {
   };
   const list = useListQueryState(rows, productText !== '');
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('production.definitions.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
-              <Button
-                onClick={() => {
-                  setCreating(true);
-                }}
-                disabled={productId === null}
-              >
-                {t('production.definitions.new')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <CreateButton
+                  onClick={() => {
+                    setCreating(true);
+                  }}
+                  disabled={productId === null}
+                >
+                  {t('production.definitions.new')}
+                </CreateButton>
+                {productId === null ? (
+                  <span className="text-muted-foreground text-sm">
+                    {t('production.definitions.selectProductFirst')}
+                  </span>
+                ) : null}
+              </div>
             </Can>
           </>
         }
@@ -79,8 +92,12 @@ export function ProcessDefinitionsPage() {
           text: canManage ? t('production.definitions.empty.text') : t('list.empty.askAdmin'),
           ...(canManage
             ? {
-                cta: t('production.definitions.new'),
+                cta:
+                  productId === null
+                    ? t('production.definitions.selectProductFirst')
+                    : t('production.definitions.new'),
                 onCta: () => {
+                  if (productId === null) return;
                   setCreating(true);
                 },
               }
@@ -115,7 +132,7 @@ export function ProcessDefinitionsPage() {
           }}
         />
         {selected !== undefined && (
-          <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
             <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -163,7 +180,7 @@ export function ProcessDefinitionsPage() {
           closeLabel={t('app.close')}
         >
           {setActive.isError && <Alert variant="destructive">{problemMessage(setActive.error)}</Alert>}
-          <ReasonField id="prd-def-reason" value={reason} onChange={setReason} required />
+          <ChangeReasonField id="prd-def-reason" value={reason} onChange={setReason} required />
           <div className="flex justify-end gap-2">
             <Button
               variant="outline"
@@ -197,6 +214,6 @@ export function ProcessDefinitionsPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </ProvenanceProvider>
+    </>
   );
 }

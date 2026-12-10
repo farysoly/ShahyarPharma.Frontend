@@ -5,6 +5,7 @@ import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { useReleaseHold, type HoldView, type IntegrityView } from '../../api';
 import { CHANGE_REASON_MIN_LENGTH } from '../../formText';
 import { toSignatureRequest } from '../../signature';
@@ -14,15 +15,24 @@ export function ReleaseHoldDialog({
   onOpenChange,
   hold,
   integrity,
+  isStarted,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly hold: HoldView | null;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      {open ? <ReleaseHoldDialogInner onOpenChange={onOpenChange} hold={hold} integrity={integrity} /> : null}
+      {open ? (
+        <ReleaseHoldDialogInner
+          onOpenChange={onOpenChange}
+          hold={hold}
+          integrity={integrity}
+          isStarted={isStarted}
+        />
+      ) : null}
     </Dialog>
   );
 }
@@ -31,12 +41,15 @@ function ReleaseHoldDialogInner({
   onOpenChange,
   hold,
   integrity,
+  isStarted,
 }: {
   readonly onOpenChange: (open: boolean) => void;
   readonly hold: HoldView | null;
   readonly integrity: IntegrityView | null;
+  readonly isStarted: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const release = useReleaseHold();
   const [releaseReason, setReleaseReason] = useState('');
   const [signOpen, setSignOpen] = useState(false);
@@ -54,7 +67,7 @@ function ReleaseHoldDialogInner({
     <>
       <DialogContent title={t('production.holds.release')} closeLabel={t('app.close')}>
         {release.isError && <Alert variant="destructive">{problemMessage(release.error)}</Alert>}
-        {integrity === null && (
+        {isStarted && integrity === null && (
           <Alert variant="destructive">{t('error:workflow.transition.integrity_required')}</Alert>
         )}
         <ReasonField
@@ -93,6 +106,7 @@ function ReleaseHoldDialogInner({
           open={signOpen}
           onOpenChange={setSignOpen}
           meaningCode="APPROVE"
+          meaningTitle={label('signMeaning', 'APPROVE')}
           integrity={integrity}
           onSign={run}
           onRecordChanged={() => undefined}

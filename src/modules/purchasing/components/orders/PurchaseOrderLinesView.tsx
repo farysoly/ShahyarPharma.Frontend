@@ -8,7 +8,7 @@ import { usePurchaseOrderLineGridColumns } from './purchaseOrderLineGridColumns'
 
 export function PurchaseOrderLinesView({ order }: { readonly order: PurchaseOrderDetailView }) {
   const { t } = useTranslation();
-  const columns = usePurchaseOrderLineGridColumns(t);
+  const columns = usePurchaseOrderLineGridColumns(t, order.lines);
   const rows = order.lines;
   return (
     <section className="grid gap-2">

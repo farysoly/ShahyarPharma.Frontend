@@ -1,6 +1,7 @@
-import { formatInteger } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
+import { entityLabel } from '../../../../shared/labels';
 import type {
   SalesHistoryMatrixCellView,
   SalesHistoryMatrixMonthView,
@@ -56,7 +57,7 @@ export function SalesHistoryMatrix({
             </th>
             {data.months.map((month) => (
               <th
-                key={`${formatInteger(month.year)}-${formatInteger(month.month)}`}
+                key={`${toIdValue(month.year)}-${toIdValue(month.month)}`}
                 className="border border-border bg-muted px-2 py-1 text-start"
               >
                 {monthLabel(t, month.year, month.month)}
@@ -70,10 +71,7 @@ export function SalesHistoryMatrix({
             return (
               <tr key={product.productId}>
                 <th className="sticky start-0 border border-border bg-background px-2 py-1 text-start font-medium">
-                  <span dir="ltr" className="font-mono">
-                    {product.productCode}
-                  </span>
-                  <span className="ms-2">{product.productName}</span>
+                  {entityLabel(product.productName, product.productCode)}
                   {unit !== '' && (
                     <span className="ms-2 text-[11px] font-normal text-muted-foreground">{unit}</span>
                   )}
@@ -89,7 +87,7 @@ export function SalesHistoryMatrix({
                   const readOnly = cell?.isReadOnly === true;
                   return (
                     <td
-                      key={`${formatInteger(product.productId)}-${formatInteger(month.year)}-${formatInteger(month.month)}`}
+                      key={`${toIdValue(product.productId)}-${toIdValue(month.year)}-${toIdValue(month.month)}`}
                       className={`border border-border p-0 ${readOnly ? 'bg-muted/40' : ''} ${
                         cell?.hasConflict === true ? 'bg-amber-50 dark:bg-amber-950/20' : ''
                       }`}

@@ -1,13 +1,13 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { ReasonField } from '@shahyar/form-fields';
 import { Can, useCan } from '@shahyar/gmp';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { ChangeReasonField } from '../../../shared/form';
 import { ListPage, useListQueryState } from '../../../shared/list';
+import { CreateButton } from '../../../shared/ui';
 import { useOutcomeEffects, useSetOutcomeEffectActive, type IpqcOutcomeEffectView } from '../api';
 import { OutcomeEffectFormDialog } from '../components/effects/OutcomeEffectFormDialog';
 import { useEffectGridColumns } from '../components/effects/effectGridColumns';
@@ -32,20 +32,19 @@ export function OutcomeEffectsPage() {
   const columns = useEffectGridColumns(t);
   const list = useListQueryState(listQuery, false);
   return (
-    <ProvenanceProvider>
+    <>
       <ListPage
         title={t('ipqc.effects.title')}
         actions={
           <>
-            <ProvenanceToggle />
             <Can permission={IPQC_PERMISSIONS.effectManage}>
-              <Button
+              <CreateButton
                 onClick={() => {
                   setCreating(true);
                 }}
               >
                 {t('ipqc.effects.new')}
-              </Button>
+              </CreateButton>
             </Can>
           </>
         }
@@ -119,7 +118,7 @@ export function OutcomeEffectsPage() {
           closeLabel={t('app.close')}
         >
           {setActive.isError && <Alert variant="destructive">{problemMessage(setActive.error)}</Alert>}
-          <ReasonField id="ipqc-ef-off" value={reason} onChange={setReason} />
+          <ChangeReasonField id="ipqc-ef-off" value={reason} onChange={setReason} />
           <div className="flex justify-end gap-2">
             <Button
               variant="outline"
@@ -154,6 +153,6 @@ export function OutcomeEffectsPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </ProvenanceProvider>
+    </>
   );
 }

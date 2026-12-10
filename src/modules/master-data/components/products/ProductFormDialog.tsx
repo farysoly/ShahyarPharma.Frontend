@@ -2,10 +2,18 @@ import { formatInteger } from '@shahyar/lib';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { problemMessage } from '@shahyar/api';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { SYSTEM_AUDIT_REASON } from '../../../../shared/form';
+import { DataSourceCode } from '../../../../shared/dataSource';
+import {
+  ChangeReasonField,
+  formFooterClass,
+  formGridClass,
+  labelledFieldError,
+  setValueValidateOpts,
+  SYSTEM_AUDIT_REASON,
+} from '../../../../shared/form';
 import { useUpdateProduct, type ProductDetailView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
 import { emptyToNull, optionalInteger } from '../../formText';
@@ -37,15 +45,12 @@ export function ProductFormDialog({
       minShelfLifeForDispatchMonths: intText(product?.minShelfLifeForDispatchMonths ?? null),
       batchCodeToken: product?.batchCodeToken ?? '',
       categoryCode: product?.categoryCode ?? '',
-      dataSourceCode: product?.dataSourceCode ?? '',
-      isPlaceholder: product?.isPlaceholder ?? false,
       changeReason: SYSTEM_AUDIT_REASON,
     },
   });
-  const fieldMessage = (name: keyof ProductForm) => {
-    const m = form.formState.errors[name]?.message;
-    return m === undefined ? undefined : t(m);
-  };
+  const changeReason = useWatch({ control: form.control, name: 'changeReason' });
+  const fieldMessage = (name: keyof ProductForm, label: string, kind: 'enter' | 'select' = 'enter') =>
+    labelledFieldError(form.formState, name, label, t, kind);
   const onSubmit = form.handleSubmit((v) => {
     if (product === null) return;
     update.mutate(
@@ -60,8 +65,8 @@ export function ProductFormDialog({
           minShelfLifeForDispatchMonths: optionalInteger(v.minShelfLifeForDispatchMonths),
           batchCodeToken: emptyToNull(v.batchCodeToken),
           categoryCode: emptyToNull(v.categoryCode),
-          dataSourceCode: emptyToNull(v.dataSourceCode),
-          isPlaceholder: v.isPlaceholder,
+          dataSourceCode: DataSourceCode.Manual,
+          isPlaceholder: false,
           changeReason: emptyToNull(v.changeReason),
         },
       },
@@ -80,7 +85,7 @@ export function ProductFormDialog({
       <DialogContent title={t('masterData.product.edit')} closeLabel={t('app.close')}>
         {update.isError && <Alert variant="destructive">{problemMessage(update.error)}</Alert>}
         <form
-          className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2"
+          className={formGridClass}
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -88,7 +93,15 @@ export function ProductFormDialog({
           }}
         >
           <ProductPackagingFields control={form.control} fieldMessage={fieldMessage} />
-          <div className="flex justify-end gap-2">
+          <ChangeReasonField
+            id="md-prod-reason"
+            value={changeReason}
+            onChange={(v) => {
+              form.setValue('changeReason', v, setValueValidateOpts(form.formState, 'changeReason'));
+            }}
+            error={fieldMessage('changeReason', t('shared.reason.label'))}
+          />
+          <div className={formFooterClass}>
             <Button
               type="button"
               variant="outline"

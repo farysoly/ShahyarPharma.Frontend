@@ -1,8 +1,8 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { StatusBadge } from '@shahyar/gmp';
 import { Badge } from '@shahyar/ui';
 import { useMemo } from 'react';
 
+import { StatusChip } from '../../../../shared/ui';
 import type { IpqcQueueItemView } from '../../api';
 
 export function useQueueGridColumns(t: (k: string) => string): ColDef<IpqcQueueItemView>[] {
@@ -30,7 +30,7 @@ export function useQueueGridColumns(t: (k: string) => string): ColDef<IpqcQueueI
         headerName: t('ipqc.queue.status'),
         cellRenderer: (p: { data?: IpqcQueueItemView | undefined }) =>
           p.data?.statusCode === null || p.data === undefined ? null : (
-            <StatusBadge isActive label={p.data.statusCode} />
+            <StatusChip code={p.data.statusCode} />
           ),
       },
       {

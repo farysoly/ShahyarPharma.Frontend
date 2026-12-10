@@ -1,12 +1,13 @@
 import { problemMessage } from '@shahyar/api';
-import { ProvenanceProvider, ProvenanceToggle } from '@shahyar/compliance';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
-import { Link, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
+import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { useBatchReleaseChecklist, useReleaseDecisions, type IntegrityView } from '../api';
 import { ReleaseChecklistPanel } from '../components/release/ReleaseChecklistPanel';
 import { ReleaseDecisionDialog } from '../components/release/ReleaseDecisionDialog';
@@ -36,21 +37,27 @@ export function BatchReleasePage() {
     data !== undefined &&
     (data.batchStatusCode === 'REL' || data.batchStatusCode === 'REJ' || data.batchStatusCode === 'RWK');
   return (
-    <ProvenanceProvider>
+    <>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link to="/production/batches/$batchId" params={{ batchId: formatInteger(batchId) }}>
+          <BackToListLink to="/production/batches/$batchId" params={{ batchId: toIdValue(batchId) }}>
             {t('qa.release.back')}
-          </Link>
-          <ProvenanceToggle />
+          </BackToListLink>
         </div>
         <h1 className="text-xl font-bold">{t('qa.release.title')}</h1>
         {checklist.isPending && <Spinner label={t('app.loading')} />}
         {checklist.isError && <Alert variant="destructive">{problemMessage(checklist.error)}</Alert>}
         {data !== undefined && (
           <>
-            <p dir="ltr" className="font-mono">
-              {data.batchNumber ?? batchId} · {data.batchStatusCode}
+            <p className="flex flex-wrap items-center gap-2">
+              {data.batchNumber === null || data.batchNumber.trim() === '' ? (
+                t('qa.release.noBatchNumber')
+              ) : (
+                <span dir="ltr" className="font-mono">
+                  {data.batchNumber}
+                </span>
+              )}
+              {data.batchStatusCode !== null && <StatusChip code={data.batchStatusCode} />}
             </p>
             {decided ? (
               <Alert>{t('qa.release.alreadyDecided')}</Alert>
@@ -67,13 +74,14 @@ export function BatchReleasePage() {
                 <ul className="grid gap-1 text-sm">
                   {history.data.map((row) => (
                     <li key={row.id} className="flex flex-wrap gap-2">
-                      <span dir="ltr" className="font-mono">
-                        {row.decision}
+                      <span>
+                        {row.decision === 'RELEASE'
+                          ? t('qa.release.release')
+                          : row.decision === 'REJECT'
+                            ? t('qa.release.reject')
+                            : t('qa.release.rework')}
                       </span>
                       <span>{formatJalaliDateTime(row.decidedAtUtc)}</span>
-                      <span dir="ltr" className="font-mono">
-                        #{formatInteger(row.decidedById)}
-                      </span>
                     </li>
                   ))}
                 </ul>
@@ -127,6 +135,6 @@ export function BatchReleasePage() {
           </>
         )}
       </div>
-    </ProvenanceProvider>
+    </>
   );
 }

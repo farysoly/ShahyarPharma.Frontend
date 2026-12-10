@@ -26,7 +26,8 @@ export function LotSamplesSection({
   const [creating, setCreating] = useState(false);
   const samples = useSamples({ lotId, page: 1, pageSize: 100 });
   const columns = useSampleGridColumns(t);
-  const items = samples.data?.items ?? [];
+  const list = samples.isPlaceholderData ? undefined : samples.data?.items;
+  const items = list ?? [];
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">

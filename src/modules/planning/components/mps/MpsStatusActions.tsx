@@ -1,5 +1,6 @@
 import { Can } from '@shahyar/gmp';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionMps, type MpsVersionDetailView, type SignaturePayload } from '../../api';
 import { MPS_VERSION_ENTITY, PLANNING_PERMISSIONS } from '../../permissions';
@@ -13,6 +14,7 @@ export function MpsStatusActions({
   readonly mps: MpsVersionDetailView;
   readonly onRecordChanged: () => void;
 }) {
+  const { label } = useCodeLabel();
   const transition = useTransitionMps();
   return (
     <WorkflowPanel
@@ -21,7 +23,7 @@ export function MpsStatusActions({
           <TransitionActions
             integrity={mps.integrity}
             transitions={mps.allowedTransitions ?? []}
-            labelFor={(tr) => tr.code}
+            labelFor={(tr) => label('transition', tr.code)}
             pending={transition.isPending}
             onTransition={async (args: { code: string; reason: string; signature?: SignaturePayload }) => {
               await transition.mutateAsync({

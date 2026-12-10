@@ -21,9 +21,13 @@ export const workflowNav: readonly NavItem[] = [
 ];
 
 export { WORKFLOW_PERMISSIONS, STATUS_SET_ENTITY } from './permissions';
+export { WORKFLOW_SYSTEM_MEANINGS } from './limits';
 export const loadStatusSetsPage = () => import('./pages/StatusSetsPage');
 export const loadAuditTrailPage = () => import('./pages/AuditTrailPage');
 export { TransitionActions } from './components/TransitionActions';
+export type { OverlayParts, TransitionOverlayState } from './components/useTransitionOverlay';
+export { useTransitionOverlay } from './components/useTransitionOverlay';
 export { StatusTimeline } from './components/StatusTimeline';
 export { WorkflowPanel } from './components/WorkflowPanel';
 export { destinationStatus } from './destinationStatus';
+export { useStatusSet, useStatusSets } from './api';

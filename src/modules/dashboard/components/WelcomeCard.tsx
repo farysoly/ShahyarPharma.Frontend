@@ -9,7 +9,9 @@ import { INVENTORY_PERMISSIONS } from '../../inventory';
 import { PLANNING_PERMISSIONS } from '../../planning';
 import { PRODUCTION_PERMISSIONS } from '../../production';
 import { QUALITY_ASSURANCE_PERMISSIONS } from '../../quality-assurance';
+import { PURCHASING_PERMISSIONS } from '../../purchasing';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../quality-control';
+import { RECEIVING_PERMISSIONS } from '../../receiving';
 
 const SHORTCUTS = [
   { to: '/planning/mps', labelKey: 'dash.shortcut.mps', permission: PLANNING_PERMISSIONS.mpsView },
@@ -28,6 +30,16 @@ const SHORTCUTS = [
     to: '/quality-assurance/deviations',
     labelKey: 'dash.shortcut.deviations',
     permission: QUALITY_ASSURANCE_PERMISSIONS.deviationView,
+  },
+  {
+    to: '/receiving/grns',
+    labelKey: 'dash.shortcut.grns',
+    permission: RECEIVING_PERMISSIONS.grnView,
+  },
+  {
+    to: '/purchasing/requisitions',
+    labelKey: 'dash.shortcut.requisitions',
+    permission: PURCHASING_PERMISSIONS.requisitionView,
   },
 ] as const;
 
@@ -51,7 +63,7 @@ export function WelcomeCard() {
             <Link
               key={s.to}
               to={s.to}
-              className="rounded-lg bg-white/15 px-3 py-1.5 text-[12px] font-medium hover:bg-white/25"
+              className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-violet-950 hover:bg-violet-50"
             >
               {t(s.labelKey)}
             </Link>

@@ -6,6 +6,7 @@ import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { resolveChangeReason } from '../../../../shared/form';
 import { useStartProductionBatch } from '../../api';
 import { emptyToNull } from '../../formText';
 
@@ -84,7 +85,7 @@ function StartProductionBatchInner({
                   lineCode: emptyToNull(lineCode),
                   actualBatchSize: emptyToNull(actualBatchSize),
                   actualBatchSizeUnitId: parseIntegerText(unitId),
-                  changeReason: null,
+                  changeReason: resolveChangeReason(''),
                 },
               },
               {

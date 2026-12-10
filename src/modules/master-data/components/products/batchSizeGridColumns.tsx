@@ -2,25 +2,25 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useUnitName } from '../../../../shared/pickers';
 import type { AllowedBatchSizeView } from '../../api';
-import { PlaceholderBadge } from '../PlaceholderBadge';
 
 export function useBatchSizeGridColumns(t: (k: string) => string): ColDef<AllowedBatchSizeView>[] {
+  const { nameByCode } = useUnitName();
   return useMemo(
     () => [
       {
         colId: 'quantity',
         headerName: t('masterData.batchSize.quantity'),
+        cellClass: numericCellClass,
         cellRenderer: (p: { data?: AllowedBatchSizeView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          const qty = row.quantity === null ? '—' : formatDecimal(row.quantity);
+          const qty = emptyCell(row.quantity === null ? null : formatDecimal(row.quantity));
           return (
             <span>
-              {qty}{' '}
-              <span dir="ltr" className="font-mono">
-                {row.unitCode ?? ''}
-              </span>
+              {qty} {nameByCode(row.unitCode)}
             </span>
           );
         },
@@ -28,9 +28,10 @@ export function useBatchSizeGridColumns(t: (k: string) => string): ColDef<Allowe
       {
         colId: 'expectedYieldPct',
         headerName: t('masterData.batchSize.expectedYieldPct'),
+        cellClass: numericCellClass,
         valueGetter: (p: { data?: AllowedBatchSizeView | undefined }) =>
           p.data?.expectedYieldPct === null || p.data?.expectedYieldPct === undefined
-            ? '—'
+            ? emptyCell(null)
             : formatDecimal(p.data.expectedYieldPct),
       },
       {
@@ -39,13 +40,7 @@ export function useBatchSizeGridColumns(t: (k: string) => string): ColDef<Allowe
         valueGetter: (p: { data?: AllowedBatchSizeView | undefined }) =>
           p.data?.isDefault === true ? t('app.yes') : t('app.no'),
       },
-      {
-        colId: 'placeholder',
-        headerName: t('masterData.placeholder'),
-        cellRenderer: (p: { data?: AllowedBatchSizeView | undefined }) =>
-          p.data === undefined ? null : <PlaceholderBadge isPlaceholder={p.data.isPlaceholder} />,
-      },
     ],
-    [t],
+    [nameByCode, t],
   );
 }
