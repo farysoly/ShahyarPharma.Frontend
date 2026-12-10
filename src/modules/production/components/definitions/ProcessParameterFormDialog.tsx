@@ -11,6 +11,7 @@ import {
   systemAuditReason,
 } from '../../../../shared/form';
 import { toIdValue } from '../../../../shared/ids';
+import { UnitIdSelect } from '../../../../shared/pickers';
 import {
   useCreateProcessParameter,
   useUpdateProcessParameter,
@@ -89,7 +90,7 @@ function ProcessParameterFormInner({
         {
           id: stepId,
           parameterId: parameter.id,
-          rowVersion: parameter.rowVersion,
+          rowVersion: stepRowVersion,
           body: { ...fields(), code: code.trim(), changeReason: systemAuditReason(changeReason) },
         },
         {
@@ -128,16 +129,12 @@ function ProcessParameterFormInner({
             }}
           />
         </FormField>
-        <FormField id="prd-par-unit" label={t('production.parameters.unit')}>
-          <Input
-            className="font-mono"
-            dir="ltr"
-            value={unitId}
-            onChange={(e) => {
-              setUnitId(e.target.value);
-            }}
-          />
-        </FormField>
+        <UnitIdSelect
+          id="prd-par-unit"
+          label={t('production.parameters.unit')}
+          value={unitId}
+          onChange={setUnitId}
+        />
         <DecimalField
           id="prd-par-min"
           label={t('production.parameters.min')}

@@ -18,7 +18,7 @@ export const bomLineFormSchema = z.object({
   componentItemId: z.string().trim().min(1, REQUIRED),
   quantity: optionalDecimal,
   unitId: z.string(),
-  qtyBasisCode: z.string(),
+  qtyBasisCode: z.string().trim().min(1, REQUIRED),
   categoryCode: z.string(),
   lineRoleCode: z.string(),
   packLevelCode: z.string(),

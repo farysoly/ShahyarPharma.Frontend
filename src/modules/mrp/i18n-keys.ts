@@ -13,6 +13,7 @@ export const mrpFaMessages: Readonly<Record<string, string>> = {
   'mrp.runs.status': 'وضعیت',
   'mrp.runs.inventoryUnavailable': 'موجودی آزاد هنوز از انبار نمی‌آید (گام ۱د)؛ صفر فرض شد',
   'mrp.runs.useCurrentMps': 'برنامهٔ اصلی تولید تأییدشدهٔ جاری استفاده می‌شود',
+  'mrp.runs.explosionReasonUnknown': 'علت نامشخص',
   'mrp.results.title': 'نتایج برنامه‌ریزی نیاز مواد',
   'mrp.results.item': 'کالا',
   'mrp.results.month': 'ماه',
@@ -44,17 +45,17 @@ export const mrpFaMessages: Readonly<Record<string, string>> = {
   'error:mrp.run.explosion_unavailable':
     'اجرای برنامه‌ریزی نیاز مواد ممکن نیست: فرمول ساخت تأییدشده‌ای با ردیف مواد برای محصولات این برنامه وجود ندارد.',
   'error:mrp.run.product_not_in_catalog':
-    'محصول {{productCode}} در فهرست محصولات برنامه‌ریزی پیدا نشد (واحد پایهٔ محصول خالی است یا محصول ثبت نشده).',
+    'محصول یکی از بچ‌های برنامه‌ریزی‌شده در فهرست محصولات پیدا نشد (واحد پایهٔ محصول خالی است یا محصول ثبت نشده).',
   'error:mrp.run.batch_size_unresolved':
     'اندازهٔ بچ برای بچ‌های برنامه‌ریزی‌شدهٔ محصول {{productCode}} مشخص نیست یا غیرفعال شده است. اندازهٔ بچ را در بچ برنامه‌ریزی‌شده انتخاب کنید.',
   'error:mrp.run.formula_explosion_failed':
     'انفجار فرمول ساخت محصول {{productCode}} انجام نشد ({{explosionCode}}). صفحهٔ انفجار همان فرمول را ببینید.',
   'error:mrp.run.formula_masked':
-    'فرمول محصول {{productCode}} محرمانه است و قلم {{itemCode}} برای اجرای MRP قابل خواندن نیست.',
+    'فرمول محصول {{productCode}} محرمانه است و قلم {{itemCode}} برای اجرای برنامه‌ریزی نیاز مواد قابل خواندن نیست.',
   'error:mrp.run.leaf_base_unit_missing':
     'واحد پایهٔ قلم {{itemCode}} در فرمول محصول {{productCode}} مشخص نیست.',
   'error:mrp.run.item_planning_missing':
-    'قلم {{itemCode}} دادهٔ برنامه‌ریزی ندارد (واحد پایه خالی یا قلم placeholder است).',
+    'قلم {{itemCode}} دادهٔ برنامه‌ریزی ندارد (واحد پایه خالی یا قلم جای‌نگهدار است).',
   'error:mrp.run.no_approved_mps': 'هیچ نسخهٔ تأییدشده‌ای از برنامهٔ اصلی تولید نیست.',
   'error:mrp.run.mps_not_approved': 'این نسخهٔ برنامهٔ اصلی تولید هنوز تأیید نشده است.',
   'error:mrp.run.not_found': 'این اجرای برنامه‌ریزی نیاز مواد پیدا نشد. فهرست اجراها را باز کنید.',
@@ -76,5 +77,3 @@ export const mrpFaMessages: Readonly<Record<string, string>> = {
   'error:mrp.item.unit_precision_invalid':
     'تعداد رقم اعشار واحد کالا نامعتبر است. واحد سنجش کالا را در اطلاعات پایه اصلاح کنید.',
 };
-
-

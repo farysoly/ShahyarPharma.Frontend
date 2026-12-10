@@ -18,6 +18,8 @@ export function ProcessParametersEditor({ step }: { readonly step: ProcessStepDe
   const [selected, setSelected] = useState<ProcessParameterDefinitionView | null>(null);
   const columns = useParameterGridColumns(t);
   const rows = step.parameters;
+  const current =
+    selected === null ? null : (step.parameters.find((p) => p.id === selected.id) ?? null);
   return (
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -68,13 +70,13 @@ export function ProcessParametersEditor({ step }: { readonly step: ProcessStepDe
         parameter={null}
       />
       <ProcessParameterFormDialog
-        open={selected !== null}
+        open={current !== null}
         onOpenChange={(open) => {
           if (!open) setSelected(null);
         }}
         stepId={step.id}
         stepRowVersion={step.rowVersion}
-        parameter={selected}
+        parameter={current}
       />
     </section>
   );

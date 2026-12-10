@@ -1400,3 +1400,75 @@ seed `batch`: `PLANNED` آغازین است؛ شمارهٔ خالی همان `pl
 
 شش کلید `error:mrp.run.*` کنار `explosion_unavailable` در `src/modules/mrp/i18n-keys.ts` آمد؛ کدها با بک‌اند یکی‌اند (`product_not_in_catalog`، `batch_size_unresolved`، `formula_explosion_failed`، `formula_masked`، `leaf_base_unit_missing`، `item_planning_missing`). `errorText` پارامترهای problem را به `{{productCode}}` / `{{itemCode}}` / `{{explosionCode}}` می‌دهد. کلید قدیمی ماند.
 
+## FIX-PROCESS-PARAMS
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### بخش ۱ — فیلد «واحد» در فرم پارامتر مرحله
+
+**وضعیت:** اصلاح شد.
+
+`ProcessParameterFormDialog` فیلد واحد را از `Input` متنی به `UnitIdSelect` عوض کرد. شناسه `prd-par-unit`، برچسب `production.parameters.unit`، state رشته‌ای `unitId` و ارسال `parseIntegerText(unitId)` همان ماند. `font-mono` و `dir="ltr"` برداشته شد. جدول پارامترها از قبل `nameById(unitId)` است.
+
+### بخش ۲ — افزودن بُعد «زمان» و واحد «دقیقه»
+
+**وضعیت:** اصلاح شد (Backend: `db/base-data/0005_seed_time_unit.sql`).
+
+فرم `/reference/units` بُعد را از `LookupSelect` (`typeCode="unitDimensions"` → `cfg.UnitDimensions`) می‌خواند، نه فهرست ثابت داخل کد — از قبل درست بود.
+
+### بخش ۳ — خطای ۴۱۲ هنگام ویرایش پارامتر
+
+**وضعیت:** اصلاح شد.
+
+ویرایش پارامتر `If-Match` را از `parameter.rowVersion` به `stepRowVersion` (ریشهٔ aggregate) عوض کرد. بک‌اند دست نخورده است. `ProcessParametersEditor` پارامتر انتخاب‌شده را با `id` از `step.parameters` تازه پیدا می‌کند. بی‌اعتبارسازی کش از قبل درست بود.
+
+### بخش ۴ — «بحرانی» برای مرحله (نمایش، بدون ستون جدید)
+
+**وضعیت:** اصلاح شد.
+
+در جزئیات مرحله، اگر دست‌کم یک پارامتر فعال `isCritical` باشد نشان «مرحلهٔ بحرانی» و راهنمای کوتاه دیده می‌شود. ستون جدول مراحل و بک‌اند عوض نشد. `production.records.critical` («بحرانی») برای نشان مرحله کافی نبود؛ کلیدهای `production.definitions.criticalStep` و `criticalHint` اضافه شد.
+
+### بخش ۵ — باقی‌مانده‌های پیام‌های نیاز مواد
+
+**وضعیت:** اصلاح شد.
+
+`error:mrp.run.product_not_in_catalog` دیگر به `{{productCode}}` وابسته نیست. در `formula_masked` «MRP» و در `item_planning_missing` «placeholder» فارسی شدند. خط خالی اضافهٔ انتهای `i18n-keys.ts` برداشته شد. بک‌اند عوض نشد.
+
+## FIX-BOM-BASIS
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### الف — مبنای مقدار ردیف فرمول اجباری
+
+**وضعیت:** اصلاح شد.
+
+`qtyBasisCode` مثل `componentItemId` با `z.string().trim().min(1, REQUIRED)` اجباری شد (ساخت و ویرایش از همین object). LookupSelect مبنای مقدار (`id="md-bl-basis"`) ویژگی `required` گرفت. ستون دیتابیس NOT NULL نشد.
+
+### ب — جلوگیری از ارسال به بررسی (و تأیید) فرمول ناقص
+
+**وضعیت:** اصلاح شد.
+
+کلید `error:masterdata.bom.line_not_explosion_ready` با `{{itemCode}}` در `src/modules/master-data/i18n-keys.ts`. کد لاتین انفجار به فرانت فرستاده نمی‌شود.
+
+### ج — نمایش متن فارسی کد انفجار در پیام MRP
+
+**وضعیت:** اصلاح شد.
+
+`explosionReasonText` اگر خطا `mrp.run.formula_explosion_failed` باشد `explosionCode` را با `errorText` به فارسی برمی‌گرداند؛ اگر کلید نبود `mrp.runs.explosionReasonUnknown` («علت نامشخص»). پیام اصلی عوض نشد. فقط در `ExecuteMrpRunDialog` همین خطا نشان داده می‌شود.
+
+### د — تأیید نسخهٔ جدید فرمول بدون نقض ایندکس یکتا
+
+**وضعیت:** از قبل درست بود.
+
+کلید `error:masterdata.bom.approved_exists` («برای این کالا نسخهٔ تأییدشدهٔ دیگری وجود دارد.») از قبل در `i18n-keys.ts` بود. فرانت عوض نشد.
+
+## FIX-BOM-BASIS-2
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### ۱ — تبدیل CRLF به LF در explosionReasonText.ts
+
+**وضعیت:** اصلاح شد.
+
+پایان خط `src/modules/mrp/explosionReasonText.ts` از CRLF به LF تبدیل شد. بدون BOM؛ خط آخر خالی ماند. محتوا عوض نشد.
+

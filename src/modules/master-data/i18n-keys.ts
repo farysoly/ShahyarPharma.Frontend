@@ -231,6 +231,8 @@ export const masterDataI18nKeys = {
   'error:masterdata.bom.component_is_owner':
     'کالای جزء نمی‌تواند همان کالای خروجی فرمول باشد. جزء دیگری انتخاب کنید.',
   'error:masterdata.bom.percent_invalid': 'درصد اتلاف یا اضافه باید بین ۰ و ۱۰۰ باشد.',
+  'error:masterdata.bom.line_not_explosion_ready':
+    'ردیف کالای {{itemCode}} در این فرمول برای محاسبهٔ نیاز مواد کامل نیست. مبنای مقدار، مقدار، واحد و در صورت نیاز بسته‌بندی محصول را کامل کنید.',
   'error:masterdata.supplier.name_required': 'نام تأمین‌کننده الزامی است.',
   'error:masterdata.supplier.already_active': 'این تأمین‌کننده از قبل فعال است.',
   'error:masterdata.supplier.already_inactive': 'این تأمین‌کننده از قبل غیرفعال است.',

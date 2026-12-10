@@ -1,4 +1,3 @@
-import { problemMessage } from '@shahyar/api';
 import { IntegerField } from '@shahyar/form-fields';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useNavigate } from '@tanstack/react-router';
@@ -6,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useExecuteMrpRun } from '../../api';
+import { explosionReasonText } from '../../explosionReasonText';
 import { optionalInteger } from '../../optionalInteger';
 
 export function ExecuteMrpRunDialog({
@@ -43,7 +43,7 @@ export function ExecuteMrpRunDialog({
       }}
     >
       <DialogContent title={t('mrp.runs.execute')} closeLabel={t('app.close')}>
-        {execute.isError && <Alert variant="destructive">{problemMessage(execute.error)}</Alert>}
+        {execute.isError && <Alert variant="destructive">{explosionReasonText(execute.error)}</Alert>}
         <form
           className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2"
           noValidate

@@ -77,6 +77,7 @@ export function BomLineFormFields({
         onChange={(v) => {
           form.setValue('qtyBasisCode', v, setValueValidateOpts(form.formState, 'qtyBasisCode'));
         }}
+        required
         error={fieldMessage('qtyBasisCode', t('masterData.bomLine.basis'), 'select')}
       />
       <LookupSelect

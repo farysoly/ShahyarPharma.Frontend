@@ -2,7 +2,7 @@ import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Alert, Badge, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -132,28 +132,38 @@ export function ProcessDefinitionsPage() {
         />
         {selected !== undefined && (
           <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
-            <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(true);
-                  }}
-                >
-                  {t('production.definitions.edit')}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setToggling(true);
-                  }}
-                >
-                  {selected.isActive ? t('app.inactive') : t('app.active')}
-                </Button>
-              </div>
-            </Can>
+            <div className="flex flex-wrap items-center gap-2">
+              {selected.parameters.some((p) => p.isActive && p.isCritical) ? (
+                <>
+                  <Badge variant="warning">{t('production.definitions.criticalStep')}</Badge>
+                  <span className="text-muted-foreground text-sm">
+                    {t('production.definitions.criticalHint')}
+                  </span>
+                </>
+              ) : null}
+              <Can permission={PRODUCTION_PERMISSIONS.definitionManage}>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(true);
+                    }}
+                  >
+                    {t('production.definitions.edit')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setToggling(true);
+                    }}
+                  >
+                    {selected.isActive ? t('app.inactive') : t('app.active')}
+                  </Button>
+                </div>
+              </Can>
+            </div>
             <ProcessParametersEditor step={selected} />
           </div>
         )}

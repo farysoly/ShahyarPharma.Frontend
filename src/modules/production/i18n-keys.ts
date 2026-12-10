@@ -10,6 +10,9 @@ export const productionMessages = {
   'production.definitions.new': 'مرحلهٔ تازه',
   'production.definitions.selectProductFirst': 'اول محصول را انتخاب کنید',
   'production.definitions.edit': 'ویرایش مرحله',
+  'production.definitions.criticalStep': 'مرحلهٔ بحرانی',
+  'production.definitions.criticalHint':
+    'مرحله وقتی بحرانی است که دست‌کم یکی از پارامترهای فعال آن بحرانی باشد.',
   'production.definitions.active': 'فعال',
   'production.definitions.empty.title': 'هنوز مرحله‌ای تعریف نشده',
   'production.definitions.empty.text':
