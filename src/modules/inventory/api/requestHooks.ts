@@ -57,7 +57,8 @@ export function useFefoProposal(id: number | null) {
   return useQuery({
     queryKey: [...INVENTORY_KEY, 'requests', 'fefo', id],
     queryFn: ({ signal }) => getFefoProposal(id ?? 0, { signal }),
-    enabled: false,
+    enabled: id !== null,
+    refetchOnWindowFocus: false,
     staleTime: 0,
     gcTime: 0,
   });

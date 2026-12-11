@@ -9,6 +9,7 @@ import {
   transitionRequisition,
   updateRequisition,
 } from './clients';
+import { invalidatePurchasingQueries } from '../invalidateQueries';
 import { PURCHASING_KEY } from '../queryKeys';
 import type {
   CreatePurchaseRequisitionFromMrpRequest,
@@ -20,7 +21,7 @@ import type {
 
 function useInvalidatePurchasing() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PURCHASING_KEY });
+  return () => invalidatePurchasingQueries(queryClient);
 }
 
 /** @api-hook purchasing_listPurchaseRequisitions */

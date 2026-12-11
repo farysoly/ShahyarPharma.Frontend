@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '../../../../shared/list';
 import { useTestResults, type SampleView, type TestResultView } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
-import { staticGrid } from '../../staticGrid';
+import { staticGrid, staticGridShellClass, staticGridShellStyle } from '../../staticGrid';
 import { OosFormDialog } from '../oos/OosFormDialog';
 import { TestResultFormDialog } from './TestResultFormDialog';
 import { useResultGridColumns } from './resultGridColumns';
@@ -25,11 +25,14 @@ export function SampleResultsSection({
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<TestResultView | null>(null);
   const [oosFor, setOosFor] = useState<TestResultView | null>(null);
-  const results = useTestResults({
-    ...(sample === null ? {} : { sampleId: sample.id }),
-    page: 1,
-    pageSize: 100,
-  });
+  const results = useTestResults(
+    {
+      sampleId: sample?.id ?? 0,
+      page: 1,
+      pageSize: 100,
+    },
+    sample !== null,
+  );
   const columns = useResultGridColumns(t);
   const items = results.isPlaceholderData ? [] : (results.data?.items ?? []);
   const total = results.isPlaceholderData ? 0 : (results.data?.total ?? items.length);
@@ -75,18 +78,20 @@ export function SampleResultsSection({
             : {})}
         />
       ) : (
-        <DataGrid<TestResultView>
-          columns={columns}
-          rows={items}
-          total={total}
-          query={staticGrid(total)}
-          onQueryChange={() => undefined}
-          rowId={(r) => String(r.id)}
-          loading={results.isFetching || results.isPlaceholderData}
-          onRowClicked={(row) => {
-            if (!row.hasOos) setEditing(row);
-          }}
-        />
+        <div className={staticGridShellClass} style={staticGridShellStyle(items.length)}>
+          <DataGrid<TestResultView>
+            columns={columns}
+            rows={items}
+            total={total}
+            query={staticGrid(total)}
+            onQueryChange={() => undefined}
+            rowId={(r) => String(r.id)}
+            loading={results.isFetching && !results.isPlaceholderData}
+            onRowClicked={(row) => {
+              if (!row.hasOos) setEditing(row);
+            }}
+          />
+        </div>
       )}
       <div className="flex flex-wrap gap-2">
         {items

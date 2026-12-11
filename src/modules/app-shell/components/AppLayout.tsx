@@ -1,5 +1,5 @@
-﻿import { Navigate, Outlet, useMatches, useNavigate, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { Navigate, Outlet, useMatches, useNavigate, useRouterState } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { isApiError, onUnauthenticated } from '@shahyar/api';
@@ -7,7 +7,14 @@ import { Forbidden, PermissionsProvider } from '@shahyar/gmp';
 import type { NavItem } from '@shahyar/lib';
 import { Alert, Spinner } from '@shahyar/ui';
 
-import { useForgetShellSession, useShellLogout, useShellPermissions, useShellSession } from '../api/session';
+import { SuccessToastHost } from '../../../shared/ui';
+import {
+  useForgetShellSession,
+  useShellLogout,
+  useShellPermissions,
+  useShellSession,
+} from '../api/session';
+import { SESSION_ENDED_REASON } from '../sessionEndedReason';
 import { CommandPalette } from './CommandPalette';
 import { groupNav } from './nav-groups';
 import { HeaderBar } from './HeaderBar';
@@ -31,12 +38,16 @@ export function AppLayout({ nav }: { readonly nav: readonly NavItem[] }) {
   const forget = useForgetShellSession();
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
+  const sessionEndedRef = useRef(false);
 
   useEffect(
     () =>
-      onUnauthenticated((code) => {
+      onUnauthenticated(() => {
+        sessionEndedRef.current = true;
+        setSessionEnded(true);
         forget();
-        void navigate({ to: '/login', search: { reason: code } });
+        void navigate({ to: '/login', search: { reason: SESSION_ENDED_REASON } });
       }),
     [forget, navigate],
   );
@@ -55,9 +66,14 @@ export function AppLayout({ nav }: { readonly nav: readonly NavItem[] }) {
     };
   }, []);
 
+  if (
+    sessionEnded ||
+    sessionEndedRef.current ||
+    (session.isError && isApiError(session.error) && session.error.status === 401)
+  ) {
+    return <Navigate to="/login" search={{ reason: SESSION_ENDED_REASON }} />;
+  }
   if (session.isError) {
-    if (isApiError(session.error) && session.error.status === 401)
-      return <Navigate to="/login" search={{}} />;
     return (
       <Alert variant="destructive" className="m-8 w-auto">
         {t('app.error')}
@@ -121,6 +137,7 @@ export function AppLayout({ nav }: { readonly nav: readonly NavItem[] }) {
             }}
           />
         )}
+        <SuccessToastHost />
       </div>
     </PermissionsProvider>
   );

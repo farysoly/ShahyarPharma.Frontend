@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { finishedGoodsIfMatch } from '../http-helpers';
+import { invalidateFinishedGoodsQueries } from '../invalidateQueries';
 import { FINISHED_GOODS_KEY } from '../queryKeys';
 import {
   createExitRequest,
@@ -18,7 +19,7 @@ import type {
 
 function useInvalidateFg() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: FINISHED_GOODS_KEY });
+  return () => invalidateFinishedGoodsQueries(queryClient);
 }
 
 /** @api-hook finished_goods_searchExitRequests */

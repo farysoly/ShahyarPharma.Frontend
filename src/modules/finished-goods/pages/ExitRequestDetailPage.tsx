@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { toIdValue } from '../../../shared/ids';
 import { entityLabel } from '../../../shared/labels';
 import { useEntityLabels } from '../../../shared/pickers';
-import { BackToListLink, StatusChip } from '../../../shared/ui';
+import { BackToListLink, showSuccessToast, StatusChip } from '../../../shared/ui';
 import { useCreateDeliveryNote, useDeliveryNotes, useExitRequest } from '../api';
 import { EditExitRequestDialog } from '../components/exit/EditExitRequestDialog';
 import { ExitRequestStatusActions } from '../components/exit/ExitRequestStatusActions';
@@ -108,6 +108,7 @@ export function ExitRequestDetailPage() {
                           { exitRequestId: data.id },
                           {
                             onSuccess: (created) => {
+                              showSuccessToast(t('fg.delivery.created'));
                               void navigate({
                                 to: '/finished-goods/delivery-notes/$deliveryNoteId',
                                 params: { deliveryNoteId: toIdValue(created.id) },

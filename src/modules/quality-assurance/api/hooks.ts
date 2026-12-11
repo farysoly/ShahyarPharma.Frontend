@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { qualityAssuranceIfMatch } from '../http-helpers';
+import { invalidateQualityAssuranceQueries } from '../invalidateQueries';
 import { QUALITY_ASSURANCE_KEY } from '../queryKeys';
 import {
   allowMinorRelease,
@@ -29,7 +30,7 @@ import type {
 
 function useInvalidateQa() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: QUALITY_ASSURANCE_KEY });
+  return () => invalidateQualityAssuranceQueries(queryClient);
 }
 
 /** @api-hook quality_assurance_searchDeviations */

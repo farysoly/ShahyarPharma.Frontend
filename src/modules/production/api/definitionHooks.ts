@@ -10,7 +10,8 @@ import {
   updateProcessDefinition,
   updateProcessParameter,
 } from './clients';
-import { PRODUCTION_DEFINITIONS_KEY, PRODUCTION_KEY } from '../queryKeys';
+import { invalidateProductionQueries } from '../invalidateQueries';
+import { PRODUCTION_DEFINITIONS_KEY } from '../queryKeys';
 import type {
   CreateProcessParameterDefinitionRequest,
   CreateProcessStepDefinitionCommand,
@@ -22,7 +23,7 @@ import type {
 
 function useInvalidateProduction() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PRODUCTION_KEY });
+  return () => invalidateProductionQueries(queryClient);
 }
 
 /** @api-hook production_listProcessDefinitions */

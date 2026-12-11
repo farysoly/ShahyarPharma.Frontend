@@ -5,9 +5,9 @@ import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { useLotQcDecisions, useTestResults } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
-import { decisionKindLabelKey } from './decisionKindLabelKey';
 import { QcDecisionDialog } from './QcDecisionDialog';
 
 export function QcDecisionPanel({
@@ -20,6 +20,7 @@ export function QcDecisionPanel({
   readonly integrity: { readonly version: number; readonly hash: string } | null;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const history = useLotQcDecisions(lotId);
   const results = useTestResults({ lotId, page: 1, pageSize: 1 });
   const noResults = results.isSuccess && !results.isPlaceholderData && results.data.total === 0;
@@ -61,10 +62,10 @@ export function QcDecisionPanel({
       <h3 className="font-semibold">{t('qc.decision.history')}</h3>
       <ul className="grid gap-2 text-sm">
         {(history.data ?? []).map((row) => {
-          const decisionKey = decisionKindLabelKey(row.decision);
+          const decisionText = label('qcDecision', row.decision);
           return (
             <li key={row.id} className="flex flex-wrap gap-2 rounded-md border border-border p-2">
-              <span>{decisionKey === null ? '—' : t(decisionKey)}</span>
+              <span>{decisionText === '' ? '—' : decisionText}</span>
               <span>{row.assay === null ? '' : formatDecimal(row.assay)}</span>
               <span>{row.retestDate === null ? '' : formatJalaliDate(row.retestDate)}</span>
               <span>{row.reason ?? ''}</span>

@@ -231,4 +231,6 @@ export const workflowLabelMessagesFa: Readonly<Record<string, string>> = {
   'entityType.Reference.LookupItem': 'مقدار فهرست پایه',
   'entityType.Reference.NumberSeries': 'سری شماره‌گذاری',
   'entityType.Reference.UnitConversion': 'تبدیل واحد',
+  'qcDecision.RELEASE': 'آزادسازی',
+  'qcDecision.REJECT': 'رد',
 };

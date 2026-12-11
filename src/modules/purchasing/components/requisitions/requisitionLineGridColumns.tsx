@@ -2,9 +2,40 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { entityLabel } from '../../../../shared/labels';
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
 import type { PurchaseRequisitionLineView } from '../../api';
+
+function hasText(value: string | null | undefined): boolean {
+  return (value?.trim() ?? '') !== '';
+}
+
+function itemDisplay(
+  row: PurchaseRequisitionLineView,
+  itemLabel: (id: number | null | undefined) => string,
+): string {
+  if (hasText(row.itemName)) {
+    return entityLabel(row.itemName, row.itemCode);
+  }
+
+  return itemLabel(row.itemId);
+}
+
+function supplierDisplay(
+  row: PurchaseRequisitionLineView,
+  supplierLabel: (id: number | null | undefined) => string,
+): string | null {
+  if (row.suggestedSupplierId === null) {
+    return null;
+  }
+
+  if (hasText(row.suggestedSupplierName)) {
+    return entityLabel(row.suggestedSupplierName);
+  }
+
+  return supplierLabel(row.suggestedSupplierId);
+}
 
 export function useRequisitionLineGridColumns(
   t: (k: string) => string,
@@ -12,8 +43,12 @@ export function useRequisitionLineGridColumns(
 ): ColDef<PurchaseRequisitionLineView>[] {
   const { nameById } = useUnitName();
   const { itemLabel, supplierLabel } = useEntityLabels({
-    itemIds: rows.map((row) => row.itemId),
-    supplierIds: rows.flatMap((row) => (row.suggestedSupplierId === null ? [] : [row.suggestedSupplierId])),
+    itemIds: rows.filter((row) => !hasText(row.itemName)).map((row) => row.itemId),
+    supplierIds: rows.flatMap((row) =>
+      row.suggestedSupplierId === null || hasText(row.suggestedSupplierName)
+        ? []
+        : [row.suggestedSupplierId],
+    ),
   });
   return useMemo(
     () => [
@@ -21,7 +56,7 @@ export function useRequisitionLineGridColumns(
         field: 'itemId',
         headerName: t('purchasing.requisition.item'),
         cellRenderer: (p: { data?: PurchaseRequisitionLineView | undefined }) =>
-          p.data === undefined ? null : itemLabel(p.data.itemId),
+          p.data === undefined ? null : itemDisplay(p.data, itemLabel),
       },
       {
         field: 'qty',
@@ -50,9 +85,7 @@ export function useRequisitionLineGridColumns(
         field: 'suggestedSupplierId',
         headerName: t('purchasing.requisition.suggestedSupplier'),
         cellRenderer: (p: { data?: PurchaseRequisitionLineView | undefined }) =>
-          p.data === undefined || p.data.suggestedSupplierId === null
-            ? null
-            : supplierLabel(p.data.suggestedSupplierId),
+          p.data === undefined ? null : supplierDisplay(p.data, supplierLabel),
       },
     ],
     [itemLabel, nameById, supplierLabel, t],

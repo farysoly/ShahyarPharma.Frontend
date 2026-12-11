@@ -1,10 +1,12 @@
 import { DecimalField } from '@shahyar/form-fields';
-import { formatDecimal } from '@shahyar/lib';
+import { formatDecimal, parseIntegerText } from '@shahyar/lib';
 import { Alert, Badge } from '@shahyar/ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
 import { entityLabel } from '../../../../shared/labels';
+import { ItemPicker } from '../../../../shared/pickers';
 import type { PackagingPrintedItemInput, PackagingPrintedItemView } from '../../api';
 
 export function PrintedItemsEditor({
@@ -14,39 +16,54 @@ export function PrintedItemsEditor({
 }: {
   readonly items: readonly PackagingPrintedItemView[];
   readonly hasPrintedMismatch: boolean;
-  readonly onChange: (rows: PackagingPrintedItemInput[]) => void;
+  readonly onChange: (rows: PackagingPrintedItemView[]) => void;
 }) {
   const { t } = useTranslation();
+  const [newItemId, setNewItemId] = useState('');
   const update = (index: number, patch: Partial<PackagingPrintedItemInput>) => {
     onChange(
-      items.map((row, i) => ({
-        itemId: row.itemId,
-        consumedQty: i === index && patch.consumedQty !== undefined ? patch.consumedQty : row.consumedQty,
-        wasteQty: i === index && patch.wasteQty !== undefined ? patch.wasteQty : row.wasteQty,
-        returnedQty: i === index && patch.returnedQty !== undefined ? patch.returnedQty : row.returnedQty,
-        unitId: row.unitId,
-        issuedQty: row.issuedQty,
-      })),
+      items.map((row, i) =>
+        i !== index
+          ? row
+          : {
+              ...row,
+              consumedQty: patch.consumedQty ?? row.consumedQty,
+              wasteQty: patch.wasteQty ?? row.wasteQty,
+              returnedQty: patch.returnedQty ?? row.returnedQty,
+              issuedQty: patch.issuedQty === undefined ? row.issuedQty : patch.issuedQty,
+            },
+      ),
     );
   };
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
+    <div className="grid gap-3">
       <h3 className="font-semibold">{t('production.packaging.printed')}</h3>
       {hasPrintedMismatch && <Alert variant="warning">{t('production.packaging.mismatch')}</Alert>}
+      {items.length === 0 && (
+        <p className="text-sm text-muted-foreground">{t('production.packaging.printedEmpty')}</p>
+      )}
       {items.map((row, index) => (
         <div key={row.itemId} className="grid gap-2 rounded-md border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>{entityLabel(row.itemName, row.itemCode)}</span>
-            <span>
-              {t('production.packaging.issued')}: {formatDecimal(row.issuedQty)}
-            </span>
+            <span>{entityLabel(row.itemName, row.itemCode) || toIdValue(row.itemId)}</span>
             {row.issuedQty === null && (
               <Badge variant="warning">{t('production.packaging.issuedUnknown')}</Badge>
             )}
-            <span>
-              {t('production.packaging.difference')}: {formatDecimal(row.difference)}
-            </span>
+            {row.difference !== null && row.difference !== '' && (
+              <span>
+                {t('production.packaging.difference')}: {formatDecimal(row.difference)}
+              </span>
+            )}
           </div>
+          <DecimalField
+            id={`prd-pi-i-${toIdValue(row.itemId)}`}
+            label={t('production.packaging.issued')}
+            kind="quantity"
+            value={row.issuedQty ?? ''}
+            onChange={(v) => {
+              update(index, { issuedQty: v === '' ? null : v });
+            }}
+          />
           <DecimalField
             id={`prd-pi-c-${toIdValue(row.itemId)}`}
             label={t('production.packaging.consumed')}
@@ -76,6 +93,37 @@ export function PrintedItemsEditor({
           />
         </div>
       ))}
+      <ItemPicker
+        id="prd-pi-add"
+        label={t('production.packaging.addPrinted')}
+        value={newItemId}
+        excludeItemIds={items.map((row) => row.itemId)}
+        onChange={setNewItemId}
+        onItemChosen={(item) => {
+          const itemId = parseIntegerText(item.itemId);
+          const unitId = parseIntegerText(item.baseUnitId);
+          if (itemId === null || unitId === null || unitId <= 0) {
+            return;
+          }
+          if (items.some((row) => row.itemId === itemId)) {
+            setNewItemId('');
+            return;
+          }
+          onChange([
+            ...items,
+            {
+              itemId,
+              issuedQty: null,
+              consumedQty: '0',
+              wasteQty: '0',
+              returnedQty: '0',
+              unitId,
+              difference: null,
+            },
+          ]);
+          setNewItemId('');
+        }}
+      />
     </div>
   );
 }

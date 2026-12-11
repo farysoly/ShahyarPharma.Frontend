@@ -18,11 +18,12 @@ function useInvalidateQc() {
 }
 
 /** @api-hook quality_control_listTestResults */
-export function useTestResults(params: QualityControlListTestResultsParams) {
+export function useTestResults(params: QualityControlListTestResultsParams, enabled = true) {
   return useQuery({
     queryKey: [...QC_KEY, 'results', 'list', params],
     queryFn: ({ signal }) => listTestResults(params, { signal }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 

@@ -12,12 +12,13 @@ import {
   updateYieldSettings,
   type UpdateYieldSettingsRequest,
 } from './clients';
+import { invalidateProductionQueries } from '../invalidateQueries';
 import { PRODUCTION_BATCHES_KEY, PRODUCTION_KEY } from '../queryKeys';
 import type { PlaceHoldRequest, ReleaseHoldRequest, SavePackagingRequest } from './types';
 
 function useInvalidateProduction() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PRODUCTION_KEY });
+  return () => invalidateProductionQueries(queryClient);
 }
 
 /** @api-hook production_getPackaging */

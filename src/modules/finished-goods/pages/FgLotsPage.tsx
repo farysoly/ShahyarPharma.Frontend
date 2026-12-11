@@ -1,8 +1,10 @@
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { useCan } from '@shahyar/gmp';
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -15,14 +17,19 @@ import { PRODUCTION_PERMISSIONS } from '../../production';
 import { useFgLots, type FgLotView } from '../api';
 import { FgLotDetailsSheet } from '../components/lots/FgLotDetailsSheet';
 import { useFgLotGridColumns } from '../components/lots/fgLotGridColumns';
+import { integerFromUnknown } from '../formText';
+import { FG_LOT_ENTITY } from '../permissions';
 
 export function FgLotsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const canViewBatches = useCan(PRODUCTION_PERMISSIONS.batchView);
+  const selected =
+    integerFromUnknown(useParams({ strict: false }), 'lotId') ??
+    integerFromUnknown(useSearch({ strict: false }), 'id');
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'number' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [statusCode, setStatusCode] = useState('');
-  const [selected, setSelected] = useState<number | null>(null);
   const lots = useFgLots({
     page: query.page,
     pageSize: query.pageSize,
@@ -70,7 +77,7 @@ export function FgLotsPage() {
             />
             <StatusFilter
               id="fg-lot-status"
-              entityType="FinishedGoods.Lot"
+              entityType={FG_LOT_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);
@@ -89,14 +96,17 @@ export function FgLotsPage() {
           rowId={(r) => String(r.id)}
           loading={lots.isFetching}
           onRowClicked={(r) => {
-            setSelected(r.id);
+            void navigate({
+              to: '/finished-goods/lots/$lotId',
+              params: { lotId: toIdValue(r.id) },
+            });
           }}
         />
       </ListPage>
       <FgLotDetailsSheet
         id={selected}
         onClose={() => {
-          setSelected(null);
+          void navigate({ to: '/finished-goods/lots' });
         }}
       />
     </>

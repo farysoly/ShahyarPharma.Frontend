@@ -8,6 +8,8 @@
 export type PlanningListMpsPlannedBatchesParams = {
   mpsVersionId?: number;
   statusCode?: string;
+  plannedYear?: number;
+  plannedMonth?: number;
   page?: number;
   pageSize?: number;
   sort?: string;

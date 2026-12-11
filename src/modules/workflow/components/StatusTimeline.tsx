@@ -33,13 +33,13 @@ export function StatusTimeline({
   if (!allowed) {
     return null;
   }
-  if (query.isPending) {
+  if (query.isPending || (query.isFetching && rows.length === 0)) {
     return <Spinner label={t('app.loading')} />;
   }
   if (query.isError) {
     return <Alert variant="destructive">{problemMessage(query.error)}</Alert>;
   }
-  if (rows.length === 0) {
+  if (query.isSuccess && !query.isFetching && rows.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('workflow.noHistory')}</p>;
   }
 

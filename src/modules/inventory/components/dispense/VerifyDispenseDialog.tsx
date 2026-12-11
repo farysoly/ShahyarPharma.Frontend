@@ -31,10 +31,16 @@ export function VerifyDispenseDialog({
     verify.error.code === 'inventory.dispense.same_user_verifier';
   const integrity = record.integrity;
   const onSign = async (signature: SignaturePayload) => {
+    const explanation = (signature.reason ?? '').trim();
     await verify.mutateAsync({
       id: record.id,
       rowVersion: record.rowVersion,
-      body: { signature: toSignatureRequest(signature) },
+      body: {
+        signature: toSignatureRequest({
+          ...signature,
+          reason: explanation === '' ? reason.trim() : explanation,
+        }),
+      },
     });
     setSignOpen(false);
     onOpenChange(false);

@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { planningIfMatch } from '../http-helpers';
 import { listMpsPlannedBatches, listPlannedBatches, transitionPlannedBatch } from './clients';
+import { invalidatePlanningQueries } from '../invalidateQueries';
 import { PLANNING_KEY } from '../queryKeys';
 import type {
   PlanningListMpsPlannedBatchesParams,
@@ -11,7 +12,7 @@ import type {
 
 function useInvalidatePlanning() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PLANNING_KEY });
+  return () => invalidatePlanningQueries(queryClient);
 }
 
 /** @api-hook planning_listPlannedBatches */

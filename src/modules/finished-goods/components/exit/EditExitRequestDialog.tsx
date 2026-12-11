@@ -80,7 +80,11 @@ export function EditExitRequestDialog({
               required
               value={line.productId}
               onChange={(productId) => {
-                setLines((rows) => rows.map((row, i) => (i === index ? { ...row, productId } : row)));
+                setLines((rows) =>
+                  rows.map((row, i) =>
+                    i === index ? { ...row, productId, unitId: '', unitLoadFailed: false } : row,
+                  ),
+                );
               }}
               onItemChosen={(chosen) => {
                 setLines((rows) =>
@@ -89,8 +93,8 @@ export function EditExitRequestDialog({
                       ? {
                           ...row,
                           productId: chosen.itemId,
-                          unitId: chosen.baseUnitId,
-                          unitLoadFailed: chosen.baseUnitLoadFailed === true && chosen.baseUnitId === '',
+                          unitId: chosen.unitId,
+                          unitLoadFailed: chosen.baseUnitLoadFailed === true && chosen.unitId === '',
                         }
                       : row,
                   ),

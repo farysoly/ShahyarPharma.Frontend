@@ -37,7 +37,8 @@ export function useProcessRecordGridColumns(t: (k: string) => string): ColDef<Pr
       {
         field: 'checkedByName',
         headerName: t('production.records.checkedBy'),
-        valueFormatter: (p: { data?: ProcessRecordView | undefined }) =>
+        valueGetter: (p: { data?: ProcessRecordView | undefined }) => p.data?.checkedByName,
+        cellRenderer: (p: { data?: ProcessRecordView | undefined }) =>
           emptyCell(p.data?.checkedByName),
       },
       {

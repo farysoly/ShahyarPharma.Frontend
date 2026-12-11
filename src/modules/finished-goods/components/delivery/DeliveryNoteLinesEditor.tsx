@@ -1,10 +1,10 @@
 import { isApiError, problemMessage } from '@shahyar/api';
-import { formatDecimal } from '@shahyar/lib';
+import { formatDecimal, parseIntegerText } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ChangeReasonField } from '../../../../shared/form';
+import { ChangeReasonField, resolveChangeReason } from '../../../../shared/form';
 import { toIdValue } from '../../../../shared/ids';
 import { entityLabel } from '../../../../shared/labels';
 import {
@@ -39,6 +39,16 @@ function fromProposal(proposal: AllocateDeliveryNoteResult): DnLineDraft[] {
   );
 }
 
+function candidatesForLine(
+  proposal: AllocateDeliveryNoteResult | undefined,
+  exitRequestLineId: number,
+) {
+  if (proposal === undefined) {
+    return undefined;
+  }
+  return proposal.lines.find((row) => row.exitRequestLineId === exitRequestLineId)?.candidates ?? [];
+}
+
 export function DeliveryNoteLinesEditor({
   note,
   request,
@@ -56,6 +66,7 @@ export function DeliveryNoteLinesEditor({
   const save = useSaveDeliveryNoteLines();
   const [drafts, setDrafts] = useState<DnLineDraft[]>(() => fromNote(note));
   const [changeReason, setChangeReason] = useState('');
+  const isFirstSave = note.lines.every((line) => line.isCancelled);
   const needsReason =
     save.isError &&
     isApiError(save.error) &&
@@ -92,6 +103,12 @@ export function DeliveryNoteLinesEditor({
                 draft={draft}
                 index={index}
                 productId={toIdValue(line.productId)}
+                selectedLotIds={drafts
+                  .filter((row) => row.exitRequestLineId === line.id)
+                  .map((row) => parseIntegerText(row.fgLotId))
+                  .filter((id): id is number => id !== null)}
+                candidates={candidatesForLine(proposal, line.id)}
+                forceReason={needsReason}
                 onChange={(next) => {
                   setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
                 }}
@@ -102,12 +119,14 @@ export function DeliveryNoteLinesEditor({
             ))}
         </div>
       ))}
-      <ChangeReasonField
-        id="dn-reason"
-        label={t('fg.delivery.changeReason')}
-        value={changeReason}
-        onChange={setChangeReason}
-      />
+      {isFirstSave ? null : (
+        <ChangeReasonField
+          id="dn-reason"
+          label={t('fg.delivery.changeReason')}
+          value={changeReason}
+          onChange={setChangeReason}
+        />
+      )}
       <div className="flex flex-wrap justify-end gap-2">
         {proposal !== undefined && (
           <Button
@@ -130,7 +149,7 @@ export function DeliveryNoteLinesEditor({
                 rowVersion: note.rowVersion,
                 body: {
                   dispatchDate,
-                  changeReason: emptyToNull(changeReason) ?? t('fg.delivery.saveLines'),
+                  changeReason: resolveChangeReason(changeReason),
                   lines: drafts.map((d, i) => ({
                     lineNo: i + 1,
                     exitRequestLineId: d.exitRequestLineId,

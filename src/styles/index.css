@@ -514,3 +514,8 @@ label {
   box-shadow: none;
   filter: none;
 }
+
+/* Embedded QC results grid: shrink Platform DataGrid h-[32rem] to the row-count variable. */
+.sp-static-grid .h-\[32rem\] {
+  height: var(--sp-grid-h);
+}

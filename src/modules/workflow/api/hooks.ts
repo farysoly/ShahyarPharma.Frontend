@@ -35,8 +35,7 @@ import type {
   DeactivateTransitionRequest,
 } from './types';
 import { workflowIfMatch } from '../http-helpers';
-
-const WORKFLOW_KEY = ['workflow'] as const;
+import { WORKFLOW_HISTORY_KEY, WORKFLOW_KEY } from '../queryKeys';
 
 /** @api-hook workflow_listStatusSets */
 export function useStatusSets(params: WorkflowListStatusSetsParams, enabled = true) {
@@ -238,7 +237,7 @@ export function useStatusHistory(
   enabled = true,
 ) {
   return useQuery({
-    queryKey: [...WORKFLOW_KEY, 'history', entityType, entityId, params],
+    queryKey: [...WORKFLOW_HISTORY_KEY, entityType, entityId, params],
     queryFn: ({ signal }) => getStatusHistory(entityType, entityId ?? 0, params, { signal }),
     enabled: enabled && entityId !== null,
   });

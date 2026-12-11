@@ -29,6 +29,9 @@ async function openHtmlPrint(path: string): Promise<void> {
     } catch {
       /* HTML or empty body */
     }
+    if (response.status === 401) {
+      window.location.assign('/login?reason=session_ended');
+    }
     throw problemFromResponse(response, body);
   }
   const html = await response.text();

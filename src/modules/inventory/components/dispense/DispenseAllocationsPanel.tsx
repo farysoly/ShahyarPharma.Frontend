@@ -1,4 +1,4 @@
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { Can } from '@shahyar/gmp';
 import { Badge, Button } from '@shahyar/ui';
 import { useState } from 'react';
@@ -15,9 +15,11 @@ import { VerifyDispenseDialog } from './VerifyDispenseDialog';
 export function DispenseAllocationsPanel({
   request,
   records,
+  weighingEnabled,
 }: {
   readonly request: MaterialRequestView;
   readonly records: readonly DispenseRecordView[];
+  readonly weighingEnabled: boolean;
 }) {
   const { t } = useTranslation();
   const { itemLabel } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
@@ -44,7 +46,7 @@ export function DispenseAllocationsPanel({
             <span>
               {t('inventory.allocation.lot')}:{' '}
               <span dir="ltr" className="font-mono">
-                {formatInteger(alloc.lotId)}
+                {alloc.lotNumber}
               </span>
             </span>
             <span>
@@ -66,6 +68,7 @@ export function DispenseAllocationsPanel({
               <Can permission={INVENTORY_PERMISSIONS.dispensePerform}>
                 <Button
                   size="sm"
+                  disabled={!weighingEnabled}
                   onClick={() => {
                     setAuthorAlloc({ id: alloc.id, lotId: alloc.lotId, containerId: alloc.containerId });
                   }}

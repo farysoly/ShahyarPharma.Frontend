@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { planningIfMatch } from '../http-helpers';
 import { calculateMps, createMps, getMps, listMps, transitionMps, updateMpsLines } from './clients';
+import { invalidatePlanningQueries } from '../invalidateQueries';
 import { PLANNING_KEY } from '../queryKeys';
 import type {
   CreateMpsVersionCommand,
@@ -12,7 +13,7 @@ import type {
 
 function useInvalidatePlanning() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PLANNING_KEY });
+  return () => invalidatePlanningQueries(queryClient);
 }
 
 /** @api-hook planning_listMps */

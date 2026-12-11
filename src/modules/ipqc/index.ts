@@ -15,6 +15,7 @@ export const ipqcNav: readonly NavItem[] = [
 
 export { IPQC_PERMISSIONS, IPQC_DECISION_ENTITY } from './permissions';
 export { ipqcMessages } from './i18n-keys';
+export { controlPointCaption } from './controlPointCaption';
 
 export const loadIpqcQueuePage = () => import('./pages/IpqcQueuePage');
 export const loadIpqcDecisionsPage = () => import('./pages/IpqcDecisionsPage');

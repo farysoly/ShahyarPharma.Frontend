@@ -55,13 +55,28 @@ export function useFgLotGridColumns(t: (k: string) => string): ColDef<FgLotView>
         field: 'expiryDate',
         headerName: t('finishedGoods.lots.expiryDate'),
         valueFormatter: (p: { data?: FgLotView | undefined }) =>
-          emptyCell(formatJalaliDate(p.data?.expiryDate)),
+          emptyCell(
+            p.data === undefined || p.data.expiryDate === null || p.data.expiryDate === ''
+              ? null
+              : formatJalaliDate(p.data.expiryDate),
+          ),
       },
       {
         field: 'qty',
         headerName: t('finishedGoods.lots.qty'),
         cellClass: numericCellClass,
         valueFormatter: (p: { data?: FgLotView | undefined }) => emptyCell(formatDecimal(p.data?.qty)),
+      },
+      {
+        field: 'qtyOnHand',
+        headerName: t('finishedGoods.lots.qtyOnHand'),
+        cellClass: numericCellClass,
+        valueFormatter: (p: { data?: FgLotView | undefined }) =>
+          emptyCell(
+            p.data === undefined || p.data.qtyOnHand === null || p.data.qtyOnHand === ''
+              ? null
+              : formatDecimal(p.data.qtyOnHand),
+          ),
       },
       {
         field: 'locationCode',

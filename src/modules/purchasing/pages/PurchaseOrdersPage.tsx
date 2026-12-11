@@ -18,7 +18,7 @@ import { useOrders, type PurchaseOrderSummaryView } from '../api';
 import { PurchaseOrderDetailsSheet } from '../components/orders/PurchaseOrderDetailsSheet';
 import { PurchaseOrderFormDialog } from '../components/orders/PurchaseOrderFormDialog';
 import { usePurchaseOrderGridColumns } from '../components/orders/purchaseOrderGridColumns';
-import { PURCHASING_PERMISSIONS } from '../permissions';
+import { PURCHASE_ORDER_ENTITY, PURCHASING_PERMISSIONS } from '../permissions';
 
 function integerSearch(source: unknown, key: string): number | null {
   if (typeof source !== 'object' || source === null) return null;
@@ -99,7 +99,7 @@ export function PurchaseOrdersPage() {
             />
             <StatusFilter
               id="po-status"
-              entityType="Purchasing.PurchaseOrder"
+              entityType={PURCHASE_ORDER_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);

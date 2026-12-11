@@ -5672,6 +5672,22 @@
             }
           },
           {
+            "name": "plannedYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int16"
+            }
+          },
+          {
+            "name": "plannedMonth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "uint8"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -5740,6 +5756,22 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "plannedYear",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int16"
+            }
+          },
+          {
+            "name": "plannedMonth",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "uint8"
             }
           },
           {
@@ -14621,7 +14653,8 @@
           "targetQty",
           "isFefo",
           "nonFefoReasonCode",
-          "lotAssayPct"
+          "lotAssayPct",
+          "lotNumber"
         ],
         "type": "object",
         "properties": {
@@ -14669,6 +14702,9 @@
             ],
             "format": "decimal",
             "x-decimal-kind": "quantity"
+          },
+          "lotNumber": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -18871,6 +18907,24 @@
         },
         "additionalProperties": false
       },
+      "FefoEligibleLotView": {
+        "required": [
+          "lotId",
+          "expiryDate"
+        ],
+        "type": "object",
+        "properties": {
+          "lotId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "FefoProposalItemView": {
         "required": [
           "lotId",
@@ -18938,7 +18992,8 @@
           "requiredQty",
           "targetQty",
           "proposals",
-          "shortageQty"
+          "shortageQty",
+          "eligibleLots"
         ],
         "type": "object",
         "properties": {
@@ -18973,6 +19028,12 @@
             "type": "string",
             "format": "decimal",
             "x-decimal-kind": "quantity"
+          },
+          "eligibleLots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FefoEligibleLotView"
+            }
           },
           "shortageReasonCode": {
             "type": [
@@ -21576,6 +21637,12 @@
             "items": {
               "$ref": "#/components/schemas/AllocationView"
             }
+          },
+          "isAllocationComplete": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         },
         "additionalProperties": false
@@ -24450,6 +24517,22 @@
                 "$ref": "#/components/schemas/IntegrityView"
               }
             ]
+          },
+          "batchSizeQuantity": {
+            "pattern": "^-?[0-9]{1,12}(\\.[0-9]{1,6})?$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "decimal",
+            "x-decimal-kind": "quantity"
+          },
+          "batchSizeUnitId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
           }
         },
         "additionalProperties": false
@@ -25741,7 +25824,10 @@
           "unitId",
           "needByDate",
           "suggestedSupplierId",
-          "mrpResultId"
+          "mrpResultId",
+          "itemCode",
+          "itemName",
+          "suggestedSupplierName"
         ],
         "type": "object",
         "properties": {
@@ -25784,6 +25870,24 @@
               "integer"
             ],
             "format": "int64"
+          },
+          "itemCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itemName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "suggestedSupplierName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -30499,7 +30603,9 @@
           "warningLimitPct",
           "isBelowWarningLimit",
           "isBelowExpected",
-          "warnings"
+          "isAboveTheoretical",
+          "warnings",
+          "unitId"
         ],
         "type": "object",
         "properties": {
@@ -30558,11 +30664,21 @@
           "isBelowExpected": {
             "type": "boolean"
           },
+          "isAboveTheoretical": {
+            "type": "boolean"
+          },
           "warnings": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "unitId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
           }
         },
         "additionalProperties": false

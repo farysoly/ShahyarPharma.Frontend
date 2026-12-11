@@ -1,8 +1,10 @@
 import type { ColDef } from '@shahyar/data-grid';
+import { formatDecimal } from '@shahyar/lib';
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 
-import { useEntityStatusSet } from '../../../../shared/pickers';
+import { emptyCell, numericCellClass } from '../../../../shared/list';
+import { useEntityStatusSet, useUnitName } from '../../../../shared/pickers';
 import { StatusChip } from '../../../../shared/ui';
 import type { PlannedBatchListItemView } from '../../api';
 import { batchNumberText, isInitialStatus } from '../../batchNumberText';
@@ -15,6 +17,7 @@ export function usePlannedBatchGridColumns(
   onRecordChanged: () => void,
 ): ColDef<PlannedBatchListItemView>[] {
   const { statuses } = useEntityStatusSet(PLANNED_BATCH_ENTITY);
+  const { nameById } = useUnitName();
   return useMemo(
     () => [
       {
@@ -59,6 +62,21 @@ export function usePlannedBatchGridColumns(
           ),
       },
       {
+        colId: 'batchSize',
+        headerName: t('planning.batchSize'),
+        cellClass: numericCellClass,
+        valueFormatter: (p: { data?: PlannedBatchListItemView | undefined }) => {
+          const row = p.data;
+          if (row === undefined) return emptyCell(null);
+          const qty = row.batchSizeQuantity;
+          if (qty === null || qty === undefined || qty === '') return emptyCell(null);
+          const unitId = row.batchSizeUnitId;
+          const unit = unitId === null || unitId === undefined ? '' : nameById(unitId);
+          const amount = formatDecimal(qty);
+          return unit === '' ? amount : `${amount} ${unit}`;
+        },
+      },
+      {
         colId: 'status',
         headerName: t('planning.status'),
         cellRenderer: (p: { data?: PlannedBatchListItemView | undefined }) => {
@@ -76,6 +94,6 @@ export function usePlannedBatchGridColumns(
           ),
       },
     ],
-    [onRecordChanged, statuses, t],
+    [nameById, onRecordChanged, statuses, t],
   );
 }

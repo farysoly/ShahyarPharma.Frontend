@@ -1,16 +1,17 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { useCan } from '@shahyar/gmp';
 import { formatDecimal } from '@shahyar/lib';
-import { Alert, Button } from '@shahyar/ui';
+import { Alert, Badge, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ChangeReasonField } from '../../../../shared/form';
+import { ChangeReasonField, resolveChangeReason } from '../../../../shared/form';
 import { toIdValue } from '../../../../shared/ids';
 import { useEntityLabels } from '../../../../shared/pickers';
 import {
   useSaveAllocations,
   type AllocationInput,
+  type FefoProposalLineView,
   type FefoProposalView,
   type MaterialRequestView,
 } from '../../api';
@@ -33,10 +34,14 @@ function toInputs(drafts: AllocationDraft[]): AllocationInput[] {
 export function AllocationEditor({
   request,
   initialProposal,
+  fefoLines,
+  isDraft,
   onSaved,
 }: {
   readonly request: MaterialRequestView;
   readonly initialProposal: FefoProposalView | null;
+  readonly fefoLines: readonly FefoProposalLineView[] | null;
+  readonly isDraft: boolean;
   readonly onSaved: () => void;
 }) {
   const { t } = useTranslation();
@@ -45,11 +50,17 @@ export function AllocationEditor({
   const canOverride = useCan(INVENTORY_PERMISSIONS.allocationOverride);
   const [drafts, setDrafts] = useState<AllocationDraft[]>(() => mergeDrafts(request, initialProposal));
   const [changeReason, setChangeReason] = useState('');
+  const isFirstSave = request.lines.every((line) => line.allocations.length === 0);
   const needsOverride = drafts.some((d) => d.nonFefoReasonCode.trim() !== '');
   const needsReason =
     save.isError &&
     isApiError(save.error) &&
     save.error.code === 'inventory.allocation.non_fefo_reason_required';
+  const incompleteLines = request.lines.filter((line) => line.isAllocationComplete === false);
+  const showIncompleteSaved =
+    isDraft &&
+    request.lines.some((line) => line.allocations.length > 0) &&
+    incompleteLines.length > 0;
   const replaceAt = (index: number, next: AllocationDraft) => {
     setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
   };
@@ -57,6 +68,26 @@ export function AllocationEditor({
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
       {needsReason && <Alert variant="warning">{t('inventory.allocation.nonFefoRequired')}</Alert>}
+      {showIncompleteSaved ? (
+        <Alert variant="warning">
+          <div className="grid gap-1">
+            <span>{t('inventory.allocation.incompleteSaved')}</span>
+            <ul className="grid gap-1">
+              {incompleteLines.map((line) => (
+                <li key={line.id}>
+                  {t('inventory.allocation.lineIncompleteItem', {
+                    item: itemLabel(line.itemId),
+                    allocated: formatDecimal(
+                      line.isAssayAdjusted ? (line.assayAdjustedQty ?? line.allocatedQty) : line.allocatedQty,
+                    ),
+                    required: formatDecimal(line.requiredQty),
+                  })}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Alert>
+      ) : null}
       {request.lines.map((line) => (
         <div key={line.id} className="grid gap-2 rounded-md border border-border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -72,6 +103,11 @@ export function AllocationEditor({
               {t('inventory.allocation.allocatedQty')}: {formatDecimal(line.allocatedQty)}
             </span>
             <AssayAdjustedBadge line={line} />
+            {line.isAllocationComplete === true ? (
+              <Badge variant="success">{t('inventory.allocation.lineComplete')}</Badge>
+            ) : line.isAllocationComplete === false ? (
+              <Badge variant="warning">{t('inventory.allocation.lineIncomplete')}</Badge>
+            ) : null}
             {line.isAssayAdjusted && line.referenceAssayPct !== null ? (
               <span>
                 {t('inventory.assay.referencePct')}: {formatDecimal(line.referenceAssayPct)}
@@ -97,9 +133,19 @@ export function AllocationEditor({
                 draft={draft}
                 index={index}
                 itemId={toIdValue(line.itemId)}
+                selectedLotIds={drafts
+                  .filter((row) => row.materialRequestLineId === line.id)
+                  .map((row) => optionalInteger(row.lotId))
+                  .filter((id): id is number => id !== null)}
                 lotAssayPct={
                   line.allocations.find((a) => toIdValue(a.lotId) === draft.lotId)?.lotAssayPct ?? null
                 }
+                eligibleLots={
+                  fefoLines
+                    ?.find((fefoLine) => fefoLine.materialRequestLineId === line.id)
+                    ?.eligibleLots.map((lot) => ({ id: lot.lotId, expiryDate: lot.expiryDate })) ?? null
+                }
+                forceReason={needsReason}
                 onChange={(next) => {
                   replaceAt(index, next);
                 }}
@@ -110,12 +156,14 @@ export function AllocationEditor({
             ))}
         </div>
       ))}
-      <ChangeReasonField
-        id="alloc-reason"
-        label={t('inventory.allocation.changeReason')}
-        value={changeReason}
-        onChange={setChangeReason}
-      />
+      {isFirstSave ? null : (
+        <ChangeReasonField
+          id="alloc-reason"
+          label={t('inventory.allocation.changeReason')}
+          value={changeReason}
+          onChange={setChangeReason}
+        />
+      )}
       <div className="flex flex-wrap justify-end gap-2">
         {needsOverride && !canOverride && (
           <Alert variant="warning">{t('inventory.allocation.overrideRequired')}</Alert>
@@ -130,7 +178,7 @@ export function AllocationEditor({
                 rowVersion: request.rowVersion,
                 body: {
                   allocations: toInputs(drafts),
-                  changeReason: emptyToNull(changeReason),
+                  changeReason: resolveChangeReason(changeReason),
                 },
               },
               { onSuccess: onSaved },

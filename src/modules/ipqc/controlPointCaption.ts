@@ -1,7 +1,7 @@
-/** Control point code with Persian name: P15 — لات مادهٔ ردشده. */
+/** Persian name of an IPQC control point (P15 / P56 / P72). */
 export function controlPointCaption(t: (k: string) => string, code: string): string {
   const key = `ipqc.queue.${code.toLowerCase()}`;
   const name = t(key);
-  if (name === key || name === '') return code;
-  return `${code} — ${name}`;
+  if (name === key || name === '') return t('ipqc.decision.point');
+  return name;
 }

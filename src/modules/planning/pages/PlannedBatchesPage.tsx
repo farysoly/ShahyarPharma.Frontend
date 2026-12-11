@@ -6,20 +6,28 @@ import { useTranslation } from 'react-i18next';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { MpsPicker } from '../../../shared/pickers';
 import { usePlannedBatches, type PlannedBatchListItemView } from '../api';
+import { MonthYearFields } from '../components/MonthYearFields';
 import { usePlannedBatchGridColumns } from '../components/batches/plannedBatchGridColumns';
+import { PLANNED_BATCH_ENTITY } from '../permissions';
 
 export function PlannedBatchesPage() {
   const { t } = useTranslation();
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'plannedMonth' });
   const [statusCode, setStatusCode] = useState('');
+  const [year, setYear] = useState('');
+  const [month, setMonth] = useState('');
   const [mpsIdText, setMpsIdText] = useState('');
   const mpsVersionId = parseIntegerText(mpsIdText);
+  const plannedYear = parseIntegerText(year.trim());
+  const plannedMonth = parseIntegerText(month.trim());
   const batches = usePlannedBatches({
     page: query.page,
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
     ...(statusCode === '' ? {} : { statusCode }),
     ...(mpsVersionId === null ? {} : { mpsVersionId }),
+    ...(plannedYear === null ? {} : { plannedYear }),
+    ...(plannedMonth === null ? {} : { plannedMonth }),
   });
   const columns = usePlannedBatchGridColumns(t, () => {
     void batches.refetch();
@@ -27,7 +35,7 @@ export function PlannedBatchesPage() {
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
-  const list = useListQueryState(batches, statusCode !== '' || mpsIdText !== '');
+  const list = useListQueryState(batches, statusCode !== '' || mpsIdText !== '' || year !== '' || month !== '');
   return (
     <>
       <ListPage
@@ -38,6 +46,8 @@ export function PlannedBatchesPage() {
         isFilteredEmpty={list.isFilteredEmpty}
         onClearFilters={() => {
           setStatusCode('');
+          setYear('');
+          setMonth('');
           setMpsIdText('');
           bump();
         }}
@@ -59,9 +69,24 @@ export function PlannedBatchesPage() {
                 bump();
               }}
             />
+            <MonthYearFields
+              idPrefix="pln-pb"
+              yearLabel={t('planning.year')}
+              monthFieldLabel={t('planning.plannedMonth')}
+              year={year}
+              month={month}
+              onYearChange={(value) => {
+                setYear(value);
+                bump();
+              }}
+              onMonthChange={(value) => {
+                setMonth(value);
+                bump();
+              }}
+            />
             <StatusFilter
               id="pln-pb-status"
-              entityType="Planning.PlannedBatch"
+              entityType={PLANNED_BATCH_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);
@@ -73,7 +98,7 @@ export function PlannedBatchesPage() {
       >
         <DataGrid<PlannedBatchListItemView>
           columns={columns}
-          rows={batches.data?.items}
+          rows={batches.data?.items ?? []}
           total={list.total}
           query={query}
           onQueryChange={setQuery}

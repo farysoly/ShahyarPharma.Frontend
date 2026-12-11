@@ -27,4 +27,6 @@ export interface MaterialRequestLineView {
   /** @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$ */
   allocatedQty: string;
   allocations: AllocationView[];
+  /** @nullable */
+  isAllocationComplete?: boolean | null;
 }

@@ -25,6 +25,7 @@ export function ProductPicker({
   readonly onItemChosen?: (item: {
     itemId: string;
     baseUnitId: string;
+    unitId: string;
     baseUnitLoadFailed?: boolean;
   }) => void;
   readonly required?: boolean;
@@ -55,26 +56,28 @@ export function ProductPicker({
         const seq = choiceSeq.current + 1;
         choiceSeq.current = seq;
         if (next === '') {
-          onItemChosen({ itemId: '', baseUnitId: '', baseUnitLoadFailed: false });
+          onItemChosen({ itemId: '', baseUnitId: '', unitId: '', baseUnitLoadFailed: false });
           return;
         }
         const idValue = parseIntegerText(next);
         if (idValue === null) {
-          onItemChosen({ itemId: next, baseUnitId: '', baseUnitLoadFailed: true });
+          onItemChosen({ itemId: next, baseUnitId: '', unitId: '', baseUnitLoadFailed: true });
           return;
         }
         void loadItem(idValue)
           .then((item) => {
             if (choiceSeq.current !== seq) return;
+            const unitId = item.baseUnitId === null ? '' : toIdValue(item.baseUnitId);
             onItemChosen({
               itemId: next,
-              baseUnitId: item.baseUnitId === null ? '' : toIdValue(item.baseUnitId),
-              baseUnitLoadFailed: item.baseUnitId === null,
+              baseUnitId: unitId,
+              unitId,
+              baseUnitLoadFailed: unitId === '',
             });
           })
           .catch(() => {
             if (choiceSeq.current !== seq) return;
-            onItemChosen({ itemId: next, baseUnitId: '', baseUnitLoadFailed: true });
+            onItemChosen({ itemId: next, baseUnitId: '', unitId: '', baseUnitLoadFailed: true });
           });
       }}
       options={options}

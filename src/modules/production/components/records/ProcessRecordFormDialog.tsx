@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { toIdValue } from '../../../../shared/ids';
 import { useCodeLabel } from '../../../../shared/labels';
 import { useCreateProcessRecord, useProcessDefinitions, type IntegrityView } from '../../api';
+import { PROCESS_DEFINITIONS_PATH } from '../../paths';
 import { toSignatureRequest } from '../../signature';
 
 export function ProcessRecordFormDialog({
@@ -96,7 +97,7 @@ function ProcessRecordFormInner({
           onChange={setStepId}
         />
         {!defs.isPending && options.length === 0 ? (
-          <Link to="/production/process-definitions" className="underline">
+          <Link to={PROCESS_DEFINITIONS_PATH} className="underline">
             {t('production.records.defineSteps')}
           </Link>
         ) : null}

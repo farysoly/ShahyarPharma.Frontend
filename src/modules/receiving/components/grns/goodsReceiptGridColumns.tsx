@@ -1,11 +1,12 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { formatInteger } from '@shahyar/lib';
 import { useMemo } from 'react';
 
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { useEntityLabels } from '../../../../shared/pickers';
 import { StatusChip } from '../../../../shared/ui';
 import type { GoodsReceiptSummaryView } from '../../api';
+import { formatReceivedDate } from '../../formText';
 
 export function useGoodsReceiptGridColumns(
   t: (k: string) => string,
@@ -55,7 +56,7 @@ export function useGoodsReceiptGridColumns(
         headerName: t('receiving.grns.receivedAt'),
         sortable: true,
         valueFormatter: (p: { data?: GoodsReceiptSummaryView | undefined }) =>
-          p.data === undefined ? '' : formatJalaliDateTime(p.data.receivedAtUtc),
+          formatReceivedDate(p.data?.receivedAtUtc),
       },
       {
         field: 'lineCount',

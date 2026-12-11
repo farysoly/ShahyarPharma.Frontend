@@ -1,11 +1,13 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Spinner } from '@shahyar/ui';
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { queryIsLoading, useEntityStatusSet } from '../../../shared/pickers';
 import {
   useDispenseRecords,
   useMaterialRequest,
@@ -15,12 +17,22 @@ import {
 import { DispenseAllocationsPanel } from '../components/dispense/DispenseAllocationsPanel';
 import { IssueNotePrintButton } from '../components/requests/IssueNotePrintButton';
 import { useRequestGridColumns } from '../components/requests/requestGridColumns';
+import { MATERIAL_REQUEST_ENTITY } from '../permissions';
+
+function integerSearch(source: unknown, key: string): number | null {
+  if (typeof source !== 'object' || source === null) return null;
+  if (!Object.hasOwn(source, key)) return null;
+  const raw: unknown = Reflect.get(source, key);
+  if (typeof raw === 'string') return parseIntegerText(raw);
+  return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
+}
 
 export function DispensingPage() {
   const { t } = useTranslation();
+  const searchId = integerSearch(useSearch({ strict: false }), 'id');
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-id' });
   const [statusCode, setStatusCode] = useState('');
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(searchId);
   const rows = useMaterialRequests({
     page: query.page,
     pageSize: query.pageSize,
@@ -28,12 +40,20 @@ export function DispensingPage() {
     ...(statusCode === '' ? {} : { statusCode }),
   });
   const detail = useMaterialRequest(selectedId);
-  const records = useDispenseRecords({
-    ...(selectedId === null ? {} : { materialRequestId: selectedId }),
-    page: 1,
-    pageSize: 100,
-  });
+  const records = useDispenseRecords(
+    {
+      ...(selectedId === null ? {} : { materialRequestId: selectedId }),
+      page: 1,
+      pageSize: 100,
+    },
+    selectedId !== null,
+  );
   const columns = useRequestGridColumns(t, rows.data?.items);
+  const { statuses } = useEntityStatusSet(MATERIAL_REQUEST_ENTITY);
+  const selected = detail.data;
+  const selectedStatus =
+    selected === undefined ? undefined : statuses.find((row) => row.code === selected.statusCode);
+  const weighingBlocked = selectedStatus?.isInitial === true;
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
@@ -43,7 +63,7 @@ export function DispensingPage() {
       <ListPage
         title={t('inventory.dispense.title')}
         {...(rows.isError ? { error: rows.error } : {})}
-        isLoading={list.isLoading}
+        isLoading={queryIsLoading(rows)}
         isEmpty={list.isEmpty}
         isFilteredEmpty={list.isFilteredEmpty}
         onClearFilters={() => {
@@ -84,7 +104,7 @@ export function DispensingPage() {
               setSelectedId(r.id);
             }}
           />
-          {selectedId !== null && detail.isPending && <Spinner label={t('app.loading')} />}
+          {queryIsLoading(detail) && <Spinner label={t('app.loading')} />}
           {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
           {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
           {detail.data !== undefined && (
@@ -99,7 +119,23 @@ export function DispensingPage() {
               {detail.data.issueNoteId !== null && (
                 <IssueNotePrintButton issueNoteId={detail.data.issueNoteId} />
               )}
-              <DispenseAllocationsPanel request={detail.data} records={records.data?.items ?? []} />
+              {weighingBlocked ? (
+                <Alert variant="warning">
+                  {t('inventory.dispense.requestNotAllocated')}{' '}
+                  <Link
+                    to="/inventory/material-requests/$requestId"
+                    params={{ requestId: String(detail.data.id) }}
+                    className="w-fit underline"
+                  >
+                    {t('inventory.requests.openAllocation')}
+                  </Link>
+                </Alert>
+              ) : null}
+              <DispenseAllocationsPanel
+                request={detail.data}
+                records={records.data?.items ?? []}
+                weighingEnabled={!weighingBlocked}
+              />
             </div>
           )}
         </>

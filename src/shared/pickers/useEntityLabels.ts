@@ -42,6 +42,7 @@ export function useEntityLabels(ids: {
 }): {
   readonly itemLabel: (id: number | null | undefined) => string;
   readonly itemName: (id: number | null | undefined) => string | null;
+  readonly itemLabelsPending: boolean;
   readonly supplierLabel: (id: number | null | undefined) => string;
   readonly purchaseOrderLabel: (id: number | null | undefined) => string;
   readonly purchaseOrderNumber: (id: number | null | undefined) => string | null;
@@ -132,5 +133,14 @@ export function useEntityLabels(ids: {
     },
     [purchaseOrderNumber],
   );
-  return { itemLabel, itemName, supplierLabel, purchaseOrderLabel, purchaseOrderNumber };
+  const itemLabelsPending =
+    itemIds.length > 0 && itemLookups.some((lookup) => lookup.data === undefined && !lookup.isError);
+  return {
+    itemLabel,
+    itemName,
+    itemLabelsPending,
+    supplierLabel,
+    purchaseOrderLabel,
+    purchaseOrderNumber,
+  };
 }

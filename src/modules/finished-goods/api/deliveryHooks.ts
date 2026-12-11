@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { openHtmlPrint } from '../../../shared/api';
 import { getFinishedGoodsPrintDeliveryNoteUrl } from '../../../shared/api/generated/endpoints';
 import { finishedGoodsIfMatch } from '../http-helpers';
+import { invalidateFinishedGoodsQueries } from '../invalidateQueries';
 import { FINISHED_GOODS_KEY } from '../queryKeys';
 import {
   allocateDeliveryNote,
@@ -22,7 +23,7 @@ import type {
 
 function useInvalidateFg() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: FINISHED_GOODS_KEY });
+  return () => invalidateFinishedGoodsQueries(queryClient);
 }
 
 /** @api-hook finished_goods_searchDeliveryNotes */

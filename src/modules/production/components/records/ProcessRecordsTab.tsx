@@ -16,6 +16,7 @@ import {
   type ProcessRecordView,
   type SignaturePayload,
 } from '../../api';
+import { PROCESS_DEFINITIONS_PATH } from '../../paths';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 import { toSignatureRequest } from '../../signature';
 import { staticGrid } from '../../staticGrid';
@@ -64,7 +65,7 @@ export function ProcessRecordsTab({
         <p className="text-sm text-muted-foreground">{t('production.records.startRequired')}</p>
       ) : null}
       {isStarted && stepsEmpty ? (
-        <Link to="/production/process-definitions" className="underline">
+        <Link to={PROCESS_DEFINITIONS_PATH} className="underline">
           {t('production.records.defineSteps')}
         </Link>
       ) : null}
@@ -120,7 +121,7 @@ export function ProcessRecordsTab({
           total={rows.length}
           query={staticGrid(rows.length)}
           onQueryChange={() => undefined}
-          rowId={(r) => String(r.id)}
+          rowId={(r) => `${String(r.id)}:${String(r.versionNumber)}`}
           loading={records.isFetching}
           onRowClicked={(row) => {
             setDetailId(row.id);

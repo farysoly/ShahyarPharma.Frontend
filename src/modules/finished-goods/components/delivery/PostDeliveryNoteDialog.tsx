@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../../shared/labels';
+import { showSuccessToast } from '../../../../shared/ui';
 import { usePostDeliveryNote, type DeliveryNoteDetail } from '../../api';
 import { todayIsoDate } from '../../formText';
 import { toSignatureRequest } from '../../signature';
@@ -34,6 +35,7 @@ export function PostDeliveryNoteDialog({
         signature: toSignatureRequest(signature),
       },
     });
+    showSuccessToast(t('fg.delivery.posted'));
     setSignOpen(false);
     onOpenChange(false);
   };

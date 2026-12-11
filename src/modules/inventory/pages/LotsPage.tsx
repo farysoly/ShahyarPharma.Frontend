@@ -14,6 +14,7 @@ import {
 } from '../../../shared/list';
 import { ItemPicker } from '../../../shared/pickers';
 import { useLots, type LotSummaryView } from '../api';
+import { LOT_ENTITY } from '../permissions';
 import { useLotGridColumns } from '../components/lots/lotGridColumns';
 
 export function LotsPage() {
@@ -80,7 +81,7 @@ export function LotsPage() {
             </div>
             <StatusFilter
               id="lot-status"
-              entityType="Inventory.Lot"
+              entityType={LOT_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);

@@ -50,8 +50,7 @@ export const qualityControlI18nKeys = {
   'qc.results.limitAtLeast': 'حداقل {{value}}',
   'qc.results.limitAtMost': 'حداکثر {{value}}',
   'qc.results.undetermined': 'تعیین‌نشده',
-  'qc.results.noApprovedSpec':
-    'برای این محصول مشخصات تأییدشدهٔ دارای آزمون ثبت نشده است',
+  'qc.results.noApprovedSpec': 'برای این مورد مشخصات تأییدشدهٔ دارای آزمون ثبت نشده است',
   'qc.results.createOos': 'ثبت خارج از مشخصات',
   'qc.results.edit': 'ویرایش نتیجه',
   'qc.results.analyst': 'آزمایشگر',
@@ -63,6 +62,7 @@ export const qualityControlI18nKeys = {
   'qc.decision.retestDate': 'تاریخ آزمون مجدد',
   'qc.decision.reason': 'دلیل',
   'qc.decision.retentionQty': 'مقدار نمونهٔ نگهداری',
+  'qc.decision.retentionHint': 'برای آزادسازی نهایی، مقدار نمونهٔ نگهداری الزامی است.',
   'qc.decision.history': 'تصمیم‌های قبلی',
   'qc.decision.needResults': 'برای آزادسازی، ابتدا نتیجهٔ آزمون را در بخش نمونه‌ها ثبت کنید.',
   'qc.decision.resultsCheckFailed': 'وجود نتیجهٔ آزمون بررسی نشد',

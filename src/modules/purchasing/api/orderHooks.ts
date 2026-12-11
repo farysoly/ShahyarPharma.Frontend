@@ -10,6 +10,7 @@ import {
   transitionOrder,
   updateOrder,
 } from './clients';
+import { invalidatePurchasingQueries } from '../invalidateQueries';
 import { PURCHASING_KEY } from '../queryKeys';
 import type {
   CreatePurchaseOrderFromRequisitionRequest,
@@ -21,7 +22,7 @@ import type {
 
 function useInvalidatePurchasing() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PURCHASING_KEY });
+  return () => invalidatePurchasingQueries(queryClient);
 }
 
 /** @api-hook purchasing_listPurchaseOrders */

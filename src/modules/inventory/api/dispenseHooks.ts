@@ -30,11 +30,12 @@ function useInvalidateInventory() {
 }
 
 /** @api-hook inventory_listDispenseRecords */
-export function useDispenseRecords(params: InventoryListDispenseRecordsParams) {
+export function useDispenseRecords(params: InventoryListDispenseRecordsParams, enabled = true) {
   return useQuery({
     queryKey: [...INVENTORY_KEY, 'dispense', 'list', params],
     queryFn: ({ signal }) => listDispenseRecords(params, { signal }),
     placeholderData: keepPreviousData,
+    enabled,
   });
 }
 
@@ -68,10 +69,12 @@ export function useUpdateDispenseSettings() {
 
 /** @api-hook inventory_verifyDispenseRecord */
 export function useVerifyDispenseRecord() {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateInventory();
   return useMutation({
     mutationFn: (v: { id: number; rowVersion: string; body: VerifyDispenseRecordRequest }) =>
       verifyDispenseRecord(v.id, v.body, inventoryIfMatch(v.rowVersion)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: INVENTORY_KEY }),
     onSettled: invalidate,
   });
 }

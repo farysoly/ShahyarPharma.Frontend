@@ -34,5 +34,8 @@ export interface YieldView {
   warningLimitPct: string | null;
   isBelowWarningLimit: boolean;
   isBelowExpected: boolean;
+  isAboveTheoretical: boolean;
   warnings: string[];
+  /** @nullable */
+  unitId: number | null;
 }

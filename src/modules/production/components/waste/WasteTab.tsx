@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
+import { useCodeLabel } from '../../../../shared/labels';
 import { EmptyState } from '../../../../shared/list';
 import { useUnitName } from '../../../../shared/pickers';
 import { useCreateWaste, useProcessRecords, useWaste, type WasteRecordView } from '../../api';
@@ -18,6 +19,7 @@ import { staticGrid } from '../../staticGrid';
 
 export function WasteTab({ batchId }: { readonly batchId: number }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const waste = useWaste(batchId);
   const records = useProcessRecords(batchId);
   const create = useCreateWaste();
@@ -47,7 +49,8 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
       {
         field: 'wasteTypeCode' as const,
         headerName: t('production.waste.type'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: WasteRecordView | undefined }) =>
+          p.data === undefined ? '' : label('lookup', p.data.wasteTypeCode),
       },
       {
         field: 'qty' as const,
@@ -63,7 +66,7 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
       },
       { field: 'note' as const, headerName: t('production.waste.note') },
     ],
-    [nameById, stepById, t],
+    [label, nameById, stepById, t],
   );
   const rows = waste.data ?? [];
   const unit = parseIntegerText(unitId);

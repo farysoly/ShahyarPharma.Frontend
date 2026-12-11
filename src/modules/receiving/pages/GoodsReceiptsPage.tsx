@@ -20,7 +20,7 @@ import { useGrns, type GoodsReceiptSummaryView } from '../api';
 import { GoodsReceiptDetailsSheet } from '../components/grns/GoodsReceiptDetailsSheet';
 import { GoodsReceiptFormDialog } from '../components/grns/GoodsReceiptFormDialog';
 import { useGoodsReceiptGridColumns } from '../components/grns/goodsReceiptGridColumns';
-import { RECEIVING_PERMISSIONS } from '../permissions';
+import { GOODS_RECEIPT_ENTITY, RECEIVING_PERMISSIONS } from '../permissions';
 
 function integerSearch(source: unknown, key: string): number | null {
   if (typeof source !== 'object' || source === null) return null;
@@ -119,7 +119,7 @@ export function GoodsReceiptsPage() {
             </div>
             <StatusFilter
               id="grn-status"
-              entityType="Receiving.GoodsReceipt"
+              entityType={GOODS_RECEIPT_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);

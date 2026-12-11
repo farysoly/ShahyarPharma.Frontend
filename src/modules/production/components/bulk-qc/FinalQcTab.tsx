@@ -16,9 +16,11 @@ export function FinalQcTab({
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       <h2 className="font-semibold">{t('production.finalQc.title')}</h2>
       <Alert>{t('production.finalQc.hint')}</Alert>
-      <Link to="/quality-control/queue" className="underline">
-        {t('nav.qcQueue')}
-      </Link>
+      <div className="flex flex-wrap gap-3">
+        <Link to="/ipqc/queue" className="underline">
+          {t('nav.ipqcQueue')}
+        </Link>
+      </div>
       <BatchQcPanel plannedBatchId={plannedBatchId} unitId={unitId} stage="FINAL" />
     </section>
   );

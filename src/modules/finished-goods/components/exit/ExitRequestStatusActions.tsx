@@ -1,6 +1,8 @@
 import { Can } from '@shahyar/gmp';
+import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../../shared/labels';
+import { showSuccessToast } from '../../../../shared/ui';
 import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionExitRequest, type ExitRequestDetail, type SignaturePayload } from '../../api';
 import { EXIT_REQUEST_ENTITY, FINISHED_GOODS_PERMISSIONS } from '../../permissions';
@@ -13,6 +15,7 @@ export function ExitRequestStatusActions({
   readonly request: ExitRequestDetail;
   readonly onRecordChanged: () => void;
 }) {
+  const { t } = useTranslation();
   const { label } = useCodeLabel();
   const transition = useTransitionExitRequest();
   return (
@@ -38,6 +41,7 @@ export function ExitRequestStatusActions({
                   signature: args.signature === undefined ? null : toSignatureRequest(args.signature),
                 },
               });
+              showSuccessToast(t('fg.exitRequests.statusUpdated'));
             }}
             onRecordChanged={onRecordChanged}
           />

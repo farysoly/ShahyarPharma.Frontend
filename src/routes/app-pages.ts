@@ -63,6 +63,8 @@ import {
   loadProductionBatchFilePage,
   loadProductionBatchesPage,
   loadYieldSettingsPage,
+  PROCESS_DEFINITION_STEP_PATH,
+  PROCESS_DEFINITIONS_PATH,
   PRODUCTION_PERMISSIONS,
 } from '../modules/production';
 import { loadPurchaseOrdersPage, loadRequisitionsPage, PURCHASING_PERMISSIONS } from '../modules/purchasing';
@@ -99,7 +101,7 @@ function appPage<T extends Record<E, unknown>, E extends string>(
   exportName: E,
   routeOpts?: {
     readonly validateSearch?: (search: Record<string, unknown>) => Record<string, unknown>;
-    readonly beforeLoad?: () => void;
+    readonly beforeLoad?: (opts: { params: Record<string, string> }) => void;
   },
 ) {
   return createRoute({
@@ -137,6 +139,18 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/master-data/approved-sources', MASTER_DATA_PERMISSIONS.supplierView, loadApprovedSourcesPage, 'ApprovedSourcesPage'),
     appPage(parent, '/master-data/specs', MASTER_DATA_PERMISSIONS.specView, loadSpecsPage, 'SpecsPage'),
     appPage(parent, '/master-data/customers', MASTER_DATA_PERMISSIONS.customerView, loadCustomersPage, 'CustomersPage'),
+    appPage(parent, '/master-data/processes', PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage', {
+      beforeLoad: () => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirect is thrown by design
+        throw redirect({ to: PROCESS_DEFINITIONS_PATH });
+      },
+    }),
+    appPage(parent, '/master-data/processes/$stepId', PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage', {
+      beforeLoad: ({ params }) => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirect is thrown by design
+        throw redirect({ to: PROCESS_DEFINITION_STEP_PATH, params: { stepId: params['stepId'] } });
+      },
+    }),
     appPage(parent, '/planning/sales-history', PLANNING_PERMISSIONS.salesView, loadSalesHistoryPage, 'SalesHistoryPage'),
     appPage(parent, '/planning/parameters', PLANNING_PERMISSIONS.parameterManage, loadPlanningParametersPage, 'PlanningParametersPage'),
     appPage(parent, '/planning/forecasts/workbench', PLANNING_PERMISSIONS.forecastView, loadForecastWorkbenchPage, 'ForecastWorkbenchPage'),
@@ -172,20 +186,32 @@ export function createAppPages(parent: AnyRoute) {
     appPage(parent, '/inventory/opening-balances', INVENTORY_PERMISSIONS.openingPost, loadOpeningBalancePage, 'OpeningBalancePage'),
     appPage(parent, '/inventory/material-requests', INVENTORY_PERMISSIONS.requestView, loadMaterialRequestsPage, 'MaterialRequestsPage'),
     appPage(parent, '/inventory/material-requests/$requestId', INVENTORY_PERMISSIONS.requestView, loadMaterialRequestAllocationPage, 'MaterialRequestAllocationPage'),
-    appPage(parent, '/inventory/dispensing', INVENTORY_PERMISSIONS.requestView, loadDispensingPage, 'DispensingPage'),
+    appPage(parent, '/inventory/dispensing', INVENTORY_PERMISSIONS.requestView, loadDispensingPage, 'DispensingPage', {
+      validateSearch: (search) => {
+        const id = integerSearchParam(search, 'id');
+        return id === undefined ? {} : { id };
+      },
+    }),
     appPage(parent, '/inventory/dispense-settings', INVENTORY_PERMISSIONS.dispenseManage, loadDispenseSettingsPage, 'DispenseSettingsPage'),
     appPage(parent, '/quality-control/queue', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcQueuePage, 'QcQueuePage'),
     appPage(parent, '/quality-control/lots/$lotId', QUALITY_CONTROL_PERMISSIONS.sampleManage, loadQcLotWorkbenchPage, 'QcLotWorkbenchPage'),
     appPage(parent, '/quality-control/oos', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosListPage, 'OosListPage'),
     appPage(parent, '/quality-control/oos/$oosId', QUALITY_CONTROL_PERMISSIONS.oosView, loadOosDetailPage, 'OosDetailPage'),
-    appPage(parent, '/production/process-definitions', PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage'),
+    appPage(parent, PROCESS_DEFINITIONS_PATH, PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage'),
+    appPage(parent, PROCESS_DEFINITION_STEP_PATH, PRODUCTION_PERMISSIONS.batchView, loadProcessDefinitionsPage, 'ProcessDefinitionsPage'),
     appPage(parent, '/production/yield-settings', PRODUCTION_PERMISSIONS.yieldManage, loadYieldSettingsPage, 'YieldSettingsPage'),
     appPage(parent, '/production/batches', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchesPage, 'ProductionBatchesPage'),
     appPage(parent, '/production/batches/$batchId', PRODUCTION_PERMISSIONS.batchView, loadProductionBatchFilePage, 'ProductionBatchFilePage'),
     appPage(parent, '/ipqc/queue', IPQC_PERMISSIONS.decisionView, loadIpqcQueuePage, 'IpqcQueuePage'),
     appPage(parent, '/ipqc/decisions', IPQC_PERMISSIONS.decisionView, loadIpqcDecisionsPage, 'IpqcDecisionsPage'),
     appPage(parent, '/ipqc/outcome-effects', IPQC_PERMISSIONS.decisionView, loadOutcomeEffectsPage, 'OutcomeEffectsPage'),
-    appPage(parent, '/finished-goods/lots', FINISHED_GOODS_PERMISSIONS.lotView, loadFgLotsPage, 'FgLotsPage'),
+    appPage(parent, '/finished-goods/lots', FINISHED_GOODS_PERMISSIONS.lotView, loadFgLotsPage, 'FgLotsPage', {
+      validateSearch: (search) => {
+        const id = integerSearchParam(search, 'id');
+        return id === undefined ? {} : { id };
+      },
+    }),
+    appPage(parent, '/finished-goods/lots/$lotId', FINISHED_GOODS_PERMISSIONS.lotView, loadFgLotsPage, 'FgLotsPage'),
     appPage(parent, '/finished-goods/exit-requests', FINISHED_GOODS_PERMISSIONS.exitView, loadExitRequestsPage, 'ExitRequestsPage'),
     appPage(parent, '/finished-goods/delivery-notes', FINISHED_GOODS_PERMISSIONS.exitView, loadDeliveryNotesPage, 'DeliveryNotesPage'),
     appPage(parent, '/finished-goods/exit-requests/$exitRequestId', FINISHED_GOODS_PERMISSIONS.exitView, loadExitRequestDetailPage, 'ExitRequestDetailPage'),

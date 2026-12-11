@@ -1,6 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 
 import { getCsrfToken, http, setCsrfToken } from '@shahyar/api';
+
+function dropSessionCache(queryClient: QueryClient): void {
+  setCsrfToken(null);
+  void queryClient.cancelQueries();
+  queryClient.clear();
+}
 
 // The shell reads the platform's identity endpoints through the shared `http` (cookie session, CSRF, 401 handling) and the
 // SAME query keys as @shahyar/identity-access, whose login page fills this cache: both sides share one session. The
@@ -80,17 +92,35 @@ export function useShellLogout() {
   return useMutation({
     mutationFn: () => http<unknown>('/v1/identity-access/auth/logout', { method: 'POST' }),
     onSettled: () => {
-      setCsrfToken(null);
-      queryClient.clear();
+      dropSessionCache(queryClient);
     },
   });
+}
+
+async function endShellSession(queryClient: QueryClient): Promise<void> {
+  try {
+    if (getCsrfToken() === null) {
+      const csrf = await http<{ csrfToken?: string }>('/v1/identity-access/auth/csrf');
+      setCsrfToken(csrf.csrfToken ?? null);
+    }
+    await http('/v1/identity-access/auth/logout', { method: 'POST' });
+  } catch {
+    /* already ended */
+  } finally {
+    dropSessionCache(queryClient);
+  }
+}
+
+/** @ui-hook — CSRF if needed, then platform identity_access_logout. */
+export function useEndShellSession() {
+  const queryClient = useQueryClient();
+  return useCallback(() => endShellSession(queryClient), [queryClient]);
 }
 
 /** @ui-hook — what to do when any request reports the session is gone. */
 export function useForgetShellSession() {
   const queryClient = useQueryClient();
-  return () => {
-    setCsrfToken(null);
-    queryClient.clear();
-  };
+  return useCallback(() => {
+    dropSessionCache(queryClient);
+  }, [queryClient]);
 }

@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
 import { useEntityLabels, useEntityStatusSet } from '../../../../shared/pickers';
-import { StatusChip } from '../../../../shared/ui';
+import { Skeleton, StatusChip } from '../../../../shared/ui';
 import { batchNumberText, isInitialStatus, PLANNED_BATCH_ENTITY } from '../../../planning';
 import type { ProductionBatchView } from '../../api';
 
 export function BatchFileHeader({ batch }: { readonly batch: ProductionBatchView }) {
   const { t } = useTranslation();
-  const { itemLabel } = useEntityLabels({ itemIds: [batch.productId] });
+  const { itemLabel, itemLabelsPending } = useEntityLabels({ itemIds: [batch.productId] });
   const { statuses } = useEntityStatusSet(PLANNED_BATCH_ENTITY);
   const number = batch.batchNumber?.trim() ?? '';
   const numberText = batchNumberText(t, batch.batchNumber, isInitialStatus(statuses, batch.statusCode));
@@ -40,7 +40,7 @@ export function BatchFileHeader({ batch }: { readonly batch: ProductionBatchView
             {numberText}
           </span>
         )}
-        <span>{itemLabel(batch.productId)}</span>
+        {itemLabelsPending ? <Skeleton className="h-4 w-36" /> : <span>{itemLabel(batch.productId)}</span>}
         <StatusChip code={batch.statusCode} />
         {batch.lineCode !== null && batch.lineCode !== '' && (
           <span dir="ltr" className="font-mono">

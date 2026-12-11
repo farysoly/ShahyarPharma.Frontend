@@ -8,7 +8,7 @@ import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
 import { useDeliveryNotes, type DeliveryNoteListItem } from '../api';
 import { useDeliveryNoteGridColumns } from '../components/delivery/deliveryNoteGridColumns';
-import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
+import { DELIVERY_NOTE_ENTITY, FINISHED_GOODS_PERMISSIONS } from '../permissions';
 
 export function DeliveryNotesPage() {
   const { t } = useTranslation();
@@ -54,7 +54,7 @@ export function DeliveryNotesPage() {
           <FilterBar>
             <StatusFilter
               id="fg-dn-status"
-              entityType="FinishedGoods.DeliveryNote"
+              entityType={DELIVERY_NOTE_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);

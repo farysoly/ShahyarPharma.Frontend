@@ -10,7 +10,7 @@ import { CreateButton } from '../../../shared/ui';
 import { useExitRequests, type ExitRequestListItem } from '../api';
 import { ExitRequestFormDialog } from '../components/exit/ExitRequestFormDialog';
 import { useExitRequestGridColumns } from '../components/exit/exitGridColumns';
-import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
+import { EXIT_REQUEST_ENTITY, FINISHED_GOODS_PERMISSIONS } from '../permissions';
 
 export function ExitRequestsPage() {
   const { t } = useTranslation();
@@ -72,7 +72,7 @@ export function ExitRequestsPage() {
           <FilterBar>
             <StatusFilter
               id="fg-exit-status"
-              entityType="FinishedGoods.ExitRequest"
+              entityType={EXIT_REQUEST_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);

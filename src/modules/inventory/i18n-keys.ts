@@ -51,6 +51,7 @@ export const inventoryI18nKeys = {
   'inventory.stock.empty.title': 'هنوز موجودی‌ای ثبت نشده',
   'inventory.stock.empty.text': 'موجودی از ثبت رسید انبار ساخته می‌شود. برای شروع، یک رسید انبار ثبت کنید.',
   'inventory.stock.empty.cta': 'رفتن به رسیدهای انبار',
+  'inventory.stock.fgHint': 'موجودی محصول نهایی در صفحهٔ لات‌های محصول نهایی است',
   'inventory.stock.lot': 'لات',
   'inventory.stock.item': 'کالا',
   'inventory.stock.status': 'وضعیت',
@@ -119,18 +120,28 @@ export const inventoryI18nKeys = {
   'inventory.allocation.add': 'افزودن تخصیص',
   'inventory.allocation.remove': 'حذف تخصیص از فرم',
   'inventory.allocation.back': 'بازگشت به درخواست‌ها',
-  'inventory.allocation.productionEnd': 'پایان تولید (حد انقضا)',
+  'inventory.allocation.goToDispense': 'رفتن به توزین',
+  'inventory.allocation.productionEnd': 'حد انقضا (لات‌ها باید تا این تاریخ معتبر باشند)',
   'inventory.allocation.item': 'کالا',
   'inventory.allocation.container': 'ظرف',
   'inventory.allocation.changeReason': 'دلیل تغییر',
   'inventory.allocation.lotId': 'شناسهٔ لات',
   'inventory.allocation.nonFefoRequired': 'برای تخصیص غیر اول‌انقضا اول‌خروج دلیل الزامی است',
+  'inventory.allocation.lotNotAvailable':
+    'این لات موجودی قابل تخصیص ندارد (موجودی صفر، رزروشده، منقضی یا غیرقابل تخصیص). لات دیگری انتخاب کنید.',
   'inventory.allocation.overrideRequired':
     'تخصیص غیر اول‌انقضا اول‌خروج نیاز به مجوز عبور از اول‌انقضا اول‌خروج دارد',
+  'inventory.allocation.incompleteSaved':
+    'تخصیص ذخیره شد، اما ردیف‌های زیر هنوز کامل نیستند. تا همهٔ ردیف‌ها کامل نشوند، درخواست «تخصیص‌شده» نمی‌شود و توزین ممکن نیست.',
+  'inventory.allocation.lineIncompleteItem': '{{item}}: تخصیص‌شده {{allocated}} از {{required}}',
+  'inventory.allocation.lineComplete': 'تخصیص کامل',
+  'inventory.allocation.lineIncomplete': 'تخصیص ناقص',
   'inventory.dispense.title': 'توزین مواد',
   'inventory.dispense.empty.title': 'هنوز درخواستی برای توزین نیست',
   'inventory.dispense.empty.text': 'توزین روی درخواست مواد انجام می‌شود. ابتدا درخواست مواد را بسازید.',
   'inventory.dispense.empty.cta': 'رفتن به درخواست مواد',
+  'inventory.dispense.requestNotAllocated':
+    'این درخواست هنوز «تخصیص‌شده» نشده است. ابتدا در صفحهٔ تخصیص، همهٔ ردیف‌ها را کامل کنید؛ تا آن موقع توزین ممکن نیست.',
   'inventory.dispense.targetQty': 'مقدار هدف',
   'inventory.dispense.status': 'وضعیت توزین',
   'inventory.dispense.perform': 'توزین',
@@ -216,6 +227,8 @@ export const inventoryI18nKeys = {
   'error:inventory.request.already_exists': 'برای این بچ از قبل درخواست مواد ساخته شده است.',
   'error:inventory.request.number_required': 'شمارهٔ درخواست مواد الزامی است.',
   'error:inventory.request.not_editable': 'درخواست مواد در این وضعیت قابل ویرایش نیست.',
+  'error:inventory.request.auto_transition_missing':
+    'گذار خودکار بعدی درخواست مواد در گردش‌کار تعریف نشده یا یکتا نیست؛ به مدیر سیستم اطلاع دهید.',
   'error:inventory.request.no_lines': 'درخواست مواد باید حداقل یک ردیف داشته باشد.',
   'error:inventory.request.bom_missing':
     'فرمول ساخت تأییدشده یا اندازهٔ بچ برای این محصول نیست. اطلاعات پایه را کامل کنید.',
@@ -234,6 +247,8 @@ export const inventoryI18nKeys = {
     'عیار مرجع در فرمول ساخت تعریف نشده است. عیار مرجع ردیف فرمول را وارد کنید.',
   'error:inventory.dispense.not_found': 'توزین پیدا نشد. فهرست توزین را تازه کنید.',
   'error:inventory.dispense.already_exists': 'برای این تخصیص قبلاً توزین ثبت شده است.',
+  'error:inventory.dispense.request_not_allocated':
+    'وضعیت درخواست مواد برای توزین مناسب نیست. ابتدا تخصیص همهٔ ردیف‌ها را کامل کنید.',
   'error:inventory.dispense.already_verified': 'این توزین قبلاً تأیید شده است.',
   'error:inventory.dispense.out_of_tolerance':
     'وزن توزین خارج از تحمل است. وزن را اصلاح کنید یا توزین را رد کنید.',

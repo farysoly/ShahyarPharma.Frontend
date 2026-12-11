@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { formatRefKind, useCodeLabel } from '../../../../shared/labels';
+import { controlPointCaption } from '../../../ipqc';
 import { useCreateDeviationFromIpqc, usePendingIpqc, type IpqcPendingDeviationItem } from '../../api';
 
 export function PendingIpqcPanel() {
@@ -48,8 +49,12 @@ export function PendingIpqcPanel() {
             className="flex flex-wrap items-center justify-between gap-2 rounded border p-3"
           >
             <div className="grid gap-1 text-sm">
-              <span dir="ltr" className="font-mono">
-                {row.number} · {row.controlPoint}
+              <span>
+                <span dir="ltr" className="font-mono">
+                  {row.number}
+                </span>
+                {' · '}
+                {controlPointCaption(t, row.controlPoint)}
               </span>
               <span>{formatRefKind(label('refKind', row.refType), row.refId, row.refNumber)}</span>
               <span>{row.finding}</span>

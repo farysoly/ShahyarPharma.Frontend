@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { productionIfMatch } from '../http-helpers';
 import { createProcessRecord, getProcessRecord, listProcessRecords, verifyProcessRecord } from './clients';
-import { PRODUCTION_BATCHES_KEY, PRODUCTION_KEY } from '../queryKeys';
+import { invalidateProductionQueries } from '../invalidateQueries';
+import { PRODUCTION_BATCHES_KEY } from '../queryKeys';
 import type { CreateProcessRecordRequest, VerifyProcessRecordRequest } from './types';
 
 function useInvalidateProduction() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PRODUCTION_KEY });
+  return () => invalidateProductionQueries(queryClient);
 }
 
 /** @api-hook production_getProcessRecord */
@@ -40,10 +41,12 @@ export function useCreateProcessRecord() {
 
 /** @api-hook production_verifyProcessRecord */
 export function useVerifyProcessRecord() {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateProduction();
   return useMutation({
     mutationFn: (v: { recordId: number; rowVersion: string; body: VerifyProcessRecordRequest }) =>
       verifyProcessRecord(v.recordId, v.body, productionIfMatch(v.rowVersion)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTION_BATCHES_KEY }),
     onSettled: invalidate,
   });
 }

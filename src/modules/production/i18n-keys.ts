@@ -43,6 +43,8 @@ export const productionMessages = {
   'production.batches.actualSize': 'اندازهٔ واقعی بچ',
   'production.batches.unit': 'واحد',
   'production.batches.line': 'خط',
+  'production.batches.noLines': 'هنوز خط تولیدی تعریف نشده است.',
+  'production.batches.defineLines': 'تعریف خط در تنظیمات ← فهرست‌ها (خطوط و ظرفیت)',
   'production.batches.startedAt': 'زمان شروع',
   'production.file.title': 'پروندهٔ بچ',
   'production.file.release': 'آزادسازی تضمین کیفیت',
@@ -91,9 +93,14 @@ export const productionMessages = {
   'production.packaging.carton': 'کارتن',
   'production.packaging.master': 'کارتن مادر',
   'production.packaging.loose': 'واحد آزاد',
+  'production.packaging.integerOnly': 'فقط عدد صحیح وارد کنید.',
+  'production.packaging.countTooLarge': 'عدد خیلی بزرگ است',
   'production.packaging.printed': 'تطبیق اقلام چاپی',
+  'production.packaging.printedEmpty':
+    'قلم چاپی صادرشده‌ای برای این بچ ذخیره نشده. قلم را انتخاب کنید و مصرف، اتلاف و برگشتی را وارد کنید.',
+  'production.packaging.addPrinted': 'افزودن قلم چاپی',
   'production.packaging.issued': 'صادرشده',
-  'production.packaging.consumed': 'مصرف',
+  'production.packaging.consumed': 'مصرف‌شده',
   'production.packaging.waste': 'اتلاف',
   'production.packaging.returned': 'برگشتی',
   'production.packaging.difference': 'اختلاف',
@@ -109,6 +116,7 @@ export const productionMessages = {
   'production.yield.expected': 'بازده مورد انتظار',
   'production.yield.warningLimit': 'حد هشدار',
   'production.yield.belowLimit': 'بازده پایین‌تر از حد',
+  'production.yield.genericWarning': 'هشدار بازده را بررسی کنید.',
   'production.yield.limitUnset': 'حد هشدار بازده تعریف نشده است. از منوی تولید، حد هشدار بازده را باز کنید.',
   'production.yieldSettings.title': 'حد هشدار بازده',
   'production.yieldSettings.intro': 'اگر بازده واقعی از این درصد کمتر شود، در پروندهٔ بچ هشدار می‌آید.',
@@ -135,7 +143,7 @@ export const productionMessages = {
     '۱) نمونه بسازید ۲) نتیجهٔ آزمون‌های مشخصات محصول را ثبت کنید ۳) آزادسازی یا رد را بزنید',
   'production.finalQc.title': 'کنترل کیفیت محصول نهایی',
   'production.finalQc.hint':
-    'آزمون نهایی و نمونهٔ نگهداری پس از بسته‌بندی؛ آزادسازی تضمین کیفیت تا قبول این مرحله قفل است.',
+    '۱) نمونه بسازید ۲) نتیجهٔ آزمون‌های مشخصات محصول را ثبت کنید ۳) مقدار نمونهٔ نگهداری را وارد کنید و آزادسازی یا رد را بزنید',
   'production.qc.sampleCount': 'تعداد نمونه',
   'production.qc.latestDecision': 'آخرین تصمیم',
   'error:production.batch.not_started':
@@ -180,4 +188,6 @@ export const productionMessages = {
     'حد هشدار بازده تعریف نشده است. از منوی تولید، حد هشدار بازده را ذخیره کنید.',
   'error:production.yield.theoretical_missing':
     'اندازهٔ تئوریک یا واقعی بچ برای محاسبهٔ بازده نیست. اندازهٔ بچ را ثبت کنید.',
+  'error:production.yield.above_theoretical':
+    'بازده بیش از ۱۰۰٪ است؛ شمارش بسته‌بندی یا اندازهٔ بچ را بررسی کنید',
 } as const;

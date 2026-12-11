@@ -1,7 +1,6 @@
 import { problemMessage } from '@shahyar/api';
-import { IntegerField } from '@shahyar/form-fields';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { formatInteger } from '@shahyar/lib';
 import { LookupSelect } from '@shahyar/reference';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
@@ -10,12 +9,15 @@ import { useTranslation } from 'react-i18next';
 import {
   usePackaging,
   useSavePackaging,
-  type PackagingPrintedItemInput,
+  type PackagingPrintedItemView,
   type PackagingView,
 } from '../../api';
 import { ChangeReasonField } from '../../../../shared/form';
+import { MAX_COUNT_VALUE, parseCountInteger } from '../../../../shared/qty';
 import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
+import { CountField } from './CountField';
+import { countFieldError } from './countFieldError';
 import { PrintedItemsEditor } from './PrintedItemsEditor';
 
 export function PackagingTab({ batchId }: { readonly batchId: number }) {
@@ -35,26 +37,27 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
   const [cartonCount, setCartonCount] = useState(formatInteger(data.cartonCount));
   const [masterCount, setMasterCount] = useState(formatInteger(data.masterCount));
   const [looseUnits, setLooseUnits] = useState(formatInteger(data.looseUnits));
-  const [printedItems, setPrintedItems] = useState<PackagingPrintedItemInput[]>(
-    data.printedItems.map((row) => ({
-      itemId: row.itemId,
-      consumedQty: row.consumedQty,
-      wasteQty: row.wasteQty,
-      returnedQty: row.returnedQty,
-      unitId: row.unitId,
-      issuedQty: row.issuedQty,
-    })),
-  );
+  const [printedItems, setPrintedItems] = useState<PackagingPrintedItemView[]>(data.printedItems);
   const [changeReason, setChangeReason] = useState('');
-  const primary = parseIntegerText(primaryCount);
-  const carton = parseIntegerText(cartonCount);
-  const master = parseIntegerText(masterCount);
-  const loose = parseIntegerText(looseUnits);
+  const integerOnly = t('production.packaging.integerOnly');
+  const countTooLarge = t('production.packaging.countTooLarge');
+  const primaryError = countFieldError(primaryCount, integerOnly, countTooLarge);
+  const cartonError = countFieldError(cartonCount, integerOnly, countTooLarge);
+  const masterError = countFieldError(masterCount, integerOnly, countTooLarge);
+  const looseError = countFieldError(looseUnits, integerOnly, countTooLarge);
+  const primary = parseCountInteger(primaryCount, MAX_COUNT_VALUE);
+  const carton = parseCountInteger(cartonCount, MAX_COUNT_VALUE);
+  const master = parseCountInteger(masterCount, MAX_COUNT_VALUE);
+  const loose = parseCountInteger(looseUnits, MAX_COUNT_VALUE);
   const canSave =
     primary !== null &&
     carton !== null &&
     master !== null &&
     loose !== null &&
+    primaryError === undefined &&
+    cartonError === undefined &&
+    masterError === undefined &&
+    looseError === undefined &&
     changeReason.trim().length >= CHANGE_REASON_MIN_LENGTH;
   return (
     <section className="grid gap-4">
@@ -66,37 +69,36 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
         value={packLevelCode}
         onChange={setPackLevelCode}
       />
-      <IntegerField
+      <CountField
         id="prd-pk-pri"
         label={t('production.packaging.primary')}
         value={primaryCount}
         onChange={setPrimaryCount}
+        error={primaryError}
       />
-      <IntegerField
+      <CountField
         id="prd-pk-cart"
         label={t('production.packaging.carton')}
         value={cartonCount}
         onChange={setCartonCount}
+        error={cartonError}
       />
-      <IntegerField
+      <CountField
         id="prd-pk-mst"
         label={t('production.packaging.master')}
         value={masterCount}
         onChange={setMasterCount}
+        error={masterError}
       />
-      <IntegerField
+      <CountField
         id="prd-pk-loose"
         label={t('production.packaging.loose')}
         value={looseUnits}
         onChange={setLooseUnits}
+        error={looseError}
       />
       <PrintedItemsEditor
-        items={data.printedItems.map((row, i) => ({
-          ...row,
-          consumedQty: printedItems[i]?.consumedQty ?? row.consumedQty,
-          wasteQty: printedItems[i]?.wasteQty ?? row.wasteQty,
-          returnedQty: printedItems[i]?.returnedQty ?? row.returnedQty,
-        }))}
+        items={printedItems}
         hasPrintedMismatch={data.hasPrintedMismatch}
         onChange={setPrintedItems}
       />
@@ -116,7 +118,14 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
                 cartonCount: carton,
                 masterCount: master,
                 looseUnits: loose,
-                printedItems,
+                printedItems: printedItems.map((row) => ({
+                  itemId: row.itemId,
+                  consumedQty: row.consumedQty,
+                  wasteQty: row.wasteQty,
+                  returnedQty: row.returnedQty,
+                  unitId: row.unitId,
+                  issuedQty: row.issuedQty,
+                })),
                 changeReason: emptyToNull(changeReason),
               },
             });

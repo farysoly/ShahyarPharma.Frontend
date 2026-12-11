@@ -1,13 +1,20 @@
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
-import { Button } from '@shahyar/ui';
+import { Alert, Button } from '@shahyar/ui';
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
-import { ItemPicker, LocationPicker, LotPicker } from '../../../shared/pickers';
+import {
+  ITEM_TYPE_FG,
+  ItemPicker,
+  LocationPicker,
+  LotPicker,
+  usePickerItemsByIds,
+} from '../../../shared/pickers';
 import { useStockReport, type StockReportRowView } from '../api';
 import { MoveContainerDialog } from '../components/stock/MoveContainerDialog';
 import { useStockGridColumns } from '../components/stock/stockGridColumns';
@@ -24,6 +31,8 @@ export function StockReportPage() {
   const itemFilter = parseIntegerText(itemId.trim());
   const lotFilter = parseIntegerText(lotId.trim());
   const locFilter = parseIntegerText(locationId.trim());
+  const selectedItems = usePickerItemsByIds(itemFilter === null ? [] : [itemFilter], itemFilter !== null);
+  const isFgItem = selectedItems[0]?.data?.itemTypeCode === ITEM_TYPE_FG;
   const rows = useStockReport({
     page: query.page,
     pageSize: query.pageSize,
@@ -41,8 +50,16 @@ export function StockReportPage() {
     rows,
     itemId !== '' || lotId !== '' || locationId !== '' || statusCode !== '',
   );
+  const showFgHint = list.isEmpty || list.isFilteredEmpty || isFgItem;
   return (
     <>
+      {showFgHint ? (
+        <Alert>
+          <Link to="/finished-goods/lots" className="underline">
+            {t('inventory.stock.fgHint')}
+          </Link>
+        </Alert>
+      ) : null}
       <ListPage
         title={t('inventory.stock.title')}
         {...(rows.isError ? { error: rows.error } : {})}

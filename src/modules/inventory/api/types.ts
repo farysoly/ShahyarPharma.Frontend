@@ -7,6 +7,7 @@ export type {
   CreateLocationRequest,
   DispenseRecordView,
   DispenseSettingsView,
+  FefoEligibleLotView,
   FefoProposalItemView,
   FefoProposalLineView,
   FefoProposalView,

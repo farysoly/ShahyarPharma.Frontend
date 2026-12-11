@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { createReading, createWaste, getWasteReport, listReadings, listWaste } from './clients';
+import { invalidateProductionQueries } from '../invalidateQueries';
 import { PRODUCTION_BATCHES_KEY, PRODUCTION_KEY } from '../queryKeys';
 import type { CreateParameterReadingRequest, CreateWasteRecordRequest } from './types';
 
 function useInvalidateProduction() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PRODUCTION_KEY });
+  return () => invalidateProductionQueries(queryClient);
 }
 
 /** @api-hook production_listReadings */

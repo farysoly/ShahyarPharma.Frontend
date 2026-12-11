@@ -17,4 +17,10 @@ export interface PurchaseRequisitionLineView {
   suggestedSupplierId: number | null;
   /** @nullable */
   mrpResultId: number | null;
+  /** @nullable */
+  itemCode: string | null;
+  /** @nullable */
+  itemName: string | null;
+  /** @nullable */
+  suggestedSupplierName: string | null;
 }

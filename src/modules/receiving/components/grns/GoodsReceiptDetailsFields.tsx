@@ -1,10 +1,10 @@
-import { formatJalaliDateTime } from '@shahyar/lib';
 import { useTranslation } from 'react-i18next';
 
 import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
 import { useEntityLabels } from '../../../../shared/pickers';
 import { StatusChip } from '../../../../shared/ui';
 import type { GoodsReceiptDetailView } from '../../api';
+import { formatReceivedDate } from '../../formText';
 
 export function GoodsReceiptDetailsFields({ grn }: { readonly grn: GoodsReceiptDetailView }) {
   const { t } = useTranslation();
@@ -36,7 +36,7 @@ export function GoodsReceiptDetailsFields({ grn }: { readonly grn: GoodsReceiptD
         {supplier === '—' ? <EmptyValue /> : supplier}
       </DetailProperty>
       <DetailProperty label={t('receiving.grns.receivedAt')}>
-        {formatJalaliDateTime(grn.receivedAtUtc)}
+        {formatReceivedDate(grn.receivedAtUtc)}
       </DetailProperty>
       <DetailProperty label={t('receiving.grn.deliveryDocRef')} empty={deliveryEmpty}>
         {deliveryEmpty ? (

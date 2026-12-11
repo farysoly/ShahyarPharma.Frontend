@@ -7,7 +7,8 @@ import {
   startProductionBatch,
   transitionProductionBatch,
 } from './clients';
-import { PRODUCTION_BATCHES_KEY, PRODUCTION_KEY } from '../queryKeys';
+import { invalidateProductionQueries } from '../invalidateQueries';
+import { PRODUCTION_BATCHES_KEY } from '../queryKeys';
 import type {
   ProductionListBatchesParams,
   StartProductionBatchRequest,
@@ -16,7 +17,7 @@ import type {
 
 function useInvalidateProduction() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PRODUCTION_KEY });
+  return () => invalidateProductionQueries(queryClient);
 }
 
 /** @api-hook production_listBatches */

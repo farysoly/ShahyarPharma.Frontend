@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
 import { CustomerPicker, ProductPicker, UnitIdSelect } from '../../../../shared/pickers';
+import { showSuccessToast } from '../../../../shared/ui';
 import { useCreateExitRequest, type ExitRequestLineInput } from '../../api';
 import { emptyToNull, requiredInteger, todayIsoDate } from '../../formText';
 
@@ -71,7 +72,11 @@ export function ExitRequestFormDialog({
               required
               value={line.productId}
               onChange={(productId) => {
-                setLines((rows) => rows.map((row, i) => (i === index ? { ...row, productId } : row)));
+                setLines((rows) =>
+                  rows.map((row, i) =>
+                    i === index ? { ...row, productId, unitId: '', unitLoadFailed: false } : row,
+                  ),
+                );
               }}
               onItemChosen={(chosen) => {
                 setLines((rows) =>
@@ -80,8 +85,8 @@ export function ExitRequestFormDialog({
                       ? {
                           ...row,
                           productId: chosen.itemId,
-                          unitId: chosen.baseUnitId,
-                          unitLoadFailed: chosen.baseUnitLoadFailed === true && chosen.baseUnitId === '',
+                          unitId: chosen.unitId,
+                          unitLoadFailed: chosen.baseUnitLoadFailed === true && chosen.unitId === '',
                         }
                       : row,
                   ),
@@ -157,6 +162,7 @@ export function ExitRequestFormDialog({
                 },
                 {
                   onSuccess: () => {
+                    showSuccessToast(t('fg.exitRequests.saved'));
                     onOpenChange(false);
                     setLines([emptyLine()]);
                     setNote('');

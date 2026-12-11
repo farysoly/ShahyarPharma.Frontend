@@ -1681,3 +1681,264 @@ seed `batch`: `PLANNED` آغازین است؛ شمارهٔ خالی همان `pl
 `StartProductionBatchDialog` فقط `useStartProductionBatch` را صدا می‌زند (بدون امضا). طبق طراحی بک‌اند این کار گذار **سیستمی** FIRM→DISP («در توزین») است؛ «شروع ساخت» DISP→WIP دستی و جداست.
 
 صدور حوالهٔ مواد از `POST …/material-requests/{id}/transitions` است؛ دستور `ISignedCommand` دارد ولی گذار seed `DISPENSED_TO_ISSUED` معنای امضا ندارد پس UI امضا نمی‌خواهد. جزئیات در STEP بک‌اند.
+
+## FIX-COLLECTED-BUGS
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+رفع خطای گارد D-125: خطوط تولید با useLookup پلتفرم، انتقال SESSION_ENDED_REASON، برچسب endShellSession.
+
+بخش ۱۸: طبق تصمیم محصول، سفارش خرید بدون قیمت مجاز است؛ گارد قیمت حذف شد/اضافه نشده بود.
+
+صدور حوالهٔ مواد: تصمیم محصول، بدون امضا.
+
+### بخش ۱ — بازدهٔ ۱۰ برابر («۹۸۰٪») و نبود هشدار بالای ۱۰۰٪
+
+**وضعیت:** انجام شد. علت: تب بازده کد هشدار لاتین را خام نشان می‌داد و واحد نداشت؛ بک‌اند واقعی را در واحد پایه ضرب می‌کرد (`YieldCalculator.cs`).
+
+`YieldTab.tsx`: مقدار تئوریک/واقعی با نام واحد (`useUnitName`، نه شناسه)؛ هشدار کم از `isBelowWarningLimit` / `isBelowExpected`؛ هشدار بیش از ۱۰۰٪ از `isAboveTheoretical` با متن فارسی `production.yield.aboveTheoretical`؛ بقیهٔ `warnings` با `error:<code>`. مدل `yieldView.ts` فیلدهای `isAboveTheoretical` و `unitId` را مثل orval گرفت. orval اجرا نشد.
+
+### بخش ۲ — کدهای خام انگلیسی روی صفحه
+
+**وضعیت:** انجام شد.
+
+برچسب تصمیم QC در `shared/labels` (kind `qcDecision`: RELEASE=آزادسازی، REJECT=رد؛ ثابت‌های `QcDecisionKinds` فقط همین دو کد را دارند). تب QC بچ و تاریخچهٔ لات QC از `useCodeLabel('qcDecision', …)` استفاده می‌کنند.
+
+- `codeLabelKinds.ts` / `labelMessages.workflow.fa.ts`: kind و کلیدهای `qcDecision`.
+- `BatchQcPanel.tsx`: «آخرین تصمیم: آزادسازی» به‌جای RELEASE.
+- `QcDecisionPanel.tsx`: تاریخچه با همان kind.
+- `DeliveryNotePage.tsx`: `nonFefoReasonCode` با `label('lookup', …)` (MANUAL → دستی).
+- `HoldsTab.tsx`: دلیل با lookup؛ وضعیت قبلی با `StatusChip`.
+- `WasteTab.tsx`: نوع اتلاف با lookup.
+- `decisionGridColumns.tsx` (IPQC): نتیجه با lookup؛ نقطهٔ کنترل با `controlPointCaption` (فقط فارسی).
+- `controlPointCaption.ts` / `ipqc/index.ts`: برچسب نقطه بدون کد لاتین؛ خروجی عمومی برای پنل انحراف.
+- `PendingIpqcPanel.tsx`: نقطهٔ کنترل فارسی از خروجی عمومی ماژول ipqc.
+
+جاروی نمایش در `src/modules`: بقیهٔ `statusCode` از قبل `StatusChip` داشتند؛ `typeCode` تراکنش انبار از قبل `stockTx` بود. کد خام تصمیم/دلیل/وضعیت در مسیر امروز نماند.
+
+### بخش ۳ — پیش‌شرط «بچ در وضعیت تضمین کیفیت» بعد از آزادسازی قرمز «رد»
+
+**وضعیت:** انجام شد.
+
+بعد از آزادسازی، بک‌اند روی `BATCH_IN_QA` مقدار `Detail = ALREADY_RELEASED` و `Passed = true` می‌گذارد. فرانت کد خام را نشان نمی‌دهد.
+
+- `ReleaseChecklistPanel.tsx`: اگر تصمیم آزادسازی ثبت شده یا `detail` همان توکن باشد، همهٔ ردیف‌ها سبز «آزادشده» (بدون «رد» و بدون مانع).
+- `BatchReleasePage.tsx`: `released` از تاریخچهٔ تصمیم `RELEASE` یا همان `detail`.
+- `i18n-keys.ts`: `qa.release.released` = آزادشده.
+
+لات مصرفی و QC نهایی به وضعیت پایانی بچ وابسته نیستند و بعد از آزادسازی خودبه‌خود «رد» نمی‌شوند؛ پوشش فرانت کل فهرست را هم سبز می‌کند. قبل از آزادسازی همان قبول/رد قبلی است.
+
+### بخش ۴ — تاریخچهٔ وضعیت خالی/بدون تازه‌سازی و نیاز به رفرش بعد از امضا
+
+**وضعیت:** انجام شد.
+
+`EntityType` فرانت با ثبت انتقال یکی است (`Purchasing.PurchaseRequisition` / `Purchasing.PurchaseOrder` / `Receiving.GoodsReceipt` / `Inventory.Lot` / `FinishedGoods.Lot` / `Planning.PlannedBatch`). انتقال‌ها در `wf.StatusHistory` ثبت می‌شوند. تاریخچهٔ خالی از فیلتر `OccurredAtUtc >= CreatedAtUtc` در بک‌اند و از کش React Query بدون invalidate کلید تاریخچه بود. `auditEntityTypes` برای audit است (`FinishedGoods.FgLot`) نه برای گردش وضعیت؛ تایم‌لاین از ثابت ماژول (`FG_LOT_ENTITY` و مشابه) استفاده می‌کند.
+
+- `queryKeys.ts` / `invalidateQueries.ts` ماژول workflow: `WORKFLOW_HISTORY_KEY` و `invalidateWorkflowHistory` از index عمومی.
+- `StatusTimeline.tsx`: اسپینر در `isPending` یا refetch خالی؛ «تاریخچه‌ای ثبت نشده است.» فقط `isSuccess && !isFetching` و فهرست خالی.
+- `invalidateQueries.ts` در purchasing، receiving، production، finished-goods، quality-assurance، planning (جدید) و به‌روزرسانی inventory / quality-control: کلید ماژول + تاریخچه. هوک‌های mutation از همان تابع استفاده می‌کنند.
+- آزادسازی QA علاوه بر کلید خودش، production / planning / finished-goods را هم invalidate می‌کند.
+- شیت لات محصول نهایی `WorkflowPanel` + `StatusTimeline` با `FG_LOT_ENTITY` گرفت.
+
+### بخش ۵ — موجودی لات محصول نهایی بعد از ارسال (۹۸ به‌جای ۴۸) و صفحهٔ `/finished-goods/lots/1`
+
+**وضعیت:** انجام شد.
+
+کسر موجودی در ثبت حواله از قبل بود (`FgStockWriter.AppendFgDispatchAsync` با مقدار منفی). جدول فقط `qty` (مقدار تولید) را نشان می‌داد. API حالا `qtyOnHand` را از همان SQL موجودی `FgLotStockReader` پر می‌کند.
+
+- `fgLotGridColumns.tsx` / `FgLotDetailsSheet.tsx`: ستون و فیلد «موجودی باقی‌مانده» کنار «مقدار تولید».
+- مسیر `/finished-goods/lots/$lotId` مثل لات مواد؛ `?id=` هم شیت را باز می‌کند. لینک حوالهٔ خروج و چک‌لیست آزادسازی (`FinishedGoods.Lot`) به همین مسیر می‌روند.
+
+### بخش ۶ — «تطبیق اقلام چاپی» در بسته‌بندی، عنوان خالی
+
+**وضعیت:** انجام شد.
+
+بک‌اند فیلدها و `SavePackaging` را داشت (`issuedQty` / `consumedQty` / `wasteQty` / `returnedQty`). `PrintedItemsEditor` عنوان را در گرید دوتایی می‌گذاشت و فقط روی `printedItems` ذخیره‌شده فیلد می‌ساخت؛ GET خالی یعنی فقط عنوان.
+
+حالا همان چهار فیلد با برچسب فارسی هستند، متن راهنما وقتی ردیفی نیست، و «افزودن قلم چاپی» با `ItemPicker`. برچسب چک‌لیست `checklist.PRINTED_RECONCILIATION_ZERO` عوض نشد.
+
+### بخش ۷ — فرم تصمیم QC نهایی و تب‌ها
+
+**وضعیت:** انجام شد.
+
+- `BatchQcPanel.tsx`: برای FINAL فیلد مقدار نگهداری `required` است، راهنمای `qc.decision.retentionHint`، و آزادسازی بدون مقدار یا بدون واحد بچ غیرفعال.
+- `FinalQcTab.tsx`: لینک صف QC حذف شد؛ لینک IPC مثل بالک؛ `production.finalQc.hint` سه‌مرحله‌ای.
+- `qc.results.noApprovedSpec`: «برای این مورد مشخصات تأییدشدهٔ دارای آزمون ثبت نشده است».
+- `useTestResults(..., enabled)`؛ `SampleResultsSection` فقط وقتی `sample !== null`.
+
+### بخش ۸ — محصول نهایی در «موجودی انبار» و تاریخ انقضای لات محصول نهایی
+
+**وضعیت:** انجام شد.
+
+موجودی FG جدا از انبار مواد است (ماژول finished-goods، جدول `fg.Lots`). `StockReportPage` وقتی خالی است یا کالای نوع FG انتخاب شده، راهنمای لینک‌دار `/finished-goods/lots` نشان می‌دهد؛ از ماژول finished-goods import نشده.
+
+جدول و شیت لات FG برای انقضای خالی «—» می‌گذارند. لات‌های قبلی (مثل FGL-2026-0001) با SQL عوض نشدند.
+
+### بخش ۹ — ارتفاع جدول نتایج آزمون، «در حال بارگذاری…» اضافه و لینک‌های توزین
+
+**وضعیت:** انجام شد.
+
+- جدول نتایج: `DataGrid` پلتفرم ارتفاع ثابت `h-[32rem]` دارد و prop برای autoHeight ندارد (Platform دست نخورده). `staticGrid.ts` ماژول QC با `staticGridShellStyle`/`staticGridShellClass` همان قاب را به ارتفاع ردیف‌ها می‌رساند.
+- توزین: اسپینر با `queryIsLoading` (نه `isPending` کوئری غیرفعال). `useDispenseRecords(..., enabled: selectedId !== null)`. `?id=` با `useSearch` و `validateSearch` در `app-pages.ts`.
+- جزئیات درخواست مواد: «رفتن به توزین» به `/inventory/dispensing?id=` وقتی وضعیت نه اولیه است نه پایانی و تخصیص دارد.
+
+### بخش ۱۰ — برنامه‌ریزی: پنجرهٔ قطعی‌کردن بچ، ماه ۱۴۰۵/۴ در پیشنهادهای MRP، اندازهٔ بچ
+
+**وضعیت:** انجام شد (فهرست و اندازهٔ بچ). ماه MRP: علت داده‌ای / افق MPS.
+
+- فهرست بچ‌های برنامه‌ریزی‌شده: فیلتر ماه/سال، وضعیت پیش‌فرض وضعیت اولیهٔ قابل قطعی (بدون هاردکد PLANNED/FIRM)، و فقط ردیف‌هایی که گذار خروجی به معنای سیستمی FIRM دارند (`canFirmPlannedBatch` + `transitionTarget`). seed فعلی `SystemMeaning` وضعیت FIRM را خالی دارد؛ در آن حالت وضعیت اولیه با گذار مجاز ملاک است.
+- ستون اندازهٔ بچ: مقدار + نام واحد (`useUnitName`). `BatchSizeQuantity`/`BatchSizeUnitId` از `PlanningProductCatalog` روی `BatchSizeId` موجود، نه Domain MasterData.
+- پیشنهادهای MRP از بچ‌های غیرپایانی ساخته می‌شوند؛ `horizonMonths` فقط روی سند اجرا ذخیره می‌شود و پنجرهٔ ماه با `<`/`<=` بریده نمی‌شود. `monthOptions` ماه ۴ دارد؛ `defaultJalaliRange` بازهٔ بسته است. اگر ۱۴۰۵/۴ در پیشنهاد نیست، در MPS آن ماه بچ (با FirmBatches>0) ساخته نشده یا افق MPS آن را پوشش نمی‌دهد.
+
+### بخش ۱۱ — رسید کالا (GRN): ساعت UTC و شمارهٔ ردیف از ۳
+
+**وضعیت:** انجام شد.
+
+- زمان: فهرست و جزئیات از قبل `formatJalaliDateTime` داشتند. فرم `receivedAtUtc.slice(0, 10)` و ذخیره با `T00:00:00.000Z` (نیمه‌شب UTC) می‌کرد. حالا خواندن با `formatJalaliDateTime` + `parseJalaliDate` و ذخیره نیمه‌شب محلی تهران است.
+- شمارهٔ ردیف: بک‌اند `GoodsReceipt.NextLineNo` از قبل برای همان سند از ۱ می‌شمرد. جدول `poLineId` (شناسهٔ ردیف سفارش) را نشان می‌داد. ستون `lineNo` اضافه شد. دادهٔ قبلی عوض نشد.
+
+### بخش ۱۲ — مسیر جزئیات مرحلهٔ فرایند، واحد پیش‌فرض درخواست خروج، اسکلت سربرگ بچ، پیام موفقیت درخواست خروج
+
+**وضعیت:** انجام شد.
+
+- مسیر: ثابت `PROCESS_DEFINITIONS_PATH` / `PROCESS_DEFINITION_STEP_PATH` از index ماژول تولید. جزئیات مرحله در `/production/process-definitions/$stepId` است تا رفرش کار کند. `/master-data/processes` و `/master-data/processes/$stepId` به همان مسیر redirect می‌شوند.
+- واحد خروج: از واحد پایهٔ کالا (picker محصول / GET آیتم). در محصول `SalesUnitId` و واحد جدا در بسته‌بندی نیست؛ EA از فهرست واحدها هاردکد نشد.
+- سربرگ بچ: تا بارگذاری نام کالا `Skeleton` است نه «—».
+- toast موفقیت برای ثبت و انتقال درخواست خروج و ساخت/ثبت حواله (`showSuccessToast`).
+
+### بخش ۱۳ — ورود عدد با کیبورد در فیلد تاریخ شمسی
+
+**وضعیت:** Platform؛ کد اپ عوض نشد.
+
+فیلد `JalaliDateField` از `@shahyar/form-fields` 0.2.7 است (Shahyar.Platform.Frontend). اپ فقط import می‌کند. `src/shared/form/isoDate.ts` فقط `todayIsoDate` / `addDaysIso` روی ISO میلادی است و ورودی کیبورد را نمی‌خواند.
+
+علت تایپ اشتباه (تقویم درست است):
+
+- `JalaliDateField.js`: در `onChange` هر کلید `parseJalaliDate` می‌شود. الگو ماه/روز ۱–۲ رقمی است؛ `۱۴۰۵/۰۹/۲` همان روز ۲ ثبت می‌شود، والد ISO می‌گیرد، بعد `value !== shownValue` متن را با `formatJalaliDate` (ارقام فارسی و صفر جلو) بازنویسی می‌کند و رقم بعدی (مثلاً ۰ برای روز ۲۰) گم/غلط می‌شود.
+- `@shahyar/lib` `maskJalaliInput` همهٔ غیررقم را حذف می‌کند و `/` را از روی شمار رقم می‌گذارد؛ `parseJalaliDate` ارقام فارسی/عربی را به لاتین تبدیل می‌کند. تحلیل نهایی در پکیج است نه در اپ.
+- Space / Arrow در `onKeyDown` تاریخ را عوض می‌کنند و با تایپ تداخل دارند.
+
+اصلاح باید در Platform (`JalaliDateField` + `parseJalaliDate`/`maskJalaliInput`) باشد. Platform دست نخورد.
+
+### بخش ۱۴ — پایان نشست بی‌صدا و `/login` که نشست را تمام نمی‌کند
+
+**وضعیت:** انجام شد. صفحهٔ ورود در همین مخزن است (`LoginPage` در app-shell)، نه Platform. `@shahyar/api` رویداد 401 نشست را با `onUnauthenticated` می‌فرستد؛ `src/shared/api/http.ts` فقط چاپ HTML است.
+
+- `query-client.ts`: روی خطای 401 همهٔ queryهای در جریان `cancelQueries` می‌شوند تا اسپینر نماند. 4xx از قبل retry نمی‌شد.
+- `AppLayout`: قبل از هدایت، `sessionEnded` می‌شود و همهٔ queryها cancel/clear می‌شوند؛ Navigate با `reason=session_ended` است (دیگر search خالی نیست). اسپینر بعد از پایان نشست نشان داده نمی‌شود.
+- `LoginPage`: پیام `auth.sessionEnded` = «نشست شما به پایان رسید؛ لطفاً دوباره وارد شوید.» اگر `/login` بدون reason باز شود، همان API خروج (`POST /v1/identity-access/auth/logout` با CSRF در صورت نیاز) نشست را تمام می‌کند.
+- چاپ HTML اگر 401 بگیرد به همان `/login?reason=session_ended` می‌رود.
+
+Platform دست نخورد.
+
+### بخش ۱۵ — تصمیم QC بالک و نهایی بدون امضای الکترونیک
+
+**وضعیت:** انجام شد. معنای امضا از D-138 / `cmp.SignatureMeanings` است: `RELEASE` و `REJECT` (کد جدید ساخته نشد).
+
+- `QcDecisionDialog` لات مواد از قبل `SignatureDialog` و `toSignatureRequest` می‌فرستاد؛ دست نخورد.
+- `BatchQcPanel`: هر دو دکمهٔ آزادسازی/رد پنجرهٔ امضا (رمز + PIN + توضیح) را باز می‌کنند؛ دلیل همان `ReasonField`.
+- `error:signature.required` = «امضا لازم است.»
+
+Platform دست نخورد.
+
+### بخش ۱۶ — دلیل خالی در امضای نفر دوم توزین و ثبت حوالهٔ خروج
+
+**وضعیت:** انجام شد.
+
+- `VerifyDispenseDialog`: فیلد دلیل برای رد توزین است و حذف نشد. اگر توضیح پنجرهٔ امضا خالی باشد همان متن فیلد به `signature.reason` می‌رود؛ اگر هر دو خالی باشند بک‌اند ثابت فارسی می‌گذارد.
+- `PostDeliveryNoteDialog` فیلد دلیل جدا ندارد؛ دلیل از توضیح امضا یا ثابت بک‌اند می‌آید.
+
+پاک شدن رمز و PIN بعد از خطا مربوط به `SignatureDialog` بستهٔ Platform است. Platform دست نخورد.
+
+### بخش ۱۷ — تخصیص FEFO: دلیل غیر FEFO با یک لات، و دلیل در اولین ذخیره
+
+**وضعیت:** انجام شد.
+
+- تخصیص مواد و ردیف حوالهٔ خروج: فیلد دلیل غیر FEFO فقط وقتی دیده می‌شود که بین لات‌های picker همان کالا/محصول، لات زوداتری نسبت به انتخاب فعلی کنار گذاشته شده باشد (`skippedEarlierLot` جدا در هر ماژول). تنها لات یا لات‌های هم‌تاریخ فیلد را نشان نمی‌دهند. با برگشت به FEFO دلیل پاک می‌شود. بک‌اند منبع حقیقت است.
+- اولین ذخیره (هنوز تخصیص/خط فعال نیست): `ChangeReasonField` نیست؛ `resolveChangeReason` همان `ثبت داده` را می‌فرستد. ذخیرهٔ بعدی فیلد دلیل تغییر را نشان می‌دهد.
+- گذار خودکار DRAFT→ALLOCATED / APPROVED→ALLOCATED با `IsAutomatic=1` بدون امضا طبق seed است؛ فرانت جریان وضعیت را عوض نکرد.
+
+Platform دست نخورد.
+
+### بخش ۱۸ — ارسال سفارش خرید بدون قیمت
+
+**وضعیت:** طبق تصمیم محصول برگردانده شد. سفارش خرید بدون قیمت مجاز است؛ کلید `error:purchasing.order.price_required` حذف شد.
+
+### بخش ۱۹ — تأیید نسخهٔ جدید مشخصات و ایندکس UQ_Specs_Item_Approved
+
+**وضعیت:** انجام شد.
+
+`error:masterdata.spec.approved_exists` = «برای این کالا نسخهٔ تأییدشدهٔ دیگری از مشخصات وجود دارد.» اگر نسخهٔ قبلی قابل جایگزینی نماند نشان داده می‌شود. Platform دست نخورد.
+
+### بخش ۲۰ — مقدار اعشاری در بسته‌بندی، و راهنمای خط خالی در شروع بچ
+
+**وضعیت:** انجام شد.
+
+شمارش بسته‌بندی: `IntegerField` پلتفرم در `onChange` با `replace(/[^0-9-]/g, '')` نقطه را حذف می‌کرد (۹٫۸ → ۹۸). این چهار فیلد از `IntegerField` درآمدند. ورودی خام می‌ماند؛ `parseCountInteger` در `shared/qty` فقط رقم (با تبدیل فارسی/عربی) را می‌پذیرد و اعشار یا جداکننده را حذف نمی‌کند. پیام `production.packaging.integerOnly` = «فقط عدد صحیح وارد کنید.» بقیهٔ مصرف‌کننده‌های qty عوض نشدند. `IntegerField` پلتفرم دست نخورد.
+
+شروع بچ: اگر lookup `lines` بارگذاری شده و آیتم فعال ندارد، متن «هنوز خط تولیدی تعریف نشده است.» و لینک «تعریف خط در تنظیمات ← فهرست‌ها (خطوط و ظرفیت)» به `/settings/lookups`. داده seed نشد. Platform دست نخورد.
+
+### بخش ۲۱ — ریزه‌کاری‌های بازبینی FIX-BULK-QC
+
+**وضعیت:** انجام شد (M4). M3/M5/M8 در بخش ۷ و M9 در بخش ۱۶ بودند؛ اینجا تکرار نشد.
+
+`ReadingCreateForm.tsx`: `noActiveParams` یک خط است (کمتر از ۱۱۰ نویسه). Platform دست نخورد.
+
+### بخش ۲۲ — تصمیم‌های محصول و یادداشت‌ها
+
+**وضعیت:** فقط گزارش؛ کد عوض نشد.
+
+۱) صدور حوالهٔ مواد (`DISPENSED_TO_ISSUED`): طبق تصمیم محصول بدون امضای الکترونیک می‌ماند. کد عوض نشد.
+
+۲) دقت زمان امضا (M7): در بک‌اند است؛ فرانت عوض نشد.
+
+۳) Platform (دست نخورد): پاک شدن رمز و PIN در `SignatureDialog` بعد از خطا. بخش ۱۳ ورودی تاریخ شمسی در `JalaliDateField` پلتفرم است. بخش ۱۴ پایان نشست در `LoginPage` / app-shell همین مخزن است نه Platform.
+
+۴) بیرون از این کار: FIX-FORECAST-COST و حذف دادهٔ آزمایشی.
+
+## FIX-COLLECTED-BUGS-2
+
+بخش ۱: انجام شد. فیلتر قطعی از فهرست بچ‌های برنامه‌ریزی‌شده برداشته شد؛ پنجرهٔ قطعی جدا وجود ندارد و قطعی کردن از ستون اقدام همین فهرست است.
+
+بخش ۲: انجام شد. فیلد دلیل غیر FEFO با `forceReason` از خطای سرور نشان داده می‌شود؛ `skippedEarlierLot` یک نسخه در `src/shared/fefo` است.
+
+بخش ۳: انجام شد. امضای تصمیم QC بچ به `Planning.PlannedBatch` همان بچ اشاره می‌کند، نه به `QualityControl.QcDecision` ناموجود (بک‌اند).
+
+بخش ۴: انجام شد. واحد آزاد در حالت بسته‌ای با `PerPrimary` به بسته تبدیل می‌شود و با شمار بسته‌ها جمع نمی‌شود (بک‌اند).
+
+بخش ۵: انجام شد. شرط `OccurredAtUtc` با تلورانس ۶۰ ثانیه برگشت؛ تاریخچه بیش از ۶۰ ثانیه زودتر از `CreatedAtUtc` ثبت نمی‌شود (بک‌اند).
+
+بخش ۶: انجام شد. ارتفاع جدول نتایج آزمون با کلاس `sp-static-grid` و CSS واقعی `--sp-grid-h` است، نه انتخابگر Tailwind شکسته.
+
+بخش ۷: انجام شد. کد مردهٔ FEFO/OnHand حذف شد؛ BOM و namespace و ثابت `reasons` یکدست شد (بک‌اند).
+
+بخش ۸: انجام شد. `== null` و `as never` و متن تکراری بازده و کلید بی‌مصرف `auth.expired` برداشته شد؛ lookup خط تولید کلید کش جدا دارد.
+
+بعد از build بک‌اند، npm run api:sync و npm run api:gen لازم است. YieldView، PlannedBatchListItemView و پارامترهای فهرست بچ‌ها تغییر کرده‌اند.
+
+## FIX-COLLECTED-BUGS-3
+
+بخش ۱: انجام شد. `src/shared/fefo/index.ts` و `skippedEarlierLot.ts` و این فایل با LF و یک LF در آخر بازنویسی شدند.
+
+بخش ۲: انجام شد. یادداشت نسخهٔ OfPending و مهر زمان در STEP-UI-FIX.md بک‌اند نوشته شد (بک‌اند).
+
+## FIX-POST-DEPLOY
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+بخش ۱: انجام شد. (بک‌اند)
+
+بخش ۲: انجام شد. (بک‌اند)
+
+بخش ۳: انجام شد. DispenseAllocationsPanel شمارهٔ لات را نشان می‌دهد. DispenseFormDialog فقط lotId را به ContainerPicker می‌دهد و VerifyDispenseDialog لات نشان نمی‌دهد — از قبل درست بود.
+
+بخش ۴: انجام شد + گزارش تاریخ کسب‌وکار UTC.
+
+تاریخ کسب‌وکار با `DateOnly.FromDateTime(receivedAtUtc.UtcDateTime)` از تاریخ UTC گرفته می‌شود. فرانت `toUtcInstant` (`formText.ts:35`) تاریخ انتخابی را به نیمه‌شب محلی تهران تبدیل می‌کند (۲۰:۳۰ UTC روز قبل)، پس برای کاربر تهران ممکن است تاریخ کسب‌وکار یک روز عقب بیفتد. بک‌اند و فرم عوض نشد.
+
+مصرف (فقط گزارش):
+- `CreateGoodsReceiptCommandHandler.cs:63` → اعتبارسنجی انقضا `GoodsReceiptLineChecks.cs:71` (`ExpiryDate <= receiptBusinessDate`، کد `receiving.grn.expired_on_receipt`) و تخصیص شمارهٔ GRN `CreateGoodsReceiptCommandHandler.cs:83` (`_numbers.NextAsync`).
+- `UpdateGoodsReceiptCommandHandler.cs:72` → همان اعتبارسنجی انقضا (`GoodsReceiptLineChecks.cs:71`)؛ شماره دوباره تخصیص نمی‌شود.
+- `PostGoodsReceiptCommandHandler.cs:89` → دوباره انقضا، سپس `PostGoodsReceiptLots.cs:30` / `LotReceiptRequest.BusinessDate` و `LotReceiptWriter.cs:39` سری شمارهٔ LOT. تراکنش موجودی با `_clock.UtcNow` است (`LotReceiptWriter.cs:83`) نه businessDate؛ ساخت/انقضای لات از ردیف GRN است.
+
+بخش ۵: فقط گزارش — خط دوم Description مخفی (sr-only) پلتفرم است و روی صفحه دیده نمی‌شود.

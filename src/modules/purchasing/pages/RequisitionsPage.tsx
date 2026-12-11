@@ -18,7 +18,7 @@ import { useRequisitions, type PurchaseRequisitionSummaryView } from '../api';
 import { RequisitionDetailsSheet } from '../components/requisitions/RequisitionDetailsSheet';
 import { RequisitionFormDialog } from '../components/requisitions/RequisitionFormDialog';
 import { useRequisitionGridColumns } from '../components/requisitions/requisitionGridColumns';
-import { PURCHASING_PERMISSIONS } from '../permissions';
+import { PURCHASE_REQUISITION_ENTITY, PURCHASING_PERMISSIONS } from '../permissions';
 
 function integerSearch(source: unknown, key: string): number | null {
   if (typeof source !== 'object' || source === null) return null;
@@ -99,7 +99,7 @@ export function RequisitionsPage() {
             />
             <StatusFilter
               id="pr-status"
-              entityType="Purchasing.PurchaseRequisition"
+              entityType={PURCHASE_REQUISITION_ENTITY}
               value={statusCode}
               onChange={(value) => {
                 setStatusCode(value);

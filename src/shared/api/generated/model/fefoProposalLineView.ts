@@ -4,6 +4,7 @@
  * ShahyarPharma API
  * OpenAPI spec version: 1.0.0
  */
+import type { FefoEligibleLotView } from './fefoEligibleLotView';
 import type { FefoProposalItemView } from './fefoProposalItemView';
 
 export interface FefoProposalLineView {
@@ -16,6 +17,7 @@ export interface FefoProposalLineView {
   proposals: FefoProposalItemView[];
   /** @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$ */
   shortageQty: string;
+  eligibleLots: FefoEligibleLotView[];
   /** @nullable */
   shortageReasonCode?: string | null;
 }

@@ -20,7 +20,7 @@ import {
   type GoodsReceiptLineInput,
 } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
-import { emptyToNull, requiredInteger, todayIsoDate, toUtcInstant } from '../../formText';
+import { emptyToNull, requiredInteger, todayIsoDate, toUtcInstant, utcInstantToIsoDate } from '../../formText';
 import { GoodsReceiptFormFields } from './GoodsReceiptFormFields';
 import {
   emptyGrnLine,
@@ -32,7 +32,7 @@ import {
 function toForm(grn: GoodsReceiptDetailView | null, purchaseOrderId = ''): GoodsReceiptForm {
   return {
     purchaseOrderId: grn === null ? purchaseOrderId : toIdValue(grn.purchaseOrderId),
-    receivedAt: grn?.receivedAtUtc.slice(0, 10) ?? todayIsoDate(),
+    receivedAt: grn === null ? todayIsoDate() : utcInstantToIsoDate(grn.receivedAtUtc),
     deliveryDocRef: grn?.deliveryDocRef ?? '',
     changeReason: SYSTEM_AUDIT_REASON,
     lines:

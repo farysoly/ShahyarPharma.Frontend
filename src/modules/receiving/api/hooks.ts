@@ -2,7 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { receivingIfMatch } from '../http-helpers';
 import { createGrn, getGrn, listGrns, postGrn, transitionGrn, updateGrn } from './clients';
-import { INVENTORY_KEY, RECEIVING_KEY } from '../queryKeys';
+import { invalidateReceivingQueries } from '../invalidateQueries';
+import { RECEIVING_KEY } from '../queryKeys';
 import type {
   CreateGoodsReceiptRequest,
   ReceivingListGoodsReceiptsParams,
@@ -12,10 +13,7 @@ import type {
 
 function useInvalidateReceiving() {
   const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: RECEIVING_KEY });
-    void queryClient.invalidateQueries({ queryKey: INVENTORY_KEY });
-  };
+  return () => invalidateReceivingQueries(queryClient);
 }
 
 /** @api-hook receiving_listGoodsReceipts */

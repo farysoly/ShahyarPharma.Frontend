@@ -21,6 +21,8 @@ export const workflowNav: readonly NavItem[] = [
 ];
 
 export { WORKFLOW_PERMISSIONS, STATUS_SET_ENTITY } from './permissions';
+export { WORKFLOW_HISTORY_KEY } from './queryKeys';
+export { invalidateWorkflowHistory } from './invalidateQueries';
 export { WORKFLOW_SYSTEM_MEANINGS } from './limits';
 export const loadStatusSetsPage = () => import('./pages/StatusSetsPage');
 export const loadAuditTrailPage = () => import('./pages/AuditTrailPage');

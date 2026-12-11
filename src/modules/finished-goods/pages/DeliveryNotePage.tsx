@@ -3,12 +3,12 @@ import { problemMessage } from '@shahyar/api';
 import { Can } from '@shahyar/gmp';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
-import { useParams } from '@tanstack/react-router';
+import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
-import { entityLabel } from '../../../shared/labels';
+import { entityLabel, useCodeLabel } from '../../../shared/labels';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import {
   useAllocateDeliveryNote,
@@ -25,6 +25,7 @@ import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
 
 export function DeliveryNotePage() {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const id = integerFromUnknown(useParams({ strict: false }), 'deliveryNoteId');
   const detail = useDeliveryNote(id);
   const data = detail.data;
@@ -82,12 +83,23 @@ export function DeliveryNotePage() {
             <ul className="grid gap-1 text-sm">
               {activeLines.map((line) => (
                 <li key={line.id} className="flex flex-wrap gap-2">
-                  <span dir="ltr" className="font-mono">
+                  <Link
+                    to="/finished-goods/lots/$lotId"
+                    params={{ lotId: toIdValue(line.fgLotId) }}
+                    dir="ltr"
+                    className="font-mono underline"
+                  >
                     {line.fgLotNumber}
-                  </span>
+                  </Link>
                   <span>{formatDecimal(line.qty)}</span>
                   <span>{formatJalaliDate(line.expiryDate)}</span>
-                  <span>{line.isFefo ? t('fg.delivery.isFefo') : line.nonFefoReasonCode}</span>
+                  <span>
+                    {line.isFefo
+                      ? t('fg.delivery.isFefo')
+                      : line.nonFefoReasonCode === null || line.nonFefoReasonCode === ''
+                        ? '—'
+                        : label('lookup', line.nonFefoReasonCode)}
+                  </span>
                   {line.remainingShelfLifeDays !== null && (
                     <span>{formatInteger(line.remainingShelfLifeDays)}</span>
                   )}

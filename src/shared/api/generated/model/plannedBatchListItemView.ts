@@ -26,4 +26,11 @@ export interface PlannedBatchListItemView {
   allowedTransitions?: TransitionView[];
   transitionTargets?: TransitionTargetView[];
   integrity?: null | IntegrityView;
+  /**
+     * @nullable
+     * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
+     */
+  batchSizeQuantity?: string | null;
+  /** @nullable */
+  batchSizeUnitId?: number | null;
 }

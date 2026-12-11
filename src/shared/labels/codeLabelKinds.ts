@@ -17,6 +17,7 @@ export const CODE_LABEL_KINDS = [
   'series',
   'lookupType',
   'stockTx',
+  'qcDecision',
 ] as const;
 
 export type CodeLabelKind = (typeof CODE_LABEL_KINDS)[number];

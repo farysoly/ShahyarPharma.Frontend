@@ -88,6 +88,7 @@ export * from './exitRequestLineInput';
 export * from './exitRequestLineView';
 export * from './exitRequestListItem';
 export * from './exitRequestTransitionRequest';
+export * from './fefoEligibleLotView';
 export * from './fefoProposalItemView';
 export * from './fefoProposalLineView';
 export * from './fefoProposalView';

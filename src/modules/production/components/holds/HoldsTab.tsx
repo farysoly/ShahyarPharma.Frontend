@@ -6,7 +6,9 @@ import { Alert, Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCodeLabel } from '../../../../shared/labels';
 import { EmptyState } from '../../../../shared/list';
+import { StatusChip } from '../../../../shared/ui';
 import { useHolds, type HoldView, type IntegrityView } from '../../api';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -23,6 +25,7 @@ export function HoldsTab({
   readonly isStarted: boolean;
 }) {
   const { t } = useTranslation();
+  const { label } = useCodeLabel();
   const canManage = useCan(PRODUCTION_PERMISSIONS.holdManage);
   const holds = useHolds(batchId);
   const [placing, setPlacing] = useState(false);
@@ -34,13 +37,15 @@ export function HoldsTab({
       {
         field: 'reasonCode' as const,
         headerName: t('production.holds.reason'),
-        cellClass: 'font-mono',
+        valueFormatter: (p: { data?: HoldView | undefined }) =>
+          p.data === undefined ? '' : label('lookup', p.data.reasonCode),
       },
       { field: 'note' as const, headerName: t('production.holds.note') },
       {
         field: 'previousBatchStatusCode' as const,
         headerName: t('production.holds.previousStatus'),
-        cellClass: 'font-mono',
+        cellRenderer: (p: { data?: HoldView | undefined }) =>
+          p.data === undefined ? null : <StatusChip code={p.data.previousBatchStatusCode} />,
       },
       {
         field: 'heldAtUtc' as const,
@@ -59,7 +64,7 @@ export function HoldsTab({
           p.data === undefined ? null : <StatusBadge isActive={p.data.isActive} />,
       },
     ],
-    [t],
+    [label, t],
   );
   return (
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">

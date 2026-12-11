@@ -1,7 +1,9 @@
 import type { QueryClient } from '@tanstack/react-query';
 
+import { invalidateWorkflowHistory } from '../workflow';
 import { INVENTORY_KEY } from './queryKeys';
 
-export function invalidateInventoryQueries(queryClient: QueryClient): Promise<void> {
-  return queryClient.invalidateQueries({ queryKey: INVENTORY_KEY });
+export function invalidateInventoryQueries(queryClient: QueryClient): void {
+  void queryClient.invalidateQueries({ queryKey: INVENTORY_KEY });
+  void invalidateWorkflowHistory(queryClient);
 }

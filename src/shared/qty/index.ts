@@ -49,3 +49,39 @@ export function qtyCompare(left: string, right: string): -1 | 0 | 1 | null {
   if (a > b) return 1;
   return 0;
 }
+
+const PERSIAN_ZERO = 0x06f0;
+const ARABIC_ZERO = 0x0660;
+
+export const MAX_COUNT_VALUE = 1_000_000_000;
+
+/** Whole count only: Persian/Arabic digits allowed; decimal or grouping separators are rejected (not stripped). */
+export function parseCountInteger(value: string, maxValue?: number): number | null {
+  const trimmed = value.trim();
+  if (trimmed === '') {
+    return null;
+  }
+
+  let latin = '';
+  for (const ch of trimmed) {
+    const code = ch.charCodeAt(0);
+    if (code >= PERSIAN_ZERO && code <= PERSIAN_ZERO + 9) {
+      latin += String.fromCharCode(48 + code - PERSIAN_ZERO);
+    } else if (code >= ARABIC_ZERO && code <= ARABIC_ZERO + 9) {
+      latin += String.fromCharCode(48 + code - ARABIC_ZERO);
+    } else {
+      latin += ch;
+    }
+  }
+
+  if (!/^[0-9]{1,15}$/.test(latin)) {
+    return null;
+  }
+
+  const n = Number.parseInt(latin, 10);
+  if (maxValue !== undefined && n > maxValue) {
+    return null;
+  }
+
+  return n;
+}

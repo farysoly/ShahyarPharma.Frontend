@@ -17,6 +17,13 @@ export function useGoodsReceiptLineGridColumns(
   return useMemo(
     () => [
       {
+        field: 'lineNo',
+        headerName: t('receiving.grn.lineNo'),
+        cellClass: numericCellClass,
+        valueFormatter: (p: { data?: GoodsReceiptLineView | undefined }) =>
+          p.data === undefined ? emptyCell(null) : formatInteger(p.data.lineNo),
+      },
+      {
         field: 'poLineId',
         headerName: t('receiving.grn.poLine'),
         cellRenderer: (p: { data?: GoodsReceiptLineView | undefined }) =>

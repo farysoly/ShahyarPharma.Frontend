@@ -1,13 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Navigate, useNavigate, useSearch } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 
 import { problemMessage } from '@shahyar/api';
-import { Alert, Button, Input, Label } from '@shahyar/ui';
+import { Alert, Button, Input, Label, Spinner } from '@shahyar/ui';
 
-import { useShellLogin } from '../api/session';
+import { useEndShellSession, useShellLogin } from '../api/session';
+import { SESSION_ENDED_REASON } from '../sessionEndedReason';
 import { useSetupStatus } from '../api/setup';
 import { BrandMark } from '../components/BrandMark';
 
@@ -23,16 +25,45 @@ function useReason(): string | undefined {
   return typeof reason === 'string' ? reason : undefined;
 }
 
+function isSessionEndedReason(reason: string | undefined): boolean {
+  return (
+    reason === SESSION_ENDED_REASON ||
+    reason === 'auth.session_expired' ||
+    reason === 'auth.session_revoked' ||
+    reason === 'auth.unauthenticated'
+  );
+}
+
+function loginNotice(reason: string | undefined, t: (key: string) => string): string | null {
+  if (reason === undefined) return null;
+  if (reason === 'logged_out') return t('auth.loggedOut');
+  if (reason === 'setup_done') return t('setup.done');
+  if (isSessionEndedReason(reason)) return t('auth.sessionEnded');
+  return t(`error:${reason}`);
+}
+
 /** Login chrome matching the design file: centered logo, title and form. Same session API as the platform page. */
 export function LoginPage() {
   const { t } = useTranslation();
   const reason = useReason();
   const navigate = useNavigate();
+  const endShellSession = useEndShellSession();
   const loginMutation = useShellLogin();
   const setup = useSetupStatus();
+  const alreadyGone = reason === 'logged_out' || reason === 'setup_done' || isSessionEndedReason(reason);
+  const [sessionClosed, setSessionClosed] = useState(alreadyGone);
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { userName: '', password: '' } });
   const { errors } = form.formState;
+
+  useEffect(() => {
+    if (alreadyGone) return;
+    void endShellSession().finally(() => {
+      setSessionClosed(true);
+    });
+  }, [alreadyGone, endShellSession]);
+
   if (setup.data?.needsSetup === true) return <Navigate to="/setup" />;
+  if (!sessionClosed) return <Spinner className="p-8" label={t('app.loading')} />;
   const submit = form.handleSubmit((values) => {
     loginMutation.mutate(values, {
       onSuccess: (session) =>
@@ -42,14 +73,7 @@ export function LoginPage() {
       },
     });
   });
-  const notice =
-    reason === 'logged_out'
-      ? t('auth.loggedOut')
-      : reason === 'setup_done'
-        ? t('setup.done')
-        : reason === undefined
-          ? null
-          : t(`error:${reason}`);
+  const notice = loginNotice(reason, (key) => t(key));
   return (
     <div className="relative flex min-h-svh items-center justify-center bg-background p-4">
       <div className="sp-ambient pointer-events-none absolute inset-x-0 top-0 h-96" />
