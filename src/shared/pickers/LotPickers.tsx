@@ -1,4 +1,4 @@
-import { formatDecimal, formatInteger, parseIntegerText } from '@shahyar/lib';
+import { formatDecimal, formatInteger, formatJalaliDate, parseIntegerText } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -40,7 +40,7 @@ export function LotPicker({
     () =>
       (lots.data?.items ?? []).map((row) => ({
         value: toIdValue(row.id),
-        label: `${row.number} — ${codeLabel('status', row.statusCode)} — ${row.expiryDate}`,
+        label: `${row.number} — ${codeLabel('status', row.statusCode)} — ${formatJalaliDate(row.expiryDate)}`,
       })),
     [codeLabel, lots.data?.items],
   );

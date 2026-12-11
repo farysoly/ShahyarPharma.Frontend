@@ -53,11 +53,13 @@ export function useCreateMaterialRequestFromBatch() {
 }
 
 /** @api-hook inventory_getFefoProposal */
-export function useFefoProposal(id: number | null, enabled: boolean) {
+export function useFefoProposal(id: number | null) {
   return useQuery({
     queryKey: [...INVENTORY_KEY, 'requests', 'fefo', id],
     queryFn: ({ signal }) => getFefoProposal(id ?? 0, { signal }),
-    enabled: enabled && id !== null,
+    enabled: false,
+    staleTime: 0,
+    gcTime: 0,
   });
 }
 

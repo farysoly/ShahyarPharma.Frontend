@@ -1,6 +1,6 @@
 import { problemMessage } from '@shahyar/api';
 import { Can } from '@shahyar/gmp';
-import { formatDecimal, formatInteger, formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
+import { formatDecimal, formatJalaliDate, formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +22,7 @@ export function QcDecisionPanel({
   const { t } = useTranslation();
   const history = useLotQcDecisions(lotId);
   const results = useTestResults({ lotId, page: 1, pageSize: 1 });
-  const noResults = results.isSuccess && results.data.total === 0;
+  const noResults = results.isSuccess && !results.isPlaceholderData && results.data.total === 0;
   const [kind, setKind] = useState<string | null>(null);
   return (
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
@@ -32,7 +32,7 @@ export function QcDecisionPanel({
         <Can permission={QUALITY_CONTROL_PERMISSIONS.lotRelease}>
           <div className="grid gap-1">
             <Button
-              disabled={noResults}
+              disabled={results.isPlaceholderData || noResults}
               onClick={() => {
                 setKind('RELEASE');
               }}
@@ -68,9 +68,7 @@ export function QcDecisionPanel({
               <span>{row.assay === null ? '' : formatDecimal(row.assay)}</span>
               <span>{row.retestDate === null ? '' : formatJalaliDate(row.retestDate)}</span>
               <span>{row.reason ?? ''}</span>
-              <span dir="ltr" className="font-mono">
-                {formatInteger(row.decidedById)}
-              </span>
+              <span>{row.audit.createdBy?.name ?? '—'}</span>
               <span>{formatJalaliDateTime(row.decidedAtUtc)}</span>
             </li>
           );

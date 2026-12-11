@@ -4,6 +4,7 @@
  * ShahyarPharma API
  * OpenAPI spec version: 1.0.0
  */
+import type { AuditStampView } from './auditStampView';
 
 export interface QcDecisionView {
   id: number;
@@ -30,4 +31,5 @@ export interface QcDecisionView {
   retentionQty: string | null;
   /** @nullable */
   retentionUnitId: number | null;
+  audit: AuditStampView;
 }

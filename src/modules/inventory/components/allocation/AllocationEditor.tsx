@@ -18,33 +18,7 @@ import { emptyToNull, optionalInteger, requiredInteger } from '../../formText';
 import { INVENTORY_PERMISSIONS } from '../../permissions';
 import { AssayAdjustedBadge } from './AssayAdjustedBadge';
 import { AllocationLineFields } from './AllocationLineFields';
-import { emptyAllocationDraft, type AllocationDraft } from './allocationDraft';
-
-function fromRequest(request: MaterialRequestView): AllocationDraft[] {
-  return request.lines.flatMap((line) =>
-    line.allocations.length === 0
-      ? []
-      : line.allocations.map((alloc) => ({
-          materialRequestLineId: line.id,
-          lotId: String(alloc.lotId),
-          containerId: alloc.containerId === null ? '' : String(alloc.containerId),
-          qty: alloc.qty,
-          nonFefoReasonCode: alloc.nonFefoReasonCode ?? '',
-        })),
-  );
-}
-
-function fromProposal(proposal: FefoProposalView): AllocationDraft[] {
-  return proposal.lines.flatMap((line) =>
-    line.proposals.map((item) => ({
-      materialRequestLineId: line.materialRequestLineId,
-      lotId: String(item.lotId),
-      containerId: item.containerId === null ? '' : String(item.containerId),
-      qty: item.qty,
-      nonFefoReasonCode: '',
-    })),
-  );
-}
+import { emptyAllocationDraft, mergeDrafts, type AllocationDraft } from './allocationDraft';
 
 function toInputs(drafts: AllocationDraft[]): AllocationInput[] {
   return drafts.map((d) => ({
@@ -58,18 +32,18 @@ function toInputs(drafts: AllocationDraft[]): AllocationInput[] {
 
 export function AllocationEditor({
   request,
-  proposal,
+  initialProposal,
   onSaved,
 }: {
   readonly request: MaterialRequestView;
-  readonly proposal: FefoProposalView | undefined;
+  readonly initialProposal: FefoProposalView | null;
   readonly onSaved: () => void;
 }) {
   const { t } = useTranslation();
   const { itemLabel } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
   const save = useSaveAllocations();
   const canOverride = useCan(INVENTORY_PERMISSIONS.allocationOverride);
-  const [drafts, setDrafts] = useState<AllocationDraft[]>(() => fromRequest(request));
+  const [drafts, setDrafts] = useState<AllocationDraft[]>(() => mergeDrafts(request, initialProposal));
   const [changeReason, setChangeReason] = useState('');
   const needsOverride = drafts.some((d) => d.nonFefoReasonCode.trim() !== '');
   const needsReason =
@@ -143,17 +117,6 @@ export function AllocationEditor({
         onChange={setChangeReason}
       />
       <div className="flex flex-wrap justify-end gap-2">
-        {proposal !== undefined && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setDrafts(fromProposal(proposal));
-            }}
-          >
-            {t('inventory.allocation.applyProposal')}
-          </Button>
-        )}
         {needsOverride && !canOverride && (
           <Alert variant="warning">{t('inventory.allocation.overrideRequired')}</Alert>
         )}

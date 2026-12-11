@@ -31,7 +31,9 @@ export function SampleResultsSection({
     pageSize: 100,
   });
   const columns = useResultGridColumns(t);
-  const items = results.data?.items ?? [];
+  const items = results.isPlaceholderData ? [] : (results.data?.items ?? []);
+  const total = results.isPlaceholderData ? 0 : (results.data?.total ?? items.length);
+  const showEmpty = !results.isFetching && !results.isPlaceholderData && items.length === 0;
   if (sample === null) {
     return (
       <section className="grid gap-2">
@@ -58,7 +60,7 @@ export function SampleResultsSection({
         </Can>
       </div>
       {results.isError && <Alert variant="destructive">{problemMessage(results.error)}</Alert>}
-      {!results.isFetching && items.length === 0 ? (
+      {showEmpty ? (
         <EmptyState
           compact
           icon="flask"
@@ -76,11 +78,11 @@ export function SampleResultsSection({
         <DataGrid<TestResultView>
           columns={columns}
           rows={items}
-          total={results.data?.total ?? items.length}
-          query={staticGrid(results.data?.total ?? items.length)}
+          total={total}
+          query={staticGrid(total)}
           onQueryChange={() => undefined}
           rowId={(r) => String(r.id)}
-          loading={results.isFetching}
+          loading={results.isFetching || results.isPlaceholderData}
           onRowClicked={(row) => {
             if (!row.hasOos) setEditing(row);
           }}

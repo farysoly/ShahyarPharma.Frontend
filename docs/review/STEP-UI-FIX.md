@@ -1543,3 +1543,73 @@ seed `batch`: `PLANNED` آغازین است؛ شمارهٔ خالی همان `pl
 **وضعیت:** اصلاح شد.
 
 `decisionKindLabelKey.ts` و `specLineKind.ts` با LF بازنویسی شدند. شرط `specLineKind` با `=== null` / `=== undefined`. خط خالی اضافه از انتهای این فایل برداشته شد.
+
+## FIX-FEFO-ALLOC
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### الف-۱ — دلیل کمبود در هر ردیف پیشنهاد FEFO
+
+**وضعیت:** اصلاح شد.
+
+مدل تولیدشده `fefoProposalLineView.ts` فیلد nullable `shortageReasonCode` گرفت (بدون orval). بک‌اند همان کد را در `FefoProposalLineView` می‌گذارد.
+
+### الف-۲ — پیشنهاد FEFO در فرم و پیام فارسی کمبود
+
+**وضعیت:** اصلاح شد.
+
+`useFefoProposal` همیشه `enabled: false` است و با `staleTime`/`gcTime` صفر فقط با refetch می‌آید. کلیک پیشنهاد فرم را با `mergeDrafts` پر می‌کند؛ دکمهٔ «اعمال پیشنهاد» حذف شد. کمبود مثبت با `qtyCompare` و پیام فارسی `fefoShortageMessageKey` دیده می‌شود. `Alert` پکیج `success`/`info` ندارد — پیام اعمال با `default` است. اسکریپت SQL ساخته نشد.
+
+### ب — مقدار نمونهٔ QC نباید کل موجودی لات را مصرف کند
+
+**وضعیت:** اصلاح شد.
+
+کلید `error:inventory.sample.exhausts_lot` در `inventory/i18n-keys.ts`. بک‌اند همان کد را روی نمونهٔ برابر/بیشتر از موجودی لات برمی‌گرداند.
+
+### ج-۱ — نام تصمیم‌گیرنده در تصمیم‌های قبلی QC
+
+**وضعیت:** اصلاح شد.
+
+مدل `qcDecisionView.ts` فیلد `audit` گرفت. پنل به‌جای شناسه، `row.audit.createdBy?.name` را نشان می‌دهد و بدون نام «—» است.
+
+### ج-۲ — تاریخ انقضای شمسی در LotPicker
+
+**وضعیت:** اصلاح شد.
+
+برچسب گزینه با `formatJalaliDate` است. `PickerLot.expiryDate` رشتهٔ غیرnull است — شاخهٔ خط تیره لازم نبود. `LotPicker` در تخصیص، گزارش موجودی، ردگیری، خارج از مشخصات و انحراف فقط شناسه را ذخیره می‌کند؛ برچسب نمایشی را عوض کردن فرم را نمی‌شکند. `DeliveryNoteLineFields` از `FgLotPicker` است (بدون تاریخ انقضا در برچسب) — از قبل درست بود.
+
+### ج-۳ — نتایج QC هنگام تعویض نمونه/لات دادهٔ قبلی را نشان ندهد
+
+**وضعیت:** اصلاح شد.
+
+`SampleResultsSection` در `isPlaceholderData` ردیف خالی و loading گرید است، نه EmptyState و نه نتایج نمونهٔ قبل. `QcDecisionPanel` آزادسازی را تا پایان placeholder غیرفعال می‌گذارد. هوک `useTestResults` عوض نشد.
+
+### ج-۴ — فقط یادداشت
+
+- ویرایش نتیجهٔ آزمون در QC: **وضعیت:** از قبل درست بود (ویرایش با کلیک ردیف)
+- محل انبار در فرم رسید کالا: بهبود آینده؛ ظرف‌ها بدون محل ساخته می‌شوند و محل در فیلتر FEFO نیست، پس تخصیص را مسدود نمی‌کند.
+- تخصیص دستی بدون ظرف وقتی لات ظرف دارد: بهبود آیندهٔ `AllocationLineFields` (انتخاب خودکار ظرف اگر لات فقط یک ظرف دارد).
+
+## FIX-FEFO-ALLOC-2
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### الف — پیشنهاد قدیمی بعد از ذخیره یا تغییر وضعیت
+
+**وضعیت:** اصلاح شد.
+
+بعد از ذخیرهٔ تخصیص و بعد از تغییر وضعیت، `detail.refetch().then(() => { setAppliedProposal(null); })` تا فرم با `rowVersion` تازه از تخصیص ذخیره‌شده ساخته شود و پنل پیشنهاد کهنه برداشته شود. پیام `proposalApplied` فقط با `hasProposalRows` وقتی حداقل یک ردیف پیشنهادی هست؛ پنل کمبود همان `appliedProposal` را نشان می‌دهد. دکمهٔ پیشنهاد عوض نشد.
+
+### ب — حذف BOM، CRLF و خط پایانی
+
+**وضعیت:** مربوط به بک‌اند است.
+
+### ج — پارامتر بلااستفادهٔ proposalCount
+
+**وضعیت:** مربوط به بک‌اند است.
+
+### د — نوع ورودی helper و طول خط‌های i18n
+
+**وضعیت:** اصلاح شد.
+
+نوع پارامتر `string | null | undefined` و شکستن `shortage.notReleased` / `shortage.generic`: از قبل درست بود. فایل `fefoShortageMessageKey.ts` هنوز CR داشت؛ به LF بدون BOM و با خط آخر خالی تبدیل شد. محتوا عوض نشد. `null` و `undefined` کلید generic می‌دهند.

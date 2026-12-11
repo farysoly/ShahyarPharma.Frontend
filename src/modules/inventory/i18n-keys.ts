@@ -92,8 +92,22 @@ export const inventoryI18nKeys = {
   'inventory.requests.createdAt': 'زمان ایجاد',
   'inventory.allocation.title': 'تخصیص لات (اول‌انقضا اول‌خروج)',
   'inventory.allocation.propose': 'پیشنهاد اول‌انقضا اول‌خروج',
-  'inventory.allocation.applyProposal': 'اعمال پیشنهاد',
-  'inventory.allocation.shortage': 'کمبود',
+  'inventory.allocation.proposalApplied':
+    'پیشنهاد در فرم تخصیص قرار گرفت. برای ثبت، «ذخیرهٔ تخصیص» را بزنید.',
+  'inventory.allocation.noLines': 'این درخواست هیچ ردیفی ندارد.',
+  'inventory.allocation.shortageLabel': 'کمبود',
+  'inventory.allocation.shortage.noLots': 'برای {{item}} هیچ لاتی ثبت نشده است.',
+  'inventory.allocation.shortage.notReleased':
+    'لات‌های {{item}} هنوز آزاد نشده‌اند. کنترل کیفی را کامل کنید.',
+  'inventory.allocation.shortage.expired':
+    'لات‌های {{item}} منقضی شده‌اند یا از تاریخ آزمون مجدد گذشته‌اند.',
+  'inventory.allocation.shortage.noQty':
+    'موجودی آزادشدهٔ کافی برای {{item}} نیست؛ همهٔ موجودی مصرف یا رزرو شده است.',
+  'inventory.allocation.shortage.insufficient':
+    'موجودی آزادشدهٔ کافی برای {{item}} نیست؛ فقط بخشی از نیاز پوشش داده می‌شود (کمبود: {{qty}}).',
+  'inventory.allocation.shortage.generic':
+    'موجودی آزادشدهٔ کافی برای {{item}} نیست (کمبود: {{qty}}).',
+  'inventory.allocation.shortage.covered': 'موجودی {{item}} کامل پوشش داده شد.',
   'inventory.allocation.lot': 'لات',
   'inventory.allocation.qty': 'مقدار',
   'inventory.allocation.isFefo': 'اول‌انقضا اول‌خروج',
@@ -169,6 +183,8 @@ export const inventoryI18nKeys = {
   'error:inventory.lot.initial_status_missing': 'وضعیت آغازین لات تعریف نشده است.',
   'error:inventory.lot.transition_automatic_only': 'این گذار لات فقط از عملیات سیستمی مجاز است.',
   'error:inventory.stock.negative_not_allowed': 'موجودی نمی‌تواند منفی شود.',
+  'error:inventory.sample.exhausts_lot':
+    'مقدار نمونه نباید کل موجودی لات را مصرف کند. مقدار کمتری وارد کنید.',
   'error:inventory.container.not_found': 'ظرف یافت نشد.',
   'error:inventory.lot.number_required': 'شمارهٔ لات الزامی است.',
   'error:inventory.lot.item_required': 'کالا برای لات الزامی است.',
