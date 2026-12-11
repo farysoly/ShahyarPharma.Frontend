@@ -18,6 +18,8 @@ export const qualityControlNav: readonly NavItem[] = [
 
 export { QUALITY_CONTROL_PERMISSIONS, OOS_ENTITY } from './permissions';
 export { qualityControlI18nKeys } from './i18n-keys';
+export { SampleResultsSection } from './components/results/SampleResultsSection';
+export type { SampleView } from './api';
 export { useCreateSample, useSamples } from './api/sampleHooks';
 export { useCreateQcDecision, useQcDecisions } from './api/decisionHooks';
 

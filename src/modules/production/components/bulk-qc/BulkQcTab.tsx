@@ -17,9 +17,6 @@ export function BulkQcTab({
       <h2 className="font-semibold">{t('production.bulkQc.title')}</h2>
       <Alert>{t('production.bulkQc.hint')}</Alert>
       <div className="flex flex-wrap gap-3">
-        <Link to="/quality-control/queue" className="underline">
-          {t('nav.qcQueue')}
-        </Link>
         <Link to="/ipqc/queue" className="underline">
           {t('nav.ipqcQueue')}
         </Link>

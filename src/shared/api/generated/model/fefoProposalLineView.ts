@@ -17,5 +17,5 @@ export interface FefoProposalLineView {
   /** @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$ */
   shortageQty: string;
   /** @nullable */
-  shortageReasonCode: string | null;
+  shortageReasonCode?: string | null;
 }

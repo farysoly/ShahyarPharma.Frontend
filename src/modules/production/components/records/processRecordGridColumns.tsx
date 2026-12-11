@@ -29,18 +29,16 @@ export function useProcessRecordGridColumns(t: (k: string) => string): ColDef<Pr
           emptyCell(formatJalaliDateTime(p.data?.endedAtUtc)),
       },
       {
-        field: 'operatorId',
+        field: 'operatorName',
         headerName: t('production.records.operator'),
         valueFormatter: (p: { data?: ProcessRecordView | undefined }) =>
-          p.data === undefined ? '' : formatInteger(p.data.operatorId),
+          emptyCell(p.data?.operatorName),
       },
       {
-        field: 'checkedById',
+        field: 'checkedByName',
         headerName: t('production.records.checkedBy'),
         valueFormatter: (p: { data?: ProcessRecordView | undefined }) =>
-          p.data?.checkedById === null || p.data === undefined
-            ? emptyCell(null)
-            : formatInteger(p.data.checkedById),
+          emptyCell(p.data?.checkedByName),
       },
       {
         field: 'isStepCritical',

@@ -64,7 +64,7 @@ export function ProductionBatchFilePage() {
                 isStarted={batch.isStarted}
               />
             )}
-            {tab === 'readings' && <ReadingsTab batchId={batch.plannedBatchId} productId={batch.productId} />}
+            {tab === 'readings' && <ReadingsTab batchId={batch.plannedBatchId} />}
             {tab === 'waste' && <WasteTab batchId={batch.plannedBatchId} />}
             {tab === 'packaging' && <PackagingTab batchId={batch.plannedBatchId} />}
             {tab === 'yield' && <YieldTab batchId={batch.plannedBatchId} />}

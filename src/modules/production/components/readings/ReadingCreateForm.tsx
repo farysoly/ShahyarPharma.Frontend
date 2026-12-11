@@ -10,34 +10,31 @@ import { useTranslation } from 'react-i18next';
 import { toIdValue } from '../../../../shared/ids';
 import {
   useCreateReading,
-  useProcessDefinitions,
+  useProcessDefinition,
   useProcessRecords,
   type ParameterReadingResult,
 } from '../../api';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 
-export function ReadingCreateForm({
-  batchId,
-  productId,
-}: {
-  readonly batchId: number;
-  readonly productId: number;
-}) {
+export function ReadingCreateForm({ batchId }: { readonly batchId: number }) {
   const { t } = useTranslation();
   const create = useCreateReading();
   const records = useProcessRecords(batchId);
-  const defs = useProcessDefinitions({ productId, isActive: true, page: 1, pageSize: 100 });
   const [recordId, setRecordId] = useState('');
   const [parameterId, setParameterId] = useState('');
   const [value, setValue] = useState('');
   const [result, setResult] = useState<ParameterReadingResult | null>(null);
   const recId = parseIntegerText(recordId);
   const record = (records.data ?? []).find((r) => r.id === recId);
-  const step = (defs.data?.items ?? []).find((s) => s.id === record?.stepId);
-  const paramOptions = (step?.parameters ?? []).map((p) => ({
-    value: toIdValue(p.id),
-    label: `${p.code} — ${p.name}`,
-  }));
+  const stepDetail = useProcessDefinition(record?.stepId ?? null);
+  const paramOptions = (stepDetail.data?.parameters ?? [])
+    .filter((p) => p.isActive)
+    .map((p) => ({
+      value: toIdValue(p.id),
+      label: `${p.code} — ${p.name}`,
+    }));
+  const noActiveParams =
+    record?.stepId !== undefined && stepDetail.isSuccess && paramOptions.length === 0;
   return (
     <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {create.isError && <Alert variant="destructive">{problemMessage(create.error)}</Alert>}
@@ -63,14 +60,19 @@ export function ReadingCreateForm({
           setParameterId('');
         }}
       />
-      <SelectField
-        id="prd-rd-par"
-        label={t('production.readings.parameter')}
-        required
-        options={paramOptions}
-        value={parameterId}
-        onChange={setParameterId}
-      />
+      <div className="grid gap-1">
+        <SelectField
+          id="prd-rd-par"
+          label={t('production.readings.parameter')}
+          required
+          options={paramOptions}
+          value={parameterId}
+          onChange={setParameterId}
+        />
+        {noActiveParams ? (
+          <p className="text-sm text-muted-foreground">{t('production.readings.noActiveParameter')}</p>
+        ) : null}
+      </div>
       <DecimalField
         id="prd-rd-val"
         label={t('production.readings.value')}

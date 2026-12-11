@@ -1,11 +1,18 @@
 import { problemMessage } from '@shahyar/api';
-import { DecimalField, ReasonField } from '@shahyar/form-fields';
-import { formatInteger } from '@shahyar/lib';
+import { DecimalField, ReasonField, SelectField } from '@shahyar/form-fields';
+import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useCreateQcDecision, useCreateSample, useQcDecisions, useSamples } from '../../../quality-control';
+import { toIdValue } from '../../../../shared/ids';
+import {
+  SampleResultsSection,
+  useCreateQcDecision,
+  useCreateSample,
+  useQcDecisions,
+  useSamples,
+} from '../../../quality-control';
 
 const BATCH_REF = 'Planning.PlannedBatch';
 
@@ -26,6 +33,11 @@ export function BatchQcPanel({
   const [qty, setQty] = useState('');
   const [reason, setReason] = useState('');
   const [retentionQty, setRetentionQty] = useState('');
+  const [selectedSampleId, setSelectedSampleId] = useState<number | null>(null);
+  const sampleItems = samples.data?.items ?? [];
+  const selectedSample =
+    selectedSampleId === null ? undefined : sampleItems.find((row) => row.id === selectedSampleId);
+  const currentSample = selectedSample ?? sampleItems[sampleItems.length - 1] ?? null;
   const latest = decisions.data?.[decisions.data.length - 1];
   const canSample = unitId !== null && unitId > 0 && qty.trim() !== '';
   return (
@@ -59,19 +71,52 @@ export function BatchQcPanel({
         disabled={!canSample || createSample.isPending}
         onClick={() => {
           if (unitId === null) return;
-          createSample.mutate({
-            lotId: 0,
-            refType: BATCH_REF,
-            refId: plannedBatchId,
-            qty: qty.trim(),
-            unitId,
-            containerNos: [],
-            stage,
-          });
+          createSample.mutate(
+            {
+              lotId: 0,
+              refType: BATCH_REF,
+              refId: plannedBatchId,
+              qty: qty.trim(),
+              unitId,
+              containerNos: [],
+              stage,
+            },
+            {
+              onSuccess: () => {
+                setSelectedSampleId(null);
+              },
+            },
+          );
         }}
       >
         {t('qc.samples.create')}
       </Button>
+      {samples.isPending ? null : (
+        <div className="grid gap-2 md:col-span-2">
+          {sampleItems.length > 1 ? (
+            <SelectField
+              id={`prd-qc-sample-${stage}`}
+              label={t('qc.samples.number')}
+              options={sampleItems.map((row) => ({
+                value: toIdValue(row.id),
+                label: row.number,
+              }))}
+              value={currentSample === null ? '' : toIdValue(currentSample.id)}
+              onChange={(next) => {
+                setSelectedSampleId(parseIntegerText(next));
+              }}
+            />
+          ) : currentSample !== null ? (
+            <p className="text-sm">
+              {t('qc.samples.number')}:{' '}
+              <span dir="ltr" className="font-mono">
+                {currentSample.number}
+              </span>
+            </p>
+          ) : null}
+          <SampleResultsSection sample={currentSample} sampleCount={sampleItems.length} />
+        </div>
+      )}
       {stage === 'FINAL' ? (
         <DecimalField
           id="prd-qc-ret"

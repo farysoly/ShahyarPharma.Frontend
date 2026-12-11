@@ -1613,3 +1613,71 @@ seed `batch`: `PLANNED` آغازین است؛ شمارهٔ خالی همان `pl
 **وضعیت:** اصلاح شد.
 
 نوع پارامتر `string | null | undefined` و شکستن `shortage.notReleased` / `shortage.generic`: از قبل درست بود. فایل `fefoShortageMessageKey.ts` هنوز CR داشت؛ به LF بدون BOM و با خط آخر خالی تبدیل شد. محتوا عوض نشد. `null` و `undefined` کلید generic می‌دهند.
+
+### ت — مدل تولیدشده برای shortageReasonCode و audit
+
+**وضعیت:** اصلاح شد.
+
+فیلدهای `FefoProposalLineView.shortageReasonCode` و `QcDecisionView.audit` از مدل تولیدشده افتاده بودند و `tsc` روی `FefoProposalPanel` و `QcDecisionPanel` می‌ایستاد. همان شکل خروجی orval برگردانده شد. باید بعداً api:sync اجرا شود تا با snapshot یکی بماند.
+
+## FIX-BULK-QC
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### بخش ۱ — نتیجهٔ آزمون نمونهٔ بچ با LotId تهی
+
+**وضعیت:** اصلاح شد (مدل). مصرف `testResult.lotId`: از قبل درست بود.
+
+`testResultView.ts` فیلد `lotId` را مثل خروجی orval برای عدد nullable گرفت (`/** @nullable */` و `number | null`). orval اجرا نشد؛ باید بعداً api:sync اجرا شود تا با snapshot یکی بماند.
+
+جستجوی `testResult.lotId` / `field: 'lotId'` روی `TestResultView` در فرانت مصرفی نداشت (`resultGridColumns`، `SampleResultsSection`، `TestResultFormDialog` از `lotId` نتیجه استفاده نمی‌کنند).
+
+### بخش ۲ — ثبت نتیجهٔ آزمون برای نمونهٔ بالک (و نهایی)
+
+**وضعیت:** اصلاح شد.
+
+`SampleResultsSection` و نوع `SampleView` از index عمومی quality-control export شد. `BatchQcPanel` همان بخش را از index می‌گیرد (نه مسیر داخلی). نمونهٔ جاری = انتخاب کاربر در فهرست، وگرنه آخرین نمونه؛ با بیش از یک نمونه `SelectField` با `qc.samples.number`، با یکی فقط همان شماره. `SampleResultsSection` زیر ساخت نمونه و بالای `ReasonField` است (وقتی `samples.isPending` نیست). همان پنل برای `FINAL` هم هست.
+
+`production.bulkQc.hint` مسیر سه مرحله‌ای فارسی شد. لینک `/quality-control/queue` از `BulkQcTab` برداشته شد؛ لینک IPC ماند.
+
+`TestResultFormDialog`: هشدار فهرست خالی (`noSpec` = بارگذاری موفق و صفر آزمون) از قبل بود. متن `qc.results.noApprovedSpec` به «برای این محصول مشخصات تأییدشدهٔ دارای آزمون ثبت نشده است» به‌روز شد.
+
+`invalidateQueries.ts`: کل `QC_KEY` را باطل می‌کند؛ کلید نتایج `sampleId` را در params دارد و تصمیم‌ها هم زیر همان کلیدند — از قبل درست بود.
+
+### بخش ۳ — فهرست پارامتر در «خواندن پارامتر» خالی است
+
+**وضعیت:** اصلاح شد.
+
+`ReadingCreateForm` به‌جای `useProcessDefinitions` (فهرست با `parameters: []`) از `useProcessDefinition(record?.stepId ?? null)` می‌خواند. `useProcessDefinition` از قبل از `api/index` export بود. گزینه‌ها از `stepDetail.data?.parameters` و فقط `isActive`؛ برچسب «کد — نام». اگر مرحله انتخاب شده، بارگذاری موفق، و پارامتر فعال نباشد، `production.readings.noActiveParameter` زیر فیلد می‌آید. پراپ `productId` از فرم، `ReadingsTab` و فراخوان پروندهٔ بچ برداشته شد.
+
+جستجوی بقیهٔ production: `ProcessRecordFormDialog` فقط نام/شمارهٔ مرحله از فهرست می‌گیرد — از قبل درست بود. `ProcessRecordsTab` فقط `total` فهرست را برای خالی‌بودن مراحل می‌بیند. `ProcessDefinitionsPage` / `ProcessParametersEditor` پارامتر را از GET جزئیات (`useProcessDefinition`) می‌خوانند — از قبل درست بود. بک‌اند و SQL دست نخورد.
+
+### بخش ۴ — تأیید نفر دوم و audit.reason_required
+
+**وضعیت:** مربوط به بک‌اند است. سیم‌کشی فرانت (`ProcessRecordsTab` / `signature.ts`) از قبل درست بود؛ کد Platform دست نخورد.
+
+### بخش ۵ — نام اپراتور و تأییدکننده در جدول مراحل
+
+**وضعیت:** اصلاح شد.
+
+`processRecordView.ts` فیلدهای nullable `operatorName` و `checkedByName` گرفت (شکل orval). ستون‌ها و جزئیات نام را با `emptyCell` نشان می‌دهند؛ شناسهٔ عددی نمایش داده نمی‌شود. orval اجرا نشد؛ باید بعداً api:sync اجرا شود تا با snapshot یکی بماند.
+
+### بخش ۶ — زمان شروع و پایان مرحله
+
+**وضعیت:** مربوط به بک‌اند است. فرانت دست نخورد (همچنان null می‌فرستد؛ سرور لحظهٔ ثبت را می‌گذارد).
+
+### بخش ۷ — فهرست «خط» در پنجرهٔ «شروع بچ» خالی است
+
+**وضعیت:** از قبل درست بود. علت: نبود داده (کد نوع lookup اشتباه نیست).
+
+`StartProductionBatchDialog` (و `ProcessStepFormDialog`) از `LookupSelect` با `typeCode="lines"` استفاده می‌کند. همین کد در بک‌اند (`ProductionLookupChecks.Lines`) و seed پلتفرم (`cfg.LookupTypes.Code = lines`، عنوان «خطوط و ظرفیت») است. `typeCode` عوض نشد.
+
+`masterDataNav` فهرست lookup ندارد. مسیر واقعی در گروه «اطلاعات پایه و تنظیمات»: بخش «مرجع» → «فهرست‌های پایه» (`/settings/lookups`) → نوع «خطوط و ظرفیت» (`lines`) → کاربر باید حداقل یک خط فعال ثبت کند.
+
+### بخش ۸ — شروع بچ به «در توزین» و صدور حواله بدون امضا
+
+**وضعیت:** فقط بررسی؛ کد فرانت عوض نشد.
+
+`StartProductionBatchDialog` فقط `useStartProductionBatch` را صدا می‌زند (بدون امضا). طبق طراحی بک‌اند این کار گذار **سیستمی** FIRM→DISP («در توزین») است؛ «شروع ساخت» DISP→WIP دستی و جداست.
+
+صدور حوالهٔ مواد از `POST …/material-requests/{id}/transitions` است؛ دستور `ISignedCommand` دارد ولی گذار seed `DISPENSED_TO_ISSUED` معنای امضا ندارد پس UI امضا نمی‌خواهد. جزئیات در STEP بک‌اند.

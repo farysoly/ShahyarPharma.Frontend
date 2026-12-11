@@ -9,7 +9,8 @@ import type { AuditStampView } from './auditStampView';
 export interface TestResultView {
   id: number;
   sampleId: number;
-  lotId: number;
+  /** @nullable */
+  lotId: number | null;
   specTestId: number;
   /** @nullable */
   testCode: string | null;

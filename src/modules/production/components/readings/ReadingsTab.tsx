@@ -9,13 +9,7 @@ import { staticGrid } from '../../staticGrid';
 import { ReadingCreateForm } from './ReadingCreateForm';
 import { useReadingGridColumns } from './readingGridColumns';
 
-export function ReadingsTab({
-  batchId,
-  productId,
-}: {
-  readonly batchId: number;
-  readonly productId: number;
-}) {
+export function ReadingsTab({ batchId }: { readonly batchId: number }) {
   const { t } = useTranslation();
   const readings = useReadings(batchId);
   const columns = useReadingGridColumns(t);
@@ -36,7 +30,7 @@ export function ReadingsTab({
           loading={readings.isFetching}
         />
       )}
-      <ReadingCreateForm batchId={batchId} productId={productId} />
+      <ReadingCreateForm batchId={batchId} />
     </section>
   );
 }

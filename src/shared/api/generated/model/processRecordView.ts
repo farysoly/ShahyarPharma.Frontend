@@ -21,9 +21,13 @@ export interface ProcessRecordView {
   endedAtUtc: string | null;
   operatorId: number;
   /** @nullable */
+  operatorName: string | null;
+  /** @nullable */
   authorSignatureId: number | null;
   /** @nullable */
   checkedById: number | null;
+  /** @nullable */
+  checkedByName: string | null;
   /** @nullable */
   verifiedAtUtc: string | null;
   /** @nullable */

@@ -77,6 +77,7 @@ export const productionMessages = {
   'production.readings.noLimits': 'حدی تعریف نشده',
   'production.readings.ipqcSuggested': 'کنترل حین تولید خارج از حد — تصمیم کنترل حین تولید پیشنهاد شد',
   'production.readings.holdSuggested': 'پیشنهاد توقف',
+  'production.readings.noActiveParameter': 'برای این مرحله پارامتر فعالی تعریف نشده است.',
   'production.waste.title': 'اتلاف',
   'production.waste.empty': 'اتلافی برای این بچ ثبت نشده است.',
   'production.waste.new': 'ثبت اتلاف',
@@ -131,7 +132,7 @@ export const productionMessages = {
   'production.batch.openOos': 'بچ خارج از مشخصات باز دارد و به کنترل کیفیت / تضمین کیفیت نمی‌رود',
   'production.bulkQc.title': 'کنترل کیفیت بالک',
   'production.bulkQc.hint':
-    'نمونه و آزمون بالک را اینجا ثبت کنید؛ بسته‌بندی تا قبول کنترل کیفیت بالک قفل است.',
+    '۱) نمونه بسازید ۲) نتیجهٔ آزمون‌های مشخصات محصول را ثبت کنید ۳) آزادسازی یا رد را بزنید',
   'production.finalQc.title': 'کنترل کیفیت محصول نهایی',
   'production.finalQc.hint':
     'آزمون نهایی و نمونهٔ نگهداری پس از بسته‌بندی؛ آزادسازی تضمین کیفیت تا قبول این مرحله قفل است.',

@@ -50,7 +50,8 @@ export const qualityControlI18nKeys = {
   'qc.results.limitAtLeast': 'حداقل {{value}}',
   'qc.results.limitAtMost': 'حداکثر {{value}}',
   'qc.results.undetermined': 'تعیین‌نشده',
-  'qc.results.noApprovedSpec': 'مشخصات تأییدشده برای این کالا نیست',
+  'qc.results.noApprovedSpec':
+    'برای این محصول مشخصات تأییدشدهٔ دارای آزمون ثبت نشده است',
   'qc.results.createOos': 'ثبت خارج از مشخصات',
   'qc.results.edit': 'ویرایش نتیجه',
   'qc.results.analyst': 'آزمایشگر',

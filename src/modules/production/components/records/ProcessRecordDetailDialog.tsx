@@ -3,6 +3,7 @@ import { formatDecimal, formatInteger, formatJalaliDateTime } from '@shahyar/lib
 import { Alert, Dialog, DialogContent, Spinner } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
+import { emptyCell } from '../../../../shared/list';
 import { useProcessRecord } from '../../api';
 
 export function ProcessRecordDetailDialog({
@@ -32,13 +33,11 @@ export function ProcessRecordDetailDialog({
             </div>
             <div className="grid grid-cols-[9rem_1fr] gap-2">
               <dt>{t('production.records.operator')}</dt>
-              <dd dir="ltr" className="font-mono">
-                {formatInteger(data.operatorId)}
-              </dd>
+              <dd>{emptyCell(data.operatorName)}</dd>
             </div>
             <div className="grid grid-cols-[9rem_1fr] gap-2">
               <dt>{t('production.records.checkedBy')}</dt>
-              <dd>{data.checkedById === null ? '—' : formatInteger(data.checkedById)}</dd>
+              <dd>{emptyCell(data.checkedByName)}</dd>
             </div>
             <div className="grid grid-cols-[9rem_1fr] gap-2">
               <dt>{t('production.batches.startedAt')}</dt>

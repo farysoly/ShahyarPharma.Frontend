@@ -18973,6 +18973,12 @@
             "type": "string",
             "format": "decimal",
             "x-decimal-kind": "quantity"
+          },
+          "shortageReasonCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -24720,8 +24726,10 @@
           "startedAtUtc",
           "endedAtUtc",
           "operatorId",
+          "operatorName",
           "authorSignatureId",
           "checkedById",
+          "checkedByName",
           "verifiedAtUtc",
           "verifySignatureId",
           "readings",
@@ -24772,6 +24780,12 @@
             "type": "integer",
             "format": "int64"
           },
+          "operatorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "authorSignatureId": {
             "type": [
               "null",
@@ -24785,6 +24799,12 @@
               "integer"
             ],
             "format": "int64"
+          },
+          "checkedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "verifiedAtUtc": {
             "type": [
@@ -25878,7 +25898,8 @@
           "signatureId",
           "stage",
           "retentionQty",
-          "retentionUnitId"
+          "retentionUnitId",
+          "audit"
         ],
         "type": "object",
         "properties": {
@@ -25948,6 +25969,9 @@
               "integer"
             ],
             "format": "int64"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/AuditStampView"
           }
         },
         "additionalProperties": false
@@ -28113,7 +28137,10 @@
             "format": "int64"
           },
           "lotId": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int64"
           },
           "specTestId": {
