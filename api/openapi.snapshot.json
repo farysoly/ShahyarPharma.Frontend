@@ -17238,7 +17238,8 @@
           "sampleId",
           "specTestId",
           "value",
-          "textResult"
+          "textResult",
+          "isPass"
         ],
         "type": "object",
         "properties": {
@@ -17263,6 +17264,12 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "isPass": {
+            "type": [
+              "null",
+              "boolean"
             ]
           }
         },
@@ -29848,6 +29855,7 @@
         "required": [
           "value",
           "textResult",
+          "isPass",
           "changeReason"
         ],
         "type": "object",
@@ -29865,6 +29873,12 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "isPass": {
+            "type": [
+              "null",
+              "boolean"
             ]
           },
           "changeReason": {

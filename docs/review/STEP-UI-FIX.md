@@ -1472,3 +1472,74 @@ seed `batch`: `PLANNED` آغازین است؛ شمارهٔ خالی همان `pl
 
 پایان خط `src/modules/mrp/explosionReasonText.ts` از CRLF به LF تبدیل شد. بدون BOM؛ خط آخر خالی ماند. محتوا عوض نشد.
 
+## FIX-QC-DESCRIPTIVE
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### الف-۱ — قبول/رد صریح برای ردیف آزمون توصیفی
+
+**وضعیت:** اصلاح شد.
+
+مدل‌های تولیدشده و `api/openapi.snapshot.json` برای `isPass` در Create/UpdateTestResultRequest دستی ویرایش شد (مطابق قرارداد بک‌اند). باید بعداً api:sync اجرا شود تا تفاوتی نماند.
+
+فرم نتیجه برای ردیف توصیفی (بدون min/max) فیلد فارسی «قبول یا رد» می‌فرستد؛ برای عددی `isPass` را null می‌گذارد. کلیدهای `error:quality_control.test_result.manual_pass_required` و `manual_pass_not_allowed` فارسی‌اند.
+
+### الف-۲ — قرارداد API و کلاینت
+
+**وضعیت:** از قبل درست بود.
+
+`api/openapi.snapshot.json` برای Create/UpdateTestResultRequest با `contracts/openapi.v1.json` یکی است (`isPass` از نوع nullable boolean، در `required` مثل `textResult`). مدل‌های `createTestResultRequest.ts` و `updateTestResultRequest.ts` فیلد `isPass` را پس از `textResult` دارند (در Update پیش از `changeReason`). `resultHooks.ts` بدنه را بدون تغییر عبور می‌دهد؛ `clients.ts` همان توابع تولیدشده را re-export می‌کند. باید بعداً api:sync اجرا شود تا تفاوتی نماند.
+
+### الف-۳ — فرم ثبت/ویرایش نتیجه با حد مشخصات و قبول/رد توصیفی
+
+**وضعیت:** اصلاح شد.
+
+`TestResultFormDialog` حد مشخصات را فقط‌خواندنی نشان می‌دهد (`formatDecimal` و `useUnitName`). ردیف توصیفی با `isDescriptiveSpecLine` (هر دو حد عددی null) فیلد مقدار ندارد؛ SelectField «نتیجه» الزامی است و متن «مشاهدات (اختیاری)». عددی همان فیلد مقدار است و قبول/رد ندارد. Submit برای توصیفی `isPass` true/false و `value: null` می‌فرستد. گزینهٔ آزمون فقط `testCode` است — الگوی توضیح کوتاه در دیالوگ دیگری از همین ماژول نبود.
+
+### الف-۴ — کد خطاهای جدید و نتیجه‌های قدیمی بدون قبول/رد
+
+**وضعیت:** اصلاح شد.
+
+کلیدهای `error:quality_control.test_result.manual_pass_required` و `manual_pass_not_allowed` فارسی شدند. `error:quality_control.decision.spec_tests_incomplete` به متن روشن «برای همهٔ آزمون‌های مشخصات باید نتیجهٔ قبول یا رد ثبت شده باشد.» به‌روز شد.
+
+**از قبل درست بود:** `error:quality_control.test_result.value_required` («مقدار یا نتیجهٔ توصیفی الزامی است.»). نتیجه‌های قدیمی با `IsPass` تهی دست نخورده می‌مانند؛ کاربر ویرایش یا نتیجهٔ تازه ثبت می‌کند. اسکریپت SQL نوشته نشد.
+
+### ج-۱ — برچسب امضای الکترونیکی: PIN → رمز امضا
+
+**وضعیت:** اصلاح شد.
+
+`messages.fa.ts`: `sign.pin` = «رمز امضا». در `@shahyar/lib` پنج کلید با واژهٔ PIN بود: `sign.pin`، `me.pin`، `me.pinExpires`، `error:signature.invalid_credentials`، `error:signature.pin_locked`. دو خطای آخر از قبل در همین فایل بدون PIN بودند. `me.pin` / `me.pinExpires` هم اینجا بازنویسی شد. در `@shahyar/gmp` پنجره فقط `t('sign.pin')` را نشان می‌دهد؛ PIN در کامنت کد است نه متن رابط. `sign.pinRequired` در پلتفرم نبود.
+
+### ج-۲ — برچسب تصمیم‌های قبلی QC (آزادسازی / رد)
+
+**وضعیت:** اصلاح شد.
+
+`decisionKindLabelKey` مقدار `RELEASE`/`REJECT` را به `qc.decision.release` / `qc.decision.reject` می‌برد؛ ناشناخته «—». کد لاتین در فهرست دیده نمی‌شود.
+
+نام تصمیم‌گیرنده نیاز به فیلد جدید بک‌اند دارد. `QcDecisionView` فقط `decidedById` دارد و بلوک `audit` ندارد؛ سطر تصمیم‌گیرنده دست نخورد.
+
+### ج-۳ — ستون آزمایشگر در جدول نتایج: نام به‌جای شناسه
+
+**وضعیت:** اصلاح شد.
+
+`CreateTestResultCommandHandler` مقدار `AnalystId` را از کاربر جاری می‌گذارد؛ `UpdateTestResultCommandHandler` آن را عوض نمی‌کند. ستون آزمایشگر `audit.createdBy?.name` را نشان می‌دهد و در نبود نام «—». شناسهٔ عددی نمایش داده نمی‌شود.
+
+## FIX-QC-DESCRIPTIVE-2
+
+تاریخ (تهران): 2026-12-11 · ریپو: ShahyarPharma.Frontend
+
+### الف — تاریخ پایان تولید از سال/ماه جلالی در خوانندهٔ دسته
+
+**وضعیت:** مربوط به بک‌اند است.
+
+### ب — الزامی بودن مقدار برای آزمون عددی
+
+**وضعیت:** اصلاح شد.
+
+اسکیمای فرم برای ردیف عددی مقدار خالی را `REQUIRED` می‌داند؛ `DecimalField` وقتی خط عددی است `required` دارد. کلید `error:quality_control.test_result.numeric_value_required` افزوده شد. رفتار ردیف توصیفی عوض نشد.
+
+### ج — پاکسازی CRLF، eqeqeq، و خط خالی انتهای STEP-UI-FIX.md
+
+**وضعیت:** اصلاح شد.
+
+`decisionKindLabelKey.ts` و `specLineKind.ts` با LF بازنویسی شدند. شرط `specLineKind` با `=== null` / `=== undefined`. خط خالی اضافه از انتهای این فایل برداشته شد.

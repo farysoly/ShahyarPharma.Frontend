@@ -1,5 +1,5 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatDecimal, formatInteger, formatJalaliDateTime } from '@shahyar/lib';
+import { formatDecimal, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
 import { emptyCell, numericCellClass } from '../../../../shared/list';
@@ -69,12 +69,8 @@ export function useResultGridColumns(t: (k: string) => string): ColDef<TestResul
       {
         field: 'analystId',
         headerName: t('qc.results.analyst'),
-        cellRenderer: (p: { data?: TestResultView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.analystId)}
-            </span>
-          ),
+        valueFormatter: (p: { data?: TestResultView | undefined }) =>
+          emptyCell(p.data?.audit.createdBy?.name),
       },
       {
         field: 'enteredAtUtc',

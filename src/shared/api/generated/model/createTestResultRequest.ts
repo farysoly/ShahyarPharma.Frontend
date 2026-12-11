@@ -15,4 +15,6 @@ export interface CreateTestResultRequest {
   value: string | null;
   /** @nullable */
   textResult: string | null;
+  /** @nullable */
+  isPass: boolean | null;
 }

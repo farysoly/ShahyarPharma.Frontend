@@ -14,5 +14,7 @@ export interface UpdateTestResultRequest {
   /** @nullable */
   textResult: string | null;
   /** @nullable */
+  isPass: boolean | null;
+  /** @nullable */
   changeReason: string | null;
 }

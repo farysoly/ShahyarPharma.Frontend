@@ -43,6 +43,12 @@ export const qualityControlI18nKeys = {
   'qc.results.textResult': 'نتیجهٔ توصیفی',
   'qc.results.pass': 'قبول',
   'qc.results.fail': 'رد',
+  'qc.results.outcome': 'نتیجه',
+  'qc.results.observation': 'مشاهدات (اختیاری)',
+  'qc.results.specLimit': 'حد مشخصات',
+  'qc.results.allowedRange': 'حد مجاز: {{min}} تا {{max}}',
+  'qc.results.limitAtLeast': 'حداقل {{value}}',
+  'qc.results.limitAtMost': 'حداکثر {{value}}',
   'qc.results.undetermined': 'تعیین‌نشده',
   'qc.results.noApprovedSpec': 'مشخصات تأییدشده برای این کالا نیست',
   'qc.results.createOos': 'ثبت خارج از مشخصات',
@@ -93,6 +99,12 @@ export const qualityControlI18nKeys = {
   'error:quality_control.test_result.sample_required': 'نمونه برای نتیجه الزامی است.',
   'error:quality_control.test_result.spec_test_required': 'آزمون مشخصات الزامی است.',
   'error:quality_control.test_result.value_required': 'مقدار یا نتیجهٔ توصیفی الزامی است.',
+  'error:quality_control.test_result.manual_pass_required':
+    'برای آزمون توصیفی باید قبول یا رد را مشخص کنید.',
+  'error:quality_control.test_result.manual_pass_not_allowed':
+    'برای آزمون عددی قبول یا رد دستی ثبت نمی‌شود؛ نتیجه از روی حد مشخصات تعیین می‌شود.',
+  'error:quality_control.test_result.numeric_value_required':
+    'برای آزمون عددی باید مقدار را وارد کنید.',
   'error:quality_control.oos.not_found': 'خارج از مشخصات یافت نشد.',
   'error:quality_control.oos.result_required': 'نتیجهٔ خارج از مشخصات برای بستن الزامی است.',
   'error:quality_control.oos.number_required': 'شمارهٔ خارج از مشخصات الزامی است.',
@@ -112,7 +124,8 @@ export const qualityControlI18nKeys = {
   'error:quality_control.decision.transition_missing': 'گذار تصمیم در گردش کار تعریف نشده است.',
   'error:quality_control.decision.kind_invalid': 'نوع تصمیم معتبر نیست.',
   'error:quality_control.decision.assay_invalid': 'مقدار عیار تصمیم معتبر نیست.',
-  'error:quality_control.decision.spec_tests_incomplete': 'برای هر ردیف مشخصات باید نتیجهٔ قبول ثبت شود.',
+  'error:quality_control.decision.spec_tests_incomplete':
+    'برای همهٔ آزمون‌های مشخصات باید نتیجهٔ قبول یا رد ثبت شده باشد.',
   'error:quality_control.decision.sample_required': 'پیش از تصمیم، نمونه ثبت کنید.',
   'error:quality_control.decision.stage_invalid': 'مرحلهٔ کنترل کیفیت معتبر نیست.',
   'error:quality_control.decision.retention_required':

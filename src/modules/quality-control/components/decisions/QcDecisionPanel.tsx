@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useLotQcDecisions, useTestResults } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
+import { decisionKindLabelKey } from './decisionKindLabelKey';
 import { QcDecisionDialog } from './QcDecisionDialog';
 
 export function QcDecisionPanel({
@@ -59,20 +60,21 @@ export function QcDecisionPanel({
       </div>
       <h3 className="font-semibold">{t('qc.decision.history')}</h3>
       <ul className="grid gap-2 text-sm">
-        {(history.data ?? []).map((row) => (
-          <li key={row.id} className="flex flex-wrap gap-2 rounded-md border border-border p-2">
-            <span dir="ltr" className="font-mono">
-              {row.decision}
-            </span>
-            <span>{row.assay === null ? '' : formatDecimal(row.assay)}</span>
-            <span>{row.retestDate === null ? '' : formatJalaliDate(row.retestDate)}</span>
-            <span>{row.reason ?? ''}</span>
-            <span dir="ltr" className="font-mono">
-              {formatInteger(row.decidedById)}
-            </span>
-            <span>{formatJalaliDateTime(row.decidedAtUtc)}</span>
-          </li>
-        ))}
+        {(history.data ?? []).map((row) => {
+          const decisionKey = decisionKindLabelKey(row.decision);
+          return (
+            <li key={row.id} className="flex flex-wrap gap-2 rounded-md border border-border p-2">
+              <span>{decisionKey === null ? '—' : t(decisionKey)}</span>
+              <span>{row.assay === null ? '' : formatDecimal(row.assay)}</span>
+              <span>{row.retestDate === null ? '' : formatJalaliDate(row.retestDate)}</span>
+              <span>{row.reason ?? ''}</span>
+              <span dir="ltr" className="font-mono">
+                {formatInteger(row.decidedById)}
+              </span>
+              <span>{formatJalaliDateTime(row.decidedAtUtc)}</span>
+            </li>
+          );
+        })}
       </ul>
       {kind !== null && (
         <QcDecisionDialog
