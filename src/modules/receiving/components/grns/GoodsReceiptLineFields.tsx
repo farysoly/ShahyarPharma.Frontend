@@ -29,7 +29,7 @@ export function GoodsReceiptLineFields({
   const purchaseOrderId = useWatch({ control, name: 'purchaseOrderId' });
   const qtyReceived = useWatch({ control, name: `${prefix}.qtyReceived` });
   return (
-    <div className="grid gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0">
+    <div className="grid min-w-0 gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0">
       <FormLineRow>
         <Controller
           name={`${prefix}.poLineId`}

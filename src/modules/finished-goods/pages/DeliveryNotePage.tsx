@@ -7,7 +7,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toIdValue } from '../../../shared/ids';
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { entityLabel, useCodeLabel } from '../../../shared/labels';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import {
@@ -21,13 +21,13 @@ import { DeliveryNotePrintButton } from '../components/delivery/DeliveryNotePrin
 import { FefoProposalPanel } from '../components/delivery/FefoProposalPanel';
 import { MissingExpiryBadge } from '../components/delivery/MissingExpiryBadge';
 import { PostDeliveryNoteDialog } from '../components/delivery/PostDeliveryNoteDialog';
-import { integerFromUnknown, todayIsoDate } from '../formText';
+import { todayIsoDate } from '../formText';
 import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
 
 export function DeliveryNotePage() {
   const { t } = useTranslation();
   const { label } = useCodeLabel();
-  const id = integerFromUnknown(useParams({ strict: false }), 'deliveryNoteId');
+  const id = integerFromSearch(useParams({ strict: false }), 'deliveryNoteId');
   const detail = useDeliveryNote(id);
   const data = detail.data;
   const request = useExitRequest(data?.exitRequestId ?? null);
@@ -37,7 +37,7 @@ export function DeliveryNotePage() {
   const [posting, setPosting] = useState(false);
   if (id === null) return <p>{t('app.notFound')}</p>;
   const activeLines = data?.lines.filter((line) => !line.isCancelled) ?? [];
-  const canEdit = data?.verifiedAtUtc === null && data.statusCode !== 'POSTED';
+  const canEdit = data !== undefined && data.statusCode !== 'POSTED' && data.verifiedAtUtc === null;
   const canPost = canEdit && activeLines.length > 0;
   return (
     <>
@@ -106,7 +106,9 @@ export function DeliveryNotePage() {
                         : label('lookup', line.nonFefoReasonCode)}
                   </span>
                   {line.remainingShelfLifeDays !== null && (
-                    <span>{formatInteger(line.remainingShelfLifeDays)}</span>
+                    <span>
+                      {t('fg.delivery.daysToExpiry')}: {formatInteger(line.remainingShelfLifeDays)}
+                    </span>
                   )}
                 </li>
               ))}
@@ -139,11 +141,13 @@ export function DeliveryNotePage() {
                 {allocate.isError && <Alert variant="destructive">{problemMessage(allocate.error)}</Alert>}
                 {proposal !== undefined && <FefoProposalPanel proposal={proposal} />}
                 <DeliveryNoteLinesEditor
+                  key={`${toIdValue(data.id)}:${data.rowVersion}`}
                   note={data}
                   request={request.data}
                   proposal={proposal}
                   dispatchDate={dispatchDate}
                   onSaved={() => {
+                    setProposal(undefined);
                     void detail.refetch();
                   }}
                 />

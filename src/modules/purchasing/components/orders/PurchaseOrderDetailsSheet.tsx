@@ -5,11 +5,13 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { useEntityStatusSet } from '../../../../shared/pickers';
 import { RECEIVING_PERMISSIONS } from '../../../receiving';
 import { useTransitionOverlay, WORKFLOW_PERMISSIONS } from '../../../workflow';
 import { useOrder } from '../../api';
 import { PURCHASE_ORDER_ENTITY, PURCHASING_PERMISSIONS } from '../../permissions';
+import { purchaseOrderHasRemaining, purchaseOrderSheetActions } from './purchaseOrderActions';
 import { PurchaseOrderDetailsFields } from './PurchaseOrderDetailsFields';
 import { PurchaseOrderFormDialog } from './PurchaseOrderFormDialog';
 import { PurchaseOrderLinesView } from './PurchaseOrderLinesView';
@@ -33,16 +35,12 @@ export function PurchaseOrderDetailsSheet({
   const currentStatus =
     data === undefined ? undefined : statusSet.statuses.find((row) => row.code === data.statusCode);
   const statusSetFailed = !canReadSets || statusSet.isError;
-  const canCreateGrn =
-    !statusSet.isPending &&
-    !statusSetFailed &&
-    currentStatus !== undefined &&
-    !currentStatus.isInitial &&
-    !currentStatus.isTerminal;
+  const remaining = data === undefined ? false : purchaseOrderHasRemaining(data.lines);
+  const { canEdit, canCreateGrn } = purchaseOrderSheetActions({
+    status: currentStatus,
+    remaining,
+  });
   const blocking = editing || overlay.blocking;
-  const refetch = () => {
-    void detail.refetch();
-  };
   return (
     <>
       <Dialog
@@ -61,17 +59,19 @@ export function PurchaseOrderDetailsSheet({
             <div className="grid gap-4">
               <PurchaseOrderDetailsFields order={data} />
               <div className="flex flex-wrap gap-2">
-                <Can permission={PURCHASING_PERMISSIONS.orderManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setEditing(true);
-                    }}
-                  >
-                    {t('app.edit')}
-                  </Button>
-                </Can>
+                {canEdit ? (
+                  <Can permission={PURCHASING_PERMISSIONS.orderManage}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(true);
+                      }}
+                    >
+                      {t('app.edit')}
+                    </Button>
+                  </Can>
+                ) : null}
                 <PurchaseOrderPrintButton orderId={data.id} />
                 <Can permission={RECEIVING_PERMISSIONS.grnView}>
                   <Link
@@ -82,8 +82,8 @@ export function PurchaseOrderDetailsSheet({
                     {t('purchasing.order.grns')}
                   </Link>
                 </Can>
-                <Can permission={RECEIVING_PERMISSIONS.grnManage}>
-                  {canCreateGrn ? (
+                {canCreateGrn ? (
+                  <Can permission={RECEIVING_PERMISSIONS.grnManage}>
                     <Link
                       to="/receiving/grns"
                       search={{ purchaseOrderId: data.id, new: '1' }}
@@ -91,8 +91,8 @@ export function PurchaseOrderDetailsSheet({
                     >
                       {t('purchasing.order.createGrn')}
                     </Link>
-                  ) : null}
-                </Can>
+                  </Can>
+                ) : null}
               </div>
               <Can permission={RECEIVING_PERMISSIONS.grnManage}>
                 {statusSetFailed ? (
@@ -106,21 +106,26 @@ export function PurchaseOrderDetailsSheet({
                 order={data}
                 overlay={overlay}
                 parts="buttons"
-                onRecordChanged={refetch}
+                onRecordChanged={() => undefined}
               />
             </div>
           )}
         </SheetContent>
       </Dialog>
       {data !== undefined && (
-        <PurchaseOrderFormDialog open={editing} onOpenChange={setEditing} order={data} />
+        <PurchaseOrderFormDialog
+          key={`${toIdValue(data.id)}:${data.rowVersion}`}
+          open={editing}
+          onOpenChange={setEditing}
+          order={data}
+        />
       )}
       {data !== undefined && (
         <PurchaseOrderStatusActions
           order={data}
           overlay={overlay}
           parts="dialogs"
-          onRecordChanged={refetch}
+          onRecordChanged={() => undefined}
         />
       )}
     </>

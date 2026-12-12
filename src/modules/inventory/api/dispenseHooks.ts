@@ -69,12 +69,10 @@ export function useUpdateDispenseSettings() {
 
 /** @api-hook inventory_verifyDispenseRecord */
 export function useVerifyDispenseRecord() {
-  const queryClient = useQueryClient();
   const invalidate = useInvalidateInventory();
   return useMutation({
     mutationFn: (v: { id: number; rowVersion: string; body: VerifyDispenseRecordRequest }) =>
       verifyDispenseRecord(v.id, v.body, inventoryIfMatch(v.rowVersion)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: INVENTORY_KEY }),
     onSettled: invalidate,
   });
 }

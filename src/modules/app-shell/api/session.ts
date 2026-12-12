@@ -1,10 +1,5 @@
 import { useCallback } from 'react';
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { getCsrfToken, http, setCsrfToken } from '@shahyar/api';
 
@@ -35,6 +30,13 @@ export interface ShellUser {
 interface ShellSession {
   readonly user?: ShellUser;
   readonly csrfToken?: string;
+}
+
+/** @ui-hook — true when `userId` is the signed-in shell user. */
+export function useIsCurrentUser(userId: number | null | undefined): boolean {
+  const session = useShellSession();
+  const currentId = session.data?.user?.id;
+  return currentId !== undefined && userId !== undefined && userId !== null && currentId === userId;
 }
 
 /** @ui-hook — shell wrapper over the platform's identity_access_getMe (same query key; no new endpoint). */

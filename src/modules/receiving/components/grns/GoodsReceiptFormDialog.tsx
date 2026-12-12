@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FormErrorAlert } from '@shahyar/form-fields';
 import { Button, Dialog, DialogContent } from '@shahyar/ui';
+import { useNavigate } from '@tanstack/react-router';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -20,7 +21,13 @@ import {
   type GoodsReceiptLineInput,
 } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
-import { emptyToNull, requiredInteger, todayIsoDate, toUtcInstant, utcInstantToIsoDate } from '../../formText';
+import {
+  emptyToNull,
+  requiredInteger,
+  todayIsoDate,
+  toUtcInstant,
+  utcInstantToIsoDate,
+} from '../../formText';
 import { GoodsReceiptFormFields } from './GoodsReceiptFormFields';
 import {
   emptyGrnLine,
@@ -90,6 +97,7 @@ export function GoodsReceiptFormDialog({
   readonly purchaseOrderId?: string;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const create = useCreateGrn();
   const update = useUpdateGrn();
   const mutation = grn === null ? create : update;
@@ -118,7 +126,13 @@ export function GoodsReceiptFormDialog({
           deliveryDocRef: emptyToNull(v.deliveryDocRef),
           lines,
         },
-        done,
+        {
+          ...done,
+          onSuccess: (id) => {
+            onOpenChange(false);
+            void navigate({ to: '/receiving/grns', search: { id } } as never);
+          },
+        },
       );
       return;
     }

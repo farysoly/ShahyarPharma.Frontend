@@ -1,13 +1,14 @@
-import { formatDecimal } from '@shahyar/lib';
-import { Can } from '@shahyar/gmp';
+import { Can, useCan } from '@shahyar/gmp';
 import { Badge, Button } from '@shahyar/ui';
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useEntityLabels } from '../../../../shared/pickers';
+import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
+import { formatQtyWithUnit, qtySubtract } from '../../../../shared/qty';
 import type { DispenseRecordView, MaterialRequestView } from '../../api';
 import { INVENTORY_PERMISSIONS } from '../../permissions';
 import { DispenseFormDialog } from './DispenseFormDialog';
+import { DispenseItemCaption } from './DispenseItemCaption';
 import { DispensingLabelPrintButton } from './DispensingLabelPrintButton';
 import { SurplusReturnDialog } from './SurplusReturnDialog';
 import { VerifyDispenseDialog } from './VerifyDispenseDialog';
@@ -22,11 +23,18 @@ export function DispenseAllocationsPanel({
   readonly weighingEnabled: boolean;
 }) {
   const { t } = useTranslation();
-  const { itemLabel } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
+  const { itemTitle, itemCode } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
+  const { nameById } = useUnitName();
+  const canVerify = useCan(INVENTORY_PERMISSIONS.dispenseVerify);
   const [authorAlloc, setAuthorAlloc] = useState<{
     id: number;
     lotId: number;
     containerId: number | null;
+    itemName: string;
+    itemCode: string | null;
+    unitName: string;
+    requiredQty: string;
+    remainingQty: string;
   } | null>(null);
   const [verifyRecord, setVerifyRecord] = useState<DispenseRecordView | null>(null);
   const [surplusRecord, setSurplusRecord] = useState<DispenseRecordView | null>(null);
@@ -41,8 +49,31 @@ export function DispenseAllocationsPanel({
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {rows.map(({ line, alloc, record }) => (
         <div key={alloc.id} className="grid gap-2 rounded-md border border-border p-3 text-sm">
-          <div className="flex flex-wrap items-center gap-2">
-            <span>{itemLabel(line.itemId)}</span>
+          <div
+            className={
+              record === undefined
+                ? 'flex flex-wrap items-center gap-2'
+                : 'flex cursor-pointer flex-wrap items-center gap-2'
+            }
+            {...(record === undefined
+              ? {}
+              : {
+                  role: 'button' as const,
+                  tabIndex: 0,
+                  onClick: () => {
+                    setVerifyRecord(record);
+                  },
+                  onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    setVerifyRecord(record);
+                  },
+                })}
+          >
+            <DispenseItemCaption
+              name={itemTitle(line.itemId) ?? itemCode(line.itemId) ?? '—'}
+              code={itemTitle(line.itemId) === null ? null : itemCode(line.itemId)}
+            />
             <span>
               {t('inventory.allocation.lot')}:{' '}
               <span dir="ltr" className="font-mono">
@@ -50,16 +81,32 @@ export function DispenseAllocationsPanel({
               </span>
             </span>
             <span>
-              {t('inventory.allocation.qty')}: {formatDecimal(alloc.qty)}
+              {t('inventory.allocation.requiredQty')}:{' '}
+              {formatQtyWithUnit(line.requiredQty, unitOf(alloc.unitNameFa, nameById(line.unitId)))}
             </span>
             <span>
-              {t('inventory.dispense.targetQty')}: {formatDecimal(alloc.targetQty)}
+              {t('inventory.dispense.targetQty')}:{' '}
+              {formatQtyWithUnit(alloc.targetQty, unitOf(alloc.unitNameFa, nameById(line.unitId)))}
+            </span>
+            <span>
+              {t('inventory.dispense.remaining')}:{' '}
+              {formatQtyWithUnit(
+                remainingOf(alloc.targetQty, record),
+                unitOf(alloc.unitNameFa, nameById(line.unitId)),
+              )}
             </span>
             {recordStatus(t, record)}
             {record !== undefined && (
-              <span>
-                {t('inventory.dispense.net')}: {formatDecimal(record.net)}
-              </span>
+              <>
+                <span>
+                  {t('inventory.dispense.gross')}:{' '}
+                  {formatQtyWithUnit(record.gross, unitOf(alloc.unitNameFa, nameById(record.unitId)))}
+                </span>
+                <span>
+                  {t('inventory.dispense.net')}:{' '}
+                  {formatQtyWithUnit(record.net, unitOf(alloc.unitNameFa, nameById(record.unitId)))}
+                </span>
+              </>
             )}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -70,7 +117,18 @@ export function DispenseAllocationsPanel({
                   size="sm"
                   disabled={!weighingEnabled}
                   onClick={() => {
-                    setAuthorAlloc({ id: alloc.id, lotId: alloc.lotId, containerId: alloc.containerId });
+                    const unit = unitOf(alloc.unitNameFa, nameById(line.unitId));
+                    const title = itemTitle(line.itemId);
+                    setAuthorAlloc({
+                      id: alloc.id,
+                      lotId: alloc.lotId,
+                      containerId: alloc.containerId,
+                      itemName: title ?? itemCode(line.itemId) ?? '—',
+                      itemCode: title === null ? null : itemCode(line.itemId),
+                      unitName: unit,
+                      requiredQty: line.requiredQty,
+                      remainingQty: remainingOf(alloc.targetQty, record),
+                    });
                   }}
                 >
                   {t('inventory.dispense.perform')}
@@ -115,6 +173,11 @@ export function DispenseAllocationsPanel({
           allocationId={authorAlloc.id}
           lotId={authorAlloc.lotId}
           containerId={authorAlloc.containerId}
+          itemName={authorAlloc.itemName}
+          itemCode={authorAlloc.itemCode}
+          unitName={authorAlloc.unitName}
+          requiredQty={authorAlloc.requiredQty}
+          remainingQty={authorAlloc.remainingQty}
         />
       )}
       {verifyRecord !== null && (
@@ -124,6 +187,7 @@ export function DispenseAllocationsPanel({
             if (!open) setVerifyRecord(null);
           }}
           record={verifyRecord}
+          readOnly={!canVerify || verifyRecord.verifiedAtUtc !== null || verifyRecord.rejectedAtUtc !== null}
         />
       )}
       {surplusRecord !== null && (
@@ -137,6 +201,16 @@ export function DispenseAllocationsPanel({
       )}
     </section>
   );
+}
+
+function unitOf(nameFa: string | null | undefined, fallback: string): string {
+  const named = nameFa?.trim() ?? '';
+  return named === '' ? fallback : named;
+}
+
+function remainingOf(targetQty: string, record: DispenseRecordView | undefined): string {
+  if (record?.rejectedAtUtc !== null) return targetQty;
+  return qtySubtract(targetQty, record.net);
 }
 
 function pickRecord(records: readonly DispenseRecordView[], allocationId: number) {

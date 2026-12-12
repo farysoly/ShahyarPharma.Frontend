@@ -61,9 +61,7 @@ export function AllocationEditor({
     save.error.code === 'inventory.allocation.non_fefo_reason_required';
   const incompleteLines = request.lines.filter((line) => line.isAllocationComplete === false);
   const showIncompleteSaved =
-    isDraft &&
-    request.lines.some((line) => line.allocations.length > 0) &&
-    incompleteLines.length > 0;
+    isDraft && request.lines.some((line) => line.allocations.length > 0) && incompleteLines.length > 0;
   const replaceAt = (index: number, next: AllocationDraft) => {
     setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
   };

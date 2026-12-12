@@ -15,25 +15,27 @@ export function GoodsReceiptLinesEditor({
   const { t } = useTranslation();
   const { fields, append, remove } = useFieldArray({ control, name: 'lines' });
   return (
-    <FormLineTable
-      title={t('receiving.grn.lines')}
-      addLabel={t('receiving.grn.addLine')}
-      onAdd={() => {
-        append(emptyGrnLine());
-      }}
-    >
-      {fields.map((row, index) => (
-        <GoodsReceiptLineFields
-          key={row.id}
-          control={control}
-          index={index}
-          fieldMessage={fieldMessage}
-          canRemove={fields.length > 1}
-          onRemove={() => {
-            remove(index);
-          }}
-        />
-      ))}
-    </FormLineTable>
+    <div className="min-w-0 overflow-x-hidden">
+      <FormLineTable
+        title={t('receiving.grn.lines')}
+        addLabel={t('receiving.grn.addLine')}
+        onAdd={() => {
+          append(emptyGrnLine());
+        }}
+      >
+        {fields.map((row, index) => (
+          <GoodsReceiptLineFields
+            key={row.id}
+            control={control}
+            index={index}
+            fieldMessage={fieldMessage}
+            canRemove={fields.length > 1}
+            onRemove={() => {
+              remove(index);
+            }}
+          />
+        ))}
+      </FormLineTable>
+    </div>
   );
 }

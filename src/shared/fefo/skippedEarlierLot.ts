@@ -1,5 +1,5 @@
 export function skippedEarlierLot(
-  eligible: ReadonlyArray<{ id: number; expiryDate: string | null }>,
+  eligible: readonly { id: number; expiryDate: string | null }[],
   selectedLotIds: readonly number[],
 ): boolean {
   if (eligible.length <= 1) {

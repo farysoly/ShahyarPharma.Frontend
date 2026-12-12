@@ -5,3 +5,5 @@ export const PURCHASING_KEY = ['purchasing'] as const;
 export const RECEIVING_KEY = ['receiving'] as const;
 export const MRP_KEY = ['mrp'] as const;
 export const PLANNING_KEY = ['planning'] as const;
+export const QC_KEY = ['quality-control'] as const;
+export const QUALITY_ASSURANCE_KEY = ['quality-assurance'] as const;

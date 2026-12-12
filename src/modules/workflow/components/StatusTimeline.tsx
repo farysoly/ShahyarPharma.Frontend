@@ -39,7 +39,7 @@ export function StatusTimeline({
   if (query.isError) {
     return <Alert variant="destructive">{problemMessage(query.error)}</Alert>;
   }
-  if (query.isSuccess && !query.isFetching && rows.length === 0) {
+  if (rows.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('workflow.noHistory')}</p>;
   }
 

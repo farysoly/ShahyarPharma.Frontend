@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { planningIfMatch } from '../http-helpers';
 import { listPlanningParameters, setPlanningParameter } from './clients';
+import { invalidatePlanningQueries } from '../invalidateQueries';
 import { PLANNING_KEY } from '../queryKeys';
 import type { SetPlanningParameterCommand } from './types';
 
 function useInvalidatePlanning() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PLANNING_KEY });
+  return () => invalidatePlanningQueries(queryClient);
 }
 
 /** @api-hook planning_listParameters */

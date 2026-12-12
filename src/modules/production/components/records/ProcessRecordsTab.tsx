@@ -1,13 +1,14 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid } from '@shahyar/data-grid';
 import { Can, SignatureDialog, useCan } from '@shahyar/gmp';
-import { Alert, Button } from '@shahyar/ui';
+import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../../shared/labels';
 import { EmptyState, useGridLoading } from '../../../../shared/list';
+import { useIsCurrentUser } from '../../../app-shell';
 import {
   useProcessDefinitions,
   useProcessRecords,
@@ -47,6 +48,7 @@ export function ProcessRecordsTab({
   const [creating, setCreating] = useState(false);
   const [verifyRow, setVerifyRow] = useState<ProcessRecordView | null>(null);
   const [detailId, setDetailId] = useState<number | null>(null);
+  const verifyingSelf = useIsCurrentUser(verifyRow?.operatorId);
   const rows = records.data ?? [];
   const pending = rows.find((r) => r.isStepCritical && r.checkedById === null) ?? null;
   const runVerify = async (signature: SignaturePayload) => {
@@ -69,9 +71,6 @@ export function ProcessRecordsTab({
         <Link to={PROCESS_DEFINITIONS_PATH} className="underline">
           {t('production.records.defineSteps')}
         </Link>
-      ) : null}
-      {isStarted && pending !== null ? (
-        <Alert variant="warning">{t('production.records.secondPersonHint')}</Alert>
       ) : null}
       {isStarted ? (
         <div className="flex flex-wrap gap-2">
@@ -144,7 +143,18 @@ export function ProcessRecordsTab({
         integrity={integrity}
         isStarted={isStarted}
       />
-      {verifyRow?.integrity !== null && verifyRow !== null && (
+      {verifyRow !== null && verifyingSelf ? (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setVerifyRow(null);
+          }}
+        >
+          <DialogContent title={t('production.records.verify')} closeLabel={t('app.close')}>
+            <Alert variant="warning">{t('production.records.secondPersonHint')}</Alert>
+          </DialogContent>
+        </Dialog>
+      ) : verifyRow?.integrity !== null && verifyRow !== null ? (
         <SignatureDialog
           open
           onOpenChange={(open) => {
@@ -156,7 +166,7 @@ export function ProcessRecordsTab({
           onSign={runVerify}
           onRecordChanged={() => undefined}
         />
-      )}
+      ) : null}
     </section>
   );
 }

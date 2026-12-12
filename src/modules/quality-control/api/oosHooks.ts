@@ -13,9 +13,7 @@ import type {
 
 function useInvalidateQc() {
   const queryClient = useQueryClient();
-  return () => {
-    invalidateQcQueries(queryClient);
-  };
+  return () => invalidateQcQueries(queryClient);
 }
 
 /** @api-hook quality_control_getQueue */

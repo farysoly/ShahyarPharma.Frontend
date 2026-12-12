@@ -4,11 +4,11 @@ import { Can, useCan } from '@shahyar/gmp';
 import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Badge, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ChangeReasonField } from '../../../shared/form';
-import { toIdValue } from '../../../shared/ids';
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { ProductPicker, usePickerProducts } from '../../../shared/pickers';
@@ -24,20 +24,14 @@ import { useDefinitionGridColumns } from '../components/definitions/definitionGr
 import { PROCESS_DEFINITION_STEP_PATH } from '../paths';
 import { PRODUCTION_PERMISSIONS } from '../permissions';
 
-function integerFromUnknown(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = Reflect.get(source, key);
-  return typeof raw === 'string' ? parseIntegerText(raw) : null;
-}
-
 export function ProcessDefinitionsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const selectedId = integerFromUnknown(useParams({ strict: false }), 'stepId');
+  const selectedId = integerFromSearch(useParams({ strict: false }), 'stepId');
   const canManage = useCan(PRODUCTION_PERMISSIONS.definitionManage);
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'stepNo' });
   const [productText, setProductText] = useState('');
+  const [syncedStepId, setSyncedStepId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -59,10 +53,10 @@ export function ProcessDefinitionsPage() {
   const detail = useProcessDefinition(selectedId);
   const columns = useDefinitionGridColumns(t);
   const selected = detail.data;
-  useEffect(() => {
-    if (selected === undefined) return;
+  if (selected !== undefined && selected.id !== syncedStepId) {
+    setSyncedStepId(selected.id);
     setProductText(toIdValue(selected.productId));
-  }, [selected]);
+  }
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };

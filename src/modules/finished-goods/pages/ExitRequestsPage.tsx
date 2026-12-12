@@ -98,7 +98,7 @@ export function ExitRequestsPage() {
           }}
         />
       </ListPage>
-      <ExitRequestFormDialog open={creating} onOpenChange={setCreating} />
+      <ExitRequestFormDialog open={creating} onOpenChange={setCreating} onCreated={bump} />
     </>
   );
 }

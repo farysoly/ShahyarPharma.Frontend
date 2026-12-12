@@ -4,6 +4,7 @@ import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch } from '../../../shared/ids';
 import { BackToListLink } from '../../../shared/ui';
 import { useLot } from '../../inventory';
 import { useSamples } from '../api';
@@ -12,11 +13,10 @@ import { LotOosSection } from '../components/oos/LotOosSection';
 import { SampleResultsSection } from '../components/results/SampleResultsSection';
 import { LotSamplesSection } from '../components/samples/LotSamplesSection';
 import { QcLotHeader } from '../components/workbench/QcLotHeader';
-import { integerFromUnknown } from '../formText';
 
 export function QcLotWorkbenchPage() {
   const { t } = useTranslation();
-  const lotId = integerFromUnknown(useParams({ strict: false }), 'lotId');
+  const lotId = integerFromSearch(useParams({ strict: false }), 'lotId');
   const [selectedSampleId, setSelectedSampleId] = useState<number | null>(null);
   const detail = useLot(lotId);
   const samples = useSamples({ lotId: lotId ?? 0, page: 1, pageSize: 100 }, lotId !== null);

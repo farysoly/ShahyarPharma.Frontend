@@ -7,9 +7,11 @@ import { BatchQcPanel } from './BatchQcPanel';
 export function FinalQcTab({
   plannedBatchId,
   unitId,
+  statusCode,
 }: {
   readonly plannedBatchId: number;
   readonly unitId: number | null;
+  readonly statusCode: string;
 }) {
   const { t } = useTranslation();
   return (
@@ -21,7 +23,7 @@ export function FinalQcTab({
           {t('nav.ipqcQueue')}
         </Link>
       </div>
-      <BatchQcPanel plannedBatchId={plannedBatchId} unitId={unitId} stage="FINAL" />
+      <BatchQcPanel plannedBatchId={plannedBatchId} unitId={unitId} stage="FINAL" statusCode={statusCode} />
     </section>
   );
 }

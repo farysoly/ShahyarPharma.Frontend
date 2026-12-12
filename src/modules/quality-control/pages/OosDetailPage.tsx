@@ -1,14 +1,14 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch } from '../../../shared/ids';
 import { OosDetailsSheet } from '../components/oos/OosDetailsSheet';
-import { integerFromUnknown } from '../formText';
 
 /** Deep link to one OOS (e.g. from the QA release checklist): the details sheet over the OOS list. */
 export function OosDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const oosId = integerFromUnknown(useParams({ strict: false }), 'oosId');
+  const oosId = integerFromSearch(useParams({ strict: false }), 'oosId');
   if (oosId === null) return <p>{t('app.notFound')}</p>;
   return (
     <>

@@ -1,3 +1,12 @@
+import { formatDecimal } from '@shahyar/lib';
+
+/** Quantity with the Persian unit name when the API sent one. */
+export function formatQtyWithUnit(qty: string, unitName: string | null | undefined): string {
+  const n = formatDecimal(qty);
+  const unit = unitName?.trim() ?? '';
+  return unit === '' ? n : `${n} ${unit}`;
+}
+
 /** Convert an API decimal string to a finite number for charts and rounding. */
 export function qtyNumber(value: string | null | undefined): number | null {
   if (value === null || value === undefined || value === '') return null;

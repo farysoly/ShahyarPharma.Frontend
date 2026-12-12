@@ -8,9 +8,7 @@ import type { CreateQcDecisionRequest, QualityControlListDecisionsParams } from 
 
 function useInvalidateQc() {
   const queryClient = useQueryClient();
-  return () => {
-    invalidateQcQueries(queryClient);
-  };
+  return () => invalidateQcQueries(queryClient);
 }
 
 /** @api-hook quality_control_createDecision */

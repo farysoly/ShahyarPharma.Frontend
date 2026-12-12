@@ -8,6 +8,7 @@ export function CountField({
   onChange,
   error,
   hint,
+  description,
 }: {
   readonly id: string;
   readonly label: string;
@@ -15,8 +16,9 @@ export function CountField({
   readonly onChange: (value: string) => void;
   readonly error: string | undefined;
   readonly hint?: string | undefined;
+  readonly description?: string | undefined;
 }) {
-  return (
+  const field = (
     <FormField id={id} label={label} error={error} hint={hint}>
       <Input
         id={id}
@@ -30,5 +32,12 @@ export function CountField({
         }}
       />
     </FormField>
+  );
+  if (description === undefined) return field;
+  return (
+    <div className="grid gap-1.5">
+      {field}
+      <p className="text-xs text-muted-foreground">{description}</p>
+    </div>
   );
 }

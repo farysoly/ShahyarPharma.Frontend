@@ -9,10 +9,12 @@ export function ConvertToRequisitionDialog({
   open,
   onOpenChange,
   runId,
+  enabled,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly runId: number;
+  readonly enabled: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -32,8 +34,9 @@ export function ConvertToRequisitionDialog({
             {t('app.cancel')}
           </Button>
           <Button
-            disabled={create.isPending}
+            disabled={create.isPending || !enabled}
             onClick={() => {
+              if (!enabled) return;
               create.mutate(
                 { runId, body: { resultIds: [] } },
                 {
@@ -41,7 +44,7 @@ export function ConvertToRequisitionDialog({
                     onOpenChange(false);
                     void navigate({
                       to: '/purchasing/requisitions',
-                      search: { id: String(id) },
+                      search: { id },
                     } as never);
                   },
                 },

@@ -31,15 +31,13 @@ export function useProcessRecordGridColumns(t: (k: string) => string): ColDef<Pr
       {
         field: 'operatorName',
         headerName: t('production.records.operator'),
-        valueFormatter: (p: { data?: ProcessRecordView | undefined }) =>
-          emptyCell(p.data?.operatorName),
+        valueFormatter: (p: { data?: ProcessRecordView | undefined }) => emptyCell(p.data?.operatorName),
       },
       {
         field: 'checkedByName',
         headerName: t('production.records.checkedBy'),
         valueGetter: (p: { data?: ProcessRecordView | undefined }) => p.data?.checkedByName,
-        cellRenderer: (p: { data?: ProcessRecordView | undefined }) =>
-          emptyCell(p.data?.checkedByName),
+        cellRenderer: (p: { data?: ProcessRecordView | undefined }) => emptyCell(p.data?.checkedByName),
       },
       {
         field: 'isStepCritical',

@@ -1,10 +1,10 @@
 import { problemMessage } from '@shahyar/api';
-import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Spinner } from '@shahyar/ui';
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch } from '../../../shared/ids';
 import { BackToListLink } from '../../../shared/ui';
 import { useProductionBatch } from '../api';
 import { StartProductionBatchDialog } from '../components/batches/StartProductionBatchDialog';
@@ -20,16 +20,9 @@ import { ReadingsTab } from '../components/readings/ReadingsTab';
 import { WasteTab } from '../components/waste/WasteTab';
 import { YieldTab } from '../components/yield/YieldTab';
 
-function integerFromUnknown(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = Reflect.get(source, key);
-  return typeof raw === 'string' ? parseIntegerText(raw) : null;
-}
-
 export function ProductionBatchFilePage() {
   const { t } = useTranslation();
-  const batchId = integerFromUnknown(useParams({ strict: false }), 'batchId');
+  const batchId = integerFromSearch(useParams({ strict: false }), 'batchId');
   const detail = useProductionBatch(batchId);
   const [tab, setTab] = useState<BatchFileTab>('process');
   const [starting, setStarting] = useState(false);
@@ -85,12 +78,16 @@ export function ProductionBatchFilePage() {
               <FinalQcTab
                 plannedBatchId={batch.plannedBatchId}
                 unitId={batch.actualBatchSizeUnitId ?? batch.batchSizeUnitId}
+                statusCode={batch.statusCode}
               />
             )}
             <StartProductionBatchDialog
               open={starting}
               onOpenChange={setStarting}
               batchId={batch.plannedBatchId}
+              batchSizeQuantity={batch.batchSizeQuantity}
+              batchSizeUnitId={batch.batchSizeUnitId}
+              batchSizeUnitNameFa={batch.batchSizeUnitNameFa}
             />
           </>
         )}

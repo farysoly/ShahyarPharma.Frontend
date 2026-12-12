@@ -7,9 +7,7 @@ import type { CreateSampleRequest, QualityControlListSamplesParams } from './typ
 
 function useInvalidateQc() {
   const queryClient = useQueryClient();
-  return () => {
-    invalidateQcQueries(queryClient);
-  };
+  return () => invalidateQcQueries(queryClient);
 }
 
 /** @api-hook quality_control_listSamples */

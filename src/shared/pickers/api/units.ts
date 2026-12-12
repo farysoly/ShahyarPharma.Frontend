@@ -8,6 +8,7 @@ export interface PickerUnit {
   readonly code: string;
   readonly nameFa: string;
   readonly dimensionCode: string;
+  readonly decimalPlaces: number;
   readonly isActive: boolean;
 }
 

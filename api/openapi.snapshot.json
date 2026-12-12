@@ -14779,6 +14779,12 @@
           },
           "lotNumber": {
             "type": "string"
+          },
+          "unitNameFa": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -22499,6 +22505,7 @@
           "id",
           "number",
           "mpsVersionId",
+          "mpsVersionNumber",
           "runAtUtc",
           "horizonMonths",
           "statusCode",
@@ -22518,6 +22525,12 @@
           "mpsVersionId": {
             "type": "integer",
             "format": "int64"
+          },
+          "mpsVersionNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "runAtUtc": {
             "type": "string",
@@ -24460,6 +24473,12 @@
               "null",
               "string"
             ]
+          },
+          "unitNameFa": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -24888,6 +24907,12 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "unitNameFa": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -25323,6 +25348,12 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "batchSizeUnitNameFa": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false
@@ -25460,6 +25491,12 @@
           },
           "rowVersion": {
             "type": "string"
+          },
+          "batchSizeUnitNameFa": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "additionalProperties": false

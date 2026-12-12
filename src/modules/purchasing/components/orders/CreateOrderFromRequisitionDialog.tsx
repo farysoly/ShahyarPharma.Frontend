@@ -65,7 +65,7 @@ export function CreateOrderFromRequisitionDialog({
               {
                 onSuccess: (id) => {
                   onOpenChange(false);
-                  void navigate({ to: '/purchasing/orders', search: { id: String(id) } } as never);
+                  void navigate({ to: '/purchasing/orders', search: { id } } as never);
                 },
               },
             );

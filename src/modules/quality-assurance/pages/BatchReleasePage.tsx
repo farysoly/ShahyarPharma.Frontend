@@ -6,15 +6,11 @@ import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toIdValue } from '../../../shared/ids';
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { useBatchReleaseChecklist, useReleaseDecisions, type IntegrityView } from '../api';
-import {
-  RELEASE_ALREADY_RELEASED_DETAIL,
-  ReleaseChecklistPanel,
-} from '../components/release/ReleaseChecklistPanel';
+import { ReleaseChecklistPanel } from '../components/release/ReleaseChecklistPanel';
 import { ReleaseDecisionDialog } from '../components/release/ReleaseDecisionDialog';
-import { integerFromUnknown } from '../formText';
 import { QUALITY_ASSURANCE_PERMISSIONS } from '../permissions';
 
 type DecisionKind = 'RELEASE' | 'REJECT' | 'REWORK';
@@ -29,7 +25,7 @@ function integrityFor(
 
 export function BatchReleasePage() {
   const { t } = useTranslation();
-  const batchId = integerFromUnknown(useParams({ strict: false }), 'batchId');
+  const batchId = integerFromSearch(useParams({ strict: false }), 'batchId');
   const checklist = useBatchReleaseChecklist(batchId);
   const history = useReleaseDecisions(batchId);
   const [decision, setDecision] = useState<DecisionKind | null>(null);
@@ -39,10 +35,6 @@ export function BatchReleasePage() {
   const decided =
     data !== undefined &&
     (data.batchStatusCode === 'REL' || data.batchStatusCode === 'REJ' || data.batchStatusCode === 'RWK');
-  const released =
-    history.data?.some((row) => row.decision === 'RELEASE') === true ||
-    (data !== undefined &&
-      data.items.some((item) => item.passed && item.detail === RELEASE_ALREADY_RELEASED_DETAIL));
   return (
     <>
       <div className="grid gap-4">
@@ -74,7 +66,7 @@ export function BatchReleasePage() {
               <Alert variant="warning">{t('qa.release.blocked')}</Alert>
             )}
             <h2 className="font-semibold">{t('qa.release.checklist')}</h2>
-            <ReleaseChecklistPanel items={data.items} released={released} />
+            <ReleaseChecklistPanel items={data.items} />
             {history.data !== undefined && history.data.length > 0 && (
               <section className="grid gap-2">
                 <h2 className="font-semibold">{t('qa.release.history')}</h2>

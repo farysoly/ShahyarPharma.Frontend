@@ -195,17 +195,27 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | VERB | route | operationId | Request | Permission | هدف |
 |---|---|---|---|---|---|
 | GET | v1/planning/sales-history | planning_getSalesHistory | GetSalesHistoryQuery | Planning.Sales.View | ماتریس سابقهٔ فروش ماهانه |
+| GET | v1/planning/sales-history/import-template | planning_getImportTemplate | GetSalesHistoryImportTemplateQuery | Planning.Sales.View | قالب CSV سازگار با Excel برای سابقهٔ فروش |
 | PUT | v1/planning/sales-history | planning_upsertSalesHistory | UpsertSalesHistoryCommand | Planning.Sales.Manage | upsert یک سلول سابقهٔ فروش |
+| PUT | v1/planning/sales-history/bulk | planning_bulkUpsertSalesHistory | BulkUpsertSalesHistoryCommand | Planning.Sales.Manage | ثبت دسته‌ای سابقهٔ فروش |
+| POST | v1/planning/sales-history/import | planning_importSalesHistory | ImportSalesHistoryCommand | Planning.Sales.Manage | ورود سابقهٔ فروش از CSV/Excel |
 | GET | v1/planning/parameters | planning_listParameters | GetPlanningParametersQuery | Planning.Parameter.Manage | فهرست پارامترهای عمومی و بازنویسی محصول |
 | PUT | v1/planning/parameters | planning_setParameter | SetPlanningParameterCommand | Planning.Parameter.Manage | تعریف یا ویرایش مقدار پارامتر |
 | GET | v1/planning/forecasts | planning_getForecasts | GetForecastsQuery | Planning.Forecast.View | ماتریس پیش‌بینی (آخرین اجرا یا با شناسه) |
+| GET | v1/planning/forecasts/workbench | planning_getWorkbench | GetForecastWorkbenchQuery | Planning.Forecast.View | فهرست اولویت‌دار دستیار برنامه‌ریز |
+| GET | v1/planning/forecasts/workbench/{productId} | planning_getWorkbenchProduct | GetForecastWorkbenchProductQuery | Planning.Forecast.View | توضیح و نمودار پیش‌بینی یک محصول |
 | POST | v1/planning/forecasts/run | planning_runForecast | RunForecastCommand | Planning.Forecast.Run | اجرای محاسبهٔ پیش‌بینی |
 | PUT | v1/planning/forecasts/{forecastId}/adjustment | planning_adjustForecast | AdjustForecastCommand | Planning.Forecast.Adjust | اصلاح مقدار افق با دلیل |
 | PUT | v1/planning/forecasts/products/{productId}/method | planning_setProductForecastMethod | SetProductForecastMethodCommand | Planning.Forecast.Run | تعیین روش پیش‌بینی محصول |
+| GET | v1/planning/demand-signals | planning_listDemandSignals | ListDemandSignalsQuery | Planning.Forecast.View | فهرست رویدادهای بازار پیش‌بینی |
+| PUT | v1/planning/demand-signals | planning_upsertDemandSignal | UpsertDemandSignalCommand | Planning.Forecast.Adjust | ثبت یا ویرایش رویداد بازار |
+| DELETE | v1/planning/demand-signals/{id} | planning_deleteDemandSignal | DeleteDemandSignalCommand | Planning.Forecast.Adjust | حذف رویداد بازار |
+| GET | v1/planning/stockouts | planning_listStockouts | GetStockoutMonthsQuery | Planning.Forecast.View | ماه‌های کمبود موجودی تشخیص‌داده‌شده |
+| PUT | v1/planning/stockouts | planning_setStockoutOverride | SetStockoutOverrideCommand | Planning.Forecast.Adjust | تأیید یا رد کمبود موجودی یک ماه |
 | GET | v1/planning/mps | planning_listMps | ListMpsVersionsQuery | Planning.Mps.View | فهرست نسخه‌های MPS |
 | POST | v1/planning/mps | planning_createMps | CreateMpsVersionCommand | Planning.Mps.Manage | ایجاد نسخهٔ MPS |
-| GET | v1/planning/mps/{id} | planning_getMps | GetMpsVersionQuery | Planning.Mps.View | جزئیات نسخهٔ MPS |
-| POST | v1/planning/mps/{id}/calculate | planning_calculateMps | CalculateMpsCommand | Planning.Mps.Manage | محاسبهٔ خطوط MPS |
+| GET | v1/planning/mps/{id} | planning_getMps | GetMpsVersionQuery | Planning.Mps.View | جزئیات نسخهٔ MPS شامل منبع پیش‌بینی |
+| POST | v1/planning/mps/{id}/calculate | planning_calculateMps | CalculateMpsCommand | Planning.Mps.Manage | محاسبهٔ خطوط MPS از آخرین اجرای پیش‌بینی |
 | PUT | v1/planning/mps/{id}/lines | planning_updateMpsLines | UpdateMpsLinesCommand | Planning.Mps.Manage | ویرایش دستهٔ قطعی/افتتاحیه |
 | POST | v1/planning/mps/{id}/transitions | planning_transitionMps | TransitionMpsVersionCommand | policy:SignedIn | گذار وضعیت نسخهٔ MPS |
 | GET | v1/planning/mps/{id}/planned-batches | planning_listMpsPlannedBatches | ListMpsPlannedBatchesQuery | Planning.Batch.View | Batchهای یک نسخهٔ MPS |
@@ -217,24 +227,34 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | نام نوع | Command/Query | Handler | هدف |
 |---|---|---|---|
 | GetSalesHistoryQuery | Query | GetSalesHistoryQueryHandler | خواندن ماتریس با نام محصول از Integration |
+| GetSalesHistoryImportTemplateQuery | Query | GetSalesHistoryImportTemplateQueryHandler | قالب CSV سابقهٔ فروش برای Excel |
 | UpsertSalesHistoryCommand | Command | UpsertSalesHistoryCommandHandler | upsert یک سلول سابقه فروش |
+| BulkUpsertSalesHistoryCommand | Command | BulkUpsertSalesHistoryCommandHandler | ثبت دسته‌ای سابقهٔ فروش |
+| ImportSalesHistoryCommand | Command | ImportSalesHistoryCommandHandler | ورود سابقهٔ فروش از متن CSV |
 | GetPlanningParametersQuery | Query | GetPlanningParametersQueryHandler | فهرست پارامترهای عمومی و بازنویسی محصول |
 | SetPlanningParameterCommand | Command | SetPlanningParameterCommandHandler | تعریف یا ویرایش مقدار پارامتر |
 | RunForecastCommand | Command | RunForecastCommandHandler | اجرای محاسبهٔ پیش‌بینی (back-test + افق) و ذخیرهٔ ForecastRun |
 | SetProductForecastMethodCommand | Command | SetProductForecastMethodCommandHandler | تعیین روش پیش‌بینی فعال برای هر محصول |
 | GetForecastsQuery | Query | GetForecastsQueryHandler | ماتریس اجرای پیش‌بینی (آخرین یا با شناسه) با دقت نمایشی |
+| GetForecastWorkbenchQuery | Query | GetForecastWorkbenchQueryHandler | فهرست اولویت‌دار محصولات برای برنامه‌ریز |
+| GetForecastWorkbenchProductQuery | Query | GetForecastWorkbenchProductQueryHandler | سری، پیشنهاد و مقایسهٔ روش‌ها برای یک محصول |
 | AdjustForecastCommand | Command | AdjustForecastCommandHandler | اصلاح مقدار افق با دلیل و If-Match |
+| ListDemandSignalsQuery | Query | ListDemandSignalsQueryHandler | فهرست رویدادهای بازار |
+| UpsertDemandSignalCommand | Command | UpsertDemandSignalCommandHandler | ثبت یا ویرایش رویداد بازار |
+| DeleteDemandSignalCommand | Command | DeleteDemandSignalCommandHandler | حذف رویداد بازار |
+| GetStockoutMonthsQuery | Query | GetStockoutMonthsQueryHandler | ماه‌های کمبود موجودی |
+| SetStockoutOverrideCommand | Command | SetStockoutOverrideCommandHandler | تأیید یا رد کمبود موجودی |
 | CreateMpsVersionCommand | Command | CreateMpsVersionCommandHandler | ایجاد نسخهٔ MPS با شمارهٔ سری MPS |
-| CalculateMpsCommand | Command | CalculateMpsCommandHandler | محاسبهٔ خطوط MPS از پیش‌بینی و پارامترها |
+| CalculateMpsCommand | Command | CalculateMpsCommandHandler | محاسبهٔ خطوط MPS از آخرین اجرای پیش‌بینی و پارامترها |
 | ListMpsVersionsQuery | Query | ListMpsVersionsQueryHandler | فهرست صفحه‌بندی‌شدهٔ نسخه‌های MPS با `IsReadOnly` از workflow |
-| GetMpsVersionQuery | Query | GetMpsVersionQueryHandler | جزئیات نسخهٔ MPS (ماتریس محصول/ماه، گذارها، یکپارچگی) |
+| GetMpsVersionQuery | Query | GetMpsVersionQueryHandler | جزئیات نسخهٔ MPS (ماتریس محصول/ماه، منبع پیش‌بینی، گذارها، یکپارچگی) |
 | UpdateMpsLinesCommand | Command | UpdateMpsLinesCommandHandler | ویرایش دستهٔ قطعی/افتتاحیهٔ خطوط MPS و محاسبهٔ مجدد افق محصول |
 | TransitionMpsVersionCommand | Command | TransitionMpsVersionCommandHandler | گذار وضعیت نسخهٔ MPS؛ ساخت PlannedBatch هنگام ورود به وضعیت تأییدشدهٔ جاری |
 | ListPlannedBatchesQuery | Query | ListPlannedBatchesQueryHandler | فهرست صفحه‌بندی‌شدهٔ Batch برنامه‌ریزی‌شده با گذارها و نام محصول |
 | ListMpsPlannedBatchesQuery | Query | ListMpsPlannedBatchesQueryHandler | فهرست Batchهای یک نسخهٔ MPS با همان فیلترها و گذارها |
 | TransitionPlannedBatchCommand | Command | TransitionPlannedBatchCommandHandler | گذار Batch؛ تخصیص شمارهٔ BATCH هنگام خروج از وضعیت آغازین (پرچم‌ها) |
 
-**Integration:** `IPlanningProductCatalog` → `PlanningProductCatalog` (MasterData)؛ `IApprovedMpsReader` → `ApprovedMpsReader` (B15).
+**Integration:** `IPlanningProductCatalog` → `PlanningProductCatalog` (MasterData)؛ `IApprovedMpsReader` → `ApprovedMpsReader` (B15)؛ `IShippedQuantityReader` → `ShippedQuantityReader`؛ `IOpenOrderReader` → `OpenOrderReader`؛ `IFgStockMovementReader` → `FgStockMovementReader`.
 
 **Application:** `IPlanningParameterResolver` → `PlanningParameterResolver` (بازنویسی محصول سپس عمومی؛ بدون Lookup Attributes).
 
@@ -351,9 +371,9 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | POST | v1/inventory/opening-balances | inventory_postOpeningBalance | PostOpeningBalanceCommand | Inventory.Opening.Post | ثبت موجودی افتتاحیه با امضای VERIFY (یک‌بار) |
 | GET | v1/inventory/opening-balances | inventory_listOpeningBalances | GetOpeningBalancesQuery | Inventory.Stock.View | فهرست اسناد موجودی افتتاحیه |
 | GET | v1/inventory/material-requests | inventory_listMaterialRequests | GetMaterialRequestsQuery | Inventory.Request.View | فهرست درخواست‌های مواد |
-| GET | v1/inventory/material-requests/{id} | inventory_getMaterialRequest | GetMaterialRequestQuery | Inventory.Request.View | جزئیات درخواست مواد با ردیف‌ها و تخصیص‌ها |
+| GET | v1/inventory/material-requests/{id} | inventory_getMaterialRequest | GetMaterialRequestQuery | Inventory.Request.View | جزئیات درخواست مواد با ردیف‌ها و تخصیص‌ها، شامل پرچم کامل‌بودن تخصیص هر ردیف |
 | POST | v1/inventory/material-requests/from-batch/{batchId} | inventory_createMaterialRequestFromBatch | CreateMaterialRequestFromBatchCommand | Inventory.Request.Manage | ساخت درخواست مواد از Batch قطعی (انفجار BOM) |
-| POST | v1/inventory/material-requests/{id}/allocate | inventory_getFefoProposal | GetFefoProposalQuery | Inventory.Request.View | پیشنهاد تخصیص FEFO برای ردیف‌های درخواست مواد |
+| POST | v1/inventory/material-requests/{id}/allocate | inventory_getFefoProposal | GetFefoProposalQuery | Inventory.Request.View | پیشنهاد تخصیص FEFO برای ردیف‌های درخواست مواد، شامل فهرست لات‌های واجد شرایط هر ردیف |
 | PUT | v1/inventory/material-requests/{id}/allocations | inventory_saveAllocations | SaveAllocationsCommand | Inventory.Request.Manage | ذخیرهٔ تخصیص Lotها (غیر FEFO فقط با دلیل و مجوز Override) |
 | POST | v1/inventory/material-requests/{id}/transitions | inventory_transitionMaterialRequest | TransitionMaterialRequestCommand | Inventory.Request.View | گذار وضعیت درخواست مواد (صدور حواله، لغو) |
 | GET | v1/inventory/issue-notes/{id}/print | inventory_printIssueNote | GetIssueNotePrintQuery | Inventory.Request.View | چاپ سادهٔ HTML حوالهٔ خروج مواد |
@@ -423,7 +443,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | POST | v1/quality-control/samples | quality_control_createSample | CreateSampleCommand | QualityControl.Sample.Manage | ثبت نمونه و گذار Lot به نمونه‌برداری‌شده |
 | GET | v1/quality-control/samples/{id}/spec-tests | quality_control_listSampleSpecTests | GetSampleSpecTestsQuery | QualityControl.Result.Enter | آزمون‌های Spec تأییدشدهٔ کالای نمونه |
 | GET | v1/quality-control/test-results | quality_control_listTestResults | GetTestResultsQuery | QualityControl.Result.Enter | نتایج آزمون |
-| POST | v1/quality-control/test-results | quality_control_createTestResult | CreateTestResultCommand | QualityControl.Result.Enter | ثبت نتیجه و محاسبهٔ قبول/رد با حد Spec |
+| POST | v1/quality-control/test-results | quality_control_createTestResult | CreateTestResultCommand | QualityControl.Result.Enter | ثبت نتیجه؛ توصیفی با قبول/رد صریح، عددی با ارزیابی حد Spec |
 | PUT | v1/quality-control/test-results/{id} | quality_control_updateTestResult | UpdateTestResultCommand | QualityControl.Result.Enter | ویرایش نتیجه با If-Match و دلیل |
 | POST | v1/quality-control/decisions | quality_control_createDecision | CreateQcDecisionCommand | policy:SignedIn | تصمیم QC آزاد/رد با امضا |
 | GET | v1/quality-control/decisions | quality_control_listDecisions | GetLotQcDecisionsQuery | policy:SignedIn | تصمیم‌های QC یک Lot |
@@ -442,7 +462,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | CreateSampleCommand | Command | CreateSampleCommandHandler | SMP + تراکنش نمونه + گذار خودکار Lot |
 | GetSampleSpecTestsQuery | Query | GetSampleSpecTestsQueryHandler | آزمون‌های Spec تأییدشده برای کالای Lot نمونه |
 | GetTestResultsQuery | Query | GetTestResultsQueryHandler | فهرست نتایج با `sampleId?` / `lotId?` |
-| CreateTestResultCommand | Command | CreateTestResultCommandHandler | ثبت نتیجه با `SpecLimitEvaluator` |
+| CreateTestResultCommand | Command | CreateTestResultCommandHandler | ثبت نتیجه با `TestResultPassResolver` |
 | UpdateTestResultCommand | Command | UpdateTestResultCommandHandler | ویرایش نتیجه (قفل OOS) |
 | CreateQcDecisionCommand | Command | CreateQcDecisionCommandHandler | تصمیم RELEASE/REJECT با قفل OOS و امضا |
 | GetLotQcDecisionsQuery | Query | GetLotQcDecisionsQueryHandler | تصمیم‌های ثبت‌شده برای یک Lot |
@@ -488,6 +508,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | POST | v1/production/batches/{id}/holds | production_placeHold | PlaceHoldCommand | Production.Hold.Manage | توقیف Batch با امضای APPROVE و دلیل |
 | POST | v1/production/holds/{holdId}/release | production_releaseHold | ReleaseHoldCommand | Production.Hold.Manage | آزادسازی توقیف و بازگشت به وضعیت پیش از Hold با امضای APPROVE |
 | GET | v1/production/batches/{id}/yield | production_getYield | GetYieldQuery | Production.Batch.View | Yield یک Batch (Actual ÷ Theoretical) با هشدار حد |
+| GET | v1/production/batches/{id}/yield-preview | production_getYieldPreview | GetYieldPreviewQuery | Production.Batch.View | پیش‌نمایش Yield با شمارش‌های در حال تایپ بسته‌بندی |
 | GET | v1/production/yield-settings | production_getYieldSettings | GetYieldSettingsQuery | Production.Yield.Manage | خواندن حد هشدار بازده |
 | PUT | v1/production/yield-settings | production_updateYieldSettings | UpdateYieldSettingsCommand | Production.Yield.Manage | به‌روزرسانی حد هشدار بازده با If-Match و دلیل |
 | POST | v1/production/batches/{id}/transitions | production_transitionBatch | TransitionProductionBatchCommand | Production.Batch.View | گذار وضعیت Batch (DISP → WIP → PACK → QCQA) با قفل OOS |
@@ -521,6 +542,7 @@ lockstep در `Directory.Packages.props`) هستند. رجیستری آن‌ها
 | PlaceHoldCommand | Command | PlaceHoldCommandHandler | توقیف + گذار به SystemMeaning HOLD + امضای APPROVE |
 | ReleaseHoldCommand | Command | ReleaseHoldCommandHandler | آزادسازی با If-Match + گذار به PreviousBatchStatusCode |
 | GetYieldQuery | Query | GetYieldQueryHandler | Yield محاسباتی از Batch، اجرا، بسته‌بندی و ضرایب محصول |
+| GetYieldPreviewQuery | Query | GetYieldPreviewQueryHandler | پیش‌نمایش Yield با شمارش‌های بسته‌بندی بدون ذخیره |
 | GetYieldSettingsQuery | Query | GetYieldSettingsQueryHandler | خواندن حد هشدار بازده |
 | UpdateYieldSettingsCommand | Command | UpdateYieldSettingsCommandHandler | ذخیرهٔ حد هشدار بازده |
 | TransitionProductionBatchCommand | Command | TransitionProductionBatchCommandHandler | گذار دستی؛ بدون Hold/automatic؛ قفل OOS برای ورود به QCQA (در صورت تشخیص) |

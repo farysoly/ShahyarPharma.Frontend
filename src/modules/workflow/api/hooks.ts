@@ -60,7 +60,9 @@ export function useStatusSet(id: number | null, enabled = true) {
 
 function useInvalidateWorkflow() {
   const queryClient = useQueryClient();
-  return () => invalidateWorkflowQueries(queryClient);
+  return () => {
+    invalidateWorkflowQueries(queryClient);
+  };
 }
 
 /** @api-hook workflow_createStatusSet */

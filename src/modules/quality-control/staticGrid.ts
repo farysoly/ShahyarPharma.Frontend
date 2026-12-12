@@ -13,7 +13,8 @@ const CHROME_PX = 8;
 /** Overrides Platform DataGrid `h-[32rem]` for small embedded tables (autoHeight is not a DataGrid prop). */
 export function staticGridShellStyle(rowCount: number): CSSProperties {
   const rows = Math.max(rowCount, 1);
-  return { ['--sp-grid-h' as string]: `${HEADER_PX + rows * ROW_PX + CHROME_PX}px` } as CSSProperties;
+  const heightPx = String(HEADER_PX + rows * ROW_PX + CHROME_PX);
+  return { ['--sp-grid-h']: `${heightPx}px` } as CSSProperties;
 }
 
 export const staticGridShellClass = 'sp-static-grid';

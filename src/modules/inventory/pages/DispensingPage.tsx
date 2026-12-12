@@ -1,11 +1,11 @@
 import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
-import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Spinner } from '@shahyar/ui';
 import { Link, useSearch } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch } from '../../../shared/ids';
 import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { queryIsLoading, useEntityStatusSet } from '../../../shared/pickers';
 import {
@@ -19,20 +19,13 @@ import { IssueNotePrintButton } from '../components/requests/IssueNotePrintButto
 import { useRequestGridColumns } from '../components/requests/requestGridColumns';
 import { MATERIAL_REQUEST_ENTITY } from '../permissions';
 
-function integerSearch(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = Reflect.get(source, key);
-  if (typeof raw === 'string') return parseIntegerText(raw);
-  return typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
-}
-
 export function DispensingPage() {
   const { t } = useTranslation();
-  const searchId = integerSearch(useSearch({ strict: false }), 'id');
+  const searchId = integerFromSearch(useSearch({ strict: false }), 'id');
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-id' });
   const [statusCode, setStatusCode] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(searchId);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const rows = useMaterialRequests({
     page: query.page,
     pageSize: query.pageSize,
@@ -54,6 +47,10 @@ export function DispensingPage() {
   const selectedStatus =
     selected === undefined ? undefined : statuses.find((row) => row.code === selected.statusCode);
   const weighingBlocked = selectedStatus?.isInitial === true;
+  useEffect(() => {
+    if (selectedId === null) return;
+    detailsRef.current?.scrollIntoView({ block: 'start' });
+  }, [selectedId]);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
@@ -104,40 +101,42 @@ export function DispensingPage() {
               setSelectedId(r.id);
             }}
           />
-          {queryIsLoading(detail) && <Spinner label={t('app.loading')} />}
-          {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
-          {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
-          {detail.data !== undefined && (
-            <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
-              <Link
-                to="/inventory/material-requests/$requestId"
-                params={{ requestId: String(detail.data.id) }}
-                className="w-fit underline"
-              >
-                {t('inventory.requests.openAllocation')}
-              </Link>
-              {detail.data.issueNoteId !== null && (
-                <IssueNotePrintButton issueNoteId={detail.data.issueNoteId} />
-              )}
-              {weighingBlocked ? (
-                <Alert variant="warning">
-                  {t('inventory.dispense.requestNotAllocated')}{' '}
-                  <Link
-                    to="/inventory/material-requests/$requestId"
-                    params={{ requestId: String(detail.data.id) }}
-                    className="w-fit underline"
-                  >
-                    {t('inventory.requests.openAllocation')}
-                  </Link>
-                </Alert>
-              ) : null}
-              <DispenseAllocationsPanel
-                request={detail.data}
-                records={records.data?.items ?? []}
-                weighingEnabled={!weighingBlocked}
-              />
-            </div>
-          )}
+          <div ref={detailsRef} className="grid gap-2">
+            {queryIsLoading(detail) && <Spinner label={t('app.loading')} />}
+            {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
+            {records.isError && <Alert variant="destructive">{problemMessage(records.error)}</Alert>}
+            {detail.data !== undefined && (
+              <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
+                <Link
+                  to="/inventory/material-requests/$requestId"
+                  params={{ requestId: String(detail.data.id) }}
+                  className="w-fit underline"
+                >
+                  {t('inventory.requests.openAllocation')}
+                </Link>
+                {detail.data.issueNoteId !== null && (
+                  <IssueNotePrintButton issueNoteId={detail.data.issueNoteId} />
+                )}
+                {weighingBlocked ? (
+                  <Alert variant="warning">
+                    {t('inventory.dispense.requestNotAllocated')}{' '}
+                    <Link
+                      to="/inventory/material-requests/$requestId"
+                      params={{ requestId: String(detail.data.id) }}
+                      className="w-fit underline"
+                    >
+                      {t('inventory.requests.openAllocation')}
+                    </Link>
+                  </Alert>
+                ) : null}
+                <DispenseAllocationsPanel
+                  request={detail.data}
+                  records={records.data?.items ?? []}
+                  weighingEnabled={!weighingBlocked}
+                />
+              </div>
+            )}
+          </div>
         </>
       </ListPage>
     </>

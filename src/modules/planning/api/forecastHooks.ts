@@ -9,6 +9,7 @@ import {
   runForecast,
   setProductForecastMethod,
 } from './clients';
+import { invalidatePlanningQueries } from '../invalidateQueries';
 import { PLANNING_KEY } from '../queryKeys';
 import type {
   AdjustForecastRequest,
@@ -20,7 +21,7 @@ import type {
 
 function useInvalidatePlanning() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: PLANNING_KEY });
+  return () => invalidatePlanningQueries(queryClient);
 }
 
 /** @api-hook planning_getForecasts */

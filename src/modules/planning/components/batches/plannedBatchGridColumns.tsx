@@ -26,14 +26,7 @@ export function usePlannedBatchGridColumns(
         cellRenderer: (p: { data?: PlannedBatchListItemView | undefined }) => {
           const row = p.data;
           if (row === undefined) return null;
-          const number = row.batchNumber?.trim() ?? '';
-          const text = batchNumberText(t, row.batchNumber, isInitialStatus(statuses, row.statusCode));
-          if (number === '') return text;
-          return (
-            <span dir="ltr" className="font-mono">
-              {text}
-            </span>
-          );
+          return batchNumberText(t, row.batchNumber, isInitialStatus(statuses, row.statusCode));
         },
       },
       {

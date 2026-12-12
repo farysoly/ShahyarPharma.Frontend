@@ -17,11 +17,6 @@ export function RequisitionDetailsFields({
       : t('purchasing.requisitions.sourceMrp');
   return (
     <DetailSection title={t('detail.identity')}>
-      <DetailProperty label={t('purchasing.requisitions.number')}>
-        <span dir="ltr" className="font-mono">
-          {requisition.number}
-        </span>
-      </DetailProperty>
       <DetailProperty label={t('purchasing.requisitions.source')}>{source}</DetailProperty>
       <DetailProperty label={t('purchasing.requisitions.status')}>
         <StatusChip code={requisition.statusCode} />

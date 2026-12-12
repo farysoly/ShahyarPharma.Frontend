@@ -42,6 +42,8 @@ export function useEntityLabels(ids: {
 }): {
   readonly itemLabel: (id: number | null | undefined) => string;
   readonly itemName: (id: number | null | undefined) => string | null;
+  readonly itemTitle: (id: number | null | undefined) => string | null;
+  readonly itemCode: (id: number | null | undefined) => string | null;
   readonly itemLabelsPending: boolean;
   readonly supplierLabel: (id: number | null | undefined) => string;
   readonly purchaseOrderLabel: (id: number | null | undefined) => string;
@@ -109,6 +111,22 @@ export function useEntityLabels(ids: {
     [itemById],
   );
   const itemLabel = useCallback((id: number | null | undefined) => itemName(id) ?? MISSING, [itemName]);
+  const itemTitle = useCallback(
+    (id: number | null | undefined) => {
+      if (id === null || id === undefined) return null;
+      const name = itemById.get(id)?.name.trim() ?? '';
+      return name === '' ? null : name;
+    },
+    [itemById],
+  );
+  const itemCode = useCallback(
+    (id: number | null | undefined) => {
+      if (id === null || id === undefined) return null;
+      const code = itemById.get(id)?.code?.trim() ?? '';
+      return code === '' ? null : code;
+    },
+    [itemById],
+  );
   const supplierLabel = useCallback(
     (id: number | null | undefined) => {
       if (id === null || id === undefined) return MISSING;
@@ -138,6 +156,8 @@ export function useEntityLabels(ids: {
   return {
     itemLabel,
     itemName,
+    itemTitle,
+    itemCode,
     itemLabelsPending,
     supplierLabel,
     purchaseOrderLabel,

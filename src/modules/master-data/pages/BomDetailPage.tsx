@@ -1,12 +1,13 @@
 import { problemMessage } from '@shahyar/api';
 import { AuditHistoryDrawer } from '@shahyar/compliance';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, formatJalaliDateTime, parseIntegerText } from '@shahyar/lib';
+import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Badge, Button, Spinner } from '@shahyar/ui';
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch } from '../../../shared/ids';
 import { entityLabel } from '../../../shared/labels';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { useTransitionOverlay } from '../../workflow';
@@ -18,16 +19,9 @@ import { BomLinesSection } from '../components/boms/BomLinesSection';
 import { BomStatusActions } from '../components/boms/BomStatusActions';
 import { BOM_ENTITY, MASTER_DATA_PERMISSIONS } from '../permissions';
 
-function integerFromUnknown(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = (source as Record<string, unknown>)[key];
-  return typeof raw === 'string' ? parseIntegerText(raw) : null;
-}
-
 export function BomDetailPage() {
   const { t } = useTranslation();
-  const bomId = integerFromUnknown(useParams({ strict: false }), 'bomId');
+  const bomId = integerFromSearch(useParams({ strict: false }), 'bomId');
   const detail = useBom(bomId);
   const overlay = useTransitionOverlay();
   const [editing, setEditing] = useState(false);

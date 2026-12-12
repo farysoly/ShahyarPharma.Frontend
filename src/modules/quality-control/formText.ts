@@ -21,9 +21,3 @@ export function optionalInteger(value: string): number | null {
 export function requiredInteger(value: string): number {
   return parseIntegerText(value.trim()) ?? 0;
 }
-
-export function integerFromUnknown(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  const raw: unknown = Object.hasOwn(source, key) ? Reflect.get(source, key) : undefined;
-  return typeof raw === 'string' ? parseIntegerText(raw) : null;
-}

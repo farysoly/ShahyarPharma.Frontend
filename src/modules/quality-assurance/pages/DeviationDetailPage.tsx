@@ -6,6 +6,7 @@ import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { formatRefKind, useCodeLabel } from '../../../shared/labels';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { destinationStatus, TransitionActions } from '../../workflow';
@@ -18,14 +19,13 @@ import {
 } from '../api';
 import { CloseDeviationDialog } from '../components/deviations/CloseDeviationDialog';
 import { EditDeviationDialog } from '../components/deviations/EditDeviationDialog';
-import { integerFromUnknown } from '../formText';
 import { QUALITY_ASSURANCE_PERMISSIONS } from '../permissions';
 import { toSignatureRequest } from '../signature';
 
 export function DeviationDetailPage() {
   const { t } = useTranslation();
   const { label } = useCodeLabel();
-  const id = integerFromUnknown(useParams({ strict: false }), 'deviationId');
+  const id = integerFromSearch(useParams({ strict: false }), 'deviationId');
   const detail = useDeviation(id);
   const allowMinor = useAllowMinorRelease();
   const allowed = useDeviationAllowedTransitions(id);
@@ -112,9 +112,7 @@ export function DeviationDetailPage() {
                         },
                       });
                     }}
-                    onRecordChanged={() => {
-                      void detail.refetch();
-                    }}
+                    onRecordChanged={() => undefined}
                   />
                 </Can>
                 <Can permission={QUALITY_ASSURANCE_PERMISSIONS.deviationClose}>
@@ -144,8 +142,18 @@ export function DeviationDetailPage() {
               </div>
             )}
             {allowMinor.isError && <Alert variant="destructive">{problemMessage(allowMinor.error)}</Alert>}
-            <CloseDeviationDialog open={closing} onOpenChange={setClosing} deviation={data} />
-            <EditDeviationDialog open={editing} onOpenChange={setEditing} deviation={data} />
+            <CloseDeviationDialog
+              key={`close:${toIdValue(data.id)}:${data.versionNumber}`}
+              open={closing}
+              onOpenChange={setClosing}
+              deviation={data}
+            />
+            <EditDeviationDialog
+              key={`edit:${toIdValue(data.id)}:${data.versionNumber}`}
+              open={editing}
+              onOpenChange={setEditing}
+              deviation={data}
+            />
           </>
         )}
       </div>

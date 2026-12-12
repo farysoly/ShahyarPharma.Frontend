@@ -1,10 +1,9 @@
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { Can, useCan } from '@shahyar/gmp';
-import { parseIntegerText } from '@shahyar/lib';
-import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useSearchSelectedId } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -21,22 +20,13 @@ import { PurchaseOrderFormDialog } from '../components/orders/PurchaseOrderFormD
 import { usePurchaseOrderGridColumns } from '../components/orders/purchaseOrderGridColumns';
 import { PURCHASE_ORDER_ENTITY, PURCHASING_PERMISSIONS } from '../permissions';
 
-function integerSearch(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = Reflect.get(source, key);
-  if (typeof raw === 'string') return parseIntegerText(raw);
-  return typeof raw === 'number' ? raw : null;
-}
-
 export function PurchaseOrdersPage() {
   const { t } = useTranslation();
   const canCreate = useCan(PURCHASING_PERMISSIONS.orderManage);
-  const searchId = integerSearch(useSearch({ strict: false }), 'id');
+  const selectedId = useSearchSelectedId();
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-id' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [statusCode, setStatusCode] = useState('');
-  const [selected, setSelected] = useState<number | null>(searchId);
   const [creating, setCreating] = useState(false);
   const rows = useOrders({
     page: query.page,
@@ -119,14 +109,14 @@ export function PurchaseOrdersPage() {
           rowId={(r) => String(r.id)}
           loading={useGridLoading(rows)}
           onRowClicked={(r) => {
-            setSelected(r.id);
+            selectedId.setId(r.id);
           }}
         />
       </ListPage>
       <PurchaseOrderDetailsSheet
-        id={selected}
+        id={selectedId.id}
         onClose={() => {
-          setSelected(null);
+          selectedId.setId(null);
         }}
       />
       <PurchaseOrderFormDialog open={creating} onOpenChange={setCreating} order={null} />

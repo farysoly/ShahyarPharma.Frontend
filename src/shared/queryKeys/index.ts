@@ -6,4 +6,6 @@ export {
   RECEIVING_KEY,
   MRP_KEY,
   PLANNING_KEY,
+  QC_KEY,
+  QUALITY_ASSURANCE_KEY,
 } from './moduleRootKeys';

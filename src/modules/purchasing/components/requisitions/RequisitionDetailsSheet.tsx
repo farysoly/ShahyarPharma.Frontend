@@ -4,6 +4,7 @@ import { Alert, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { useTransitionOverlay } from '../../../workflow';
 import { useRequisition } from '../../api';
 import { PURCHASING_PERMISSIONS } from '../../permissions';
@@ -27,9 +28,6 @@ export function RequisitionDetailsSheet({
   const overlay = useTransitionOverlay();
   const data = detail.data;
   const blocking = editing || toOrder || overlay.blocking;
-  const refetch = () => {
-    void detail.refetch();
-  };
   return (
     <>
       <Dialog
@@ -80,14 +78,19 @@ export function RequisitionDetailsSheet({
                 requisition={data}
                 overlay={overlay}
                 parts="buttons"
-                onRecordChanged={refetch}
+                onRecordChanged={() => undefined}
               />
             </div>
           )}
         </SheetContent>
       </Dialog>
       {data !== undefined && (
-        <RequisitionFormDialog open={editing} onOpenChange={setEditing} requisition={data} />
+        <RequisitionFormDialog
+          key={`${toIdValue(data.id)}:${data.rowVersion}`}
+          open={editing}
+          onOpenChange={setEditing}
+          requisition={data}
+        />
       )}
       {data !== undefined && (
         <CreateOrderFromRequisitionDialog open={toOrder} onOpenChange={setToOrder} requisition={data} />
@@ -97,7 +100,7 @@ export function RequisitionDetailsSheet({
           requisition={data}
           overlay={overlay}
           parts="dialogs"
-          onRecordChanged={refetch}
+          onRecordChanged={() => undefined}
         />
       )}
     </>

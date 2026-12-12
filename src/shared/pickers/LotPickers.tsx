@@ -1,10 +1,10 @@
-import { formatDecimal, formatInteger, formatJalaliDate, parseIntegerText } from '@shahyar/lib';
 import { useDebouncedValue } from '@shahyar/hooks';
+import { formatJalaliDate, parseIntegerText } from '@shahyar/lib';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../ids';
-import { useCodeLabel } from '../labels';
+import { formatContainerLabel, useCodeLabel } from '../labels';
 import { usePickerContainers, usePickerLocations, usePickerLots } from './api/inventory';
 import { queryIsLoading } from './query';
 import { SearchSelect } from './SearchSelect';
@@ -82,15 +82,20 @@ export function ContainerPicker({
   readonly disabled?: boolean;
 }) {
   const { t } = useTranslation();
+  const { label: codeLabel } = useCodeLabel();
   const parsedLot = parseIntegerText(lotId);
   const containers = usePickerContainers(parsedLot);
   const options = useMemo(
     () =>
-      (containers.data ?? []).map((row) => ({
-        value: toIdValue(row.id),
-        label: `${formatInteger(row.no)}${row.locationCode === null || row.locationCode === '' ? '' : ` — ${row.locationCode}`} (${formatDecimal(row.qty)})`,
-      })),
-    [containers.data],
+      (containers.data ?? []).map((row) => {
+        const caption = formatContainerLabel(t('inventory.stock.container'), row.no);
+        const code = row.locationCode?.trim() ?? '';
+        if (code === '') return { value: toIdValue(row.id), label: caption };
+        const zone = codeLabel('zone', code);
+        if (zone === '' || zone === code) return { value: toIdValue(row.id), label: caption };
+        return { value: toIdValue(row.id), label: `${caption} — ${zone}` };
+      }),
+    [codeLabel, containers.data, t],
   );
   return (
     <SearchSelect

@@ -87,7 +87,7 @@ export const planningFaMessages = {
   'planning.editLines': 'ویرایش ردیف‌ها',
   'planning.incompleteMasterData': 'اطلاعات پایهٔ ناقص (فرمول ساخت تأییدشده ندارد)',
   'planning.batchNumber': 'شمارهٔ بچ',
-  'planning.batchNumber.afterFirm': 'پس از قطعی‌شدن',
+  'planning.batchNumber.afterFirm': 'شمارهٔ بچ پس از قطعی‌شدن مشخص می‌شود',
   'planning.plannedMonth': 'ماه برنامه‌ریزی',
   'planning.noForecastRun': 'هنوز پیش‌بینی اجرا نشده است.',
   'planning.noMps': 'هنوز نسخهٔ برنامهٔ اصلی تولید ساخته نشده است.',

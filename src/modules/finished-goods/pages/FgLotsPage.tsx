@@ -4,7 +4,7 @@ import { useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toIdValue } from '../../../shared/ids';
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -18,16 +18,15 @@ import { PRODUCTION_PERMISSIONS } from '../../production';
 import { useFgLots, type FgLotView } from '../api';
 import { FgLotDetailsSheet } from '../components/lots/FgLotDetailsSheet';
 import { useFgLotGridColumns } from '../components/lots/fgLotGridColumns';
-import { integerFromUnknown } from '../formText';
 import { FG_LOT_ENTITY } from '../permissions';
 
 export function FgLotsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const canViewBatches = useCan(PRODUCTION_PERMISSIONS.batchView);
-  const selected =
-    integerFromUnknown(useParams({ strict: false }), 'lotId') ??
-    integerFromUnknown(useSearch({ strict: false }), 'id');
+  const params: unknown = useParams({ strict: false });
+  const urlSearch: unknown = useSearch({ strict: false });
+  const selected = integerFromSearch(params, 'lotId') ?? integerFromSearch(urlSearch, 'id');
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'number' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [statusCode, setStatusCode] = useState('');

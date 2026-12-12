@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
 import { routeTree } from '../routes';
+import { parsePlainSearch, stringifyPlainSearch } from '../shared/ids';
 import { createQueryClient } from './query-client';
 import { NotFound, Pending, RouteError } from './route-states';
 import { i18n } from '@shahyar/lib';
@@ -53,6 +54,8 @@ i18n.addResourceBundle('fa', 'translation', labelMessagesFa, true, true);
 
 const router = createRouter({
   routeTree,
+  parseSearch: parsePlainSearch,
+  stringifySearch: stringifyPlainSearch,
   defaultErrorComponent: RouteError,
   defaultPendingComponent: Pending,
   defaultNotFoundComponent: NotFound,

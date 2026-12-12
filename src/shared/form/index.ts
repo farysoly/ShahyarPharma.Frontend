@@ -11,4 +11,4 @@ export { formFooterClass, formGridClass } from './formLayout';
 export { formI18nKeys } from './i18n-keys';
 export { formFieldMessage, labelledFieldError, requiredFieldMessage } from './requiredFieldMessage';
 export { setValueValidateOpts, shouldValidateOnChange } from './shouldValidateOnChange';
-export { addDaysIso, todayIsoDate } from './isoDate';
+export { addDaysIso, todayIsoDate, toUtcInstant } from './isoDate';

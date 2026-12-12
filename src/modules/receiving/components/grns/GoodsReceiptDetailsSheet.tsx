@@ -4,6 +4,7 @@ import { Alert, Button, Dialog, SheetContent, Spinner } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { toIdValue } from '../../../../shared/ids';
 import { useTransitionOverlay } from '../../../workflow';
 import { useGrn } from '../../api';
 import { RECEIVING_PERMISSIONS } from '../../permissions';
@@ -27,9 +28,6 @@ export function GoodsReceiptDetailsSheet({
   const overlay = useTransitionOverlay();
   const data = detail.data;
   const blocking = editing || posting || overlay.blocking;
-  const refetch = () => {
-    void detail.refetch();
-  };
   return (
     <>
       <Dialog
@@ -45,7 +43,7 @@ export function GoodsReceiptDetailsSheet({
           {detail.isPending && <Spinner label={t('app.loading')} />}
           {detail.isError && <Alert variant="destructive">{problemMessage(detail.error)}</Alert>}
           {data !== undefined && (
-            <div className="grid gap-4">
+            <div className="grid min-w-0 gap-4 overflow-x-hidden">
               <GoodsReceiptDetailsFields grn={data} />
               <div className="flex flex-wrap gap-2">
                 {data.isEditable !== false && (
@@ -66,7 +64,7 @@ export function GoodsReceiptDetailsSheet({
                   open={posting}
                   onOpenChange={setPosting}
                   parts="buttons"
-                  onRecordChanged={refetch}
+                  onRecordChanged={() => undefined}
                 />
               </div>
               <GoodsReceiptLinesTable lines={data.lines} />
@@ -74,24 +72,36 @@ export function GoodsReceiptDetailsSheet({
                 grn={data}
                 overlay={overlay}
                 parts="buttons"
-                onRecordChanged={refetch}
+                onRecordChanged={() => undefined}
               />
             </div>
           )}
         </SheetContent>
       </Dialog>
-      {data !== undefined && <GoodsReceiptFormDialog open={editing} onOpenChange={setEditing} grn={data} />}
+      {data !== undefined && (
+        <GoodsReceiptFormDialog
+          key={`${toIdValue(data.id)}:${data.rowVersion}`}
+          open={editing}
+          onOpenChange={setEditing}
+          grn={data}
+        />
+      )}
       {data !== undefined && (
         <PostGoodsReceiptButton
           grn={data}
           open={posting}
           onOpenChange={setPosting}
           parts="dialogs"
-          onRecordChanged={refetch}
+          onRecordChanged={() => undefined}
         />
       )}
       {data !== undefined && (
-        <GoodsReceiptStatusActions grn={data} overlay={overlay} parts="dialogs" onRecordChanged={refetch} />
+        <GoodsReceiptStatusActions
+          grn={data}
+          overlay={overlay}
+          parts="dialogs"
+          onRecordChanged={() => undefined}
+        />
       )}
     </>
   );

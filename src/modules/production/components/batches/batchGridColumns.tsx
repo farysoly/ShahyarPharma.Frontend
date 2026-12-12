@@ -22,14 +22,7 @@ export function useBatchGridColumns(t: (k: string) => string): ColDef<Production
         minWidth: 120,
         cellRenderer: (p: { data?: ProductionBatchSummaryView | undefined }) => {
           if (p.data === undefined) return null;
-          const number = p.data.batchNumber?.trim() ?? '';
-          const text = batchNumberText(t, p.data.batchNumber, isInitialStatus(statuses, p.data.statusCode));
-          if (number === '') return text;
-          return (
-            <span dir="ltr" className="font-mono">
-              {text}
-            </span>
-          );
+          return batchNumberText(t, p.data.batchNumber, isInitialStatus(statuses, p.data.statusCode));
         },
       },
       {

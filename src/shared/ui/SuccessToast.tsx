@@ -27,7 +27,7 @@ export function SuccessToastHost() {
   return (
     <div
       role="status"
-      className="fixed bottom-6 left-1/2 z-[60] max-w-sm -translate-x-1/2 rounded-lg border bg-background px-4 py-2 text-sm shadow-lg"
+      className="fixed start-0 end-0 bottom-6 z-[60] mx-auto max-w-sm rounded-lg border bg-background px-4 py-2 text-sm shadow-lg"
     >
       {message}
     </div>

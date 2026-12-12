@@ -1,4 +1,4 @@
-import { parseIntegerText } from '@shahyar/lib';
+import { formatInteger, parseIntegerText } from '@shahyar/lib';
 import { DecimalField } from '@shahyar/form-fields';
 import { useCan } from '@shahyar/gmp';
 import { LookupSelect } from '@shahyar/reference';
@@ -57,8 +57,11 @@ export function DeliveryNoteLineFields({
           {t('fg.delivery.removeLine')}
         </Button>
       </div>
-      {selectedCandidate !== undefined && selectedCandidate.expiryDate === null ? (
-        <MissingExpiryBadge />
+      {selectedCandidate?.expiryDate === null ? <MissingExpiryBadge /> : null}
+      {selectedCandidate !== undefined && selectedCandidate.remainingShelfLifeDays !== null ? (
+        <p className="text-sm">
+          {t('fg.delivery.daysToExpiry')}: {formatInteger(selectedCandidate.remainingShelfLifeDays)}
+        </p>
       ) : null}
       <FgLotPicker
         id={`dn-lot-${toIdValue(draft.exitRequestLineId)}-${toIdValue(index)}`}
@@ -75,8 +78,7 @@ export function DeliveryNoteLineFields({
           onChange({
             ...draft,
             fgLotId,
-            nonFefoReasonCode:
-              candidates === undefined || skip || forceReason ? draft.nonFefoReasonCode : '',
+            nonFefoReasonCode: candidates === undefined || skip || forceReason ? draft.nonFefoReasonCode : '',
           });
         }}
       />

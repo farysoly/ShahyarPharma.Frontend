@@ -14,7 +14,7 @@ export function YieldTab({ batchId }: { readonly batchId: number }) {
   if (yieldQ.isPending) return <Spinner label={t('app.loading')} />;
   if (yieldQ.isError) return <Alert variant="destructive">{problemMessage(yieldQ.error)}</Alert>;
   const data = yieldQ.data;
-  const unitName = data.unitId === null || data.unitId === undefined ? '' : nameById(data.unitId);
+  const unitName = data.unitId === null ? '' : nameById(data.unitId);
   const withUnit = (value: string | null) => {
     const qty = formatDecimal(value);
     return unitName === '' ? qty : `${qty} ${unitName}`;

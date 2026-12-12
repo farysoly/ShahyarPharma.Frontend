@@ -100,12 +100,10 @@ export const qualityControlI18nKeys = {
   'error:quality_control.test_result.sample_required': 'نمونه برای نتیجه الزامی است.',
   'error:quality_control.test_result.spec_test_required': 'آزمون مشخصات الزامی است.',
   'error:quality_control.test_result.value_required': 'مقدار یا نتیجهٔ توصیفی الزامی است.',
-  'error:quality_control.test_result.manual_pass_required':
-    'برای آزمون توصیفی باید قبول یا رد را مشخص کنید.',
+  'error:quality_control.test_result.manual_pass_required': 'برای آزمون توصیفی باید قبول یا رد را مشخص کنید.',
   'error:quality_control.test_result.manual_pass_not_allowed':
     'برای آزمون عددی قبول یا رد دستی ثبت نمی‌شود؛ نتیجه از روی حد مشخصات تعیین می‌شود.',
-  'error:quality_control.test_result.numeric_value_required':
-    'برای آزمون عددی باید مقدار را وارد کنید.',
+  'error:quality_control.test_result.numeric_value_required': 'برای آزمون عددی باید مقدار را وارد کنید.',
   'error:quality_control.oos.not_found': 'خارج از مشخصات یافت نشد.',
   'error:quality_control.oos.result_required': 'نتیجهٔ خارج از مشخصات برای بستن الزامی است.',
   'error:quality_control.oos.number_required': 'شمارهٔ خارج از مشخصات الزامی است.',

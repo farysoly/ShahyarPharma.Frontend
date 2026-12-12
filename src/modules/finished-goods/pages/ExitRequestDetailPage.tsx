@@ -6,25 +6,24 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toIdValue } from '../../../shared/ids';
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { entityLabel } from '../../../shared/labels';
 import { useEntityLabels, useUnitName } from '../../../shared/pickers';
-import { BackToListLink, showSuccessToast, StatusChip } from '../../../shared/ui';
+import { BackToListLink, showSuccessToast, Skeleton, StatusChip } from '../../../shared/ui';
 import { useCreateDeliveryNote, useDeliveryNotes, useExitRequest } from '../api';
 import { EditExitRequestDialog } from '../components/exit/EditExitRequestDialog';
 import { ExitRequestStatusActions } from '../components/exit/ExitRequestStatusActions';
-import { integerFromUnknown } from '../formText';
 import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
 
 export function ExitRequestDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const id = integerFromUnknown(useParams({ strict: false }), 'exitRequestId');
+  const id = integerFromSearch(useParams({ strict: false }), 'exitRequestId');
   const detail = useExitRequest(id);
   const notes = useDeliveryNotes(id === null ? {} : { exitRequestId: id, page: 1, pageSize: 50 });
   const createDn = useCreateDeliveryNote();
   const [editing, setEditing] = useState(false);
-  const { itemLabel } = useEntityLabels({
+  const { itemLabel, itemLabelsPending } = useEntityLabels({
     itemIds: (detail.data?.lines ?? []).map((line) => line.productId),
   });
   const { nameById } = useUnitName();
@@ -72,9 +71,15 @@ export function ExitRequestDetailPage() {
             <ul className="grid gap-2">
               {data.lines.map((line) => (
                 <li key={line.id} className="rounded border p-3 text-sm">
-                  {line.productName === null || line.productName.trim() === ''
-                    ? itemLabel(line.productId)
-                    : entityLabel(line.productName)}
+                  {line.productName === null || line.productName.trim() === '' ? (
+                    itemLabelsPending ? (
+                      <Skeleton className="h-4 w-36" />
+                    ) : (
+                      itemLabel(line.productId)
+                    )
+                  ) : (
+                    entityLabel(line.productName)
+                  )}
                   <span>
                     {' '}
                     · {t('fg.exitRequests.qty')}: {formatDecimal(line.qty)}
@@ -93,13 +98,13 @@ export function ExitRequestDetailPage() {
                 </li>
               ))}
             </ul>
-            <ExitRequestStatusActions
+            <ExitRequestStatusActions request={data} onRecordChanged={() => undefined} />
+            <EditExitRequestDialog
+              key={`${toIdValue(data.id)}:${data.rowVersion}`}
+              open={editing}
+              onOpenChange={setEditing}
               request={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
             />
-            <EditExitRequestDialog open={editing} onOpenChange={setEditing} request={data} />
             <section className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{t('fg.exitDetail.deliveryNotes')}</h2>

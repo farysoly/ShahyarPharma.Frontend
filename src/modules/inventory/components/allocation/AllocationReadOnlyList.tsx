@@ -45,7 +45,7 @@ export function AllocationReadOnlyList({ request }: { readonly request: Material
               <span>
                 {t('inventory.allocation.qty')}: {formatDecimal(alloc.qty)}
               </span>
-              {alloc.containerId == null ? null : (
+              {alloc.containerId === null ? null : (
                 <span>
                   {t('inventory.allocation.container')} {formatInteger(alloc.containerId)}
                 </span>

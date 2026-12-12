@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { DetailProperty, DetailSection, EmptyValue } from '../../../../shared/detail';
 import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
+import { formatQtyWithUnit } from '../../../../shared/qty';
 import { StatusChip } from '../../../../shared/ui';
 import type { LotDetailView } from '../../api';
 
@@ -37,7 +38,9 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
       <DetailProperty label={t('inventory.lots.status')}>
         <StatusChip code={lot.statusCode} />
       </DetailProperty>
-      <DetailProperty label={t('inventory.lots.qtyOnHand')}>{formatDecimal(lot.qtyOnHand)}</DetailProperty>
+      <DetailProperty label={t('inventory.lots.qtyOnHand')}>
+        {formatQtyWithUnit(lot.qtyOnHand, unitName)}
+      </DetailProperty>
       <DetailProperty label={t('inventory.lots.unit')} empty={unitName === ''}>
         {unitName === '' ? <EmptyValue /> : unitName}
       </DetailProperty>
@@ -53,8 +56,11 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
       <DetailProperty label={t('inventory.lots.assay')} empty={lot.assay === null}>
         {lot.assay === null ? <EmptyValue /> : formatDecimal(lot.assay)}
       </DetailProperty>
-      <DetailProperty label={t('inventory.lot.grnLine')} empty={grnNumber === '' || grnLineNo == null}>
-        {grnNumber === '' || grnLineNo == null ? (
+      <DetailProperty
+        label={t('inventory.lot.grnLine')}
+        empty={grnNumber === '' || grnLineNo === null || grnLineNo === undefined}
+      >
+        {grnNumber === '' || grnLineNo === null || grnLineNo === undefined ? (
           <EmptyValue />
         ) : (
           <>

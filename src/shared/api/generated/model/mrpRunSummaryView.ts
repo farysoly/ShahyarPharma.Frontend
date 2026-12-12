@@ -10,6 +10,8 @@ export interface MrpRunSummaryView {
   id: number;
   number: string;
   mpsVersionId: number;
+  /** @nullable */
+  mpsVersionNumber: string | null;
   runAtUtc: string;
   horizonMonths: number;
   statusCode: string;

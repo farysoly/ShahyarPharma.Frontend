@@ -16,9 +16,7 @@ export function MpsPlannedBatchesSection({ mpsId }: { readonly mpsId: number }) 
     pageSize: query.pageSize,
     ...(query.sort === undefined ? {} : { sort: query.sort }),
   });
-  const columns = usePlannedBatchGridColumns(t, () => {
-    void batches.refetch();
-  });
+  const columns = usePlannedBatchGridColumns(t, () => undefined);
   const gridLoading = useGridLoading(batches);
   return (
     <section className="grid gap-2">

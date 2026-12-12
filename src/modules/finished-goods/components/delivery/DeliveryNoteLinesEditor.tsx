@@ -39,10 +39,7 @@ function fromProposal(proposal: AllocateDeliveryNoteResult): DnLineDraft[] {
   );
 }
 
-function candidatesForLine(
-  proposal: AllocateDeliveryNoteResult | undefined,
-  exitRequestLineId: number,
-) {
+function candidatesForLine(proposal: AllocateDeliveryNoteResult | undefined, exitRequestLineId: number) {
   if (proposal === undefined) {
     return undefined;
   }

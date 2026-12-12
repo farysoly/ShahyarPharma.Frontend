@@ -44,9 +44,9 @@ export const finishedGoodsMessages = {
   'fg.delivery.shortage': 'کمبود',
   'fg.delivery.fgLot': 'لات محصول',
   'fg.delivery.expiryDate': 'انقضا',
-  'fg.delivery.expiryMissing':
-    'تاریخ انقضا ثبت نشده — این لات در ترتیب اول‌انقضا اول‌خروج حساب نمی‌شود',
+  'fg.delivery.expiryMissing': 'تاریخ انقضا ثبت نشده — این لات در ترتیب اول‌انقضا اول‌خروج حساب نمی‌شود',
   'fg.delivery.remainingShelfLife': 'باقی‌ماندهٔ عمر (روز)',
+  'fg.delivery.daysToExpiry': 'روز تا انقضا',
   'fg.delivery.shelfLifeTooShort': 'باقی‌ماندهٔ عمر کمتر از حداقل محصول است',
   'fg.delivery.minShelfLifeMissing': 'حداقل عمر قفسه برای محصول تعریف نشده',
   'fg.delivery.setMinShelfLife': 'تنظیم عمر قفسهٔ محصول',
@@ -74,6 +74,8 @@ export const finishedGoodsMessages = {
   'fg.delivery.nonFefoRequired': 'برای انتخاب غیر اول‌انقضا اول‌خروج دلیل لازم است',
   'fg.delivery.changeReason': 'دلیل تغییر',
   'error:finished_goods.exit.not_approved': 'درخواست خروج تأیید فروش ندارد',
+  'error:finished_goods.exit.same_user_approver':
+    'تأییدکنندهٔ درخواست خروج باید با ارسال‌کنندهٔ آن متفاوت باشد.',
   'error:finished_goods.delivery.fg_lot_not_saleable': 'لات محصول قابل فروش نیست',
   'error:finished_goods.delivery.shelf_life_too_short': 'باقی‌ماندهٔ عمر لات محصول کمتر از حداقل محصول است',
   'error:finished_goods.delivery.non_fefo_reason_required':

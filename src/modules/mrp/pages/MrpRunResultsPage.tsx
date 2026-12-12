@@ -2,14 +2,15 @@ import { problemMessage } from '@shahyar/api';
 import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { IntegerField } from '@shahyar/form-fields';
 import { Can } from '@shahyar/gmp';
-import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyValue } from '../../../shared/detail';
+import { integerFromSearch } from '../../../shared/ids';
 import { useGridLoading } from '../../../shared/list';
-import { ItemPicker } from '../../../shared/pickers';
+import { ItemPicker, useEntityStatusSet } from '../../../shared/pickers';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { PURCHASING_PERMISSIONS, useCreateRequisitionFromMrp } from '../../purchasing';
 import { useMrpRun, useMrpRunResults, type MrpResultView } from '../api';
@@ -18,18 +19,12 @@ import { MrpPeggingSheet } from '../components/results/MrpPeggingSheet';
 import { useMrpResultGridColumns } from '../components/results/mrpResultGridColumns';
 import { MrpRunStatusActions } from '../components/runs/MrpRunStatusActions';
 import { optionalInteger } from '../optionalInteger';
-
-function integerFromUnknown(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = (source as Record<string, unknown>)[key];
-  return typeof raw === 'string' ? parseIntegerText(raw) : null;
-}
+import { MRP_RUN_ENTITY } from '../permissions';
 
 export function MrpRunResultsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const runId = integerFromUnknown(useParams({ strict: false }), 'runId');
+  const runId = integerFromSearch(useParams({ strict: false }), 'runId');
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: 'itemId' });
   const [itemId, setItemId] = useState('');
   const [year, setYear] = useState('');
@@ -50,18 +45,23 @@ export function MrpRunResultsPage() {
     ...(monthNum === null ? {} : { month: monthNum }),
   });
   const create = useCreateRequisitionFromMrp();
+  const { statuses } = useEntityStatusSet(MRP_RUN_ENTITY);
   const toggle = (id: number) => {
     setSelectedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
   };
   const columns = useMrpResultGridColumns(t, selectedIds, toggle, setPegging);
+  const gridLoading = useGridLoading(results);
   const run = detail.data;
+  const canConvert =
+    run !== undefined && statuses.some((row) => row.code === run.statusCode && !row.isInitial);
   if (runId === null) return <p>{t('app.notFound')}</p>;
   const convertSelected = () => {
+    if (!canConvert) return;
     create.mutate(
       { runId, body: { resultIds: selectedIds } },
       {
         onSuccess: (id) => {
-          void navigate({ to: '/purchasing/requisitions', search: { id: String(id) } } as never);
+          void navigate({ to: '/purchasing/requisitions', search: { id } } as never);
         },
       },
     );
@@ -85,8 +85,15 @@ export function MrpRunResultsPage() {
                 </span>
               </h1>
               <div className="flex flex-wrap items-center gap-2">
-                <span dir="ltr" className="font-mono">
-                  {t('mrp.runs.mpsVersion')} {run.mpsNumber}
+                <span>
+                  {t('mrp.runs.mpsVersion')}{' '}
+                  {run.mpsNumber === null || run.mpsNumber === undefined || run.mpsNumber.trim() === '' ? (
+                    <EmptyValue />
+                  ) : (
+                    <span dir="ltr" className="font-mono">
+                      {run.mpsNumber}
+                    </span>
+                  )}
                 </span>
                 <StatusChip code={run.statusCode} />
               </div>
@@ -109,7 +116,7 @@ export function MrpRunResultsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={useGridLoading(results)}
+          loading={gridLoading}
           toolbar={
             <>
               <div className="w-36">
@@ -147,8 +154,9 @@ export function MrpRunResultsPage() {
               </div>
               <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
                 <Button
-                  disabled={create.isPending}
+                  disabled={create.isPending || !canConvert}
                   onClick={() => {
+                    if (!canConvert) return;
                     if (selectedIds.length === 0) {
                       setConfirmAll(true);
                       return;
@@ -169,7 +177,12 @@ export function MrpRunResultsPage() {
           setPegging(null);
         }}
       />
-      <ConvertToRequisitionDialog open={confirmAll} onOpenChange={setConfirmAll} runId={runId} />
+      <ConvertToRequisitionDialog
+        open={confirmAll}
+        onOpenChange={setConfirmAll}
+        runId={runId}
+        enabled={canConvert}
+      />
     </>
   );
 }

@@ -23,4 +23,6 @@ export interface AllocationView {
      */
   lotAssayPct: string | null;
   lotNumber: string;
+  /** @nullable */
+  unitNameFa?: string | null;
 }

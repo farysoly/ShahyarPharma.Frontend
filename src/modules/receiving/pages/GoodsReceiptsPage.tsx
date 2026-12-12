@@ -5,7 +5,7 @@ import { useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { toIdValue } from '../../../shared/ids';
+import { integerFromSearch, isSearchFlagOn, toIdValue, useSearchSelectedId } from '../../../shared/ids';
 import {
   FilterBar,
   ListPage,
@@ -23,26 +23,21 @@ import { GoodsReceiptFormDialog } from '../components/grns/GoodsReceiptFormDialo
 import { useGoodsReceiptGridColumns } from '../components/grns/goodsReceiptGridColumns';
 import { GOODS_RECEIPT_ENTITY, RECEIVING_PERMISSIONS } from '../permissions';
 
-function integerSearch(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = Reflect.get(source, key);
-  if (typeof raw === 'string') return parseIntegerText(raw);
-  return typeof raw === 'number' ? raw : null;
-}
-
 export function GoodsReceiptsPage() {
   const { t } = useTranslation();
   const canCreate = useCan(RECEIVING_PERMISSIONS.grnManage);
   const urlSearch: unknown = useSearch({ strict: false });
-  const searchPo = integerSearch(urlSearch, 'purchaseOrderId');
+  const searchPo = integerFromSearch(urlSearch, 'purchaseOrderId');
+  const selectedId = useSearchSelectedId();
   const openNew =
-    canCreate && typeof urlSearch === 'object' && urlSearch !== null && Reflect.get(urlSearch, 'new') === '1';
+    canCreate &&
+    typeof urlSearch === 'object' &&
+    urlSearch !== null &&
+    isSearchFlagOn(Reflect.get(urlSearch, 'new'));
   const [query, setQuery] = useState<GridQuery>({ page: 1, pageSize: 20, sort: '-receivedAtUtc' });
   const { term, setTerm, search, isActive: searchOn } = useListSearch();
   const [poId, setPoId] = useState(searchPo === null ? '' : toIdValue(searchPo));
   const [statusCode, setStatusCode] = useState('');
-  const [selected, setSelected] = useState<number | null>(null);
   const [creating, setCreating] = useState(openNew);
   const poFilter = parseIntegerText(poId.trim());
   const rows = useGrns({
@@ -139,14 +134,14 @@ export function GoodsReceiptsPage() {
           rowId={(r) => String(r.id)}
           loading={useGridLoading(rows)}
           onRowClicked={(r) => {
-            setSelected(r.id);
+            selectedId.setId(r.id);
           }}
         />
       </ListPage>
       <GoodsReceiptDetailsSheet
-        id={selected}
+        id={selectedId.id}
         onClose={() => {
-          setSelected(null);
+          selectedId.setId(null);
         }}
       />
       <GoodsReceiptFormDialog open={creating} onOpenChange={setCreating} grn={null} purchaseOrderId={poId} />

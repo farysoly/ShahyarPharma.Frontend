@@ -1,10 +1,11 @@
 import type { ColDef } from '@shahyar/data-grid';
-import { formatDecimal, formatJalaliDateTime } from '@shahyar/lib';
+import { formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
 import { formatRefKind, useCodeLabel } from '../../../../shared/labels';
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { useUnitName } from '../../../../shared/pickers';
+import { formatQtyWithUnit } from '../../../../shared/qty';
 import type { StockTransactionView } from '../../api';
 
 export function useLotTransactionGridColumns(t: (k: string) => string): ColDef<StockTransactionView>[] {
@@ -25,12 +26,8 @@ export function useLotTransactionGridColumns(t: (k: string) => string): ColDef<S
         field: 'qty',
         headerName: t('inventory.lot.txQty'),
         cellClass: numericCellClass,
-        cellRenderer: (p: { data?: StockTransactionView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatDecimal(p.data.qty)}
-            </span>
-          ),
+        valueFormatter: (p: { data?: StockTransactionView | undefined }) =>
+          p.data === undefined ? '' : formatQtyWithUnit(p.data.qty, nameById(p.data.unitId)),
       },
       {
         field: 'unitId',
@@ -41,8 +38,24 @@ export function useLotTransactionGridColumns(t: (k: string) => string): ColDef<S
       {
         colId: 'ref',
         headerName: t('inventory.lot.txRef'),
-        cellRenderer: (p: { data?: StockTransactionView | undefined }) =>
-          p.data === undefined ? null : formatRefKind(label('refKind', p.data.refType), p.data.refNumber),
+        valueGetter: (p: { data?: StockTransactionView | undefined }) => {
+          if (p.data === undefined) return emptyCell(null);
+          return formatRefKind(label('refKind', p.data.refType), p.data.refNumber);
+        },
+        cellRenderer: (p: { data?: StockTransactionView | undefined }) => {
+          if (p.data === undefined) return null;
+          const kind = label('refKind', p.data.refType);
+          const number = p.data.refNumber?.trim() ?? '';
+          if (number === '') return kind;
+          return (
+            <span>
+              {kind}{' '}
+              <span dir="ltr" className="font-mono">
+                {number}
+              </span>
+            </span>
+          );
+        },
       },
       {
         field: 'occurredAtUtc',

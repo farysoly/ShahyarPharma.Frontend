@@ -28,4 +28,6 @@ export interface ProcessParameterDefinitionView {
   isPlaceholder: boolean;
   versionNumber: number;
   rowVersion: string;
+  /** @nullable */
+  unitNameFa?: string | null;
 }

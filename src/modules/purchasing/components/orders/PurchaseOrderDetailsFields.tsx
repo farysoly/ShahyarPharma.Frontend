@@ -13,11 +13,6 @@ export function PurchaseOrderDetailsFields({ order }: { readonly order: Purchase
   const supplier = supplierLabel(order.supplierId);
   return (
     <DetailSection title={t('detail.identity')}>
-      <DetailProperty label={t('purchasing.orders.number')}>
-        <span dir="ltr" className="font-mono">
-          {order.number}
-        </span>
-      </DetailProperty>
       <DetailProperty label={t('purchasing.orders.supplier')} empty={supplier === '—'}>
         {supplier === '—' ? <EmptyValue /> : supplier}
       </DetailProperty>

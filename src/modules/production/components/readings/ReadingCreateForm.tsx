@@ -1,23 +1,26 @@
 import { problemMessage } from '@shahyar/api';
 import { DecimalField, SelectField } from '@shahyar/form-fields';
 import { Can } from '@shahyar/gmp';
-import { parseIntegerText, formatInteger } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button } from '@shahyar/ui';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
+import { useUnitName } from '../../../../shared/pickers';
 import {
   useCreateReading,
   useProcessDefinition,
   useProcessRecords,
   type ParameterReadingResult,
+  type ProcessParameterDefinitionView,
 } from '../../api';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 
 export function ReadingCreateForm({ batchId }: { readonly batchId: number }) {
   const { t } = useTranslation();
+  const { nameById } = useUnitName();
   const create = useCreateReading();
   const records = useProcessRecords(batchId);
   const [recordId, setRecordId] = useState('');
@@ -27,12 +30,15 @@ export function ReadingCreateForm({ batchId }: { readonly batchId: number }) {
   const recId = parseIntegerText(recordId);
   const record = (records.data ?? []).find((r) => r.id === recId);
   const stepDetail = useProcessDefinition(record?.stepId ?? null);
-  const paramOptions = (stepDetail.data?.parameters ?? [])
-    .filter((p) => p.isActive)
-    .map((p) => ({
-      value: toIdValue(p.id),
-      label: `${p.code} — ${p.name}`,
-    }));
+  const activeParams = (stepDetail.data?.parameters ?? []).filter((p) => p.isActive);
+  const paramOptions = activeParams.map((p) => ({
+    value: toIdValue(p.id),
+    label: parameterTitle(p),
+  }));
+  const selectedParam = activeParams.find((p) => toIdValue(p.id) === parameterId);
+  const unitName = parameterUnitName(selectedParam, nameById);
+  const valueLabel =
+    unitName === '' ? t('production.readings.value') : `${t('production.readings.value')} (${unitName})`;
   const noActiveParams = record?.stepId !== undefined && stepDetail.isSuccess && paramOptions.length === 0;
   return (
     <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
@@ -51,7 +57,7 @@ export function ReadingCreateForm({ batchId }: { readonly batchId: number }) {
         required
         options={(records.data ?? []).map((r) => ({
           value: toIdValue(r.id),
-          label: `${formatInteger(r.stepNo)} — ${r.stepName}`,
+          label: r.stepName,
         }))}
         value={recordId}
         onChange={(v) => {
@@ -74,7 +80,7 @@ export function ReadingCreateForm({ batchId }: { readonly batchId: number }) {
       </div>
       <DecimalField
         id="prd-rd-val"
-        label={t('production.readings.value')}
+        label={valueLabel}
         kind="quantity"
         required
         value={value}
@@ -111,4 +117,20 @@ export function ReadingCreateForm({ batchId }: { readonly batchId: number }) {
       </Can>
     </div>
   );
+}
+
+function parameterTitle(parameter: ProcessParameterDefinitionView): string {
+  const name = parameter.name.trim();
+  return name === '' ? parameter.code : name;
+}
+
+function parameterUnitName(
+  parameter: ProcessParameterDefinitionView | undefined,
+  nameById: (id: number) => string,
+): string {
+  if (parameter === undefined) return '';
+  const named = parameter.unitNameFa?.trim() ?? '';
+  if (named !== '') return named;
+  if (parameter.unitId === null) return '';
+  return nameById(parameter.unitId);
 }

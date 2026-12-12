@@ -18,11 +18,6 @@ export function GoodsReceiptDetailsFields({ grn }: { readonly grn: GoodsReceiptD
   const deliveryEmpty = grn.deliveryDocRef === null || grn.deliveryDocRef === '';
   return (
     <DetailSection title={t('detail.identity')}>
-      <DetailProperty label={t('receiving.grns.number')}>
-        <span dir="ltr" className="font-mono">
-          {grn.number}
-        </span>
-      </DetailProperty>
       <DetailProperty label={t('receiving.grns.purchaseOrder')} empty={po === '—'}>
         {po === '—' ? (
           <EmptyValue />

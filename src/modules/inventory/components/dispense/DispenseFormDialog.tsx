@@ -8,9 +8,15 @@ import { useTranslation } from 'react-i18next';
 import { toIdValue } from '../../../../shared/ids';
 import { useCodeLabel } from '../../../../shared/labels';
 import { ContainerPicker } from '../../../../shared/pickers';
+import { formatQtyWithUnit } from '../../../../shared/qty';
 import { useCreateDispenseRecord } from '../../api';
 import { emptyToNull, optionalInteger } from '../../formText';
 import { toSignatureRequest } from '../../signature';
+import { DispenseItemCaption } from './DispenseItemCaption';
+
+function fieldLabel(label: string, unit: string): string {
+  return unit === '' ? label : `${label} (${unit})`;
+}
 
 export function DispenseFormDialog({
   open,
@@ -18,12 +24,22 @@ export function DispenseFormDialog({
   allocationId,
   lotId,
   containerId,
+  itemName,
+  itemCode,
+  unitName,
+  requiredQty,
+  remainingQty,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly allocationId: number;
   readonly lotId: number;
   readonly containerId: number | null;
+  readonly itemName: string;
+  readonly itemCode: string | null;
+  readonly unitName: string;
+  readonly requiredQty: string;
+  readonly remainingQty: string;
 }) {
   const { t } = useTranslation();
   const { label } = useCodeLabel();
@@ -57,6 +73,17 @@ export function DispenseFormDialog({
         {create.isError && !toleranceMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}
+        <DispenseItemCaption name={itemName} code={itemCode} />
+        <dl className="grid gap-2 text-sm">
+          <div className="grid grid-cols-[8rem_1fr] gap-2">
+            <dt>{t('inventory.allocation.requiredQty')}</dt>
+            <dd>{formatQtyWithUnit(requiredQty, unitName)}</dd>
+          </div>
+          <div className="grid grid-cols-[8rem_1fr] gap-2">
+            <dt>{t('inventory.dispense.remaining')}</dt>
+            <dd>{formatQtyWithUnit(remainingQty, unitName)}</dd>
+          </div>
+        </dl>
         <ContainerPicker
           id="dsp-ctr"
           label={t('inventory.dispense.container')}
@@ -66,7 +93,7 @@ export function DispenseFormDialog({
         />
         <DecimalField
           id="dsp-tare"
-          label={t('inventory.dispense.tare')}
+          label={fieldLabel(t('inventory.dispense.tare'), unitName)}
           kind="quantity"
           required
           value={tare}
@@ -74,7 +101,7 @@ export function DispenseFormDialog({
         />
         <DecimalField
           id="dsp-gross"
-          label={t('inventory.dispense.gross')}
+          label={fieldLabel(t('inventory.dispense.gross'), unitName)}
           kind="quantity"
           required
           value={gross}

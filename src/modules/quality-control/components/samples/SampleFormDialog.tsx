@@ -1,14 +1,15 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { Link } from '@tanstack/react-router';
-import { DecimalField } from '@shahyar/form-fields';
+import { DecimalField, FormField } from '@shahyar/form-fields';
 import { formatInteger } from '@shahyar/lib';
-import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
+import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useUnitName } from '../../../../shared/pickers';
+import { usePickerUnits, useUnitName } from '../../../../shared/pickers';
 import { useLotContainers } from '../../../inventory';
 import { useCreateSample } from '../../api';
+import { sampleQtyError } from './sampleFormSchema';
 
 export function SampleFormDialog({
   open,
@@ -23,10 +24,14 @@ export function SampleFormDialog({
 }) {
   const { t } = useTranslation();
   const { nameById } = useUnitName();
+  const units = usePickerUnits();
   const create = useCreateSample();
   const containers = useLotContainers(lotId);
   const [qty, setQty] = useState('');
   const [selected, setSelected] = useState<number[]>([]);
+  const countable = units.data?.items.find((unit) => unit.id === unitId)?.decimalPlaces === 0;
+  const qtyErrorKey = sampleQtyError(qty, countable);
+  const qtyError = qtyErrorKey === undefined ? undefined : t(qtyErrorKey);
   const seriesMissing =
     create.isError && isApiError(create.error) && create.error.code === 'reference.number_series.not_found';
   return (
@@ -43,14 +48,33 @@ export function SampleFormDialog({
         {create.isError && !seriesMissing && (
           <Alert variant="destructive">{problemMessage(create.error)}</Alert>
         )}
-        <DecimalField
-          id="smp-qty"
-          label={t('qc.samples.qty')}
-          kind="quantity"
-          required
-          value={qty}
-          onChange={setQty}
-        />
+        {countable ? (
+          <FormField id="smp-qty" label={t('qc.samples.qty')} required error={qtyError}>
+            <Input
+              id="smp-qty"
+              inputMode="numeric"
+              step={1}
+              min={1}
+              dir="ltr"
+              className="text-end"
+              aria-invalid={qtyError !== undefined}
+              value={qty}
+              onChange={(e) => {
+                setQty(e.target.value);
+              }}
+            />
+          </FormField>
+        ) : (
+          <DecimalField
+            id="smp-qty"
+            label={t('qc.samples.qty')}
+            kind="quantity"
+            required
+            value={qty}
+            onChange={setQty}
+            error={qtyError}
+          />
+        )}
         <p className="text-sm">
           {t('qc.samples.unit')}: {nameById(unitId)}
         </p>
@@ -86,8 +110,9 @@ export function SampleFormDialog({
           </Button>
           <Button
             type="button"
-            disabled={create.isPending || qty.trim() === ''}
+            disabled={create.isPending || qty.trim() === '' || qtyError !== undefined}
             onClick={() => {
+              if (sampleQtyError(qty, countable) !== undefined) return;
               create.mutate(
                 {
                   lotId,

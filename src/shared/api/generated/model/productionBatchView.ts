@@ -42,4 +42,6 @@ export interface ProductionBatchView {
   signatures: SignatureReceiptView[];
   versionNumber: number;
   rowVersion: string;
+  /** @nullable */
+  batchSizeUnitNameFa?: string | null;
 }

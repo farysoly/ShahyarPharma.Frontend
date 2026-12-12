@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
+import { formatQtyWithUnit } from '../../../../shared/qty';
 import { StatusChip } from '../../../../shared/ui';
 import type { LotSummaryView } from '../../api';
 
@@ -53,7 +54,9 @@ export function useLotGridColumns(
         headerName: t('inventory.lots.qtyOnHand'),
         cellClass: numericCellClass,
         valueFormatter: (p: { data?: LotSummaryView | undefined }) =>
-          emptyCell(p.data === undefined ? null : formatDecimal(p.data.qtyOnHand)),
+          p.data === undefined
+            ? emptyCell(null)
+            : formatQtyWithUnit(p.data.qtyOnHand, nameById(p.data.unitId)),
       },
       {
         field: 'unitId',

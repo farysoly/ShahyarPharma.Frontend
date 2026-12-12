@@ -1,13 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DecimalField, FormErrorAlert, FormField, SelectField } from '@shahyar/form-fields';
-import { formatDecimal, parseIntegerText } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { useLookupLabels } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { z } from 'zod';
 
-import { DetailProperty } from '../../../../shared/detail';
 import {
   ChangeReasonField,
   formFooterClass,
@@ -17,93 +15,12 @@ import {
 } from '../../../../shared/form';
 import { toIdValue } from '../../../../shared/ids';
 import { formatTestLabel } from '../../../../shared/labels';
-import { useUnitName } from '../../../../shared/pickers';
 import { useCreateTestResult, useSampleSpecTests, useUpdateTestResult, type TestResultView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
-import {
-  DECIMAL_PATTERN,
-  emptyToNull,
-  INVALID_FORMAT,
-  REQUIRED,
-} from '../../formText';
+import { emptyToNull } from '../../formText';
+import { SpecLimitReadout } from './SpecLimitReadout';
 import { isDescriptiveSpecLine } from './specLineKind';
-
-const testResultFormFields = z.object({
-  specTestId: z.string().trim().min(1, REQUIRED),
-  minValue: z.string().nullable(),
-  maxValue: z.string().nullable(),
-  value: z.string().refine((v) => v.trim() === '' || DECIMAL_PATTERN.test(v.trim()), INVALID_FORMAT),
-  textResult: z.string(),
-  outcome: z.string(),
-  changeReason: z.string(),
-});
-
-type TestResultForm = z.infer<typeof testResultFormFields>;
-
-function testResultFormSchema(isEdit: boolean) {
-  return testResultFormFields
-    .refine(
-      (v) =>
-        v.specTestId === '' ||
-        !isDescriptiveSpecLine(v.minValue, v.maxValue) ||
-        v.outcome === 'true' ||
-        v.outcome === 'false',
-      { path: ['outcome'], error: REQUIRED },
-    )
-    .refine(
-      (v) =>
-        v.specTestId === '' ||
-        isDescriptiveSpecLine(v.minValue, v.maxValue) ||
-        v.value.trim() !== '',
-      { path: ['value'], error: REQUIRED },
-    )
-    .refine((v) => !isEdit || v.changeReason.trim() !== '', {
-      path: ['changeReason'],
-      error: REQUIRED,
-    });
-}
-
-function SpecLimitReadout({
-  minValue,
-  maxValue,
-  textLimit,
-  unitId,
-}: {
-  readonly minValue: string | null;
-  readonly maxValue: string | null;
-  readonly textLimit: string | null;
-  readonly unitId: number | null;
-}) {
-  const { t } = useTranslation();
-  const { nameById } = useUnitName();
-  const unitName = unitId === null ? '' : nameById(unitId);
-  const withUnit = (text: string) => (unitName === '' ? text : `${text} ${unitName}`);
-  const numeric = isDescriptiveSpecLine(minValue, maxValue)
-    ? null
-    : minValue !== null && maxValue !== null
-      ? withUnit(
-          t('qc.results.allowedRange', {
-            min: formatDecimal(minValue),
-            max: formatDecimal(maxValue),
-          }),
-        )
-      : minValue !== null
-        ? withUnit(t('qc.results.limitAtLeast', { value: formatDecimal(minValue) }))
-        : maxValue !== null
-          ? withUnit(t('qc.results.limitAtMost', { value: formatDecimal(maxValue) }))
-          : null;
-  const descriptiveLimit =
-    textLimit === null || textLimit.trim() === '' ? null : `${t('qc.results.textLimit')}: ${textLimit}`;
-  if (numeric === null && descriptiveLimit === null) return null;
-  return (
-    <div className="md:col-span-2">
-      <DetailProperty label={t('qc.results.specLimit')} wide>
-        {numeric === null ? null : <p>{numeric}</p>}
-        {descriptiveLimit === null ? null : <p>{descriptiveLimit}</p>}
-      </DetailProperty>
-    </div>
-  );
-}
+import { testResultFormFields, testResultFormSchema, type TestResultForm } from './testResultFormSchema';
 
 export function TestResultFormDialog({
   open,

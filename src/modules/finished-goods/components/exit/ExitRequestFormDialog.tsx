@@ -22,9 +22,11 @@ const emptyLine = (): LineDraft => ({ productId: '', qty: '', unitId: '', unitLo
 export function ExitRequestFormDialog({
   open,
   onOpenChange,
+  onCreated,
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  readonly onCreated?: () => void;
 }) {
   const { t } = useTranslation();
   const create = useCreateExitRequest();
@@ -166,6 +168,7 @@ export function ExitRequestFormDialog({
                     onOpenChange(false);
                     setLines([emptyLine()]);
                     setNote('');
+                    onCreated?.();
                   },
                 },
               );

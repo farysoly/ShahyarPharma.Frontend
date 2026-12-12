@@ -41,12 +41,10 @@ export function useCreateProcessRecord() {
 
 /** @api-hook production_verifyProcessRecord */
 export function useVerifyProcessRecord() {
-  const queryClient = useQueryClient();
   const invalidate = useInvalidateProduction();
   return useMutation({
     mutationFn: (v: { recordId: number; rowVersion: string; body: VerifyProcessRecordRequest }) =>
       verifyProcessRecord(v.recordId, v.body, productionIfMatch(v.rowVersion)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PRODUCTION_BATCHES_KEY }),
     onSettled: invalidate,
   });
 }

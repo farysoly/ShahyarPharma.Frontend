@@ -40,7 +40,7 @@ export function RecentBatches() {
                 params={{ batchId: toIdValue(row.plannedBatchId) }}
                 className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-foreground hover:bg-muted/70"
               >
-                <span className="truncate font-medium">
+                <span className="truncate">
                   {batchNumberText(t, row.batchNumber, isInitialStatus(statuses, row.statusCode))}
                 </span>
                 <StatusChip code={row.statusCode} />

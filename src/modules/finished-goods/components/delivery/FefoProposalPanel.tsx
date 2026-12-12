@@ -55,9 +55,7 @@ export function FefoProposalPanel({ proposal }: { readonly proposal: AllocateDel
                   <span dir="ltr" className="font-mono">
                     {formatInteger(item.fefoOrder)}
                   </span>
-                  {candidate !== undefined && candidate.expiryDate === null ? (
-                    <MissingExpiryBadge />
-                  ) : null}
+                  {candidate?.expiryDate === null ? <MissingExpiryBadge /> : null}
                 </li>
               );
             })}

@@ -56,8 +56,10 @@ export function useCreateDeliveryNote() {
 
 /** @api-hook finished_goods_allocateDeliveryNote */
 export function useAllocateDeliveryNote() {
+  const invalidate = useInvalidateFg();
   return useMutation({
     mutationFn: (v: { id: number; body: AllocateDeliveryNoteRequest }) => allocateDeliveryNote(v.id, v.body),
+    onSettled: invalidate,
   });
 }
 

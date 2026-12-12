@@ -21,3 +21,17 @@ export function addDaysIso(iso: string, days: number): string {
   const jalali = toJalali(Number(match[1]), Number(match[2]), Number(match[3]));
   return toIso(shiftJalaliDay(jalali, days));
 }
+
+/** Local ISO date → UTC instant at local midnight (not UTC midnight). */
+export function toUtcInstant(isoDate: string): string | null {
+  const trimmed = isoDate.trim();
+  if (trimmed === '') return null;
+  const match = ISO_DATE.exec(trimmed);
+  if (match === null) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const local = new Date(year, month - 1, day, 0, 0, 0, 0);
+  if (Number.isNaN(local.getTime())) return null;
+  return local.toISOString();
+}

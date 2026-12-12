@@ -30,17 +30,15 @@ export function useDecisionGridColumns(t: (k: string) => string): ColDef<IpqcDec
         colId: 'ref',
         headerName: t('ipqc.queue.ref'),
         cellRenderer: (p: { data?: IpqcDecisionView | undefined }) =>
-          p.data === undefined
-            ? null
-            : formatRefKind(label('refKind', p.data.refType), p.data.refNumber),
+          p.data === undefined ? null : formatRefKind(label('refKind', p.data.refType), p.data.refNumber),
       },
       {
         field: 'outcomeCode',
         headerName: t('ipqc.decision.outcome'),
-        valueFormatter: (p: { data?: IpqcDecisionView | undefined }) =>
-          p.data === undefined || p.data.outcomeCode == null || p.data.outcomeCode === ''
-            ? ''
-            : label('lookup', p.data.outcomeCode),
+        valueFormatter: (p: { data?: IpqcDecisionView | undefined }) => {
+          const code = p.data?.outcomeCode ?? '';
+          return code === '' ? '' : label('lookup', code);
+        },
       },
       {
         field: 'statusCode',

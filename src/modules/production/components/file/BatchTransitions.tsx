@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../../shared/labels';
-import { usePickerItemsByIds } from '../../../../shared/pickers';
+import { usePickerItemsByIds, useUnitName } from '../../../../shared/pickers';
 import { PlannedBatchTransitionButtons } from '../../../planning';
 import { destinationStatus, StatusTimeline, TransitionActions, WorkflowPanel } from '../../../workflow';
 import { useTransitionProductionBatch, type ProductionBatchView, type SignaturePayload } from '../../api';
@@ -23,7 +23,11 @@ export function BatchTransitions({
 }) {
   const { t } = useTranslation();
   const { label } = useCodeLabel();
+  const { nameById } = useUnitName();
   const transition = useTransitionProductionBatch();
+  const named = batch.batchSizeUnitNameFa?.trim() ?? '';
+  const unitName =
+    named !== '' ? named : batch.batchSizeUnitId === null ? '' : nameById(batch.batchSizeUnitId);
   const started = batch.isStarted;
   const showStart = !started && batch.statusCode === STARTABLE_BATCH_STATUS_CODE;
   const issued = useBatchHasIssuedMaterials(batch.plannedBatchId, showStart);
@@ -68,7 +72,12 @@ export function BatchTransitions({
                 {issued.checkFailed ? (
                   <p className="text-muted-foreground text-sm">{t('production.batch.issueCheckFailed')}</p>
                 ) : null}
-                <StartBatchButton plannedBatchId={batch.plannedBatchId} onStart={onStart} />
+                <StartBatchButton
+                  plannedBatchId={batch.plannedBatchId}
+                  onStart={onStart}
+                  batchSizeQuantity={batch.batchSizeQuantity}
+                  unitName={unitName}
+                />
               </>
             ) : null}
             {showPlannedBatchesLink ? (

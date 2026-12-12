@@ -29,9 +29,6 @@ export function OosDetailsSheet({
     setResult(serverResult);
   }
   const blocking = overlay.blocking;
-  const refetch = () => {
-    void detail.refetch();
-  };
   return (
     <>
       <Dialog
@@ -65,7 +62,7 @@ export function OosDetailsSheet({
                 onResultChange={setResult}
                 overlay={overlay}
                 parts="buttons"
-                onRecordChanged={refetch}
+                onRecordChanged={() => undefined}
               />
             </div>
           )}
@@ -78,7 +75,7 @@ export function OosDetailsSheet({
           onResultChange={setResult}
           overlay={overlay}
           parts="dialogs"
-          onRecordChanged={refetch}
+          onRecordChanged={() => undefined}
         />
       )}
     </>

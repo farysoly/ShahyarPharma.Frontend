@@ -53,14 +53,9 @@ export function useCreateMaterialRequestFromBatch() {
 }
 
 /** @api-hook inventory_getFefoProposal */
-export function useFefoProposal(id: number | null) {
-  return useQuery({
-    queryKey: [...INVENTORY_KEY, 'requests', 'fefo', id],
-    queryFn: ({ signal }) => getFefoProposal(id ?? 0, { signal }),
-    enabled: id !== null,
-    refetchOnWindowFocus: false,
-    staleTime: 0,
-    gcTime: 0,
+export function useFefoProposal() {
+  return useMutation({
+    mutationFn: (id: number) => getFefoProposal(id),
   });
 }
 

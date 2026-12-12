@@ -1,11 +1,12 @@
 import { problemMessage } from '@shahyar/api';
 import { Can } from '@shahyar/gmp';
-import { formatInteger, formatJalaliDateTime, parseIntegerText } from '@shahyar/lib';
+import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { Alert, Button, Spinner } from '@shahyar/ui';
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { useCalculateMps, useMps } from '../api';
 import { EditMpsLinesDialog } from '../components/mps/EditMpsLinesDialog';
@@ -17,16 +18,9 @@ import { monthLabel } from '../monthLabel';
 import { PLANNING_PERMISSIONS } from '../permissions';
 import { currentStepOnMpsDetail } from '../planningFlow';
 
-function integerFromUnknown(source: unknown, key: string): number | null {
-  if (typeof source !== 'object' || source === null) return null;
-  if (!Object.hasOwn(source, key)) return null;
-  const raw: unknown = (source as Record<string, unknown>)[key];
-  return typeof raw === 'string' ? parseIntegerText(raw) : null;
-}
-
 export function MpsDetailPage() {
   const { t } = useTranslation();
-  const mpsId = integerFromUnknown(useParams({ strict: false }), 'mpsId');
+  const mpsId = integerFromSearch(useParams({ strict: false }), 'mpsId');
   const detail = useMps(mpsId);
   const calculate = useCalculateMps();
   const [editing, setEditing] = useState(false);
@@ -141,15 +135,15 @@ export function MpsDetailPage() {
                 </Button>
               </Can>
             </div>
-            <MpsStatusActions
-              mps={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
+            <MpsStatusActions mps={data} onRecordChanged={() => undefined} />
             <MpsMatrix mps={data} />
             <MpsPlannedBatchesSection mpsId={data.id} />
-            <EditMpsLinesDialog open={editing} onOpenChange={setEditing} mps={data} />
+            <EditMpsLinesDialog
+              key={`${toIdValue(data.id)}:${data.rowVersion}`}
+              open={editing}
+              onOpenChange={setEditing}
+              mps={data}
+            />
           </>
         )}
       </div>

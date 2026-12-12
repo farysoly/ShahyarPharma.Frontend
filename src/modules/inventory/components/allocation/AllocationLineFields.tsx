@@ -25,7 +25,7 @@ export function AllocationLineFields({
   readonly itemId: string;
   readonly selectedLotIds: readonly number[];
   readonly lotAssayPct: string | null;
-  readonly eligibleLots: ReadonlyArray<{ id: number; expiryDate: string | null }> | null;
+  readonly eligibleLots: readonly { id: number; expiryDate: string | null }[] | null;
   readonly forceReason: boolean;
   readonly onChange: (next: AllocationDraft) => void;
   readonly onRemove: () => void;
@@ -35,9 +35,7 @@ export function AllocationLineFields({
   const isNonFefo = eligibleLots !== null && skippedEarlierLot(eligibleLots, selectedLotIds);
   const showReason = isNonFefo || forceReason || draft.nonFefoReasonCode.trim() !== '';
   const lotNotAvailable =
-    eligibleLots !== null &&
-    selectedLotId !== null &&
-    !eligibleLots.some((lot) => lot.id === selectedLotId);
+    eligibleLots !== null && selectedLotId !== null && !eligibleLots.some((lot) => lot.id === selectedLotId);
   return (
     <div className="grid gap-2 rounded-md border border-border p-3">
       <div className="flex justify-end">
@@ -65,9 +63,7 @@ export function AllocationLineFields({
           });
         }}
       />
-      {lotNotAvailable ? (
-        <Alert variant="warning">{t('inventory.allocation.lotNotAvailable')}</Alert>
-      ) : null}
+      {lotNotAvailable ? <Alert variant="warning">{t('inventory.allocation.lotNotAvailable')}</Alert> : null}
       {lotAssayPct !== null ? (
         <p className="text-sm text-muted-foreground">
           {t('inventory.assay.lotPct')}: {formatDecimal(lotAssayPct)}

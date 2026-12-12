@@ -40,4 +40,6 @@ export interface ProductionBatchSummaryView {
   actualBatchSizeUnitId: number | null;
   versionNumber: number;
   rowVersion: string;
+  /** @nullable */
+  batchSizeUnitNameFa?: string | null;
 }

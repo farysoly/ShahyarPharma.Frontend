@@ -5,6 +5,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch, toIdValue } from '../../../shared/ids';
 import { queryIsLoading, useEntityStatusSet } from '../../../shared/pickers';
 import { BackToListLink } from '../../../shared/ui';
 import { useFefoProposal, useMaterialRequest, type FefoProposalView } from '../api';
@@ -14,24 +15,24 @@ import { RequestHeaderFields } from '../components/allocation/RequestHeaderField
 import { RequestStatusActions } from '../components/allocation/RequestStatusActions';
 import { hasProposalRows } from '../components/allocation/allocationDraft';
 import { IssueNotePrintButton } from '../components/requests/IssueNotePrintButton';
-import { integerFromUnknown } from '../formText';
 import { INVENTORY_PERMISSIONS, MATERIAL_REQUEST_ENTITY } from '../permissions';
 
 export function MaterialRequestAllocationPage() {
   const { t } = useTranslation();
-  const requestId = integerFromUnknown(useParams({ strict: false }), 'requestId');
+  const requestId = integerFromSearch(useParams({ strict: false }), 'requestId');
   const [appliedProposal, setAppliedProposal] = useState<{
     proposal: FefoProposalView;
     stamp: number;
   } | null>(null);
   const detail = useMaterialRequest(requestId);
-  const fefo = useFefoProposal(requestId);
+  const propose = useFefoProposal();
   const { statuses } = useEntityStatusSet(MATERIAL_REQUEST_ENTITY);
   if (requestId === null) {
     return <p>{t('app.notFound')}</p>;
   }
   const data = detail.data;
   const status = data === undefined ? undefined : statuses.find((row) => row.code === data.statusCode);
+  const canAllocate = status !== undefined && status.isInitial && !status.isTerminal;
   const canOpenDispense =
     data !== undefined &&
     status !== undefined &&
@@ -60,50 +61,47 @@ export function MaterialRequestAllocationPage() {
               </div>
             </div>
             <RequestHeaderFields request={data} />
-            <Can permission={INVENTORY_PERMISSIONS.requestManage}>
-              <Button
-                type="button"
-                variant="outline"
-                className="w-fit"
-                disabled={fefo.isFetching}
-                onClick={() => {
-                  void fefo.refetch().then((result) => {
-                    if (!result.isSuccess || result.data === undefined) {
-                      return;
-                    }
-                    setAppliedProposal((prev) => ({
-                      proposal: result.data,
-                      stamp: (prev?.stamp ?? 0) + 1,
-                    }));
-                  });
-                }}
-              >
-                {t('inventory.allocation.propose')}
-              </Button>
-            </Can>
-            {fefo.isError && <Alert variant="destructive">{problemMessage(fefo.error)}</Alert>}
+            {canAllocate ? (
+              <Can permission={INVENTORY_PERMISSIONS.requestManage}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-fit"
+                  disabled={propose.isPending}
+                  onClick={() => {
+                    propose.mutate(data.id, {
+                      onSuccess: (proposal) => {
+                        setAppliedProposal((prev) => ({
+                          proposal,
+                          stamp: (prev?.stamp ?? 0) + 1,
+                        }));
+                      },
+                    });
+                  }}
+                >
+                  {t('inventory.allocation.propose')}
+                </Button>
+              </Can>
+            ) : null}
+            {propose.isError && <Alert variant="destructive">{problemMessage(propose.error)}</Alert>}
             {appliedProposal !== null && <FefoProposalPanel proposal={appliedProposal.proposal} />}
             {appliedProposal !== null && hasProposalRows(appliedProposal.proposal) && (
               <Alert variant="default">{t('inventory.allocation.proposalApplied')}</Alert>
             )}
             <AllocationEditor
-              key={`${data.rowVersion}:${appliedProposal?.stamp ?? 0}`}
+              key={`${data.rowVersion}:${toIdValue(appliedProposal?.stamp ?? 0)}`}
               request={data}
               initialProposal={appliedProposal?.proposal ?? null}
-              fefoLines={fefo.data?.lines ?? null}
-              isDraft={status?.isInitial === true}
+              fefoLines={appliedProposal?.proposal.lines ?? null}
+              isDraft={canAllocate}
               onSaved={() => {
-                void detail.refetch().then(() => {
-                  setAppliedProposal(null);
-                });
+                setAppliedProposal(null);
               }}
             />
             <RequestStatusActions
               request={data}
               onRecordChanged={() => {
-                void detail.refetch().then(() => {
-                  setAppliedProposal(null);
-                });
+                setAppliedProposal(null);
               }}
             />
           </>

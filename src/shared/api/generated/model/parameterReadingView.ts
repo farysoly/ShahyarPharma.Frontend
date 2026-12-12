@@ -37,4 +37,6 @@ export interface ParameterReadingView {
   stepNo?: number | null;
   /** @nullable */
   stepName?: string | null;
+  /** @nullable */
+  unitNameFa?: string | null;
 }

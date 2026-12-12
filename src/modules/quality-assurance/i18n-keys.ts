@@ -34,7 +34,6 @@ export const qualityAssuranceMessages = {
   'qa.release.back': 'بازگشت به پروندهٔ بچ',
   'qa.release.checklist': 'چک‌لیست پیش‌شرط‌ها',
   'qa.release.passed': 'قبول',
-  'qa.release.released': 'آزادشده',
   'qa.release.failed': 'رد',
   'qa.release.unevaluated': 'ارزیابی‌نشده',
   'qa.release.blocking': 'مانع',

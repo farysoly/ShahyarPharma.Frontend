@@ -3,6 +3,7 @@ import { Alert, Spinner } from '@shahyar/ui';
 import { Link, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
+import { integerFromSearch } from '../../../shared/ids';
 import { BackToListLink } from '../../../shared/ui';
 import { useLot } from '../api';
 import { LotContainersSection } from '../components/lots/LotContainersSection';
@@ -10,11 +11,10 @@ import { LotHeaderFields } from '../components/lots/LotHeaderFields';
 import { LotLabelPrintButton } from '../components/lots/LotLabelPrintButton';
 import { LotStatusActions } from '../components/lots/LotStatusActions';
 import { LotTransactionsSection } from '../components/lots/LotTransactionsSection';
-import { integerFromUnknown } from '../formText';
 
 export function LotDetailsPage() {
   const { t } = useTranslation();
-  const lotId = integerFromUnknown(useParams({ strict: false }), 'lotId');
+  const lotId = integerFromSearch(useParams({ strict: false }), 'lotId');
   const detail = useLot(lotId);
   if (lotId === null) {
     return <p>{t('app.notFound')}</p>;
@@ -44,12 +44,7 @@ export function LotDetailsPage() {
             <LotHeaderFields lot={data} />
             <LotContainersSection containers={data.containers} />
             <LotTransactionsSection lotId={data.id} />
-            <LotStatusActions
-              lot={data}
-              onRecordChanged={() => {
-                void detail.refetch();
-              }}
-            />
+            <LotStatusActions lot={data} onRecordChanged={() => undefined} />
           </>
         )}
       </div>

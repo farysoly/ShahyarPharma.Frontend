@@ -1,1 +1,1 @@
-export const QC_KEY = ['quality-control'] as const;
+export { QC_KEY } from '../../shared/queryKeys';

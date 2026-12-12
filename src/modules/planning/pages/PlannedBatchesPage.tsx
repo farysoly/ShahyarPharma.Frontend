@@ -29,13 +29,14 @@ export function PlannedBatchesPage() {
     ...(plannedYear === null ? {} : { plannedYear }),
     ...(plannedMonth === null ? {} : { plannedMonth }),
   });
-  const columns = usePlannedBatchGridColumns(t, () => {
-    void batches.refetch();
-  });
+  const columns = usePlannedBatchGridColumns(t, () => undefined);
   const bump = () => {
     setQuery((q) => ({ ...q, page: 1 }));
   };
-  const list = useListQueryState(batches, statusCode !== '' || mpsIdText !== '' || year !== '' || month !== '');
+  const list = useListQueryState(
+    batches,
+    statusCode !== '' || mpsIdText !== '' || year !== '' || month !== '',
+  );
   return (
     <>
       <ListPage

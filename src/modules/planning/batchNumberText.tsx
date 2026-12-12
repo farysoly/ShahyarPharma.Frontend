@@ -1,12 +1,25 @@
+import type { ReactNode } from 'react';
+
 /** Empty batch numbers are expected while the current status is still the initial one. */
 export function batchNumberText(
   t: (key: string) => string,
   batchNumber: string | null | undefined,
   isInitial: boolean,
-): string {
+): ReactNode {
   const number = batchNumber?.trim() ?? '';
-  if (number !== '') return number;
-  return isInitial ? t('planning.batchNumber.afterFirm') : '—';
+  if (number !== '') {
+    return (
+      <span dir="ltr" className="font-mono">
+        {number}
+      </span>
+    );
+  }
+  if (isInitial) {
+    return (
+      <span className="text-sm font-normal text-muted-foreground">{t('planning.batchNumber.afterFirm')}</span>
+    );
+  }
+  return '—';
 }
 
 export function isInitialStatus(

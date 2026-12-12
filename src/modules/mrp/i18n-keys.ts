@@ -36,8 +36,7 @@ export const mrpFaMessages: Readonly<Record<string, string>> = {
   'mrp.warning.needDateClamped': 'تاریخ نیاز قبل از امروز بود؛ امروز گذاشته شد',
   'mrp.warning.stockUnitMismatch': 'واحد موجودی آزاد با واحد پایهٔ کالا فرق دارد؛ موجودی صفر فرض شد',
   'mrp.safety_stock_missing': 'ذخیرهٔ اطمینان کالا تعریف نشده؛ صفر فرض شد',
-  'mrp.lead_time_missing':
-    'زمان تأمین کالا تعریف نشده؛ تاریخ نیاز = روز اول ماه (یا امروز اگر گذشته باشد)',
+  'mrp.lead_time_missing': 'زمان تأمین کالا تعریف نشده؛ تاریخ نیاز = روز اول ماه (یا امروز اگر گذشته باشد)',
   'mrp.need_date_clamped': 'تاریخ نیاز قبل از امروز بود؛ امروز گذاشته شد',
   'mrp.pegging.title': 'منشأ نیاز (ردیابی نیاز)',
   'mrp.pegging.batch': 'بچ برنامه‌ریزی‌شده',

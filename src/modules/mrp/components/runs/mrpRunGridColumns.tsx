@@ -3,6 +3,7 @@ import { Badge } from '@shahyar/ui';
 import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo } from 'react';
 
+import { EmptyValue } from '../../../../shared/detail';
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { StatusChip } from '../../../../shared/ui';
 import type { MrpRunSummaryView } from '../../api';
@@ -22,15 +23,19 @@ export function useMrpRunGridColumns(t: (k: string) => string): ColDef<MrpRunSum
           ),
       },
       {
-        field: 'mpsVersionId',
+        field: 'mpsVersionNumber',
         headerName: t('mrp.runs.mpsVersion'),
         sortable: true,
-        cellRenderer: (p: { data?: MrpRunSummaryView | undefined }) =>
-          p.data === undefined ? null : (
+        cellRenderer: (p: { data?: MrpRunSummaryView | undefined }) => {
+          if (p.data === undefined) return null;
+          const number = p.data.mpsVersionNumber?.trim() ?? '';
+          if (number === '') return <EmptyValue />;
+          return (
             <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.mpsVersionId)}
+              {number}
             </span>
-          ),
+          );
+        },
       },
       {
         colId: 'runAtUtc',

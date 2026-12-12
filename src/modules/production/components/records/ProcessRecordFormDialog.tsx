@@ -1,7 +1,7 @@
 import { problemMessage } from '@shahyar/api';
 import { SelectField } from '@shahyar/form-fields';
 import { SignatureDialog, type SignaturePayload } from '@shahyar/gmp';
-import { formatInteger, parseIntegerText } from '@shahyar/lib';
+import { parseIntegerText } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
@@ -64,7 +64,7 @@ function ProcessRecordFormInner({
   const [signOpen, setSignOpen] = useState(false);
   const options = (defs.data?.items ?? []).map((s) => ({
     value: toIdValue(s.id),
-    label: `${formatInteger(s.stepNo)} — ${s.name}`,
+    label: s.name,
   }));
   const run = async (signature: SignaturePayload) => {
     const id = parseIntegerText(stepId);

@@ -1,9 +1,9 @@
 import { DataGrid } from '@shahyar/data-grid';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useCodeLabel } from '../../../../shared/labels';
+import { formatContainerLabel, useCodeLabel } from '../../../../shared/labels';
 import { EmptyState } from '../../../../shared/list';
 import { useUnitName } from '../../../../shared/pickers';
 import type { ContainerView } from '../../api';
@@ -20,11 +20,7 @@ export function LotContainersSection({ containers }: { readonly containers: read
         field: 'no' as const,
         headerName: t('inventory.lot.containerNo'),
         cellRenderer: (p: { data?: ContainerView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.no)}
-            </span>
-          ),
+          p.data === undefined ? null : formatContainerLabel(t('inventory.stock.container'), p.data.no),
       },
       {
         field: 'qty' as const,

@@ -45,9 +45,7 @@ export function useRequisitionLineGridColumns(
   const { itemLabel, supplierLabel } = useEntityLabels({
     itemIds: rows.filter((row) => !hasText(row.itemName)).map((row) => row.itemId),
     supplierIds: rows.flatMap((row) =>
-      row.suggestedSupplierId === null || hasText(row.suggestedSupplierName)
-        ? []
-        : [row.suggestedSupplierId],
+      row.suggestedSupplierId === null || hasText(row.suggestedSupplierName) ? [] : [row.suggestedSupplierId],
     ),
   });
   return useMemo(

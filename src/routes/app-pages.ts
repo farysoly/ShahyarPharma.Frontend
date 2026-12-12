@@ -1,4 +1,3 @@
-import { parseIntegerText } from '@shahyar/lib';
 import { createRoute, lazyRouteComponent, redirect, type AnyRoute } from '@tanstack/react-router';
 
 import { loadUnitsPage, REFERENCE_PERMISSIONS } from '@shahyar/reference';
@@ -84,14 +83,7 @@ import {
 import { loadTraceabilityPage, TRACEABILITY_PERMISSIONS } from '../modules/traceability';
 import { loadGoodsReceiptsPage, RECEIVING_PERMISSIONS } from '../modules/receiving';
 import { loadAuditTrailPage, loadStatusSetsPage, WORKFLOW_PERMISSIONS } from '../modules/workflow';
-
-function integerSearchParam(search: Record<string, unknown>, key: string): number | undefined {
-  const raw = search[key];
-  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  if (typeof raw !== 'string') return undefined;
-  const parsed = parseIntegerText(raw);
-  return parsed ?? undefined;
-}
+import { integerSearchParam, isSearchFlagOn } from '../shared/ids';
 
 function appPage<T extends Record<E, unknown>, E extends string>(
   parent: AnyRoute,
@@ -167,14 +159,32 @@ export function createAppPages(parent: AnyRoute) {
     }),
     appPage(parent, '/mrp/runs', MRP_PERMISSIONS.runView, loadMrpRunsPage, 'MrpRunsPage'),
     appPage(parent, '/mrp/runs/$runId', MRP_PERMISSIONS.runView, loadMrpRunResultsPage, 'MrpRunResultsPage'),
-    appPage(parent, '/purchasing/requisitions', PURCHASING_PERMISSIONS.requisitionView, loadRequisitionsPage, 'RequisitionsPage'),
-    appPage(parent, '/purchasing/orders', PURCHASING_PERMISSIONS.orderView, loadPurchaseOrdersPage, 'PurchaseOrdersPage'),
+    appPage(parent, '/purchasing/requisitions', PURCHASING_PERMISSIONS.requisitionView, loadRequisitionsPage, 'RequisitionsPage', {
+      validateSearch: (search) => {
+        const id = integerSearchParam(search, 'id');
+        return id === undefined ? {} : { id };
+      },
+    }),
+    appPage(parent, '/purchasing/requisitions/$id', PURCHASING_PERMISSIONS.requisitionView, loadRequisitionsPage, 'RequisitionsPage', {
+      beforeLoad: ({ params }) => {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router redirect is thrown by design
+        throw redirect({ to: '/purchasing/requisitions', search: { id: params['id'] } } as never);
+      },
+    }),
+    appPage(parent, '/purchasing/orders', PURCHASING_PERMISSIONS.orderView, loadPurchaseOrdersPage, 'PurchaseOrdersPage', {
+      validateSearch: (search) => {
+        const id = integerSearchParam(search, 'id');
+        return id === undefined ? {} : { id };
+      },
+    }),
     appPage(parent, '/receiving/grns', RECEIVING_PERMISSIONS.grnView, loadGoodsReceiptsPage, 'GoodsReceiptsPage', {
       validateSearch: (search: Record<string, unknown>) => {
         const purchaseOrderId = integerSearchParam(search, 'purchaseOrderId');
-        const isNew = search['new'] === '1' ? '1' : undefined;
+        const id = integerSearchParam(search, 'id');
+        const isNew = isSearchFlagOn(search['new']) ? '1' : undefined;
         return {
           ...(purchaseOrderId === undefined ? {} : { purchaseOrderId }),
+          ...(id === undefined ? {} : { id }),
           ...(isNew === undefined ? {} : { new: isNew }),
         };
       },

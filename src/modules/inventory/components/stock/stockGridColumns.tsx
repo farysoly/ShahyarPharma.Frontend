@@ -2,7 +2,7 @@ import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatInteger, formatJalaliDate } from '@shahyar/lib';
 import { useMemo } from 'react';
 
-import { useCodeLabel } from '../../../../shared/labels';
+import { formatContainerLabel, useCodeLabel } from '../../../../shared/labels';
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { useEntityLabels, useUnitName } from '../../../../shared/pickers';
 import { StatusChip } from '../../../../shared/ui';
@@ -46,7 +46,7 @@ export function useStockGridColumns(
         valueGetter: (p: { data?: StockReportRowView | undefined }) =>
           p.data === undefined || p.data.containerNo === null
             ? emptyCell(null)
-            : formatInteger(p.data.containerNo),
+            : formatContainerLabel(t('inventory.stock.container'), p.data.containerNo),
       },
       {
         field: 'locationCode',

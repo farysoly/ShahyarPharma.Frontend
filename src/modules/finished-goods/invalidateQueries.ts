@@ -5,9 +5,11 @@ import { INVENTORY_KEY } from '../../shared/queryKeys';
 import { invalidateWorkflowHistory } from '../workflow';
 import { FINISHED_GOODS_KEY } from './queryKeys';
 
-export function invalidateFinishedGoodsQueries(queryClient: QueryClient): void {
-  void queryClient.invalidateQueries({ queryKey: FINISHED_GOODS_KEY });
-  void queryClient.invalidateQueries({ queryKey: INVENTORY_KEY });
-  void queryClient.invalidateQueries({ queryKey: PICKER_KEY });
-  void invalidateWorkflowHistory(queryClient);
+export function invalidateFinishedGoodsQueries(queryClient: QueryClient): Promise<void> {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: FINISHED_GOODS_KEY }),
+    queryClient.invalidateQueries({ queryKey: INVENTORY_KEY }),
+    queryClient.invalidateQueries({ queryKey: PICKER_KEY }),
+    invalidateWorkflowHistory(queryClient),
+  ]).then(() => undefined);
 }
