@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { ItemPicker } from '../../../shared/pickers';
 import { CreateButton } from '../../../shared/ui';
 import { useSpecs, type SpecSummaryView } from '../api';
@@ -106,7 +106,7 @@ export function SpecsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => toIdValue(r.id)}
-          loading={specs.isFetching}
+          loading={useGridLoading(specs)}
           onRowClicked={(r) => {
             setSelected(r.id);
           }}

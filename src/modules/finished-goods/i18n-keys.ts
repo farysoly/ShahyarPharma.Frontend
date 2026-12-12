@@ -24,7 +24,7 @@ export const finishedGoodsMessages = {
   'fg.exitRequests.empty.title': 'هنوز درخواست خروجی ثبت نشده',
   'fg.exitRequests.empty.text': 'برای خروج محصول، نخستین درخواست خروج را بسازید.',
   'fg.exitRequests.product': 'محصول',
-  'fg.exitRequests.qtyPackages': 'تعداد (بسته)',
+  'fg.exitRequests.qty': 'تعداد',
   'fg.exitRequests.status': 'وضعیت',
   'fg.exitRequests.note': 'یادداشت',
   'fg.exitRequests.unit': 'واحد',
@@ -44,6 +44,8 @@ export const finishedGoodsMessages = {
   'fg.delivery.shortage': 'کمبود',
   'fg.delivery.fgLot': 'لات محصول',
   'fg.delivery.expiryDate': 'انقضا',
+  'fg.delivery.expiryMissing':
+    'تاریخ انقضا ثبت نشده — این لات در ترتیب اول‌انقضا اول‌خروج حساب نمی‌شود',
   'fg.delivery.remainingShelfLife': 'باقی‌ماندهٔ عمر (روز)',
   'fg.delivery.shelfLifeTooShort': 'باقی‌ماندهٔ عمر کمتر از حداقل محصول است',
   'fg.delivery.minShelfLifeMissing': 'حداقل عمر قفسه برای محصول تعریف نشده',

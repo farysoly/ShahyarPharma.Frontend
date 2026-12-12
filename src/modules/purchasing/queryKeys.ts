@@ -1,1 +1,1 @@
-export const PURCHASING_KEY = ['purchasing'] as const;
+export { PURCHASING_KEY } from '../../shared/queryKeys';

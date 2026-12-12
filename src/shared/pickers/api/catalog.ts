@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
+import { PICKER_KEY, PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerProduct {
   readonly itemId: number;
@@ -10,7 +10,7 @@ export interface PickerProduct {
   readonly isActive: boolean;
 }
 
-const PRODUCTS_KEY = ['picker', 'products'] as const;
+const PRODUCTS_KEY = [...PICKER_KEY, 'products'] as const;
 
 /** @ui-hook */
 export function usePickerProducts(search?: string) {

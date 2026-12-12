@@ -2,7 +2,7 @@ import { DataGrid, type GridQuery } from '@shahyar/data-grid';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { useIpqcDecisions, type IpqcDecisionView } from '../api';
 import { IpqcDecisionForm } from '../components/decisions/IpqcDecisionForm';
 import { useDecisionGridColumns } from '../components/decisions/decisionGridColumns';
@@ -63,7 +63,7 @@ export function IpqcDecisionsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(row) => {
             setDecisionId(row.id);
           }}

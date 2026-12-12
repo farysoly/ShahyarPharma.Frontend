@@ -5,7 +5,7 @@ import { Alert, Button } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { useBatchSizes, type AllowedBatchSizeView } from '../../api';
 import { MASTER_DATA_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -24,6 +24,7 @@ export function BatchSizesSection({
   const sizes = useBatchSizes(productId);
   const rows = sizes.data ?? [];
   const columns = useBatchSizeGridColumns(t);
+  const gridLoading = useGridLoading(sizes);
   return (
     <section className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -82,7 +83,7 @@ export function BatchSizesSection({
             query={staticGrid(rows.length)}
             onQueryChange={() => undefined}
             rowId={(r) => toIdValue(r.id)}
-            loading={sizes.isFetching}
+            loading={gridLoading}
             onRowClicked={(r) => {
               overlay.setEditing(r);
             }}

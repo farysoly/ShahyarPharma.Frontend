@@ -3,7 +3,7 @@ import { parseIntegerText } from '@shahyar/lib';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { MpsPicker } from '../../../shared/pickers';
 import { usePlannedBatches, type PlannedBatchListItemView } from '../api';
 import { MonthYearFields } from '../components/MonthYearFields';
@@ -103,7 +103,7 @@ export function PlannedBatchesPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={batches.isFetching}
+          loading={useGridLoading(batches)}
         />
       </ListPage>
     </>

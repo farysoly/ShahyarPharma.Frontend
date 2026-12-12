@@ -23,6 +23,7 @@ export const qualityAssuranceMessages = {
   'qa.deviations.allowMinor': 'اجازهٔ آزادسازی با انحراف جزئی باز',
   'qa.deviations.dueDateMissing': 'مهلت طبقه تعریف نشده',
   'qa.deviations.fromIpqc': 'ساخت انحراف از کنترل حین تولید',
+  'qa.deviations.pendingEmpty': 'مورد IPQC بدون انحراف وجود ندارد.',
   'qa.deviations.seriesMissing':
     'شمارندهٔ انحراف تعریف نشده است. از منوی اطلاعات پایه و تنظیمات، شمارندهٔ سندها را باز کنید.',
   'qa.ref.batch': 'بچ برنامه‌ریزی',

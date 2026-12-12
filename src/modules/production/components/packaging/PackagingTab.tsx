@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import {
   usePackaging,
   useSavePackaging,
+  useYieldPreview,
   type PackagingPrintedItemView,
   type PackagingView,
 } from '../../api';
@@ -18,6 +19,7 @@ import { CHANGE_REASON_MIN_LENGTH, emptyToNull } from '../../formText';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
 import { CountField } from './CountField';
 import { countFieldError } from './countFieldError';
+import { PackagingYieldPreview } from './PackagingYieldPreview';
 import { PrintedItemsEditor } from './PrintedItemsEditor';
 
 export function PackagingTab({ batchId }: { readonly batchId: number }) {
@@ -49,6 +51,23 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
   const carton = parseCountInteger(cartonCount, MAX_COUNT_VALUE);
   const master = parseCountInteger(masterCount, MAX_COUNT_VALUE);
   const loose = parseCountInteger(looseUnits, MAX_COUNT_VALUE);
+  const preview = useYieldPreview(batchId, {
+    primaryCount: primary,
+    cartonCount: carton,
+    masterCount: master,
+    looseUnits: loose,
+  });
+  const perPrimary = preview.data?.perPrimary;
+  const completeCountHint = t('production.packaging.primaryHint');
+  const looseHint =
+    perPrimary === undefined
+      ? undefined
+      : perPrimary === null
+        ? t('production.packaging.looseHintNoPerPrimary')
+        : t('production.packaging.looseHint', {
+            n: formatInteger(perPrimary),
+            fraction: `${formatInteger(1)}/${formatInteger(perPrimary)}`,
+          });
   const canSave =
     primary !== null &&
     carton !== null &&
@@ -75,6 +94,7 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
         value={primaryCount}
         onChange={setPrimaryCount}
         error={primaryError}
+        hint={completeCountHint}
       />
       <CountField
         id="prd-pk-cart"
@@ -82,6 +102,7 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
         value={cartonCount}
         onChange={setCartonCount}
         error={cartonError}
+        hint={completeCountHint}
       />
       <CountField
         id="prd-pk-mst"
@@ -89,6 +110,7 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
         value={masterCount}
         onChange={setMasterCount}
         error={masterError}
+        hint={completeCountHint}
       />
       <CountField
         id="prd-pk-loose"
@@ -96,7 +118,9 @@ function PackagingTabInner({ batchId, data }: { readonly batchId: number; readon
         value={looseUnits}
         onChange={setLooseUnits}
         error={looseError}
+        hint={looseHint}
       />
+      <PackagingYieldPreview data={preview.data} isError={preview.isError} error={preview.error} />
       <PrintedItemsEditor
         items={printedItems}
         hasPrintedMismatch={data.hasPrintedMismatch}

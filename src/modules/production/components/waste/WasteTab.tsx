@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
 import { useCodeLabel } from '../../../../shared/labels';
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { useUnitName } from '../../../../shared/pickers';
 import { useCreateWaste, useProcessRecords, useWaste, type WasteRecordView } from '../../api';
 import { emptyToNull } from '../../formText';
@@ -21,6 +21,7 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
   const { t } = useTranslation();
   const { label } = useCodeLabel();
   const waste = useWaste(batchId);
+  const gridLoading = useGridLoading(waste);
   const records = useProcessRecords(batchId);
   const create = useCreateWaste();
   const [stepId, setStepId] = useState('');
@@ -84,7 +85,7 @@ export function WasteTab({ batchId }: { readonly batchId: number }) {
           query={staticGrid(rows.length)}
           onQueryChange={() => undefined}
           rowId={(r) => String(r.id)}
-          loading={waste.isFetching}
+          loading={gridLoading}
         />
       )}
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">

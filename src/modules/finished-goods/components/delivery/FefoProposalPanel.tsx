@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { toIdValue } from '../../../../shared/ids';
 import { entityLabel } from '../../../../shared/labels';
 import type { AllocateDeliveryNoteResult } from '../../api';
+import { MissingExpiryBadge } from './MissingExpiryBadge';
 
 export function FefoProposalPanel({ proposal }: { readonly proposal: AllocateDeliveryNoteResult }) {
   const { t } = useTranslation();
@@ -40,20 +41,26 @@ export function FefoProposalPanel({ proposal }: { readonly proposal: AllocateDel
             )}
           </div>
           <ul className="grid gap-1">
-            {line.proposed.map((item) => (
-              <li
-                key={`${toIdValue(item.fgLotId)}-${toIdValue(item.fefoOrder)}`}
-                className="flex flex-wrap gap-2"
-              >
-                <span dir="ltr" className="font-mono">
-                  {line.candidates.find((c) => c.fgLotId === item.fgLotId)?.fgLotNumber}
-                </span>
-                <span>{formatDecimal(item.qty)}</span>
-                <span dir="ltr" className="font-mono">
-                  {formatInteger(item.fefoOrder)}
-                </span>
-              </li>
-            ))}
+            {line.proposed.map((item) => {
+              const candidate = line.candidates.find((c) => c.fgLotId === item.fgLotId);
+              return (
+                <li
+                  key={`${toIdValue(item.fgLotId)}-${toIdValue(item.fefoOrder)}`}
+                  className="flex flex-wrap gap-2"
+                >
+                  <span dir="ltr" className="font-mono">
+                    {candidate?.fgLotNumber}
+                  </span>
+                  <span>{formatDecimal(item.qty)}</span>
+                  <span dir="ltr" className="font-mono">
+                    {formatInteger(item.fefoOrder)}
+                  </span>
+                  {candidate !== undefined && candidate.expiryDate === null ? (
+                    <MissingExpiryBadge />
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
           <ul className="grid gap-1">
             {line.candidates.map((item) => (
@@ -64,7 +71,11 @@ export function FefoProposalPanel({ proposal }: { readonly proposal: AllocateDel
                 <span dir="ltr" className="font-mono">
                   {item.fgLotNumber}
                 </span>
-                <span>{formatJalaliDate(item.expiryDate)}</span>
+                {item.expiryDate === null ? (
+                  <MissingExpiryBadge />
+                ) : (
+                  <span>{formatJalaliDate(item.expiryDate)}</span>
+                )}
                 <span>
                   {t('fg.delivery.availableQty')}: {formatDecimal(item.availableQty)}
                 </span>

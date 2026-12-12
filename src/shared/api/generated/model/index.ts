@@ -236,6 +236,7 @@ export * from './productDetailView';
 export * from './productionBatchSummaryView';
 export * from './productionBatchView';
 export * from './productionGetWasteReportParams';
+export * from './productionGetYieldPreviewParams';
 export * from './productionListBatchesParams';
 export * from './productionListProcessDefinitionsParams';
 export * from './productSummaryView';

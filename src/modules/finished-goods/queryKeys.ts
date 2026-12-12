@@ -1,1 +1,1 @@
-export const FINISHED_GOODS_KEY = ['finished-goods'] as const;
+export { FINISHED_GOODS_KEY } from '../../shared/queryKeys';

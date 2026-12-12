@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_KEY, withQuery, type Paged } from '../query';
 
 export interface PickerFgLot {
   readonly id: number;
@@ -11,7 +11,7 @@ export interface PickerFgLot {
   readonly expiryDate: string | null;
 }
 
-const FG_LOTS_KEY = ['picker', 'fg-lots'] as const;
+const FG_LOTS_KEY = [...PICKER_KEY, 'fg-lots'] as const;
 
 /** @ui-hook */
 export function usePickerFgLots(args: { search?: string; productId?: number }) {

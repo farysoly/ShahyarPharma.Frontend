@@ -9,7 +9,7 @@ const PLANNED_BATCH_REF = 'Planning.PlannedBatch';
 function oosRefCaption(oos: OosView, label: (kind: CodeLabelKind, code: string) => string): string {
   const lot = oos.lotId > 0 ? (oos.lotNumber?.trim() ?? '') : '';
   const number = lot !== '' ? lot : oos.refNumber;
-  return formatRefKind(label('refKind', oos.refType), oos.refId, number);
+  return formatRefKind(label('refKind', oos.refType), number);
 }
 
 /** Lot number for lot OOS; for a batch-level OOS (no lot) the batch reference (link optional). */

@@ -3,6 +3,7 @@ import { formatDecimal } from '@shahyar/lib';
 import { useLookupLabels } from '@shahyar/reference';
 import { useMemo } from 'react';
 
+import { formatTestLabel } from '../../../../shared/labels';
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import { useUnitName } from '../../../../shared/pickers';
 import type { SpecTestView } from '../../api';
@@ -15,12 +16,7 @@ export function useSpecTestGridColumns(t: (k: string) => string): ColDef<SpecTes
       {
         colId: 'test',
         headerName: t('masterData.specTest.test'),
-        valueGetter: (p: { data?: SpecTestView | undefined }) => {
-          const code = p.data?.testCode;
-          if (code === undefined || code === '') return '—';
-          const label = testLabel(code);
-          return label === code ? code : `${code} — ${label}`;
-        },
+        valueGetter: (p: { data?: SpecTestView | undefined }) => formatTestLabel(p.data?.testCode, testLabel),
       },
       {
         colId: 'minValue',

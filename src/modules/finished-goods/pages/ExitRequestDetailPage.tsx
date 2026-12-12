@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
 import { entityLabel } from '../../../shared/labels';
-import { useEntityLabels } from '../../../shared/pickers';
+import { useEntityLabels, useUnitName } from '../../../shared/pickers';
 import { BackToListLink, showSuccessToast, StatusChip } from '../../../shared/ui';
 import { useCreateDeliveryNote, useDeliveryNotes, useExitRequest } from '../api';
 import { EditExitRequestDialog } from '../components/exit/EditExitRequestDialog';
@@ -27,6 +27,7 @@ export function ExitRequestDetailPage() {
   const { itemLabel } = useEntityLabels({
     itemIds: (detail.data?.lines ?? []).map((line) => line.productId),
   });
+  const { nameById } = useUnitName();
   if (id === null) return <p>{t('app.notFound')}</p>;
   const data = detail.data;
   return (
@@ -76,7 +77,10 @@ export function ExitRequestDetailPage() {
                     : entityLabel(line.productName)}
                   <span>
                     {' '}
-                    · {t('fg.exitRequests.qtyPackages')}: {formatDecimal(line.qty)}
+                    · {t('fg.exitRequests.qty')}: {formatDecimal(line.qty)}
+                    {line.unitId === null || nameById(line.unitId) === ''
+                      ? null
+                      : ` ${nameById(line.unitId)}`}
                   </span>
                   <span>
                     {' '}

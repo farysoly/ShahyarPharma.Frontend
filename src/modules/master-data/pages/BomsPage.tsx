@@ -5,7 +5,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
-import { FilterBar, ListPage, SearchField, useListQueryState, useListSearch } from '../../../shared/list';
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  useGridLoading,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { useBom, useBoms, type BomSummaryView } from '../api';
 import { BomFormDialog } from '../components/boms/BomFormDialog';
@@ -91,7 +98,7 @@ export function BomsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={boms.isFetching}
+          loading={useGridLoading(boms)}
           onRowClicked={(b) => {
             void navigate({ to: '/master-data/boms/$bomId', params: { bomId: toIdValue(b.id) } });
           }}

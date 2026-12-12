@@ -11,6 +11,7 @@ import { FgLotPicker } from '../../../../shared/pickers';
 import type { FgAllocationCandidateView } from '../../api';
 import { FINISHED_GOODS_PERMISSIONS } from '../../permissions';
 import type { DnLineDraft } from './dnLineDraft';
+import { MissingExpiryBadge } from './MissingExpiryBadge';
 
 export function DeliveryNoteLineFields({
   draft,
@@ -41,6 +42,11 @@ export function DeliveryNoteLineFields({
           .map((c) => ({ id: c.fgLotId, expiryDate: c.expiryDate }));
   const isNonFefo = candidates !== undefined && skippedEarlierLot(eligible, selectedLotIds);
   const showReason = isNonFefo || forceReason || draft.nonFefoReasonCode.trim() !== '';
+  const selectedLotId = parseIntegerText(draft.fgLotId);
+  const selectedCandidate =
+    candidates === undefined || selectedLotId === null
+      ? undefined
+      : candidates.find((c) => c.fgLotId === selectedLotId);
   return (
     <div className="grid gap-2 rounded-md border border-border p-3">
       {candidates === undefined ? (
@@ -51,6 +57,9 @@ export function DeliveryNoteLineFields({
           {t('fg.delivery.removeLine')}
         </Button>
       </div>
+      {selectedCandidate !== undefined && selectedCandidate.expiryDate === null ? (
+        <MissingExpiryBadge />
+      ) : null}
       <FgLotPicker
         id={`dn-lot-${toIdValue(draft.exitRequestLineId)}-${toIdValue(index)}`}
         label={t('fg.delivery.fgLot')}

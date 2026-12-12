@@ -35,6 +35,7 @@ import type {
   DeactivateTransitionRequest,
 } from './types';
 import { workflowIfMatch } from '../http-helpers';
+import { invalidateWorkflowQueries } from '../invalidateQueries';
 import { WORKFLOW_HISTORY_KEY, WORKFLOW_KEY } from '../queryKeys';
 
 /** @api-hook workflow_listStatusSets */
@@ -59,7 +60,7 @@ export function useStatusSet(id: number | null, enabled = true) {
 
 function useInvalidateWorkflow() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: WORKFLOW_KEY });
+  return () => invalidateWorkflowQueries(queryClient);
 }
 
 /** @api-hook workflow_createStatusSet */

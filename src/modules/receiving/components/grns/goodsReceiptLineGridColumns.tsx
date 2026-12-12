@@ -24,14 +24,12 @@ export function useGoodsReceiptLineGridColumns(
           p.data === undefined ? emptyCell(null) : formatInteger(p.data.lineNo),
       },
       {
-        field: 'poLineId',
+        field: 'poLineNo',
         headerName: t('receiving.grn.poLine'),
-        cellRenderer: (p: { data?: GoodsReceiptLineView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {formatInteger(p.data.poLineId)}
-            </span>
-          ),
+        valueFormatter: (p: { data?: GoodsReceiptLineView | undefined }) =>
+          p.data === undefined || p.data.poLineNo == null
+            ? emptyCell(null)
+            : `${t('picker.line')} ${formatInteger(p.data.poLineNo)}`,
       },
       {
         colId: 'item',

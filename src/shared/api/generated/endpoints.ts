@@ -172,6 +172,7 @@ import type {
   ProductDetailView,
   ProductionBatchView,
   ProductionGetWasteReportParams,
+  ProductionGetYieldPreviewParams,
   ProductionListBatchesParams,
   ProductionListProcessDefinitionsParams,
   PurchaseOrderDetailView,
@@ -2299,6 +2300,36 @@ export const getProductionGetYieldUrl = (id: number,) => {
 export const productionGetYield = async (id: number, options?: Parameters<typeof http>[1]): Promise<YieldView> => {
 
   return http<YieldView>(getProductionGetYieldUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getProductionGetYieldPreviewUrl = (id: number,
+    params?: ProductionGetYieldPreviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/production/batches/${id}/yield-preview?${stringifiedParams}` : `/v1/production/batches/${id}/yield-preview`
+}
+
+export const productionGetYieldPreview = async (id: number,
+    params?: ProductionGetYieldPreviewParams, options?: Parameters<typeof http>[1]): Promise<YieldView> => {
+
+  return http<YieldView>(getProductionGetYieldPreviewUrl(id,params),
   {
     ...options,
     method: 'GET'

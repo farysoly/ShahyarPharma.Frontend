@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ChangeReasonField } from '../../../shared/form';
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { useOutcomeEffects, useSetOutcomeEffectActive, type IpqcOutcomeEffectView } from '../api';
 import { OutcomeEffectFormDialog } from '../components/effects/OutcomeEffectFormDialog';
@@ -74,7 +74,7 @@ export function OutcomeEffectsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={listQuery.isFetching}
+          loading={useGridLoading(listQuery)}
           onRowClicked={(row) => {
             setSelected(row);
           }}

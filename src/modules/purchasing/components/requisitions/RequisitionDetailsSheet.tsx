@@ -48,28 +48,32 @@ export function RequisitionDetailsSheet({
             <div className="grid gap-4">
               <RequisitionDetailsFields requisition={data} />
               <div className="flex flex-wrap gap-2">
-                <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setEditing(true);
-                    }}
-                  >
-                    {t('app.edit')}
-                  </Button>
-                </Can>
-                <Can permission={PURCHASING_PERMISSIONS.orderManage}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setToOrder(true);
-                    }}
-                  >
-                    {t('purchasing.requisition.toOrder')}
-                  </Button>
-                </Can>
+                {data.isEditable && (
+                  <Can permission={PURCHASING_PERMISSIONS.requisitionManage}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditing(true);
+                      }}
+                    >
+                      {t('app.edit')}
+                    </Button>
+                  </Can>
+                )}
+                {data.isConvertible && (
+                  <Can permission={PURCHASING_PERMISSIONS.orderManage}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setToOrder(true);
+                      }}
+                    >
+                      {t('purchasing.requisition.toOrder')}
+                    </Button>
+                  </Can>
+                )}
               </div>
               <RequisitionLinesView requisition={data} />
               <RequisitionStatusActions

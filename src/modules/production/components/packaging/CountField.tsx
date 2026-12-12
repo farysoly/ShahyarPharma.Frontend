@@ -7,15 +7,17 @@ export function CountField({
   value,
   onChange,
   error,
+  hint,
 }: {
   readonly id: string;
   readonly label: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly error: string | undefined;
+  readonly hint?: string | undefined;
 }) {
   return (
-    <FormField id={id} label={label} error={error}>
+    <FormField id={id} label={label} error={error} hint={hint}>
       <Input
         id={id}
         inputMode="numeric"

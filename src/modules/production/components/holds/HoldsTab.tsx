@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../../shared/labels';
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { StatusChip } from '../../../../shared/ui';
 import { useHolds, type HoldView, type IntegrityView } from '../../api';
 import { PRODUCTION_PERMISSIONS } from '../../permissions';
@@ -28,6 +28,7 @@ export function HoldsTab({
   const { label } = useCodeLabel();
   const canManage = useCan(PRODUCTION_PERMISSIONS.holdManage);
   const holds = useHolds(batchId);
+  const gridLoading = useGridLoading(holds);
   const [placing, setPlacing] = useState(false);
   const [release, setRelease] = useState<HoldView | null>(null);
   const rows = holds.data ?? [];
@@ -119,7 +120,7 @@ export function HoldsTab({
           query={staticGrid(rows.length)}
           onQueryChange={() => undefined}
           rowId={(r) => String(r.id)}
-          loading={holds.isFetching}
+          loading={gridLoading}
         />
       )}
       <PlaceHoldDialog

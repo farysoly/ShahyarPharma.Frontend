@@ -10,6 +10,7 @@ import {
   ListPage,
   SearchField,
   StatusFilter,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -108,7 +109,7 @@ export function MpsListPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(row) => {
             void navigate({ to: '/planning/mps/$mpsId', params: { mpsId: toIdValue(row.id) } });
           }}

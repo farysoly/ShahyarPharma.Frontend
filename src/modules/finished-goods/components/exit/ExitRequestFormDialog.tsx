@@ -95,7 +95,7 @@ export function ExitRequestFormDialog({
             />
             <DecimalField
               id={`er-qty-${toIdValue(index)}`}
-              label={t('fg.exitRequests.qtyPackages')}
+              label={t('fg.exitRequests.qty')}
               kind="quantity"
               required
               value={line.qty}

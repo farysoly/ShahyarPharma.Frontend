@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../shared/labels';
-import { FilterBar, ListPage, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import {
   useActivateLookupItem,
@@ -149,7 +149,7 @@ export function LookupsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => r.code}
-          loading={lookup.isFetching}
+          loading={useGridLoading(lookup)}
           onRowClicked={(r) => {
             if (readOnly || r.id === null) return;
             setCreating(false);

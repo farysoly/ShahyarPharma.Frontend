@@ -3,7 +3,7 @@ import { parseIntegerText } from '@shahyar/lib';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { LotPicker } from '../../../shared/pickers';
 import { useOosList, type OosView } from '../api';
 import { OosDetailsSheet } from '../components/oos/OosDetailsSheet';
@@ -78,7 +78,7 @@ export function OosListPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             setSelectedId(r.id);
           }}

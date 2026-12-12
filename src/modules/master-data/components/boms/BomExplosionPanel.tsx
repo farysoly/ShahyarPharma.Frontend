@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../../shared/ids';
 import { entityLabel } from '../../../../shared/labels';
+import { useGridLoading } from '../../../../shared/list';
 import { useBomExplosion, type BomDetailView, type BomExplosionNodeView } from '../../api';
 import { isMasked } from '../../masked';
 import { staticGrid } from '../../staticGrid';
@@ -25,6 +26,7 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
   const enabled = hasLines && submitted !== '';
   const explosion = useBomExplosion(bom.id, { batchSize: submitted }, enabled);
   const columns = useExplosionGridColumns(t);
+  const gridLoading = useGridLoading(explosion);
   const rows = useMemo(
     () => (explosion.data === undefined ? [] : flattenExplosion(explosion.data.root)),
     [explosion.data],
@@ -68,7 +70,7 @@ export function BomExplosionPanel({ bom }: { readonly bom: BomDetailView }) {
             rowId={(r) =>
               `${toIdValue(r.level)}:${toIdValue(r.itemId)}:${typeof r.bomLineId === 'number' ? toIdValue(r.bomLineId) : 'root'}:${r.lineQuantity ?? ''}`
             }
-            loading={explosion.isFetching}
+            loading={gridLoading}
           />
         </div>
       )}

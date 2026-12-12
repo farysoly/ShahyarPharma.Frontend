@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { INVENTORY_PERMISSIONS } from '../../inventory';
 import { useQcQueue, type QcQueueItemView } from '../api';
 import { useQcQueueGridColumns } from '../components/queue/qcQueueGridColumns';
@@ -49,7 +49,7 @@ export function QcQueuePage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.lotId)}
-          loading={queue.isFetching}
+          loading={useGridLoading(queue)}
           onRowClicked={(r) => {
             void navigate({
               to: '/quality-control/lots/$lotId',

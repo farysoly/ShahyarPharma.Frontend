@@ -126,7 +126,7 @@ export const workflowLabelMessagesFa: Readonly<Record<string, string>> = {
   'transition.WIP_TO_PACK': 'شروع بسته‌بندی',
   'signMeaning.AUTHOR': 'تهیه‌کننده',
   'signMeaning.REVIEW': 'بازبینی',
-  'signMeaning.VERIFY': 'تصدیق',
+  'signMeaning.VERIFY': 'تأیید صحت',
   'signMeaning.APPROVE': 'تأیید',
   'signMeaning.RELEASE': 'آزادسازی',
   'signMeaning.REJECT': 'رد',

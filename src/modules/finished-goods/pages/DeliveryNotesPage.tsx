@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { useDeliveryNotes, type DeliveryNoteListItem } from '../api';
 import { useDeliveryNoteGridColumns } from '../components/delivery/deliveryNoteGridColumns';
 import { DELIVERY_NOTE_ENTITY, FINISHED_GOODS_PERMISSIONS } from '../permissions';
@@ -71,7 +71,7 @@ export function DeliveryNotesPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             void navigate({
               to: '/finished-goods/delivery-notes/$deliveryNoteId',

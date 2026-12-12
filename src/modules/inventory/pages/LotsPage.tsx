@@ -9,6 +9,7 @@ import {
   ListPage,
   SearchField,
   StatusFilter,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -98,7 +99,7 @@ export function LotsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             void navigate({ to: '/inventory/lots/$lotId', params: { lotId: String(r.id) } } as never);
           }}

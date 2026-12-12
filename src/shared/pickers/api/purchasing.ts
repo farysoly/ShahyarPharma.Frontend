@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQueries, useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_KEY, withQuery, type Paged } from '../query';
 
 export interface PickerPurchaseOrder {
   readonly id: number;
@@ -26,7 +26,7 @@ export interface PickerPurchaseOrderDetail extends PickerPurchaseOrder {
   readonly lines: readonly PickerPurchaseOrderLine[];
 }
 
-const ORDERS_KEY = ['picker', 'orders'] as const;
+const ORDERS_KEY = [...PICKER_KEY, 'orders'] as const;
 
 function fetchPurchaseOrder(id: number, signal: AbortSignal) {
   return http<PickerPurchaseOrderDetail>(`/v1/purchasing/orders/${String(id)}`, { signal });

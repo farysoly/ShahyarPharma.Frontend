@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
 import { entityLabel } from '../../../shared/labels';
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { ItemPicker, MANUFACTURED_ITEM_TYPE_CODES, PURCHASABLE_TYPE_CODES } from '../../../shared/pickers';
 import { CreateButton } from '../../../shared/ui';
 import { useApprovedSources, useSuppliers, type ApprovedSourceView } from '../api';
@@ -132,7 +132,7 @@ export function ApprovedSourcesPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => toIdValue(r.id)}
-          loading={sources.isFetching}
+          loading={useGridLoading(sources)}
           onRowClicked={(r) => {
             setSelected(r.id);
           }}

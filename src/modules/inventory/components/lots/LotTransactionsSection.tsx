@@ -4,7 +4,7 @@ import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { useLotTransactions, type StockTransactionView } from '../../api';
 import { useLotTransactionGridColumns } from './lotTransactionGridColumns';
 
@@ -17,6 +17,7 @@ export function LotTransactionsSection({ lotId }: { readonly lotId: number }) {
     ...(query.sort === undefined ? {} : { sort: query.sort }),
   });
   const columns = useLotTransactionGridColumns(t);
+  const gridLoading = useGridLoading(tx);
   return (
     <section className="grid gap-2">
       <h3 className="font-semibold">{t('inventory.lot.transactions')}</h3>
@@ -31,7 +32,7 @@ export function LotTransactionsSection({ lotId }: { readonly lotId: number }) {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={tx.isFetching}
+          loading={gridLoading}
         />
       )}
     </section>

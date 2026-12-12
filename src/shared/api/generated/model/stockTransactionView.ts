@@ -21,4 +21,6 @@ export interface StockTransactionView {
   occurredAtUtc: string;
   /** @nullable */
   reason: string | null;
+  /** @nullable */
+  refNumber?: string | null;
 }

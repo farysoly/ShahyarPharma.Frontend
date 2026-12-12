@@ -42,7 +42,7 @@ export function useLotTransactionGridColumns(t: (k: string) => string): ColDef<S
         colId: 'ref',
         headerName: t('inventory.lot.txRef'),
         cellRenderer: (p: { data?: StockTransactionView | undefined }) =>
-          p.data === undefined ? null : formatRefKind(label('refKind', p.data.refType), p.data.refId),
+          p.data === undefined ? null : formatRefKind(label('refKind', p.data.refType), p.data.refNumber),
       },
       {
         field: 'occurredAtUtc',

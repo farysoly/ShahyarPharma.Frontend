@@ -61,7 +61,7 @@ export function DeviationDetailPage() {
               </div>
               <div className="grid grid-cols-[9rem_1fr] gap-2">
                 <dt>{t('qa.deviations.ref')}</dt>
-                <dd>{formatRefKind(label('refKind', data.refType), data.refId, data.refNumber)}</dd>
+                <dd>{formatRefKind(label('refKind', data.refType), data.refNumber)}</dd>
               </div>
               <div className="grid grid-cols-[9rem_1fr] gap-2">
                 <dt>{t('qa.deviations.dueDate')}</dt>

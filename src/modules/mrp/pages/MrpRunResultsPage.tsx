@@ -8,6 +8,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useGridLoading } from '../../../shared/list';
 import { ItemPicker } from '../../../shared/pickers';
 import { BackToListLink, StatusChip } from '../../../shared/ui';
 import { PURCHASING_PERMISSIONS, useCreateRequisitionFromMrp } from '../../purchasing';
@@ -108,7 +109,7 @@ export function MrpRunResultsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={results.isFetching}
+          loading={useGridLoading(results)}
           toolbar={
             <>
               <div className="w-36">

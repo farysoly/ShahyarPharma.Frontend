@@ -103,7 +103,7 @@ export function EditExitRequestDialog({
             />
             <DecimalField
               id={`er-edit-qty-${toIdValue(index)}`}
-              label={t('fg.exitRequests.qtyPackages')}
+              label={t('fg.exitRequests.qty')}
               kind="quantity"
               required
               value={line.qty}

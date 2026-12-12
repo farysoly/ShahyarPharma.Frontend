@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { APPROVED_SOURCE_STATUS_CODE } from '../approvedSourceStatusCode';
-import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
+import { PICKER_KEY, PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerApprovedSource {
   readonly id: number;
@@ -12,7 +12,7 @@ export interface PickerApprovedSource {
   readonly statusCode: string;
 }
 
-const ASL_KEY = ['picker', 'approved-sources'] as const;
+const ASL_KEY = [...PICKER_KEY, 'approved-sources'] as const;
 
 function fetchApprovedSources(itemId: number, signal: AbortSignal) {
   return http<Paged<PickerApprovedSource>>(

@@ -2,7 +2,7 @@
 export const referenceLabelMessagesFa: Readonly<Record<string, string>> = {
   'itemType.RAW': 'ماده اولیه',
   'itemType.PKP': 'بسته‌بندی اولیه',
-  'itemType.PKS': 'مادهٔ بسته‌بندی',
+  'itemType.PKS': 'بسته‌بندی ثانویه',
   'itemType.FILL': 'فیل',
   'itemType.GEL': 'ژل',
   'itemType.BULK': 'بالک',
@@ -78,7 +78,7 @@ export const referenceLabelMessagesFa: Readonly<Record<string, string>> = {
   'series.DEV': 'انحراف',
   'lookup.RAW': 'ماده اولیه',
   'lookup.PKP': 'بسته‌بندی اولیه',
-  'lookup.PKS': 'مادهٔ بسته‌بندی',
+  'lookup.PKS': 'بسته‌بندی ثانویه',
   'lookup.FILL': 'فیل',
   'lookup.GEL': 'ژل',
   'lookup.BULK': 'بالک',

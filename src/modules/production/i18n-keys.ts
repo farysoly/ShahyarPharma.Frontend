@@ -93,6 +93,14 @@ export const productionMessages = {
   'production.packaging.carton': 'کارتن',
   'production.packaging.master': 'کارتن مادر',
   'production.packaging.loose': 'واحد آزاد',
+  'production.packaging.primaryHint': 'تعداد بسته‌های اولیهٔ کامل',
+  'production.packaging.looseHint':
+    'عدد تکی (مثلاً کپسول). هر بستهٔ اولیه شامل {{n}} واحد است؛ هر واحد آزاد {{fraction}} بستهٔ اولیه حساب می‌شود.',
+  'production.packaging.looseHintNoPerPrimary':
+    'تعداد واحد در هر بستهٔ اولیه برای این محصول تعریف نشده است.',
+  'production.packaging.yieldPreview': 'پیش‌نمایش',
+  'production.packaging.yieldPreview.actual': 'واقعی محاسبه‌شده: {{actual}} از {{theoretical}} ({{pct}}٪)',
+  'production.packaging.theoreticalIsPrimaryPack': 'اندازهٔ بچ بر حسب بستهٔ اولیه است',
   'production.packaging.integerOnly': 'فقط عدد صحیح وارد کنید.',
   'production.packaging.countTooLarge': 'عدد خیلی بزرگ است',
   'production.packaging.printed': 'تطبیق اقلام چاپی',

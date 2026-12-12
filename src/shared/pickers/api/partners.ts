@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQueries, useQuery } from '@tanstack/react-query';
 
-import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
+import { PICKER_KEY, PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerPartner {
   readonly id: number;
@@ -10,8 +10,8 @@ export interface PickerPartner {
   readonly isActive: boolean;
 }
 
-const SUPPLIERS_KEY = ['picker', 'suppliers'] as const;
-const CUSTOMERS_KEY = ['picker', 'customers'] as const;
+const SUPPLIERS_KEY = [...PICKER_KEY, 'suppliers'] as const;
+const CUSTOMERS_KEY = [...PICKER_KEY, 'customers'] as const;
 
 function fetchSupplier(id: number, signal: AbortSignal) {
   return http<PickerPartner>(`/v1/master-data/suppliers/${String(id)}`, { signal });

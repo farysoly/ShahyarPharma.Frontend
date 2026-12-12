@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { mrpIfMatch } from '../http-helpers';
+import { invalidateMrpQueries } from '../invalidateQueries';
+import { MRP_KEY } from '../queryKeys';
 import { executeMrpRun, getMrpRun, getMrpRunResults, listMrpRuns, transitionMrpRun } from './clients';
 import type {
   ExecuteMrpRunRequest,
@@ -9,11 +11,9 @@ import type {
   TransitionMrpRunRequest,
 } from './types';
 
-const MRP_KEY = ['mrp'] as const;
-
 function useInvalidateMrp() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: MRP_KEY });
+  return () => invalidateMrpQueries(queryClient);
 }
 
 /** @api-hook mrp_listMrpRuns */

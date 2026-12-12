@@ -3,6 +3,9 @@ export interface Paged<T> {
   readonly total: number;
 }
 
+/** Prefix for all picker query keys so module invalidation can drop the cache. */
+export const PICKER_KEY = ['picker'] as const;
+
 /** Reference pickers (units, items, products, counterparties): five minutes. */
 export const PICKER_STALE_MS = 5 * 60_000;
 

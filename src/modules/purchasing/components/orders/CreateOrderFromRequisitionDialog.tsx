@@ -120,7 +120,7 @@ export function CreateOrderFromRequisitionDialog({
               {t('app.cancel')}
             </Button>
             <Button type="submit" disabled={create.isPending || supplier === null}>
-              {t('purchasing.orders.create')}
+              {t('purchasing.fromRequisition.submit')}
             </Button>
           </div>
         </form>

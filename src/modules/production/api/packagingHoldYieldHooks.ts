@@ -1,9 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDebouncedValue } from '@shahyar/hooks';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { productionIfMatch } from '../http-helpers';
 import {
   getPackaging,
   getYield,
+  getYieldPreview,
   getYieldSettings,
   listHolds,
   placeHold,
@@ -47,6 +49,52 @@ export function useYield(batchId: number | null) {
     queryKey: [...PRODUCTION_BATCHES_KEY, 'yield', batchId],
     queryFn: ({ signal }) => getYield(batchId ?? 0, { signal }),
     enabled: batchId !== null,
+  });
+}
+
+/** @api-hook production_getYieldPreview */
+export function useYieldPreview(
+  batchId: number | null,
+  counts: {
+    readonly primaryCount: number | null;
+    readonly cartonCount: number | null;
+    readonly masterCount: number | null;
+    readonly looseUnits: number | null;
+  },
+) {
+  const primaryCount = useDebouncedValue(counts.primaryCount);
+  const cartonCount = useDebouncedValue(counts.cartonCount);
+  const masterCount = useDebouncedValue(counts.masterCount);
+  const looseUnits = useDebouncedValue(counts.looseUnits);
+  const enabled =
+    batchId !== null &&
+    primaryCount !== null &&
+    cartonCount !== null &&
+    masterCount !== null &&
+    looseUnits !== null;
+  return useQuery({
+    queryKey: [
+      ...PRODUCTION_BATCHES_KEY,
+      'yield-preview',
+      batchId,
+      primaryCount,
+      cartonCount,
+      masterCount,
+      looseUnits,
+    ],
+    queryFn: ({ signal }) =>
+      getYieldPreview(
+        batchId ?? 0,
+        {
+          primaryCount: primaryCount ?? 0,
+          cartonCount: cartonCount ?? 0,
+          masterCount: masterCount ?? 0,
+          looseUnits: looseUnits ?? 0,
+        },
+        { signal },
+      ),
+    enabled,
+    placeholderData: keepPreviousData,
   });
 }
 

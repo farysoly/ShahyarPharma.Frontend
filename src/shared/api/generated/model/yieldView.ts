@@ -38,4 +38,7 @@ export interface YieldView {
   warnings: string[];
   /** @nullable */
   unitId: number | null;
+  /** @nullable */
+  perPrimary?: number | null;
+  theoreticalIsPrimaryPack?: boolean;
 }

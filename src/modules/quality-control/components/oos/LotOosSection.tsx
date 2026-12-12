@@ -4,6 +4,7 @@ import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useGridLoading } from '../../../../shared/list';
 import { useOosList, type OosView } from '../../api';
 import { staticGrid } from '../../staticGrid';
 import { OosDetailsSheet } from './OosDetailsSheet';
@@ -26,7 +27,7 @@ export function LotOosSection({ lotId }: { readonly lotId: number }) {
         query={staticGrid(list.data?.total ?? items.length)}
         onQueryChange={() => undefined}
         rowId={(r) => String(r.id)}
-        loading={list.isFetching}
+        loading={useGridLoading(list)}
         onRowClicked={(r) => {
           setSelectedId(r.id);
         }}

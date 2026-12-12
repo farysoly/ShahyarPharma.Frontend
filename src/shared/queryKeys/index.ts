@@ -1,0 +1,9 @@
+export {
+  INVENTORY_KEY,
+  PRODUCTION_KEY,
+  FINISHED_GOODS_KEY,
+  PURCHASING_KEY,
+  RECEIVING_KEY,
+  MRP_KEY,
+  PLANNING_KEY,
+} from './moduleRootKeys';

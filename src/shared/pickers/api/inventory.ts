@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_KEY, withQuery, type Paged } from '../query';
 
 export interface PickerLot {
   readonly id: number;
@@ -25,9 +25,9 @@ export interface PickerLocation {
   readonly name: string;
 }
 
-const LOTS_KEY = ['picker', 'lots'] as const;
-const CONTAINERS_KEY = ['picker', 'containers'] as const;
-const LOCATIONS_KEY = ['picker', 'locations'] as const;
+const LOTS_KEY = [...PICKER_KEY, 'lots'] as const;
+const CONTAINERS_KEY = [...PICKER_KEY, 'containers'] as const;
+const LOCATIONS_KEY = [...PICKER_KEY, 'locations'] as const;
 
 /** @ui-hook */
 export function usePickerLots(args: { search?: string; itemId?: number }) {

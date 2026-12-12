@@ -22,6 +22,8 @@ export interface PurchaseRequisitionDetailView {
   lines: PurchaseRequisitionLineView[];
   audit: AuditStampView;
   rowVersion: string;
+  isEditable?: boolean;
+  isConvertible?: boolean;
   integrity?: null | IntegrityView;
   signatures?: SignatureReceiptView[];
   allowedTransitions?: TransitionView[];

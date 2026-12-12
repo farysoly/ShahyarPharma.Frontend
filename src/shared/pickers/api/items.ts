@@ -2,7 +2,7 @@ import { http } from '@shahyar/api';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
+import { PICKER_KEY, PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerItem {
   readonly id: number;
@@ -14,7 +14,7 @@ export interface PickerItem {
   readonly isActive: boolean;
 }
 
-const ITEMS_KEY = ['picker', 'items'] as const;
+const ITEMS_KEY = [...PICKER_KEY, 'items'] as const;
 
 const itemUrl = (id: number) => `/v1/master-data/items/${String(id)}`;
 

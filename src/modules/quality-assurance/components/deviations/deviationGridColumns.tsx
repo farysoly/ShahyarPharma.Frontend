@@ -36,7 +36,7 @@ export function useDeviationGridColumns(t: (k: string) => string): ColDef<Deviat
         cellRenderer: (p: { data?: DeviationListItem | undefined }) =>
           p.data === undefined
             ? null
-            : formatRefKind(label('refKind', p.data.refType), p.data.refId, p.data.refNumber),
+            : formatRefKind(label('refKind', p.data.refType), p.data.refNumber),
       },
       {
         field: 'dueDate',

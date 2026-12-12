@@ -3,7 +3,7 @@ import { formatInteger, formatJalaliDateTime } from '@shahyar/lib';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ListPage, useListQueryState } from '../../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../../shared/list';
 import { useOpeningBalances, type OpeningBalanceView } from '../../api';
 
 export function OpeningBalanceList() {
@@ -60,7 +60,7 @@ export function OpeningBalanceList() {
         query={query}
         onQueryChange={setQuery}
         rowId={(r) => String(r.id)}
-        loading={rows.isFetching}
+        loading={useGridLoading(rows)}
       />
     </ListPage>
   );

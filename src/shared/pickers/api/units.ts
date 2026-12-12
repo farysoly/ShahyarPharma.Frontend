@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { PICKER_STALE_MS, withQuery, type Paged } from '../query';
+import { PICKER_KEY, PICKER_STALE_MS, withQuery, type Paged } from '../query';
 
 export interface PickerUnit {
   readonly id: number;
@@ -11,7 +11,7 @@ export interface PickerUnit {
   readonly isActive: boolean;
 }
 
-const UNITS_KEY = ['picker', 'units'] as const;
+const UNITS_KEY = [...PICKER_KEY, 'units'] as const;
 
 /** @ui-hook */
 export function usePickerUnits() {

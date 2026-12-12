@@ -5,7 +5,7 @@ import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { useTestResults, type SampleView, type TestResultView } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
 import { staticGrid, staticGridShellClass, staticGridShellStyle } from '../../staticGrid';
@@ -33,6 +33,7 @@ export function SampleResultsSection({
     },
     sample !== null,
   );
+  const gridLoading = useGridLoading(results);
   const columns = useResultGridColumns(t);
   const items = results.isPlaceholderData ? [] : (results.data?.items ?? []);
   const total = results.isPlaceholderData ? 0 : (results.data?.total ?? items.length);
@@ -86,7 +87,7 @@ export function SampleResultsSection({
             query={staticGrid(total)}
             onQueryChange={() => undefined}
             rowId={(r) => String(r.id)}
-            loading={results.isFetching && !results.isPlaceholderData}
+            loading={gridLoading}
             onRowClicked={(row) => {
               if (!row.hasOos) setEditing(row);
             }}

@@ -10,6 +10,7 @@ import {
   FilterBar,
   ListPage,
   SearchField,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -123,7 +124,7 @@ export function LocationsPage() {
             query={query}
             onQueryChange={setQuery}
             rowId={(r) => String(r.id)}
-            loading={rows.isFetching}
+            loading={useGridLoading(rows)}
             onRowClicked={(r) => {
               setEditing(r);
             }}

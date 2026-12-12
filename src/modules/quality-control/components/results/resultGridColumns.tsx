@@ -1,23 +1,22 @@
 import type { ColDef } from '@shahyar/data-grid';
 import { formatDecimal, formatJalaliDateTime } from '@shahyar/lib';
+import { useLookupLabels } from '@shahyar/reference';
 import { useMemo } from 'react';
 
+import { formatTestLabel } from '../../../../shared/labels';
 import { emptyCell, numericCellClass } from '../../../../shared/list';
 import type { TestResultView } from '../../api';
 import { PassFailBadge } from './PassFailBadge';
 
 export function useResultGridColumns(t: (k: string) => string): ColDef<TestResultView>[] {
+  const testLabel = useLookupLabels('tests');
   return useMemo(
     () => [
       {
         field: 'testCode',
         headerName: t('qc.results.test'),
-        cellRenderer: (p: { data?: TestResultView | undefined }) =>
-          p.data === undefined ? null : (
-            <span dir="ltr" className="font-mono">
-              {emptyCell(p.data.testCode)}
-            </span>
-          ),
+        valueGetter: (p: { data?: TestResultView | undefined }) =>
+          formatTestLabel(p.data?.testCode, testLabel),
       },
       {
         field: 'minValue',
@@ -79,6 +78,6 @@ export function useResultGridColumns(t: (k: string) => string): ColDef<TestResul
           p.data === undefined ? '' : formatJalaliDateTime(p.data.enteredAtUtc),
       },
     ],
-    [t],
+    [t, testLabel],
   );
 }

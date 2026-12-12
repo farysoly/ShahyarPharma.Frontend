@@ -52,7 +52,7 @@ export function useMrpRunGridColumns(t: (k: string) => string): ColDef<MrpRunSum
       },
       {
         colId: 'inventoryAvailable',
-        headerName: t('mrp.runs.inventoryUnavailable'),
+        headerName: t('mrp.runs.inventory'),
         cellRenderer: (p: { data?: MrpRunSummaryView | undefined }) =>
           p.data === undefined || p.data.inventoryAvailable ? null : (
             <Badge variant="warning">{t('mrp.runs.inventoryUnavailable')}</Badge>

@@ -42,6 +42,7 @@ export const purchasingFaMessages: Readonly<Record<string, string>> = {
   'purchasing.order.supplierNotApproved': 'تأمین‌کننده برای این کالا در فهرست منابع تأییدشده نیست',
   'purchasing.fromRequisition.title': 'ساخت سفارش خرید از درخواست',
   'purchasing.fromRequisition.selectLines': 'ردیف‌های درخواست',
+  'purchasing.fromRequisition.submit': 'ایجاد سفارش خرید',
   'purchasing.order.print': 'چاپ',
   'purchasing.order.grns': 'رسیدهای این سفارش',
   'purchasing.order.createGrn': 'ثبت رسید',
@@ -66,6 +67,8 @@ export const purchasingFaMessages: Readonly<Record<string, string>> = {
   'error:purchasing.requisition.initial_status_missing':
     'وضعیت آغازین درخواست خرید در گردش کار تعریف نشده است. از تنظیمات گردش وضعیت بررسی کنید.',
   'error:purchasing.requisition.not_convertible': 'این درخواست خرید در وضعیت قابل تبدیل به سفارش نیست.',
+  'error:purchasing.requisition.same_user_approver':
+    'کسی که درخواست را ارسال کرده نمی‌تواند خودش آن را تأیید کند؛ کاربر دیگری تأیید کند.',
   'error:purchasing.requisition.line_already_on_order':
     'این ردیف قبلاً به سفارش خرید تبدیل شده است. ردیف دیگری انتخاب کنید.',
   'error:purchasing.order.not_found': 'سفارش خرید پیدا نشد. فهرست سفارش‌ها را باز کنید.',

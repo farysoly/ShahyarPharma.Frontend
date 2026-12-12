@@ -6,7 +6,7 @@ import { Link, useSearch } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { queryIsLoading, useEntityStatusSet } from '../../../shared/pickers';
 import {
   useDispenseRecords,
@@ -99,7 +99,7 @@ export function DispensingPage() {
             query={query}
             onQueryChange={setQuery}
             rowId={(r) => String(r.id)}
-            loading={rows.isFetching}
+            loading={useGridLoading(rows)}
             onRowClicked={(r) => {
               setSelectedId(r.id);
             }}

@@ -43,4 +43,8 @@ export interface LotDetailView {
   isConsumable?: boolean;
   countsInStock?: boolean;
   isSystemLocked?: boolean;
+  /** @nullable */
+  grnNumber?: string | null;
+  /** @nullable */
+  grnLineNo?: number | null;
 }

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../../shared/labels';
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import {
   useProcessDefinitions,
   useProcessRecords,
@@ -39,6 +39,7 @@ export function ProcessRecordsTab({
   const { label } = useCodeLabel();
   const canAdd = useCan(PRODUCTION_PERMISSIONS.batchExecute);
   const records = useProcessRecords(batchId);
+  const gridLoading = useGridLoading(records);
   const defs = useProcessDefinitions({ productId, isActive: true, page: 1, pageSize: 1 });
   const stepsEmpty = defs.data?.total === 0;
   const verify = useVerifyProcessRecord();
@@ -122,7 +123,7 @@ export function ProcessRecordsTab({
           query={staticGrid(rows.length)}
           onQueryChange={() => undefined}
           rowId={(r) => `${String(r.id)}:${String(r.versionNumber)}`}
-          loading={records.isFetching}
+          loading={gridLoading}
           onRowClicked={(row) => {
             setDetailId(row.id);
           }}

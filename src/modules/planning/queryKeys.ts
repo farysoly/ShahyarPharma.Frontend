@@ -1,1 +1,1 @@
-export const PLANNING_KEY = ['planning'] as const;
+export { PLANNING_KEY } from '../../shared/queryKeys';

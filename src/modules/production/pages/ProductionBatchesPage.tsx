@@ -9,6 +9,7 @@ import {
   ListPage,
   SearchField,
   StatusFilter,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -81,7 +82,7 @@ export function ProductionBatchesPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.plannedBatchId)}
-          loading={batches.isFetching}
+          loading={useGridLoading(batches)}
           onRowClicked={(r) => {
             void navigate({
               to: '/production/batches/$batchId',

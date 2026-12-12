@@ -74,7 +74,7 @@ export const inventoryI18nKeys = {
   'inventory.opening.removeLine': 'حذف ردیف از فرم',
   'inventory.opening.lotStatus': 'وضعیت لات',
   'inventory.opening.alreadyPosted': 'موجودی افتتاحیه قبلاً ثبت شده است',
-  'inventory.opening.signVerify': 'امضای تصدیق',
+  'inventory.opening.signVerify': 'امضای تأیید صحت',
   'inventory.opening.posted': 'اسناد افتتاحیهٔ ثبت‌شده',
   'inventory.opening.supplierLotNo': 'شمارهٔ لات تأمین‌کننده',
   'inventory.requests.title': 'درخواست‌های مواد',

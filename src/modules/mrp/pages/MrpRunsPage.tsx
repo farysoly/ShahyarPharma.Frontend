@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { useMrpRuns, type MrpRunSummaryView } from '../api';
 import { ExecuteMrpRunDialog } from '../components/runs/ExecuteMrpRunDialog';
@@ -85,7 +85,7 @@ export function MrpRunsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={runs.isFetching}
+          loading={useGridLoading(runs)}
           onRowClicked={(row) => {
             void navigate({ to: '/mrp/runs/$runId', params: { runId: toIdValue(row.id) } } as never);
           }}

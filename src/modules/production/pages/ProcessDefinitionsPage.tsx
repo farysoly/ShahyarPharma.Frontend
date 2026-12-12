@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ChangeReasonField } from '../../../shared/form';
 import { toIdValue } from '../../../shared/ids';
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { ProductPicker, usePickerProducts } from '../../../shared/pickers';
 import {
@@ -139,7 +139,7 @@ export function ProcessDefinitionsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             void navigate({
               to: PROCESS_DEFINITION_STEP_PATH,

@@ -5,7 +5,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { PlannedBatchPicker } from '../../../shared/pickers';
 import { CreateButton } from '../../../shared/ui';
 import { useMaterialRequests, type MaterialRequestSummaryView } from '../api';
@@ -105,7 +105,7 @@ export function MaterialRequestsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             void navigate({
               to: '/inventory/material-requests/$requestId',

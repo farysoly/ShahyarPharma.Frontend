@@ -13,6 +13,8 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
   const item = itemLabel(lot.itemId);
   const supplierEmpty = lot.supplierLotNo === null || lot.supplierLotNo === '';
   const unitName = nameById(lot.unitId);
+  const grnNumber = lot.grnNumber?.trim() ?? '';
+  const grnLineNo = lot.grnLineNo;
   return (
     <DetailSection title={t('detail.identity')}>
       <DetailProperty label={t('inventory.lots.number')}>
@@ -51,8 +53,18 @@ export function LotHeaderFields({ lot }: { readonly lot: LotDetailView }) {
       <DetailProperty label={t('inventory.lots.assay')} empty={lot.assay === null}>
         {lot.assay === null ? <EmptyValue /> : formatDecimal(lot.assay)}
       </DetailProperty>
-      <DetailProperty label={t('inventory.lot.grnLine')} empty={lot.grnLineId === null}>
-        {lot.grnLineId === null ? <EmptyValue /> : formatInteger(lot.grnLineId)}
+      <DetailProperty label={t('inventory.lot.grnLine')} empty={grnNumber === '' || grnLineNo == null}>
+        {grnNumber === '' || grnLineNo == null ? (
+          <EmptyValue />
+        ) : (
+          <>
+            <span dir="ltr" className="font-mono">
+              {grnNumber}
+            </span>
+            {' · '}
+            {t('picker.line')} {formatInteger(grnLineNo)}
+          </>
+        )}
       </DetailProperty>
     </DetailSection>
   );

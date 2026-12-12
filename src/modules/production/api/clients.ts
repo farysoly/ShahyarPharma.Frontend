@@ -12,6 +12,7 @@ import {
   productionGetProcessRecord,
   productionGetWasteReport,
   productionGetYield,
+  productionGetYieldPreview,
   productionListBatches,
   productionListHolds,
   productionListProcessDefinitions,
@@ -73,6 +74,8 @@ export const getPackaging = productionGetPackaging;
 export const savePackaging = productionSavePackaging;
 /** @api-client production_getYield */
 export const getYield = productionGetYield;
+/** @api-client production_getYieldPreview */
+export const getYieldPreview = productionGetYieldPreview;
 /** @api-client production_listHolds */
 export const listHolds = productionListHolds;
 /** @api-client production_placeHold */

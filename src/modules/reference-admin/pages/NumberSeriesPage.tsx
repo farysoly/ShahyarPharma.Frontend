@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCodeLabel } from '../../../shared/labels';
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import {
   useActivateNumberSeries,
@@ -114,7 +114,7 @@ export function NumberSeriesPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={listQuery.isFetching}
+          loading={useGridLoading(listQuery)}
           onRowClicked={(r) => {
             setCreating(false);
             setEditing(r);

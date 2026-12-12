@@ -5,7 +5,7 @@ import { Button } from '@shahyar/ui';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { useUnitName } from '../../../shared/pickers';
 import {
@@ -107,7 +107,7 @@ export function UnitConversionsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             setCreating(false);
             setEditing(r);

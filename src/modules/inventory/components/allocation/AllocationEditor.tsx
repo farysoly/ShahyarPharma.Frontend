@@ -19,6 +19,7 @@ import { emptyToNull, optionalInteger, requiredInteger } from '../../formText';
 import { INVENTORY_PERMISSIONS } from '../../permissions';
 import { AssayAdjustedBadge } from './AssayAdjustedBadge';
 import { AllocationLineFields } from './AllocationLineFields';
+import { AllocationReadOnlyList } from './AllocationReadOnlyList';
 import { emptyAllocationDraft, mergeDrafts, type AllocationDraft } from './allocationDraft';
 
 function toInputs(drafts: AllocationDraft[]): AllocationInput[] {
@@ -45,7 +46,9 @@ export function AllocationEditor({
   readonly onSaved: () => void;
 }) {
   const { t } = useTranslation();
-  const { itemLabel } = useEntityLabels({ itemIds: request.lines.map((line) => line.itemId) });
+  const { itemLabel, itemLabelsPending } = useEntityLabels({
+    itemIds: request.lines.map((line) => line.itemId),
+  });
   const save = useSaveAllocations();
   const canOverride = useCan(INVENTORY_PERMISSIONS.allocationOverride);
   const [drafts, setDrafts] = useState<AllocationDraft[]>(() => mergeDrafts(request, initialProposal));
@@ -64,6 +67,9 @@ export function AllocationEditor({
   const replaceAt = (index: number, next: AllocationDraft) => {
     setDrafts((rows) => rows.map((row, i) => (i === index ? next : row)));
   };
+  if (!isDraft) {
+    return <AllocationReadOnlyList request={request} />;
+  }
   return (
     <section className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
       {save.isError && <Alert variant="destructive">{problemMessage(save.error)}</Alert>}
@@ -91,7 +97,7 @@ export function AllocationEditor({
       {request.lines.map((line) => (
         <div key={line.id} className="grid gap-2 rounded-md border border-border p-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>{itemLabel(line.itemId)}</span>
+            <span>{itemLabelsPending ? '…' : itemLabel(line.itemId)}</span>
             <span>
               {t('inventory.allocation.requiredQty')}: {formatDecimal(line.requiredQty)}
             </span>

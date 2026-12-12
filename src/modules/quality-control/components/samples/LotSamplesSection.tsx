@@ -5,7 +5,7 @@ import { Alert, Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { useSamples, type SampleView } from '../../api';
 import { QUALITY_CONTROL_PERMISSIONS } from '../../permissions';
 import { staticGrid } from '../../staticGrid';
@@ -26,6 +26,7 @@ export function LotSamplesSection({
   const [creating, setCreating] = useState(false);
   const samples = useSamples({ lotId, page: 1, pageSize: 100 });
   const columns = useSampleGridColumns(t);
+  const gridLoading = useGridLoading(samples);
   const list = samples.isPlaceholderData ? undefined : samples.data?.items;
   const items = list ?? [];
   return (
@@ -66,7 +67,7 @@ export function LotSamplesSection({
           query={staticGrid(samples.data?.total ?? items.length)}
           onQueryChange={() => undefined}
           rowId={(r) => String(r.id)}
-          loading={samples.isFetching}
+          loading={gridLoading}
           onRowClicked={onSelectSample}
         />
       )}

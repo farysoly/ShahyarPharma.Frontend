@@ -4,7 +4,7 @@ import { Alert } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '../../../../shared/list';
+import { EmptyState, useGridLoading } from '../../../../shared/list';
 import { useMpsPlannedBatches, type PlannedBatchListItemView } from '../../api';
 import { usePlannedBatchGridColumns } from '../batches/plannedBatchGridColumns';
 
@@ -19,6 +19,7 @@ export function MpsPlannedBatchesSection({ mpsId }: { readonly mpsId: number }) 
   const columns = usePlannedBatchGridColumns(t, () => {
     void batches.refetch();
   });
+  const gridLoading = useGridLoading(batches);
   return (
     <section className="grid gap-2">
       <h2 className="text-lg font-semibold">{t('planning.plannedBatches.title')}</h2>
@@ -33,7 +34,7 @@ export function MpsPlannedBatchesSection({ mpsId }: { readonly mpsId: number }) 
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={batches.isFetching}
+          loading={gridLoading}
         />
       )}
     </section>

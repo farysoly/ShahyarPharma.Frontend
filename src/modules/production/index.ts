@@ -29,7 +29,6 @@ export const productionNav: readonly NavItem[] = [
 ];
 
 export { PRODUCTION_PERMISSIONS, PRODUCTION_BATCH_ENTITY } from './permissions';
-export { PRODUCTION_KEY } from './queryKeys';
 export { productionMessages } from './i18n-keys';
 export { useWasteReport } from './api/readingWasteHooks';
 

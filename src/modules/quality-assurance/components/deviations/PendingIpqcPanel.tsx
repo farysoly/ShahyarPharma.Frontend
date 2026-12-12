@@ -41,7 +41,7 @@ export function PendingIpqcPanel() {
         onChange={setClassCode}
         required
       />
-      {rows.length === 0 && !pending.isFetching ? <p>{t('app.empty')}</p> : null}
+      {rows.length === 0 && !pending.isFetching ? <p>{t('qa.deviations.pendingEmpty')}</p> : null}
       <ul className="grid gap-2">
         {rows.map((row: IpqcPendingDeviationItem) => (
           <li
@@ -56,7 +56,7 @@ export function PendingIpqcPanel() {
                 {' · '}
                 {controlPointCaption(t, row.controlPoint)}
               </span>
-              <span>{formatRefKind(label('refKind', row.refType), row.refId, row.refNumber)}</span>
+              <span>{formatRefKind(label('refKind', row.refType), row.refNumber)}</span>
               <span>{row.finding}</span>
             </div>
             <Button

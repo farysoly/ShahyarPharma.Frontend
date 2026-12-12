@@ -3,7 +3,14 @@ import { Can, useCan } from '@shahyar/gmp';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, SearchField, useListQueryState, useListSearch } from '../../../shared/list';
+import {
+  FilterBar,
+  ListPage,
+  SearchField,
+  useGridLoading,
+  useListQueryState,
+  useListSearch,
+} from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { useRoles, useUsers, type UserView } from '../api';
 import { UserDetailsSheet } from '../components/users/UserDetailsSheet';
@@ -85,7 +92,7 @@ export function UsersPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={users.isFetching}
+          loading={useGridLoading(users)}
           onRowClicked={(r) => {
             setSelected(r.id);
           }}

@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_KEY, withQuery, type Paged } from '../query';
 
 export interface PickerStatusSet {
   readonly id: number;
@@ -26,7 +26,7 @@ export interface PickerStatusSetDetail extends PickerStatusSet {
   readonly statuses: readonly PickerStatus[];
 }
 
-const SETS_KEY = ['picker', 'status-sets'] as const;
+const SETS_KEY = [...PICKER_KEY, 'status-sets'] as const;
 
 /** @ui-hook */
 export function usePickerStatusSets(enabled = true) {

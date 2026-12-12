@@ -1,7 +1,7 @@
 import { http } from '@shahyar/api';
 import { useQuery } from '@tanstack/react-query';
 
-import { withQuery, type Paged } from '../query';
+import { PICKER_KEY, withQuery, type Paged } from '../query';
 
 export interface PickerPlannedBatch {
   readonly id: number;
@@ -20,8 +20,8 @@ export interface PickerMps {
   readonly statusName: string | null;
 }
 
-const BATCHES_KEY = ['picker', 'planned-batches'] as const;
-const MPS_KEY = ['picker', 'mps'] as const;
+const BATCHES_KEY = [...PICKER_KEY, 'planned-batches'] as const;
+const MPS_KEY = [...PICKER_KEY, 'mps'] as const;
 
 /** @ui-hook */
 export function usePickerPlannedBatches() {

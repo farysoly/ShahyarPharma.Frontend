@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { usePermissions } from '@shahyar/gmp';
 import { formatJalaliDate } from '@shahyar/lib';
 
+import { todayIsoDate } from '../../../shared/form';
 import { useShellSession } from '../../app-shell';
 import { INVENTORY_PERMISSIONS } from '../../inventory';
 import { PLANNING_PERMISSIONS } from '../../planning';
@@ -48,7 +49,7 @@ export function WelcomeCard() {
   const session = useShellSession();
   const granted = usePermissions();
   const name = session.data?.user?.displayName ?? '';
-  const today = formatJalaliDate(new Date().toISOString().slice(0, 10));
+  const today = formatJalaliDate(todayIsoDate());
   const links = SHORTCUTS.filter((s) => granted.has(s.permission));
   return (
     <section className="overflow-hidden rounded-2xl p-5 text-white shadow-md sp-dash-hero">

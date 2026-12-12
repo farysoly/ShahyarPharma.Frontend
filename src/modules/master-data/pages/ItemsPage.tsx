@@ -9,6 +9,7 @@ import {
   FilterBar,
   ListPage,
   SearchField,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -124,7 +125,7 @@ export function ItemsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={items.isFetching}
+          loading={useGridLoading(items)}
           onRowClicked={(r) => {
             setSelected(r.id);
           }}

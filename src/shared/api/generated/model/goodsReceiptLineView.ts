@@ -52,4 +52,6 @@ export interface GoodsReceiptLineView {
      * @pattern ^-?[0-9]{1,12}(\.[0-9]{1,6})?$
      */
   poLineRemainingQty: string | null;
+  /** @nullable */
+  poLineNo?: number | null;
 }

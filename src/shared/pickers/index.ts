@@ -32,4 +32,4 @@ export { usePickerProducts } from './api/catalog';
 export { usePickerItemLoader, usePickerItemsByIds } from './api/items';
 export { usePickerApprovedSourcesLoader } from './api/approvedSources';
 export { useEntityLabels } from './useEntityLabels';
-export { queryIsLoading } from './query';
+export { PICKER_KEY, queryIsLoading } from './query';

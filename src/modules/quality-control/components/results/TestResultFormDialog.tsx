@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { DecimalField, FormErrorAlert, FormField, SelectField } from '@shahyar/form-fields';
 import { formatDecimal, parseIntegerText } from '@shahyar/lib';
+import { useLookupLabels } from '@shahyar/reference';
 import { Alert, Button, Dialog, DialogContent, Input } from '@shahyar/ui';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,7 @@ import {
   setValueValidateOpts,
 } from '../../../../shared/form';
 import { toIdValue } from '../../../../shared/ids';
+import { formatTestLabel } from '../../../../shared/labels';
 import { useUnitName } from '../../../../shared/pickers';
 import { useCreateTestResult, useSampleSpecTests, useUpdateTestResult, type TestResultView } from '../../api';
 import { applyFieldErrors } from '../../formErrors';
@@ -115,6 +117,7 @@ export function TestResultFormDialog({
   readonly editing: TestResultView | null;
 }) {
   const { t } = useTranslation();
+  const testLabel = useLookupLabels('tests');
   const tests = useSampleSpecTests(sampleId);
   const create = useCreateTestResult();
   const update = useUpdateTestResult();
@@ -160,7 +163,7 @@ export function TestResultFormDialog({
   const error = create.error ?? update.error;
   const options = (tests.data ?? []).map((test) => ({
     value: toIdValue(test.specTestId),
-    label: test.testCode,
+    label: formatTestLabel(test.testCode, testLabel),
   }));
   const noSpec = tests.isSuccess && options.length === 0;
   const onSubmit = form.handleSubmit((v) => {

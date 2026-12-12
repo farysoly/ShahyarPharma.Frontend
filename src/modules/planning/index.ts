@@ -42,7 +42,6 @@ export const planningNav: readonly NavItem[] = [
 ];
 
 export { PLANNING_PERMISSIONS, PLANNED_BATCH_ENTITY } from './permissions';
-export { PLANNING_KEY } from './queryKeys';
 export { planningFaMessages } from './i18n-keys';
 export { batchNumberText, isInitialStatus } from './batchNumberText';
 export { PlannedBatchTransitionButtons } from './components/batches/PlannedBatchTransitionButtons';

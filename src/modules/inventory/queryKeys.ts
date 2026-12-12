@@ -1,1 +1,1 @@
-export const INVENTORY_KEY = ['inventory'] as const;
+export { INVENTORY_KEY } from '../../shared/queryKeys';

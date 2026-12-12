@@ -40,9 +40,9 @@ export function useSampleGridColumns(t: (k: string) => string): ColDef<SampleVie
           p.data === undefined ? '' : p.data.containerNos.map((n) => formatInteger(n)).join(', '),
       },
       {
-        field: 'sampledById',
+        colId: 'sampledBy',
         headerName: t('qc.samples.sampledBy'),
-        cellRenderer: (p: { data?: SampleView | undefined }) => (p.data === undefined ? null : '—'),
+        valueFormatter: (p: { data?: SampleView | undefined }) => emptyCell(p.data?.audit.createdBy?.name),
       },
       {
         field: 'sampledAtUtc',

@@ -19,6 +19,7 @@ import {
 import { DeliveryNoteLinesEditor } from '../components/delivery/DeliveryNoteLinesEditor';
 import { DeliveryNotePrintButton } from '../components/delivery/DeliveryNotePrintButton';
 import { FefoProposalPanel } from '../components/delivery/FefoProposalPanel';
+import { MissingExpiryBadge } from '../components/delivery/MissingExpiryBadge';
 import { PostDeliveryNoteDialog } from '../components/delivery/PostDeliveryNoteDialog';
 import { integerFromUnknown, todayIsoDate } from '../formText';
 import { FINISHED_GOODS_PERMISSIONS } from '../permissions';
@@ -92,7 +93,11 @@ export function DeliveryNotePage() {
                     {line.fgLotNumber}
                   </Link>
                   <span>{formatDecimal(line.qty)}</span>
-                  <span>{formatJalaliDate(line.expiryDate)}</span>
+                  {line.expiryDate === null ? (
+                    <MissingExpiryBadge />
+                  ) : (
+                    <span>{formatJalaliDate(line.expiryDate)}</span>
+                  )}
                   <span>
                     {line.isFefo
                       ? t('fg.delivery.isFefo')

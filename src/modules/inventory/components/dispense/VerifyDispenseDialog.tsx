@@ -1,11 +1,12 @@
 import { isApiError, problemMessage } from '@shahyar/api';
 import { ReasonField } from '@shahyar/form-fields';
 import { SignatureDialog, type SignaturePayload } from '@shahyar/gmp';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal } from '@shahyar/lib';
 import { Alert, Button, Dialog, DialogContent } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { EmptyValue } from '../../../../shared/detail';
 import { useCodeLabel } from '../../../../shared/labels';
 import { useRejectDispenseRecord, useVerifyDispenseRecord, type DispenseRecordView } from '../../api';
 import { toSignatureRequest } from '../../signature';
@@ -68,9 +69,7 @@ export function VerifyDispenseDialog({
           </div>
           <div className="grid grid-cols-[8rem_1fr] gap-2">
             <dt>{t('inventory.dispense.perform')}</dt>
-            <dd dir="ltr" className="font-mono">
-              {formatInteger(record.dispensedById)}
-            </dd>
+            <dd>{record.audit.createdBy?.name ? record.audit.createdBy.name : <EmptyValue />}</dd>
           </div>
         </dl>
         <div className="flex justify-end gap-2">

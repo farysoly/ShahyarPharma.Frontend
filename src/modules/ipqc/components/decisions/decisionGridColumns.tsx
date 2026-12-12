@@ -32,7 +32,7 @@ export function useDecisionGridColumns(t: (k: string) => string): ColDef<IpqcDec
         cellRenderer: (p: { data?: IpqcDecisionView | undefined }) =>
           p.data === undefined
             ? null
-            : formatRefKind(label('refKind', p.data.refType), p.data.refId, p.data.refNumber),
+            : formatRefKind(label('refKind', p.data.refType), p.data.refNumber),
       },
       {
         field: 'outcomeCode',

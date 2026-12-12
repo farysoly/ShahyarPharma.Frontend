@@ -5,7 +5,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { useDeviations, type DeviationListItem } from '../api';
 import { DeviationFormDialog } from '../components/deviations/DeviationFormDialog';
@@ -33,6 +33,7 @@ export function DeviationsPage() {
   };
   const onList = tab === 'list';
   const list = useListQueryState(rows, statusCode !== '');
+  const gridLoading = useGridLoading(rows);
   return (
     <>
       <ListPage
@@ -115,7 +116,7 @@ export function DeviationsPage() {
             query={query}
             onQueryChange={setQuery}
             rowId={(r) => String(r.id)}
-            loading={rows.isFetching}
+            loading={gridLoading}
             onRowClicked={(r) => {
               void navigate({
                 to: '/quality-assurance/deviations/$deviationId',

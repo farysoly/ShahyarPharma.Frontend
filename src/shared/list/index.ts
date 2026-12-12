@@ -11,5 +11,6 @@ export { NoResults } from './NoResults';
 export { numericCellClass } from './numericCellClass';
 export { SearchField } from './SearchField';
 export { StatusFilter } from './StatusFilter';
+export { useGridLoading } from './useGridLoading';
 export { useListQueryState } from './useListQueryState';
 export { useListSearch } from './useListSearch';

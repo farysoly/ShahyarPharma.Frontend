@@ -3,7 +3,7 @@ import { Can, useCan } from '@shahyar/gmp';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { CreateButton } from '../../../shared/ui';
 import { usePermissionCatalog, useRoles, type RoleView } from '../api';
 import { RoleFormDialog } from '../components/roles/RoleFormDialog';
@@ -71,7 +71,7 @@ export function RolesPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={roles.isFetching}
+          loading={useGridLoading(roles)}
           onRowClicked={(r) => {
             setCreating(false);
             setEditing(r);

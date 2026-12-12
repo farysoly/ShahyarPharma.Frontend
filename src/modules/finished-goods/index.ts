@@ -32,7 +32,6 @@ export {
   DELIVERY_NOTE_ENTITY,
 } from './permissions';
 export { finishedGoodsMessages } from './i18n-keys';
-export { FINISHED_GOODS_KEY } from './queryKeys';
 
 export const loadFgLotsPage = () => import('./pages/FgLotsPage');
 export const loadExitRequestsPage = () => import('./pages/ExitRequestsPage');

@@ -1,5 +1,5 @@
 import { usePermissions } from '@shahyar/gmp';
-import { formatDecimal, formatInteger } from '@shahyar/lib';
+import { formatDecimal, formatInteger, toPersianDigits } from '@shahyar/lib';
 import { useLookupLabels } from '@shahyar/reference';
 import { Spinner } from '@shahyar/ui';
 import { useTranslation } from 'react-i18next';
@@ -57,7 +57,7 @@ export function WasteReportPanel() {
                       className="flex justify-between gap-2"
                     >
                       <span dir="ltr" className="font-mono">
-                        {[formatInteger(row.year), formatInteger(row.month)].join('/')}
+                        {`${formatInteger(row.year)}/${toPersianDigits(String(row.month).padStart(2, '0'))}`}
                       </span>
                       <span>{formatDecimal(row.qty)}</span>
                     </li>

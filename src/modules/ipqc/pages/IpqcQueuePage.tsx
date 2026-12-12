@@ -3,7 +3,7 @@ import { Button } from '@shahyar/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ListPage, useListQueryState } from '../../../shared/list';
+import { ListPage, useGridLoading, useListQueryState } from '../../../shared/list';
 import { useIpqcQueue } from '../api';
 import { IpqcDecisionForm } from '../components/decisions/IpqcDecisionForm';
 import { IpqcQueuePanel } from '../components/queue/IpqcQueuePanel';
@@ -69,7 +69,7 @@ export function IpqcQueuePage() {
           onQueryChange={setQuery}
           items={queue.data?.items}
           total={list.total}
-          loading={queue.isFetching}
+          loading={useGridLoading(queue)}
         />
       </ListPage>
       {decisionId !== null && (

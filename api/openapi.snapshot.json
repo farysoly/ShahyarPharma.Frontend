@@ -4710,6 +4710,80 @@
         "x-permission": "Production.Batch.View"
       }
     },
+    "/v1/production/batches/{id}/yield-preview": {
+      "get": {
+        "tags": [
+          "production"
+        ],
+        "operationId": "production_getYieldPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "primaryCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cartonCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "masterCount",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "looseUnits",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YieldView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error: RFC 9457 ProblemDetails with a stable code (C0 §6)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "Production.Batch.View"
+      }
+    },
     "/v1/production/batches/{id}/transitions": {
       "post": {
         "tags": [
@@ -20291,6 +20365,13 @@
             ],
             "format": "decimal",
             "x-decimal-kind": "quantity"
+          },
+          "poLineNo": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -21475,6 +21556,19 @@
           },
           "isSystemLocked": {
             "type": "boolean"
+          },
+          "grnNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "grnLineNo": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -25752,6 +25846,12 @@
           "rowVersion": {
             "type": "string"
           },
+          "isEditable": {
+            "type": "boolean"
+          },
+          "isConvertible": {
+            "type": "boolean"
+          },
           "integrity": {
             "oneOf": [
               {
@@ -28134,6 +28234,12 @@
             "format": "date-time"
           },
           "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "refNumber": {
             "type": [
               "null",
               "string"
@@ -30679,6 +30785,16 @@
               "integer"
             ],
             "format": "int64"
+          },
+          "perPrimary": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "theoreticalIsPrimaryPack": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

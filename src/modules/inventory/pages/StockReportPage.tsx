@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { toIdValue } from '../../../shared/ids';
-import { FilterBar, ListPage, StatusFilter, useListQueryState } from '../../../shared/list';
+import { FilterBar, ListPage, StatusFilter, useGridLoading, useListQueryState } from '../../../shared/list';
 import {
   ITEM_TYPE_FG,
   ItemPicker,
@@ -138,7 +138,7 @@ export function StockReportPage() {
             rowId={(r) =>
               `${toIdValue(r.lotId)}-${toIdValue(r.containerId ?? 0)}-${toIdValue(r.locationId ?? 0)}`
             }
-            loading={rows.isFetching}
+            loading={useGridLoading(rows)}
             onRowClicked={(r) => {
               setMoving(r);
             }}

@@ -10,6 +10,7 @@ import {
   ListPage,
   SearchField,
   StatusFilter,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -116,7 +117,7 @@ export function PurchaseOrdersPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={rows.isFetching}
+          loading={useGridLoading(rows)}
           onRowClicked={(r) => {
             setSelected(r.id);
           }}

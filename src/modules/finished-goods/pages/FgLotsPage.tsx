@@ -10,6 +10,7 @@ import {
   ListPage,
   SearchField,
   StatusFilter,
+  useGridLoading,
   useListQueryState,
   useListSearch,
 } from '../../../shared/list';
@@ -94,7 +95,7 @@ export function FgLotsPage() {
           query={query}
           onQueryChange={setQuery}
           rowId={(r) => String(r.id)}
-          loading={lots.isFetching}
+          loading={useGridLoading(lots)}
           onRowClicked={(r) => {
             void navigate({
               to: '/finished-goods/lots/$lotId',
